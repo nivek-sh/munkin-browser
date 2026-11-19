@@ -30,6 +30,7 @@ struct TranslationRun {
 // A sentence or paragraph of a page, or the value of an attribute.
 struct TranslationSegment {
   TranslationSegment();
+  TranslationSegment(const TranslationSegment&);
   TranslationSegment(TranslationSegment&&);
   TranslationSegment& operator=(TranslationSegment&&);
   ~TranslationSegment();
@@ -44,6 +45,7 @@ struct TranslationSegment {
 
 struct TranslationRequest {
   TranslationRequest();
+  TranslationRequest(const TranslationRequest&);
   TranslationRequest(TranslationRequest&&);
   TranslationRequest& operator=(TranslationRequest&&);
   ~TranslationRequest();
@@ -82,7 +84,8 @@ class TranslationSession {
 };
 
 // For providers that translate plain strings. Each translated run is sent on
-// its own, so these never deal with segments.
+// its own. Providers that can translate some segments whole override
+// Translate() and pass the others on to it.
 class PlainTextTranslationSession : public TranslationSession {
  public:
   // |translations| matches the requested texts in order, or is nullopt on
@@ -94,7 +97,7 @@ class PlainTextTranslationSession : public TranslationSession {
 
   // TranslationSession:
   void Translate(const TranslationRequest& request,
-                 TranslateCallback callback) final;
+                 TranslateCallback callback) override;
 
  protected:
   virtual void TranslateTexts(const std::string& source_lang,

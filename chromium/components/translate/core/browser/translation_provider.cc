@@ -70,12 +70,14 @@ void OnTextsTranslated(
 }  // namespace
 
 TranslationSegment::TranslationSegment() = default;
+TranslationSegment::TranslationSegment(const TranslationSegment&) = default;
 TranslationSegment::TranslationSegment(TranslationSegment&&) = default;
 TranslationSegment& TranslationSegment::operator=(TranslationSegment&&) =
     default;
 TranslationSegment::~TranslationSegment() = default;
 
 TranslationRequest::TranslationRequest() = default;
+TranslationRequest::TranslationRequest(const TranslationRequest&) = default;
 TranslationRequest::TranslationRequest(TranslationRequest&&) = default;
 TranslationRequest& TranslationRequest::operator=(TranslationRequest&&) =
     default;
