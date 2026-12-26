@@ -180,13 +180,18 @@ La barra de pestañas vertical y la superior son independientes, como en Zen:
 - **La barra superior empieza donde acaba esa columna.** Lleva la dirección en el centro y las
   extensiones pegadas al lado de las pestañas.
 - **Cada una se oculta por separado,** como en el «Modo sin marco» de Helium, y vuelve al acercar el
-  cursor a su borde. Sin la columna, la superior usa todo el ancho. Falta ponerlo a mano: en el menú de
-  cada barra y con atajos.
+  cursor a su borde. Sin la columna, la superior usa todo el ancho y la navegación se oculta con ella. Se
+  hace con Ctrl+Mayús+L (la superior) y Ctrl+Mayús+S (la de pestañas), o con el botón derecho sobre un
+  hueco de la ventana, en «Disposición del navegador».
+- **Con la columna reducida a iconos** los botones no caben y vuelven a la barra superior.
+- **Para apagarlo:** en Ajustes, Apariencia, «Barra de pestañas de altura completa».
 - **Una sola barra de direcciones,** la de arriba. Se descartó repetirla en la columna.
 - **Favoritos en dos sitios a la vez:** los que no tienen nombre, en la barra de arriba; los que lo
   tienen, en una columna propia, en el mismo lado que las pestañas: pestañas | favoritos | página. Esa
   columna no llega arriba: empieza debajo de la barra superior. Cada carpeta o favorito se puede pasar de
   un sitio al otro. El panel de marcadores de Chromium no sirve: cualquier otro panel ocupa su lugar.
+- **Fallo de Helium, sin arreglar:** con las pestañas a la derecha y ocultas, el panel lateral de una
+  extensión sale sin sus botones de fijar y cerrar. También pasa con su disposición original.
 - **Un solo fondo** para toda la ventana, sin cajas alrededor de cada barra.
 - **Con pestañas horizontales** nada de esto cambia: la navegación sigue en la barra superior.
 - **Cambiar de espacio:** el nombre arriba de las pestañas y los iconos al pie. Al deslizar sobre la
@@ -194,11 +199,21 @@ La barra de pestañas vertical y la superior son independientes, como en Zen:
 
 ### Búsqueda
 
-Siempre en el centro de la ventana, como en Zen. La barra de arriba solo enseña la dirección completa.
+Siempre en el centro de la página, como en Zen, sin contar la columna de pestañas ni los paneles. La barra
+de arriba solo enseña la dirección completa.
 
-- **Se abre** al pedir una pestaña nueva, al pulsar la dirección y con Ctrl+L. La pestaña no se crea
-  hasta elegir algo, y con Escape todo queda como estaba. Buscar dentro de la página no cambia.
-- **Encuentra** pestañas abiertas y archivadas, favoritos, historial, espacios y acciones.
+- **Se abre** al pedir una pestaña nueva, al pulsar la dirección, con Ctrl+L y sola en una ventana o
+  pestaña vacía. La pestaña no se crea hasta elegir algo, y con Escape todo queda como estaba. Buscar
+  dentro de la página no cambia.
+- **Encuentra** pestañas abiertas de cualquier espacio, favoritos, historial, espacios y acciones. Las
+  archivadas, cuando exista el archivo.
+- **Una pestaña ya abierta** sale una sola vez, y elegirla lleva a ella. Escribir su dirección completa y
+  pulsar Intro la abre otra vez.
+- **Buscar en un solo sitio** sigue igual: `@historial`, `@marcadores` o la palabra de un buscador, y Tab.
+- **Lo que se abre** usa el contenedor del espacio.
+- **En las ventanas emergentes** no sale: ahí la dirección sigue siendo la de siempre. Ctrl+T lleva a la
+  última ventana normal, con la búsqueda abierta en ella.
+- **Para apagarla:** en Ajustes, Apariencia, «Buscar en el centro de la ventana».
 - **Por dentro,** otro `OmniboxController`, el motor de sugerencias de Chromium, con una lista nuestra.
 
 ### Enlaces, candado y archivo
@@ -300,8 +315,8 @@ Cada fase termina con un navegador usable. No se pasa a la siguiente hasta cumpl
 **Hecho:** se borra la sesión a mano y se recupera desde la interfaz.
 
 ### Fase 4: personalización
-- [ ] Barras independientes, cada una con su forma de ocultarse, y extensiones según el lado
-- [ ] Búsqueda en el centro
+- [x] Barras independientes, cada una con su forma de ocultarse, y extensiones según el lado
+- [x] Búsqueda en el centro
 - [ ] Motor de temas y tema por espacio
 - [ ] Cambio de espacio deslizando, con fundido de color
 - [ ] Editor de temas con vista previa, y temas incluidos

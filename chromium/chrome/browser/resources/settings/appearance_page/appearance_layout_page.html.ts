@@ -39,6 +39,12 @@ export function getHtml(this: SettingsAppearanceLayoutPageElement) {
       pref-key="helium.browser.vertical_right_aligned"
       label="$i18n{tabStripRightAlign}">
   </settings-toggle-button>
+  <settings-toggle-button class="hr"
+      ?hidden="${!this.showVerticalSettings_()}"
+      pref-key="punku.layout.full_height_tabs"
+      label="$i18n{fullHeightTabs}"
+      sub-label="$i18n{fullHeightTabsDescription}">
+  </settings-toggle-button>
   <settings-toggle-button class="hr" disabled
       ?hidden="${!this.showVerticalTabsExpandOnHoverSetting_() ||
                  !this.isExpandOnHoverForcedByZenMode_()}"
@@ -55,6 +61,11 @@ export function getHtml(this: SettingsAppearanceLayoutPageElement) {
       ?hidden="${!this.showCenteredLocationBarSetting_()}"
       pref-key="helium.browser.centered_location_bar"
       label="$i18n{centeredLocationBar}">
+  </settings-toggle-button>
+  <settings-toggle-button class="hr"
+      pref-key="punku.search.centered"
+      label="$i18n{centeredSearch}"
+      sub-label="$i18n{centeredSearchDescription}">
   </settings-toggle-button>
   <settings-toggle-button class="hr"
       pref-key="helium.browser.minimal_location_bar"

@@ -99,6 +99,8 @@ class ZenModeController : public ui::EventObserver,
   bool IsPointInTopChromeBounds(const gfx::Point& point) const;
   bool IsPointInSideChromeBounds(const gfx::Point& point) const;
   bool HasOpenBubbleFromTopContainer() const;
+  bool HasOpenBubbleFromTabStrip() const;
+  bool IsAppMenuInTabStrip();
   bool GetCursorLocationInBrowserView(gfx::Point* cursor_location) const;
 
   const raw_ref<BrowserView> view_;

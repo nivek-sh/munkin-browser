@@ -503,3 +503,5 @@ punku/no-services.patch
 punku/webstore.patch
 punku/spaces.patch
 punku/sessions.patch
+punku/layout.patch
+punku/search.patch

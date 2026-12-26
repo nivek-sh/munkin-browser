@@ -10,6 +10,7 @@
 
 #include "content/public/browser/storage_partition_config.h"
 
+class Profile;
 struct NavigateParams;
 
 namespace containers {
@@ -18,6 +19,11 @@ namespace containers {
 // std::nullopt if not applicable.
 std::optional<content::StoragePartitionConfig>
 GetStoragePartitionConfigToInherit(const NavigateParams& params);
+
+// Returns the one that the settings choose for new tabs, if any. If that's a
+// temporary container, every call creates one.
+std::optional<content::StoragePartitionConfig>
+GetNewTabStoragePartitionConfig(Profile* profile);
 
 }  // namespace containers
 

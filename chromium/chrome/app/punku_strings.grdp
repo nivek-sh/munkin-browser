@@ -274,4 +274,34 @@
   <message name="IDS_PUNKU_SESSIONS_IMPORT_ERROR" desc="Title of the dialog shown when the file chosen to add a session does not have one.">
     This file doesn’t have a session
   </message>
+  <message name="IDS_PUNKU_LAYOUT_HIDE_TOP_BAR" desc="Menu item with a check mark that hides the top bar of the window until the mouse gets to that edge.">
+    Hide top bar
+  </message>
+  <message name="IDS_PUNKU_LAYOUT_HIDE_TABS_BAR" desc="Menu item with a check mark that hides the bar with the vertical tabs until the mouse gets to that edge.">
+    Hide tabs bar
+  </message>
+  <message name="IDS_PUNKU_LAYOUT_COMMAND_TOP_BAR" desc="Name of the keyboard shortcut that hides the top bar, or shows it again.">
+    Hide or show the top bar
+  </message>
+  <message name="IDS_PUNKU_LAYOUT_COMMAND_TABS_BAR" desc="Name of the keyboard shortcut that hides the bar with the vertical tabs, or shows it again.">
+    Hide or show the tabs bar
+  </message>
+  <message name="IDS_PUNKU_LAYOUT_FULL_HEIGHT_TABS" desc="Label of the setting that makes the bar with the vertical tabs take the whole height of the window.">
+    Full-height tabs bar
+  </message>
+  <message name="IDS_PUNKU_LAYOUT_FULL_HEIGHT_TABS_DESCRIPTION" desc="Description of the setting that makes the bar with the vertical tabs take the whole height of the window.">
+    The menu and the navigation buttons go above the tabs, and the top bar starts next to them
+  </message>
+  <message name="IDS_PUNKU_SEARCH_ACCNAME" desc="Name of the search in the center of the window, for screen readers.">
+    Search or enter an address
+  </message>
+  <message name="IDS_PUNKU_SEARCH_SPACE" desc="Shown next to the name of a space in the search suggestions. Choosing it goes to that space.">
+    Go to this space
+  </message>
+  <message name="IDS_PUNKU_SEARCH_CENTERED" desc="Label of the setting that opens the search in the center of the window.">
+    Search in the center of the window
+  </message>
+  <message name="IDS_PUNKU_SEARCH_CENTERED_DESCRIPTION" desc="Description of the setting that opens the search in the center of the window.">
+    New tabs and the address open it over the page
+  </message>
 </grit-part>

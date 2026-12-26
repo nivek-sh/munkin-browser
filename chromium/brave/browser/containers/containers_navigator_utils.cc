@@ -44,14 +44,20 @@ GetNewTabTargetStoragePartitionConfig(const NavigateParams& params) {
     return std::nullopt;
   }
 
-  Profile* profile = params.browser->GetProfile();
+  // For the temporary case this must only run once per tab:
+  // CreateTargetContents evaluates it once.
+  return GetNewTabStoragePartitionConfig(params.browser->GetProfile());
+}
+
+}  // namespace
+
+std::optional<content::StoragePartitionConfig>
+GetNewTabStoragePartitionConfig(Profile* profile) {
   auto* service = ContainersServiceFactory::GetForProfile(profile);
   if (!service || !service->ShouldShowContainerControls()) {
     return std::nullopt;
   }
 
-  // For the temporary case a fresh container is minted here, so this must
-  // only run once per tab: CreateTargetContents evaluates it once.
   const auto target = service->GetNewTabTarget();
   ContainerSpecifier specifier;
   if (target && target->is_temporary_container()) {
@@ -61,8 +67,6 @@ GetNewTabTargetStoragePartitionConfig(const NavigateParams& params) {
   }
   return GetStoragePartitionConfigForContainerSpecifier(profile, specifier);
 }
-
-}  // namespace
 
 std::optional<content::StoragePartitionConfig>
 GetStoragePartitionConfigToInherit(const NavigateParams& params) {

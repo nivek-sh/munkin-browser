@@ -4,6 +4,8 @@
 
 #include "chrome/browser/ui/views/helium/zen_mode_controller.h"
 
+#include <algorithm>
+
 #include "base/i18n/rtl.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/profiles/profile.h"
@@ -201,6 +203,8 @@ void ZenModeController::OnTopChromePinnedPrefChanged() {
   if (IsTopChromePinned()) {
     RevealTopChromeImmediately();
   } else {
+    // Unpinning hides it right away unless the cursor is over it.
+    UpdateReveal(/*reveal_top=*/false, /*reveal_side=*/false);
     UpdateRevealFromCursor();
   }
 
@@ -271,8 +275,6 @@ void ZenModeController::UpdateState() {
   }
 
   enabled_ = mode_enabled;
-  chrome::BrowserCommandController::From(view_->browser())
-      ->UpdateCommandEnabled(IDC_TOGGLE_ZEN_MODE_TOP_CHROME_PIN, mode_enabled);
 
   if (enabled_) {
     // When entering zen mode with pinned chrome, snap that chrome fully shown.
@@ -501,11 +503,17 @@ void ZenModeController::UpdateReveal(bool reveal_top, bool reveal_side) {
     reveal_top = true;
   }
 
+  if (!reveal_side && HasOpenBubbleFromTabStrip()) {
+    reveal_side = true;
+  }
+
   // Menus are not BubbleDialogDelegate widgets, so handle the app menu
   // explicitly.
-  if (!reveal_top) {
-    const auto* app_menu_control = app_menu_control_observation_.GetSource();
-    if (app_menu_control && app_menu_control->IsMenuShowing()) {
+  const auto* app_menu_control = app_menu_control_observation_.GetSource();
+  if (app_menu_control && app_menu_control->IsMenuShowing()) {
+    if (IsAppMenuInTabStrip()) {
+      reveal_side = true;
+    } else {
       reveal_top = true;
     }
   }
@@ -664,9 +672,33 @@ bool ZenModeController::HasOpenBubbleFromTopContainer() const {
   return false;
 }
 
+bool ZenModeController::HasOpenBubbleFromTabStrip() const {
+  if (!view_->ShouldDrawVerticalTabStrip() ||
+      !view_->vertical_tab_strip_region_view_ || !view_->GetWidget()) {
+    return false;
+  }
+
+  // Hover cards can't be activated, and they go away with the cursor.
+  return std::ranges::any_of(
+      views::Widget::GetAllOwnedWidgets(view_->GetWidget()->GetNativeView()),
+      [this](views::Widget* widget) {
+        return IsOpenBubbleAnchoredInViewSubtree(
+                   widget, view_->vertical_tab_strip_region_view_) &&
+               widget->widget_delegate()->CanActivate();
+      });
+}
+
+bool ZenModeController::IsAppMenuInTabStrip() {
+  auto* app_menu_control = app_menu_control_observation_.GetSource();
+  return app_menu_control && view_->vertical_tab_strip_region_view_ &&
+         view_->vertical_tab_strip_region_view_->Contains(
+             app_menu_control->GetFocusablePaneView());
+}
+
 void ZenModeController::AppMenuShown() {
   if (enabled_) {
-    UpdateReveal(/*reveal_top=*/true, /*reveal_side=*/false);
+    const bool in_tab_strip = IsAppMenuInTabStrip();
+    UpdateReveal(/*reveal_top=*/!in_tab_strip, /*reveal_side=*/in_tab_strip);
   }
 }
 

@@ -2557,6 +2557,66 @@
     "message": "This file doesn’t have a session"
   },
   {
+    "name": "IDS_PUNKU_LAYOUT_HIDE_TOP_BAR",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Menu item with a check mark that hides the top bar of the window until the mouse gets to that edge.",
+    "message": "Hide top bar"
+  },
+  {
+    "name": "IDS_PUNKU_LAYOUT_HIDE_TABS_BAR",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Menu item with a check mark that hides the bar with the vertical tabs until the mouse gets to that edge.",
+    "message": "Hide tabs bar"
+  },
+  {
+    "name": "IDS_PUNKU_LAYOUT_COMMAND_TOP_BAR",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of the keyboard shortcut that hides the top bar, or shows it again.",
+    "message": "Hide or show the top bar"
+  },
+  {
+    "name": "IDS_PUNKU_LAYOUT_COMMAND_TABS_BAR",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of the keyboard shortcut that hides the bar with the vertical tabs, or shows it again.",
+    "message": "Hide or show the tabs bar"
+  },
+  {
+    "name": "IDS_PUNKU_LAYOUT_FULL_HEIGHT_TABS",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Label of the setting that makes the bar with the vertical tabs take the whole height of the window.",
+    "message": "Full-height tabs bar"
+  },
+  {
+    "name": "IDS_PUNKU_LAYOUT_FULL_HEIGHT_TABS_DESCRIPTION",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Description of the setting that makes the bar with the vertical tabs take the whole height of the window.",
+    "message": "The menu and the navigation buttons go above the tabs, and the top bar starts next to them"
+  },
+  {
+    "name": "IDS_PUNKU_SEARCH_ACCNAME",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of the search in the center of the window, for screen readers.",
+    "message": "Search or enter an address"
+  },
+  {
+    "name": "IDS_PUNKU_SEARCH_SPACE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Shown next to the name of a space in the search suggestions. Choosing it goes to that space.",
+    "message": "Go to this space"
+  },
+  {
+    "name": "IDS_PUNKU_SEARCH_CENTERED",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Label of the setting that opens the search in the center of the window.",
+    "message": "Search in the center of the window"
+  },
+  {
+    "name": "IDS_PUNKU_SEARCH_CENTERED_DESCRIPTION",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Description of the setting that opens the search in the center of the window.",
+    "message": "New tabs and the address open it over the page"
+  },
+  {
     "name": "IDS_HELIUM_ONBOARDING_PAGE_TITLE",
     "source": "components/helium_onboarding/helium_onboarding_strings.grdp",
     "context": "The title of the Helium setup onboarding page.",

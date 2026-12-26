@@ -14,6 +14,7 @@
 #include "build/build_config.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/ui/helium/helium_layout_state_controller.h"
+#include "chrome/browser/ui/punku/layout/layout_commands.h"
 #include "chrome/browser/ui/punku/spaces/space_commands.h"
 #include "chrome/common/pref_names.h"
 #include "chrome/grit/generated_resources.h"
@@ -275,7 +276,9 @@ std::optional<BrowserShortcutCommandLabel> GetBrowserShortcutCommandLabel(
     case IDC_SHOW_APP_MENU:
       return Label(IDS_SHORTCUT_COMMAND_SHOW_APP_MENU);
     case IDC_TOGGLE_ZEN_MODE_TOP_CHROME_PIN:
-      return Label(IDS_SHORTCUT_COMMAND_TOGGLE_ZEN_MODE_TOP_CHROME_PIN);
+      return Label(IDS_PUNKU_LAYOUT_COMMAND_TOP_BAR);
+    case punku::kToggleTabsBarCommand:
+      return Label(IDS_PUNKU_LAYOUT_COMMAND_TABS_BAR);
     case IDC_TOGGLE_ZEN_MODE:
       return Label(IDS_SHORTCUT_COMMAND_TOGGLE_ZEN_MODE);
     case IDC_CARET_BROWSING_TOGGLE:

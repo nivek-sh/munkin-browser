@@ -455,6 +455,56 @@
     "message": "Este archivo no tiene ninguna sesión"
   },
   {
+    "name": "IDS_PUNKU_LAYOUT_HIDE_TOP_BAR",
+    "source": "Hide top bar",
+    "message": "Ocultar la barra superior"
+  },
+  {
+    "name": "IDS_PUNKU_LAYOUT_HIDE_TABS_BAR",
+    "source": "Hide tabs bar",
+    "message": "Ocultar la barra de pestañas"
+  },
+  {
+    "name": "IDS_PUNKU_LAYOUT_COMMAND_TOP_BAR",
+    "source": "Hide or show the top bar",
+    "message": "Ocultar o mostrar la barra superior"
+  },
+  {
+    "name": "IDS_PUNKU_LAYOUT_COMMAND_TABS_BAR",
+    "source": "Hide or show the tabs bar",
+    "message": "Ocultar o mostrar la barra de pestañas"
+  },
+  {
+    "name": "IDS_PUNKU_LAYOUT_FULL_HEIGHT_TABS",
+    "source": "Full-height tabs bar",
+    "message": "Barra de pestañas de altura completa"
+  },
+  {
+    "name": "IDS_PUNKU_LAYOUT_FULL_HEIGHT_TABS_DESCRIPTION",
+    "source": "The menu and the navigation buttons go above the tabs, and the top bar starts next to them",
+    "message": "El menú y los botones de navegación van encima de las pestañas, y la barra superior empieza a su lado"
+  },
+  {
+    "name": "IDS_PUNKU_SEARCH_ACCNAME",
+    "source": "Search or enter an address",
+    "message": "Buscar o escribir una dirección"
+  },
+  {
+    "name": "IDS_PUNKU_SEARCH_SPACE",
+    "source": "Go to this space",
+    "message": "Ir a este espacio"
+  },
+  {
+    "name": "IDS_PUNKU_SEARCH_CENTERED",
+    "source": "Search in the center of the window",
+    "message": "Buscar en el centro de la ventana"
+  },
+  {
+    "name": "IDS_PUNKU_SEARCH_CENTERED_DESCRIPTION",
+    "source": "New tabs and the address open it over the page",
+    "message": "Las pestañas nuevas y la dirección la abren sobre la página"
+  },
+  {
     "name": "IDS_SETTINGS_PERFORMANCE_MEMORY_SAVER_MODE_SETTING_DESCRIPTION",
     "source": "Helium frees up memory from inactive tabs. This gives active tabs and other apps more computer resources and keeps Helium fast. Your inactive tabs automatically become active again when you go back to them.",
     "message": "Helium libera memoria de las pestañas inactivas. Esto proporciona más recursos informáticos a las pestañas activas y a otras aplicaciones, y permite que Helium siga funcionando con rapidez. Tus pestañas inactivas volverán a activarse automáticamente cuando vuelvas a ellas."
