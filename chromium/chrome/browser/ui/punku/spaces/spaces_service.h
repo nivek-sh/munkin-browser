@@ -59,6 +59,9 @@ class SpacesService : public KeyedService, public BrowserCollectionObserver {
 
   // Adds a space at the end, and returns the id that it gives it.
   std::string Add(Space space);
+  // Adds the spaces that don't exist, with the ids that they have, to put back
+  // the ones that saved tabs were in.
+  void AddMissing(const std::vector<Space>& spaces);
   // Replaces the space with the same id.
   void Edit(const Space& space);
   void Move(std::string_view id, int offset);

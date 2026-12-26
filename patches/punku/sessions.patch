@@ -1,0 +1,74 @@
+--- a/chrome/browser/profiles/BUILD.gn
++++ b/chrome/browser/profiles/BUILD.gn
+@@ -980,6 +980,7 @@ source_set("profiles_extra_parts_impl")
+       "//chrome/browser/ui/lens",
+       "//chrome/browser/ui/media_router",
+       "//chrome/browser/ui/performance_controls",
++        "//chrome/browser/ui/punku/sessions",
+         "//chrome/browser/ui/punku/spaces",
+       "//chrome/browser/ui/read_anything",
+       "//chrome/browser/ui/tabs/saved_tab_groups",
+--- a/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc
++++ b/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc
+@@ -273,6 +273,7 @@
+ #include "chrome/browser/ui/hats/hats_service_factory.h"
+ #include "chrome/browser/ui/prefs/prefs_tab_helper.h"
+ #include "chrome/browser/ui/safety_hub/menu_notification_service_factory.h"
++#include "chrome/browser/ui/punku/sessions/sessions_service.h"
+ #include "chrome/browser/ui/punku/spaces/spaces_service.h"
+ #include "chrome/browser/ui/safety_hub/revoked_permissions_os_notification_display_manager_factory.h"
+ #include "chrome/browser/ui/safety_hub/revoked_permissions_service_factory.h"
+@@ -1299,6 +1300,7 @@ void ChromeBrowserMainExtraPartsProfiles
+ #if !BUILDFLAG(IS_ANDROID)
+   PinnedTabServiceFactory::GetInstance();
+   PinnedToolbarActionsModelFactory::GetInstance();
++  punku::SessionsServiceFactory::GetInstance();
+   punku::SpacesServiceFactory::GetInstance();
+ #endif
+   PlatformNotificationServiceFactory::GetInstance();
+--- a/chrome/browser/ui/toolbar/BUILD.gn
++++ b/chrome/browser/ui/toolbar/BUILD.gn
+@@ -172,6 +172,7 @@ source_set("impl") {
+       "//chrome/browser/ui/lens",
+       "//chrome/browser/ui/navigator",
+       "//chrome/browser/ui/profiles",
++      "//chrome/browser/ui/punku/sessions",
+       "//chrome/browser/ui/safety_hub",
+       "//chrome/browser/ui/send_tab_to_self",
+       "//chrome/browser/ui/side_panel",
+--- a/chrome/browser/ui/toolbar/app_menu_model.cc
++++ b/chrome/browser/ui/toolbar/app_menu_model.cc
+@@ -75,6 +75,7 @@
+ #include "chrome/browser/ui/managed_ui.h"
+ #include "chrome/browser/ui/profiles/profile_colors_util.h"
+ #include "chrome/browser/ui/profiles/profile_view_utils.h"
++#include "chrome/browser/ui/punku/sessions/sessions_menu.h"
+ #include "chrome/browser/ui/safety_hub/menu_notification_service_factory.h"
+ #include "chrome/browser/ui/safety_hub/safety_hub_constants.h"
+ #include "chrome/browser/ui/safety_hub/safety_hub_util.h"
+@@ -1851,6 +1852,8 @@ bool AppMenuModel::IsCommandIdEnabled(in
+           IncognitoModePrefs::IncognitoModeType::kStandard);
+     case kOtherDeviceTabsMenuPlaceholder:
+       return base::FeatureList::IsEnabled(syncer::kCrossDeviceTabsInAppMenu);
++    case punku::kSessionsMenuCommand:
++      return true;
+     default:
+       return chrome::IsCommandEnabled(browser_, command_id);
+   }
+@@ -2017,6 +2020,16 @@ void AppMenuModel::Build() {
+         kTabGroupsMenuItem);
+   }
+ 
++  if (auto sessions = punku::SessionsMenu::MaybeCreate(browser_)) {
++    sub_menus_.push_back(std::move(sessions));
++    AddSubMenuWithStringIdAndVectorIcon(
++        this, punku::kSessionsMenuCommand, IDS_PUNKU_SESSIONS_MENU,
++        sub_menus_.back().get(),
++        features::IsRoundedIconsEnabled()
++            ? vector_icons::kSelectWindowIcon
++            : vector_icons::kSelectWindowChromeRefreshOldIcon);
++  }
++
+   AddItemWithStringIdAndVectorIcon(
+       this, IDC_EXTENSIONS_SUBMENU_MANAGE_EXTENSIONS, IDS_EXTENSIONS_SUBMENU,
+       features::IsRoundedIconsEnabled()

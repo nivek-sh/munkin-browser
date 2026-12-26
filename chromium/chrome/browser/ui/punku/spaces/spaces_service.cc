@@ -76,6 +76,18 @@ std::string SpacesService::Add(Space space) {
   return space.id;
 }
 
+void SpacesService::AddMissing(const std::vector<Space>& spaces) {
+  const size_t old_size = spaces_.size();
+  for (const Space& space : spaces) {
+    if (!GetIndex(space.id)) {
+      spaces_.push_back(space);
+    }
+  }
+  if (spaces_.size() != old_size) {
+    OnChanged();
+  }
+}
+
 void SpacesService::Edit(const Space& space) {
   if (const std::optional<size_t> index = GetIndex(space.id)) {
     spaces_[*index] = space;

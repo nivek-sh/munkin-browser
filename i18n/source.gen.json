@@ -2311,6 +2311,252 @@
     "message": "Rocket"
   },
   {
+    "name": "IDS_PUNKU_SESSIONS_MENU",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Item of the app menu that opens the menu to save the windows and tabs that are open and to open them again.",
+    "message": "Sessions"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_SAVE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Menu item that asks for a name to save the windows and tabs that are open.",
+    "message": "Save session…"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_SAVE_TITLE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Title of the dialog that asks for the name to save the windows and tabs that are open.",
+    "message": "Save session"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_SAVE_BUTTON",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Button of the dialog that saves the windows and tabs that are open.",
+    "message": "Save"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_NAME_LABEL",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Label of the text field with the name of a session.",
+    "message": "Name"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_ONLY_THIS_WINDOW",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Checkbox of the dialog to save a session. If it is checked, the other windows are not saved.",
+    "message": "Only this window"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_OPEN",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Menu item and button that open the windows and tabs of a session.",
+    "message": "Open"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_REPLACE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Menu item that saves the windows and tabs that are open in place of the ones that a session has.",
+    "message": "Replace with what’s open…"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_REPLACE_TITLE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Title of the dialog shown before replacing the windows and tabs of a session.",
+    "message": "Replace “<ph name=\"NAME\">$1<ex>Holidays</ex></ph>”?"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_REPLACE_BODY",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Text of the dialog shown before replacing the windows and tabs of a session.",
+    "message": "Its windows and tabs will be the ones that are open now."
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_REPLACE_BUTTON",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Button that replaces the windows and tabs of a session.",
+    "message": "Replace"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_RENAME",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Menu item that asks for another name for a session.",
+    "message": "Rename…"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_RENAME_TITLE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Title of the dialog that asks for another name for a session.",
+    "message": "Rename session"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_RENAME_BUTTON",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Button of the dialog that changes the name of a session.",
+    "message": "Rename"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_EXPORT",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Menu item that saves a session to a file.",
+    "message": "Export…"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_EXPORT_TITLE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Title of the dialog to choose the file to save a session to.",
+    "message": "Export session"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_IMPORT",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Menu item that adds a session from a file.",
+    "message": "Import session…"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_IMPORT_TITLE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Title of the dialog to choose the file with a session.",
+    "message": "Import session"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_IMPORTED_TITLE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Title of the dialog shown after adding a session from a file.",
+    "message": "“<ph name=\"NAME\">$1<ex>Holidays</ex></ph>” is now in your sessions"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_IMPORTED_BODY",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Text of the dialog shown after adding a session from a file.",
+    "message": "It has <ph name=\"CONTENTS\">$1<ex>3 tabs</ex></ph>. Do you want to open it?"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_NOT_NOW",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Button that closes the dialog that offers to open a session.",
+    "message": "Not now"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_DELETE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Menu item that deletes a session.",
+    "message": "Delete…"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_DELETE_TITLE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Title of the dialog shown before deleting a session.",
+    "message": "Delete “<ph name=\"NAME\">$1<ex>Holidays</ex></ph>”?"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_DELETE_BODY",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Text of the dialog shown before deleting sessions.",
+    "message": "You can’t undo this."
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_DELETE_BUTTON",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Button that deletes sessions.",
+    "message": "Delete"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_COPIES",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Menu item that opens the list of the copies of the open windows and tabs that the browser makes by itself.",
+    "message": "Automatic copies"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_MAKE_COPIES",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Menu item with a check mark that turns on the copies of the open windows and tabs that the browser makes by itself.",
+    "message": "Make automatic copies"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_DELETE_COPIES",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Menu item that deletes all the automatic copies of the open windows and tabs.",
+    "message": "Delete all…"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_DELETE_COPIES_TITLE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Title of the dialog shown before deleting all the automatic copies of the open windows and tabs.",
+    "message": "Delete all the automatic copies?"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_DETAILS",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "When a session was saved, and what it has.",
+    "message": "<ph name=\"TIME\">$1<ex>12/26/26, 2:30 PM</ex></ph> · <ph name=\"CONTENTS\">$2<ex>2 windows, 3 tabs</ex></ph>"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_WINDOWS_AND_TABS",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "What a session with more than one window has.",
+    "message": "<ph name=\"WINDOWS\">$1<ex>2 windows</ex></ph>, <ph name=\"TABS\">$2<ex>3 tabs</ex></ph>"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_WINDOWS",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "How many windows a session has.",
+    "message": "{COUNT, plural, =1 {1 window} other {# windows}}"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_TABS",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "How many tabs a session has.",
+    "message": "{COUNT, plural, =1 {1 tab} other {# tabs}}"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_RECOVER_TITLE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Title of the bubble shown on startup when the last session was lost.",
+    "message": "Recover your tabs?"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_RECOVER_BODY",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Text of the bubble shown on startup when the last session was lost.",
+    "message": "The last session was lost, but there’s a copy from <ph name=\"TIME\">$1<ex>12/26/26, 2:30 PM</ex></ph> with <ph name=\"CONTENTS\">$2<ex>2 windows, 3 tabs</ex></ph>."
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_RECOVER_BUTTON",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Button that opens the copy of the last session.",
+    "message": "Recover"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_SAVE_ERROR",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Title of the dialog shown when saving a session fails.",
+    "message": "The session couldn’t be saved"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_CHANGE_ERROR",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Title of the dialog shown when replacing, renaming or deleting a session fails.",
+    "message": "The session couldn’t be changed"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_OPEN_ERROR",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Title of the dialog shown when opening a session fails.",
+    "message": "The session couldn’t be opened"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_EXPORT_ERROR",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Title of the dialog shown when saving a session to a file fails.",
+    "message": "The session couldn’t be exported"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_IMPORT_ERROR",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Title of the dialog shown when the file chosen to add a session does not have one.",
+    "message": "This file doesn’t have a session"
+  },
+  {
     "name": "IDS_HELIUM_ONBOARDING_PAGE_TITLE",
     "source": "components/helium_onboarding/helium_onboarding_strings.grdp",
     "context": "The title of the Helium setup onboarding page.",

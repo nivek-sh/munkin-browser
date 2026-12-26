@@ -151,4 +151,127 @@
   <message name="IDS_PUNKU_SPACES_ICON_ROCKET" desc="Name of an icon for a space.">
     Rocket
   </message>
+  <message name="IDS_PUNKU_SESSIONS_MENU" desc="Item of the app menu that opens the menu to save the windows and tabs that are open and to open them again.">
+    Sessions
+  </message>
+  <message name="IDS_PUNKU_SESSIONS_SAVE" desc="Menu item that asks for a name to save the windows and tabs that are open.">
+    Save session…
+  </message>
+  <message name="IDS_PUNKU_SESSIONS_SAVE_TITLE" desc="Title of the dialog that asks for the name to save the windows and tabs that are open.">
+    Save session
+  </message>
+  <message name="IDS_PUNKU_SESSIONS_SAVE_BUTTON" desc="Button of the dialog that saves the windows and tabs that are open.">
+    Save
+  </message>
+  <message name="IDS_PUNKU_SESSIONS_NAME_LABEL" desc="Label of the text field with the name of a session.">
+    Name
+  </message>
+  <message name="IDS_PUNKU_SESSIONS_ONLY_THIS_WINDOW" desc="Checkbox of the dialog to save a session. If it is checked, the other windows are not saved.">
+    Only this window
+  </message>
+  <message name="IDS_PUNKU_SESSIONS_OPEN" desc="Menu item and button that open the windows and tabs of a session.">
+    Open
+  </message>
+  <message name="IDS_PUNKU_SESSIONS_REPLACE" desc="Menu item that saves the windows and tabs that are open in place of the ones that a session has.">
+    Replace with what’s open…
+  </message>
+  <message name="IDS_PUNKU_SESSIONS_REPLACE_TITLE" desc="Title of the dialog shown before replacing the windows and tabs of a session.">
+    Replace “<ph name="NAME">$1<ex>Holidays</ex></ph>”?
+  </message>
+  <message name="IDS_PUNKU_SESSIONS_REPLACE_BODY" desc="Text of the dialog shown before replacing the windows and tabs of a session.">
+    Its windows and tabs will be the ones that are open now.
+  </message>
+  <message name="IDS_PUNKU_SESSIONS_REPLACE_BUTTON" desc="Button that replaces the windows and tabs of a session.">
+    Replace
+  </message>
+  <message name="IDS_PUNKU_SESSIONS_RENAME" desc="Menu item that asks for another name for a session.">
+    Rename…
+  </message>
+  <message name="IDS_PUNKU_SESSIONS_RENAME_TITLE" desc="Title of the dialog that asks for another name for a session.">
+    Rename session
+  </message>
+  <message name="IDS_PUNKU_SESSIONS_RENAME_BUTTON" desc="Button of the dialog that changes the name of a session.">
+    Rename
+  </message>
+  <message name="IDS_PUNKU_SESSIONS_EXPORT" desc="Menu item that saves a session to a file.">
+    Export…
+  </message>
+  <message name="IDS_PUNKU_SESSIONS_EXPORT_TITLE" desc="Title of the dialog to choose the file to save a session to.">
+    Export session
+  </message>
+  <message name="IDS_PUNKU_SESSIONS_IMPORT" desc="Menu item that adds a session from a file.">
+    Import session…
+  </message>
+  <message name="IDS_PUNKU_SESSIONS_IMPORT_TITLE" desc="Title of the dialog to choose the file with a session.">
+    Import session
+  </message>
+  <message name="IDS_PUNKU_SESSIONS_IMPORTED_TITLE" desc="Title of the dialog shown after adding a session from a file.">
+    “<ph name="NAME">$1<ex>Holidays</ex></ph>” is now in your sessions
+  </message>
+  <message name="IDS_PUNKU_SESSIONS_IMPORTED_BODY" desc="Text of the dialog shown after adding a session from a file.">
+    It has <ph name="CONTENTS">$1<ex>3 tabs</ex></ph>. Do you want to open it?
+  </message>
+  <message name="IDS_PUNKU_SESSIONS_NOT_NOW" desc="Button that closes the dialog that offers to open a session.">
+    Not now
+  </message>
+  <message name="IDS_PUNKU_SESSIONS_DELETE" desc="Menu item that deletes a session.">
+    Delete…
+  </message>
+  <message name="IDS_PUNKU_SESSIONS_DELETE_TITLE" desc="Title of the dialog shown before deleting a session.">
+    Delete “<ph name="NAME">$1<ex>Holidays</ex></ph>”?
+  </message>
+  <message name="IDS_PUNKU_SESSIONS_DELETE_BODY" desc="Text of the dialog shown before deleting sessions.">
+    You can’t undo this.
+  </message>
+  <message name="IDS_PUNKU_SESSIONS_DELETE_BUTTON" desc="Button that deletes sessions.">
+    Delete
+  </message>
+  <message name="IDS_PUNKU_SESSIONS_COPIES" desc="Menu item that opens the list of the copies of the open windows and tabs that the browser makes by itself.">
+    Automatic copies
+  </message>
+  <message name="IDS_PUNKU_SESSIONS_MAKE_COPIES" desc="Menu item with a check mark that turns on the copies of the open windows and tabs that the browser makes by itself.">
+    Make automatic copies
+  </message>
+  <message name="IDS_PUNKU_SESSIONS_DELETE_COPIES" desc="Menu item that deletes all the automatic copies of the open windows and tabs.">
+    Delete all…
+  </message>
+  <message name="IDS_PUNKU_SESSIONS_DELETE_COPIES_TITLE" desc="Title of the dialog shown before deleting all the automatic copies of the open windows and tabs.">
+    Delete all the automatic copies?
+  </message>
+  <message name="IDS_PUNKU_SESSIONS_DETAILS" desc="When a session was saved, and what it has.">
+    <ph name="TIME">$1<ex>12/26/26, 2:30 PM</ex></ph> · <ph name="CONTENTS">$2<ex>2 windows, 3 tabs</ex></ph>
+  </message>
+  <message name="IDS_PUNKU_SESSIONS_WINDOWS_AND_TABS" desc="What a session with more than one window has.">
+    <ph name="WINDOWS">$1<ex>2 windows</ex></ph>, <ph name="TABS">$2<ex>3 tabs</ex></ph>
+  </message>
+  <message name="IDS_PUNKU_SESSIONS_WINDOWS" desc="How many windows a session has.">
+    {COUNT, plural, =1 {1 window} other {# windows}}
+  </message>
+  <message name="IDS_PUNKU_SESSIONS_TABS" desc="How many tabs a session has.">
+    {COUNT, plural, =1 {1 tab} other {# tabs}}
+  </message>
+  <message name="IDS_PUNKU_SESSIONS_RECOVER_TITLE" desc="Title of the bubble shown on startup when the last session was lost.">
+    Recover your tabs?
+  </message>
+  <message name="IDS_PUNKU_SESSIONS_RECOVER_BODY" desc="Text of the bubble shown on startup when the last session was lost.">
+    The last session was lost, but there’s a copy from <ph name="TIME">$1<ex>12/26/26, 2:30 PM</ex></ph> with <ph name="CONTENTS">$2<ex>2 windows, 3 tabs</ex></ph>.
+  </message>
+  <message name="IDS_PUNKU_SESSIONS_RECOVER_BUTTON" desc="Button that opens the copy of the last session.">
+    Recover
+  </message>
+  <message name="IDS_PUNKU_SESSIONS_SAVE_ERROR" desc="Title of the dialog shown when saving a session fails.">
+    The session couldn’t be saved
+  </message>
+  <message name="IDS_PUNKU_SESSIONS_CHANGE_ERROR" desc="Title of the dialog shown when replacing, renaming or deleting a session fails.">
+    The session couldn’t be changed
+  </message>
+  <message name="IDS_PUNKU_SESSIONS_OPEN_ERROR" desc="Title of the dialog shown when opening a session fails.">
+    The session couldn’t be opened
+  </message>
+  <message name="IDS_PUNKU_SESSIONS_EXPORT_ERROR" desc="Title of the dialog shown when saving a session to a file fails.">
+    The session couldn’t be exported
+  </message>
+  <message name="IDS_PUNKU_SESSIONS_IMPORT_ERROR" desc="Title of the dialog shown when the file chosen to add a session does not have one.">
+    This file doesn’t have a session
+  </message>
 </grit-part>

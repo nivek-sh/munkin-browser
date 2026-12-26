@@ -145,10 +145,28 @@ seguir el ajuste. Después, reglas del tipo "github.com siempre en Trabajo".
 
 ### Sesiones
 
-Hoy, si la sesión se corrompe, se pierde todo. `PunkuSessionStore` guardará instantáneas en JSON
-dentro del perfil: automáticas con rotación, y manuales con nombre. Restaurar reutiliza la carga
-perezosa de Helium, así que abrir 200 pestañas no carga 200 páginas. Las ventanas de incógnito
-nunca se guardan.
+Chromium guarda una sola sesión; si su archivo se pierde, se pierden todas las pestañas.
+`SessionsService` (uno por perfil) guarda además archivos JSON en la carpeta `Punku Sessions` del
+perfil, y `SessionsMenu` los muestra en el menú de Punku, en «Sesiones».
+
+- **Copias automáticas:** cada 5 minutos y al salir, si algo ha cambiado. Quedan las 5 últimas y la
+  que tiene más pestañas de cada hora del último día y de cada día de las últimas dos semanas. Así,
+  las copias hechas después de perder las pestañas no echan a las que aún las tienen.
+- **Sesiones con nombre:** todas las ventanas o solo una. Se abren, se reemplazan por lo que haya
+  abierto, se renombran, se exportan y se borran. Solo desaparecen si alguien las borra.
+- **Abrir una** no toca lo que ya está abierto. Vuelven los espacios, los grupos, las vistas divididas,
+  las pestañas fijadas, los contenedores y el historial de cada pestaña. Solo carga la página que se
+  ve; las demás, al entrar en ellas.
+- **Recuperar:** si al arrancar no queda ni rastro de la última sesión, un aviso ofrece la última
+  copia. Si solo es que se cerraron todas las pestañas, no aparece.
+- **Exportar** saca las páginas `http` y `https` con su título, sus grupos y sus espacios, pero no lo
+  que se escribió en ellas ni los contenedores. Al importar tampoco se abre otra clase de páginas.
+- **Borrar el historial** lo borra también de las copias automáticas. Las que tienen nombre se
+  quedan, como los marcadores.
+- Las ventanas de incógnito nunca se guardan.
+- **Sin cifrar,** como la sesión de Chromium hoy: quien pueda leer el perfil puede leerlas. Chromium
+  está preparando el cifrado de la suya (`Sessions_Encrypted`); cuando lo active, haremos lo mismo.
+- **Para apagarlo:** las copias, en su menú; todo, con `--disable-features=PunkuSessions`.
 
 ### Personalización
 
@@ -220,8 +238,8 @@ Cada fase termina con un navegador usable. No se pasa a la siguiente hasta cumpl
 **Hecho:** se usa a diario una semana sin perder pestañas, y sobrevive a un Chromium mayor.
 
 ### Fase 3: sesiones
-- [ ] Instantáneas automáticas y recuperación
-- [ ] Sesiones con nombre: guardar, abrir, exportar
+- [x] Copias automáticas y recuperación
+- [x] Sesiones con nombre: guardar, abrir, reemplazar, exportar e importar
 
 **Hecho:** se borra la sesión a mano y se recupera desde la interfaz.
 

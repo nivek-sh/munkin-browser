@@ -250,6 +250,211 @@
     "message": "Cohete"
   },
   {
+    "name": "IDS_PUNKU_SESSIONS_MENU",
+    "source": "Sessions",
+    "message": "Sesiones"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_SAVE",
+    "source": "Save session…",
+    "message": "Guardar sesión…"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_SAVE_TITLE",
+    "source": "Save session",
+    "message": "Guardar sesión"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_SAVE_BUTTON",
+    "source": "Save",
+    "message": "Guardar"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_NAME_LABEL",
+    "source": "Name",
+    "message": "Nombre"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_ONLY_THIS_WINDOW",
+    "source": "Only this window",
+    "message": "Solo esta ventana"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_OPEN",
+    "source": "Open",
+    "message": "Abrir"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_REPLACE",
+    "source": "Replace with what’s open…",
+    "message": "Reemplazar por lo que hay abierto…"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_REPLACE_TITLE",
+    "source": "Replace “<ph name=\"NAME\">$1<ex>Holidays</ex></ph>”?",
+    "message": "¿Reemplazar «<ph name=\"NAME\">$1<ex>Holidays</ex></ph>»?"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_REPLACE_BODY",
+    "source": "Its windows and tabs will be the ones that are open now.",
+    "message": "Sus ventanas y pestañas pasarán a ser las que hay abiertas ahora."
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_REPLACE_BUTTON",
+    "source": "Replace",
+    "message": "Reemplazar"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_RENAME",
+    "source": "Rename…",
+    "message": "Cambiar nombre…"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_RENAME_TITLE",
+    "source": "Rename session",
+    "message": "Cambiar nombre de la sesión"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_RENAME_BUTTON",
+    "source": "Rename",
+    "message": "Cambiar"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_EXPORT",
+    "source": "Export…",
+    "message": "Exportar…"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_EXPORT_TITLE",
+    "source": "Export session",
+    "message": "Exportar sesión"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_IMPORT",
+    "source": "Import session…",
+    "message": "Importar sesión…"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_IMPORT_TITLE",
+    "source": "Import session",
+    "message": "Importar sesión"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_IMPORTED_TITLE",
+    "source": "“<ph name=\"NAME\">$1<ex>Holidays</ex></ph>” is now in your sessions",
+    "message": "«<ph name=\"NAME\">$1<ex>Holidays</ex></ph>» ya está en tus sesiones"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_IMPORTED_BODY",
+    "source": "It has <ph name=\"CONTENTS\">$1<ex>3 tabs</ex></ph>. Do you want to open it?",
+    "message": "Tiene <ph name=\"CONTENTS\">$1<ex>3 tabs</ex></ph>. ¿Quieres abrirla?"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_NOT_NOW",
+    "source": "Not now",
+    "message": "Ahora no"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_DELETE",
+    "source": "Delete…",
+    "message": "Borrar…"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_DELETE_TITLE",
+    "source": "Delete “<ph name=\"NAME\">$1<ex>Holidays</ex></ph>”?",
+    "message": "¿Borrar «<ph name=\"NAME\">$1<ex>Holidays</ex></ph>»?"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_DELETE_BODY",
+    "source": "You can’t undo this.",
+    "message": "No se puede deshacer."
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_DELETE_BUTTON",
+    "source": "Delete",
+    "message": "Borrar"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_COPIES",
+    "source": "Automatic copies",
+    "message": "Copias automáticas"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_MAKE_COPIES",
+    "source": "Make automatic copies",
+    "message": "Hacer copias automáticas"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_DELETE_COPIES",
+    "source": "Delete all…",
+    "message": "Borrar todas…"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_DELETE_COPIES_TITLE",
+    "source": "Delete all the automatic copies?",
+    "message": "¿Borrar todas las copias automáticas?"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_DETAILS",
+    "source": "<ph name=\"TIME\">$1<ex>12/26/26, 2:30 PM</ex></ph> · <ph name=\"CONTENTS\">$2<ex>2 windows, 3 tabs</ex></ph>",
+    "message": "<ph name=\"TIME\">$1<ex>12/26/26, 2:30 PM</ex></ph> · <ph name=\"CONTENTS\">$2<ex>2 windows, 3 tabs</ex></ph>"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_WINDOWS_AND_TABS",
+    "source": "<ph name=\"WINDOWS\">$1<ex>2 windows</ex></ph>, <ph name=\"TABS\">$2<ex>3 tabs</ex></ph>",
+    "message": "<ph name=\"WINDOWS\">$1<ex>2 windows</ex></ph>, <ph name=\"TABS\">$2<ex>3 tabs</ex></ph>"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_WINDOWS",
+    "source": "{COUNT, plural, =1 {1 window} other {# windows}}",
+    "message": "{COUNT, plural, =1 {1 ventana} other {# ventanas}}"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_TABS",
+    "source": "{COUNT, plural, =1 {1 tab} other {# tabs}}",
+    "message": "{COUNT, plural, =1 {1 pestaña} other {# pestañas}}"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_RECOVER_TITLE",
+    "source": "Recover your tabs?",
+    "message": "¿Recuperar tus pestañas?"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_RECOVER_BODY",
+    "source": "The last session was lost, but there’s a copy from <ph name=\"TIME\">$1<ex>12/26/26, 2:30 PM</ex></ph> with <ph name=\"CONTENTS\">$2<ex>2 windows, 3 tabs</ex></ph>.",
+    "message": "La última sesión se perdió, pero hay una copia (<ph name=\"TIME\">$1<ex>12/26/26, 2:30 PM</ex></ph>) con <ph name=\"CONTENTS\">$2<ex>2 windows, 3 tabs</ex></ph>."
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_RECOVER_BUTTON",
+    "source": "Recover",
+    "message": "Recuperar"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_SAVE_ERROR",
+    "source": "The session couldn’t be saved",
+    "message": "No se pudo guardar la sesión"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_CHANGE_ERROR",
+    "source": "The session couldn’t be changed",
+    "message": "No se pudo cambiar la sesión"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_OPEN_ERROR",
+    "source": "The session couldn’t be opened",
+    "message": "No se pudo abrir la sesión"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_EXPORT_ERROR",
+    "source": "The session couldn’t be exported",
+    "message": "No se pudo exportar la sesión"
+  },
+  {
+    "name": "IDS_PUNKU_SESSIONS_IMPORT_ERROR",
+    "source": "This file doesn’t have a session",
+    "message": "Este archivo no tiene ninguna sesión"
+  },
+  {
     "name": "IDS_SETTINGS_PERFORMANCE_MEMORY_SAVER_MODE_SETTING_DESCRIPTION",
     "source": "Helium frees up memory from inactive tabs. This gives active tabs and other apps more computer resources and keeps Helium fast. Your inactive tabs automatically become active again when you go back to them.",
     "message": "Helium libera memoria de las pestañas que se encuentren inactivas. Brindando mas recursos a otras pestañas y aplicaciones, manteniendo Helium rápido. Las pestañas inactivas se resumen automáticamente al regresar a ellas."
