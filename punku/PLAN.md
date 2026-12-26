@@ -70,6 +70,8 @@ punku  ── release de Helium + nuestros commits encima. Es la rama de trabajo
    las direcciones de `helium_services_helpers.*`, el nombre en `extstore_fixups/chrome-webstore.js`,
    los nombres de nuestros atajos en `browser_shortcuts/` y, para no dejar huecos por los pins de
    otro espacio, `helium_pinned_tab_container_view_vertical_layout.cc`.
+   Las plantillas de `.github/ISSUE_TEMPLATE` también son nuestras: ante un conflicto, se queda la
+   nuestra.
 5. **Evitar los archivos calientes.** Helium ya toca `browser_view.cc` en 13 parches,
    `browser_view_tabbed_layout_impl.cc` en 11 y `tab_strip_model.cc` en 10. Ahí chocaremos siempre.
 6. **Todo detrás de una preferencia o flag**, para poder apagar algo que se rompa y publicar igual.
