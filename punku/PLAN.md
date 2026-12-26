@@ -86,8 +86,8 @@ Revisado en el código de Helium 0.23.4 y en la documentación de Zen 1.27.
 | **Essentials** (pestañas fijas en todos los espacios) | Pins sincronizados entre ventanas | Añadir alcance: global o por espacio | Medio |
 | **Contenedores** | Sí, traídos de Brave; se activan en Ajustes | Uno por defecto en cada espacio, y reglas por sitio | Medio |
 | **Sesiones** | Restauración perezosa | Copias automáticas, sesiones con nombre, recuperar una anterior | Medio |
-| **Temas por espacio** | Colores y medidas ya centralizados, pero fijos en código | Motor de temas editable en vivo | Medio |
-| **Compact mode** | Sí: "zen mode", barra lateral flotante | Nada, o pulir | — |
+| **Temas por espacio** | Un color por perfil | Motor de temas editable en vivo | Medio |
+| **Compact mode** | Sí: "zen mode", y cada barra por separado | Separar las dos barras y ponerlo a mano | Bajo |
 | **Pestañas verticales** | Sí, y otros 3 diseños | Nada | — |
 | **Atajos configurables** | Sí | Registrar los nuestros | Bajo |
 | **Glance** (previsualizar un enlace encima) | No existe | Construirlo | Medio |
@@ -170,23 +170,77 @@ perfil, y `SessionsMenu` los muestra en el menú de Punku, en «Sesiones».
   está preparando el cifrado de la suya (`Sessions_Encrypted`); cuando lo active, haremos lo mismo.
 - **Para apagarlo:** las copias, en su menú; todo, con `--disable-features=PunkuSessions`.
 
-### Personalización
+### Disposición
 
-Helium acaba de reunir los colores en `helium_chrome_color_mixer.cc` y las medidas en
-`helium_metrics.cc`. Hoy devuelven constantes. Haremos que lean de un tema activo:
+La barra de pestañas vertical y la superior son independientes, como en Zen:
 
-```json
-{
-  "name": "Noche",
-  "colors": { "frame": "#101014", "accent": "#7c5cff" },
-  "gradient": { "angle": 135, "stops": ["#1a1333", "#0d1b2a"] },
-  "shape": { "buttonRadius": 7, "menuRadius": 8, "contentRadius": 10 },
-  "density": "compact"
-}
-```
+- **La columna de pestañas ocupa toda la altura,** a la izquierda o a la derecha. Arriba lleva el menú, el
+  botón de ocultarla, atrás, adelante y recargar. Con las pestañas a la derecha, los botones de la
+  ventana quedan encima, en su esquina.
+- **La barra superior empieza donde acaba esa columna.** Lleva la dirección en el centro y las
+  extensiones pegadas al lado de las pestañas.
+- **Cada una se oculta por separado,** como en el «Modo sin marco» de Helium, y vuelve al acercar el
+  cursor a su borde. Sin la columna, la superior usa todo el ancho. Falta ponerlo a mano: en el menú de
+  cada barra y con atajos.
+- **Una sola barra de direcciones,** la de arriba. Se descartó repetirla en la columna.
+- **Favoritos en dos sitios a la vez:** los que no tienen nombre, en la barra de arriba; los que lo
+  tienen, en una columna propia, en el mismo lado que las pestañas: pestañas | favoritos | página. Esa
+  columna no llega arriba: empieza debajo de la barra superior. Cada carpeta o favorito se puede pasar de
+  un sitio al otro. El panel de marcadores de Chromium no sirve: cualquier otro panel ocupa su lugar.
+- **Un solo fondo** para toda la ventana, sin cajas alrededor de cada barra.
+- **Con pestañas horizontales** nada de esto cambia: la navegación sigue en la barra superior.
+- **Cambiar de espacio:** el nombre arriba de las pestañas y los iconos al pie. Al deslizar sobre la
+  barra, las pestañas se desplazan y el color de un espacio se funde con el del otro.
 
-Un tema es un archivo que se comparte, se edita con vista previa en ajustes y puede variar por
-espacio.
+### Búsqueda
+
+Siempre en el centro de la ventana, como en Zen. La barra de arriba solo enseña la dirección completa.
+
+- **Se abre** al pedir una pestaña nueva, al pulsar la dirección y con Ctrl+L. La pestaña no se crea
+  hasta elegir algo, y con Escape todo queda como estaba. Buscar dentro de la página no cambia.
+- **Encuentra** pestañas abiertas y archivadas, favoritos, historial, espacios y acciones.
+- **Por dentro,** otro `OmniboxController`, el motor de sugerencias de Chromium, con una lista nuestra.
+
+### Enlaces, candado y archivo
+
+- **Reglas por sitio:** cada web se abre siempre en su espacio y contenedor.
+- **Enlaces de otros programas:** antes de abrirlos se pregunta en qué espacio, y se puede recordar para
+  ese sitio.
+- **Espacios con candado:** se abren con Windows Hello (`device_reauth`, que Chromium usa para las
+  contraseñas). Ocultan, pero no cifran: quien pueda leer el perfil puede leerlos.
+- **Archivar pestañas:** las que no se usan salen de la barra, pero se quedan en un archivo por espacio,
+  con búsqueda. Nunca se borran solas.
+
+### IA con la suscripción de cada quien
+
+Punku no tiene IA propia ni servidores: usa el programa que cada quien ya tiene instalado y con su
+sesión iniciada (`claude`, `codex`), como T3 Code. Sin él, no aparece nada.
+
+- **Punku nunca toca la sesión.** Se inicia en el programa de cada empresa, sin modificarlo.
+- **Sin acceso al ordenador:** se lanza sin sus herramientas de archivos ni comandos. Solo tiene las de
+  Punku: leer la página o las pestañas que se le den, y proponer acciones.
+- **Una página puede llevar órdenes escondidas para la IA.** Por eso, todo lo que cambie algo se confirma.
+- **Solo se envía algo cuando se pide.** Nunca desde incógnito ni desde espacios con candado.
+- **Condiciones, vistas el 2026-12-26:** Anthropic deja usar Claude Code sin modificar con la propia
+  suscripción, pero no que otra aplicación ofrezca iniciar sesión en Claude ni pase peticiones por la
+  suscripción de sus usuarios. No aclara si lanzarlo desde otra aplicación cuenta como eso: hay que
+  preguntárselo antes de publicar. OpenAI admite `codex app-server` en aplicaciones locales o de código
+  abierto, y recomienda «Sign in with ChatGPT».
+
+### Temas
+
+Un tema tiene de 1 a 3 colores, el ángulo del degradado, el grano y el modo claro, oscuro o automático.
+Los demás colores (texto, pestañas, botones) se calculan para que siempre se lean.
+
+- **Uno general y, si se quiere, uno por espacio.** Las páginas web siguen el modo claro u oscuro del
+  espacio.
+- **El editor** es una página nuestra dentro de una burbuja junto al espacio: el cambio se ve en la
+  propia ventana.
+- **El archivo de un tema** es JSON y solo lleva datos, sin código ni direcciones web. Punku trae varios.
+- **Fuera del tema:** la disposición y la densidad (la de Helium pide reiniciar). Las esquinas son un
+  ajuste general.
+- **Dónde engancha:** `Widget::SetUserColorOverride` y `SetColorModeOverride`, que Chromium ya tiene por
+  ventana, y `ThemedBackground`, que pinta el fondo de todas las barras.
 
 ## 5. Lo que no se puede copiar de Zen
 
@@ -194,9 +248,9 @@ espacio.
   Copiamos ideas y comportamiento, y lo escribimos desde cero.
 - **Los mods de Zen.** Por lo mismo, no hay un `userChrome.css`. El motor de temas cubre colores,
   formas, espacios y disposición, pero no "cualquier cosa con CSS".
-- **La salida, si nos quedamos cortos:** hacer la barra lateral como página web interna (WebUI).
-  Daría CSS total y mods de verdad, a cambio de reescribir y mantener la pieza más usada del
-  navegador. Se decide al terminar la fase 4, con el motor de temas ya probado.
+- **Sin barra lateral web.** Hacerla como página interna (WebUI) daría CSS total y mods de verdad, pero
+  habría que reescribir y mantener la pieza más usada del navegador. Chromium prueba una interfaz web
+  entera, «Webium», todavía apagada y sin terminar: si cuaja, se vuelve a mirar.
 
 ## 6. Fases
 
@@ -246,18 +300,29 @@ Cada fase termina con un navegador usable. No se pasa a la siguiente hasta cumpl
 **Hecho:** se borra la sesión a mano y se recupera desde la interfaz.
 
 ### Fase 4: personalización
-- [ ] Motor de temas, editor con vista previa y tema por espacio
+- [ ] Barras independientes, cada una con su forma de ocultarse, y extensiones según el lado
+- [ ] Búsqueda en el centro
+- [ ] Motor de temas y tema por espacio
+- [ ] Cambio de espacio deslizando, con fundido de color
+- [ ] Editor de temas con vista previa, y temas incluidos
 - [ ] Importar y exportar temas
-- [ ] Decidir sobre la barra lateral web
+- [ ] Columna de favoritos
+- [ ] Esquinas rectas, suaves o redondas
 
 **Hecho:** cambiar el aspecto por completo sin recompilar ni reiniciar.
 
 ### Fase 5: extras, por orden de valor
+- [ ] Reglas por sitio, y preguntar el espacio de los enlaces de otros programas
+- [ ] IA con la suscripción propia: preguntar sobre la página, ordenar pestañas y pedir acciones
+- [ ] Archivo de pestañas
+- [ ] Espacios con candado
 - [ ] Glance
-- [ ] Reglas de contenedor por sitio
 - [ ] Carpetas
-- [ ] Boosts
+- [ ] Boosts, a mano o descritos a la IA
 - [ ] Split de 3 y 4
+
+Ideas de Zen, por decidir: una barra propia en cada mitad de la vista dividida, y carpetas que se llenan
+solas con RSS o GitHub.
 
 ### Fase 6: servicios propios
 Mientras no existan:
