@@ -2863,6 +2863,36 @@
     "message": "The theme couldn’t be exported"
   },
   {
+    "name": "IDS_PUNKU_LAYOUT_CORNERS",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Label of the setting with the shape of the corners of the interface.",
+    "message": "Corners"
+  },
+  {
+    "name": "IDS_PUNKU_LAYOUT_CORNERS_DESCRIPTION",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Description of the setting with the shape of the corners of the interface.",
+    "message": "Of the tabs, the buttons, the menus and the page"
+  },
+  {
+    "name": "IDS_PUNKU_LAYOUT_CORNERS_STRAIGHT",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Option for the shape of the corners of the interface: right angles.",
+    "message": "Straight"
+  },
+  {
+    "name": "IDS_PUNKU_LAYOUT_CORNERS_SOFT",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Option for the shape of the corners of the interface: a little rounded, the usual one.",
+    "message": "Soft"
+  },
+  {
+    "name": "IDS_PUNKU_LAYOUT_CORNERS_ROUND",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Option for the shape of the corners of the interface: very rounded.",
+    "message": "Round"
+  },
+  {
     "name": "IDS_HELIUM_ONBOARDING_PAGE_TITLE",
     "source": "components/helium_onboarding/helium_onboarding_strings.grdp",
     "context": "The title of the Helium setup onboarding page.",

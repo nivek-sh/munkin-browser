@@ -4,6 +4,7 @@
 
 #include "chrome/browser/ui/punku/themes/theme_swatches.h"
 
+#include <algorithm>
 #include <memory>
 #include <utility>
 
@@ -29,6 +30,7 @@
 #include "ui/views/controls/button/button.h"
 #include "ui/views/controls/focus_ring.h"
 #include "ui/views/controls/highlight_path_generator.h"
+#include "ui/views/layout/punku_corners.h"
 #include "ui/views/layout/table_layout.h"
 
 namespace punku {
@@ -54,7 +56,8 @@ class ThemeSwatch : public views::Button {
       : views::Button(std::move(callback)), theme_(theme) {
     GetViewAccessibility().SetRole(ax::mojom::Role::kRadioButton);
     SetPreferredSize(gfx::Size(kSize, kSize));
-    views::InstallRoundRectHighlightPathGenerator(this, gfx::Insets(), kRadius);
+    views::InstallRoundRectHighlightPathGenerator(this, gfx::Insets(),
+                                                  GetCornerRadius(kRadius));
     views::FocusRing::Install(this);
     // Without one, it isn't painted again when the theme changes.
     views::FocusRing::Get(this)->SetColorId(ui::kColorFocusableBorderFocused);
@@ -97,11 +100,11 @@ class ThemeSwatch : public views::Button {
       line.setStrokeWidth(kLineWidth);
       gfx::RectF around = bounds;
       around.Inset(kLineWidth / 2);
-      canvas->DrawRoundRect(around, kRadius, line);
+      canvas->DrawRoundRect(around, GetCornerRadius(kRadius), line);
     }
 
     bounds.Inset(kGap);
-    const float radius = kRadius - kGap / 2;
+    const float radius = std::max(0, GetCornerRadius(kRadius) - kGap / 2);
     if (theme_) {
       gfx::ScopedCanvas scoped_canvas(canvas);
       canvas->ClipPath(SkPath::RRect(SkRRect::MakeRectXY(

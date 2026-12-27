@@ -1,0 +1,28 @@
+# Copyright 2026 The Punku Authors
+# You can use, redistribute, and/or modify this source code under
+# the terms of the GPL-3.0 license that can be found in the LICENSE file.
+
+assert(!is_android)
+
+source_set("prefs") {
+  sources = [ "corners_prefs.h" ]
+}
+
+source_set("corners") {
+  sources = [
+    "corners_controller.cc",
+    "corners_controller.h",
+  ]
+  public_deps = [
+    "//base",
+    "//components/prefs",
+  ]
+  deps = [
+    ":prefs",
+    "//chrome/browser/ui:layout_constants",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/views/frame:browser_view_header",
+    "//chrome/browser/ui/views/tabs/shared",
+    "//ui/views",
+  ]
+}

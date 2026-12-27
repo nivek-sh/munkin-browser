@@ -58,6 +58,7 @@
 #include "ui/views/controls/image_view.h"
 #include "ui/views/controls/label.h"
 #include "ui/views/layout/box_layout_view.h"
+#include "ui/views/layout/punku_corners.h"
 #include "ui/views/style/typography.h"
 #include "ui/views/style/typography_provider.h"
 #include "ui/views/widget/widget.h"
@@ -300,7 +301,7 @@ class SearchBubble : public views::BubbleDialogDelegate {
     SetShowCloseButton(false);
     SetAccessibleTitle(l10n_util::GetStringUTF16(IDS_PUNKU_SEARCH_ACCNAME));
     SetBackgroundColor(kColorOmniboxResultsBackground);
-    set_corner_radius(kRadius);
+    set_corner_radius(punku::GetCornerRadius(kRadius));
     set_margins(gfx::Insets());
     set_fixed_width(view->GetPreferredSize().width());
     SetInitiallyFocusedView(view->field());

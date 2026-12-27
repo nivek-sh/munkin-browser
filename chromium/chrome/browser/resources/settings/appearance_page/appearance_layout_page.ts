@@ -4,6 +4,7 @@
 
 import 'chrome://resources/cr_elements/cr_link_row/cr_link_row.js';
 import '../controls/controlled_radio_button.js';
+import '../controls/settings_dropdown_menu.js';
 import '../controls/settings_radio_group.js';
 import '../controls/settings_toggle_button.js';
 import '../settings_page/settings_section.js';
@@ -11,6 +12,7 @@ import '../settings_page/settings_section.js';
 import {PrefServiceObserverMixinLit} from '/shared/settings/prefs2/pref_service_observer_mixin_lit.js';
 import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js';
 
+import type {DropdownMenuOptionList} from '../controls/settings_dropdown_menu.js';
 import {loadTimeData} from '../i18n_setup.js';
 
 import {getCss} from './appearance_layout_page.css.js';
@@ -54,6 +56,7 @@ export class SettingsAppearanceLayoutPageElement extends
     return {
       browserLayoutPref_: {type: Object},
       browserLayoutOptions_: {type: Array},
+      cornersOptions_: {type: Array},
       tabStripUnificationEnabled_: {type: Boolean},
       zenModePref_: {type: Object},
       zenModeSidebarPinnedPref_: {type: Object},
@@ -87,6 +90,13 @@ export class SettingsAppearanceLayoutPageElement extends
       name: loadTimeData.getString('browserLayoutVertical'),
       preview: 'vertical',
     },
+  ];
+
+  // The values are the ones of punku::Corners.
+  protected accessor cornersOptions_: DropdownMenuOptionList = [
+    {value: 1, name: loadTimeData.getString('cornersStraight')},
+    {value: 0, name: loadTimeData.getString('cornersSoft')},
+    {value: 2, name: loadTimeData.getString('cornersRound')},
   ];
 
   protected accessor tabStripUnificationEnabled_: boolean =

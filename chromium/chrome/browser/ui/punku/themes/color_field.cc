@@ -27,6 +27,7 @@
 #include "ui/views/accessibility/view_accessibility.h"
 #include "ui/views/controls/focus_ring.h"
 #include "ui/views/controls/highlight_path_generator.h"
+#include "ui/views/layout/punku_corners.h"
 #include "ui/views/style/typography.h"
 #include "ui/views/style/typography_provider.h"
 
@@ -273,18 +274,18 @@ void ColorField::OnPaint(gfx::Canvas* canvas) {
       true,
       {SkColors::kRed, SkColors::kYellow, SkColors::kGreen, SkColors::kCyan,
        SkColors::kBlue, SkColors::kMagenta, SkColors::kRed}));
-  canvas->DrawRoundRect(bounds, kRadius, flags);
+  canvas->DrawRoundRect(bounds, GetCornerRadius(kRadius), flags);
   flags.setShader(
       gradient(false, {SkColor4f{1, 1, 1, 0}, SkColor4f{1, 1, 1, 1}}));
-  canvas->DrawRoundRect(bounds, kRadius, flags);
+  canvas->DrawRoundRect(bounds, GetCornerRadius(kRadius), flags);
   flags.setShader(nullptr);
   flags.setColor(SkColor4f{0, 0, 0, 1 - GetBrightness()});
-  canvas->DrawRoundRect(bounds, kRadius, flags);
+  canvas->DrawRoundRect(bounds, GetCornerRadius(kRadius), flags);
 
   if (colors_.empty()) {
     // The text is on any color.
     flags.setColor(SkColorSetA(SK_ColorBLACK, 0xA0));
-    canvas->DrawRoundRect(bounds, kRadius, flags);
+    canvas->DrawRoundRect(bounds, GetCornerRadius(kRadius), flags);
     canvas->DrawStringRectWithFlags(
         l10n_util::GetStringUTF16(IDS_PUNKU_THEMES_CHOOSE_COLOR),
         views::TypographyProvider::Get().GetFont(views::style::CONTEXT_LABEL,
@@ -299,7 +300,7 @@ void ColorField::OnPaint(gfx::Canvas* canvas) {
       SkColorSetA(GetColorProvider()->GetColor(ui::kColorSysOutline), 0x80));
   gfx::RectF outline = bounds;
   outline.Inset(0.5f);
-  canvas->DrawRoundRect(outline, kRadius, flags);
+  canvas->DrawRoundRect(outline, GetCornerRadius(kRadius), flags);
 }
 
 gfx::Rect ColorField::GetFieldBounds() const {

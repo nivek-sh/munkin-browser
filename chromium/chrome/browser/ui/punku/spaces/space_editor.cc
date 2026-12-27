@@ -37,6 +37,7 @@
 #include "ui/views/controls/button/image_button.h"
 #include "ui/views/controls/focus_ring.h"
 #include "ui/views/controls/highlight_path_generator.h"
+#include "ui/views/layout/punku_corners.h"
 #include "ui/views/layout/table_layout.h"
 #include "ui/views/widget/widget.h"
 
@@ -69,7 +70,7 @@ class IconButton : public views::ImageButton {
     SetImageHorizontalAlignment(ALIGN_CENTER);
     SetImageVerticalAlignment(ALIGN_MIDDLE);
     views::InstallRoundRectHighlightPathGenerator(this, gfx::Insets(),
-                                                  kCellRadius);
+                                                  GetCornerRadius(kCellRadius));
     views::FocusRing::Install(this);
     // The arrow keys move between the views of a group.
     SetGroup(0);
@@ -87,7 +88,8 @@ class IconButton : public views::ImageButton {
                       selected ? ui::kColorSysOnTonalContainer : ui::kColorIcon,
                       kIconSize));
     SetBackground(selected ? views::CreateRoundedRectBackground(
-                                 ui::kColorSysTonalContainer, kCellRadius)
+                                 ui::kColorSysTonalContainer,
+                                 GetCornerRadius(kCellRadius))
                            : nullptr);
     UpdateAccessibleCheckedState();
   }

@@ -262,7 +262,9 @@ Los demás colores (texto, pestañas, botones) se calculan para que siempre se l
   Se importa y se exporta con los dos botones de arriba del editor; lo importado se ve al momento, pero
   se guarda como cualquier otro cambio, con «Guardar».
 - **Fuera del tema:** la disposición y la densidad (la de Helium pide reiniciar). Las esquinas son un
-  ajuste general.
+  ajuste general: rectas, suaves o redondas, en Ajustes, Apariencia. Cambian al momento las pestañas, los
+  botones, los menús, la dirección y la página. No cambian los ajustes ni las páginas web por dentro, ni
+  las esquinas de la ventana, que son de Windows.
 - **Dónde se guarda:** el general, en la preferencia `punku.theme`; el de cada espacio, con el espacio, y
   viaja con las sesiones guardadas y exportadas.
 - **Dónde engancha:** cada ventana tiene un `WindowTheme`, que cambia la clave de la que Chromium saca
@@ -337,7 +339,7 @@ Cada fase termina con un navegador usable. No se pasa a la siguiente hasta cumpl
 - [x] Editor de temas con vista previa, y temas incluidos
 - [x] Importar y exportar temas
 - [ ] Columna de favoritos
-- [ ] Esquinas rectas, suaves o redondas
+- [x] Esquinas rectas, suaves o redondas
 
 **Hecho:** cambiar el aspecto por completo sin recompilar ni reiniciar.
 

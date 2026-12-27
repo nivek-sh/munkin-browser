@@ -36,6 +36,7 @@
 #include "ui/views/layout/box_layout.h"
 #include "ui/views/layout/flex_layout.h"
 #include "ui/views/layout/flex_layout_types.h"
+#include "ui/views/layout/punku_corners.h"
 #include "ui/views/style/typography.h"
 #include "ui/views/view_class_properties.h"
 
@@ -114,7 +115,8 @@ class SearchResultRow : public views::View {
         selected           ? kColorOmniboxResultsBackgroundSelected
         : IsMouseHovered() ? kColorOmniboxResultsBackgroundHovered
                            : kColorOmniboxResultsBackground;
-    SetBackground(views::CreateRoundedRectBackground(background, kRowRadius));
+    SetBackground(views::CreateRoundedRectBackground(
+        background, GetCornerRadius(kRowRadius)));
     title_->SetEnabledColor(selected ? kColorOmniboxResultsTextSelected
                                      : kColorOmniboxText);
     detail_->SetEnabledColor(selected ? kColorOmniboxResultsTextDimmedSelected
@@ -125,7 +127,7 @@ class SearchResultRow : public views::View {
     action_->SetBackground(views::CreateRoundedRectBackground(
         action_selected ? kColorOmniboxResultsBackgroundSelected
                         : kColorOmniboxResultsChipBackground,
-        kRowRadius));
+        GetCornerRadius(kRowRadius)));
     GetViewAccessibility().SetIsSelected(selected);
 
     const ui::ColorProvider* const colors = GetColorProvider();

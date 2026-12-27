@@ -710,6 +710,31 @@
     "message": "No se pudo exportar el tema"
   },
   {
+    "name": "IDS_PUNKU_LAYOUT_CORNERS",
+    "source": "Corners",
+    "message": "Esquinas"
+  },
+  {
+    "name": "IDS_PUNKU_LAYOUT_CORNERS_DESCRIPTION",
+    "source": "Of the tabs, the buttons, the menus and the page",
+    "message": "De las pestañas, los botones, los menús y la página"
+  },
+  {
+    "name": "IDS_PUNKU_LAYOUT_CORNERS_STRAIGHT",
+    "source": "Straight",
+    "message": "Rectas"
+  },
+  {
+    "name": "IDS_PUNKU_LAYOUT_CORNERS_SOFT",
+    "source": "Soft",
+    "message": "Suaves"
+  },
+  {
+    "name": "IDS_PUNKU_LAYOUT_CORNERS_ROUND",
+    "source": "Round",
+    "message": "Redondas"
+  },
+  {
     "name": "IDS_SETTINGS_PERFORMANCE_MEMORY_SAVER_MODE_SETTING_DESCRIPTION",
     "source": "Helium frees up memory from inactive tabs. This gives active tabs and other apps more computer resources and keeps Helium fast. Your inactive tabs automatically become active again when you go back to them.",
     "message": "Helium libera memoria de las pestañas que se encuentren inactivas. Brindando mas recursos a otras pestañas y aplicaciones, manteniendo Helium rápido. Las pestañas inactivas se resumen automáticamente al regresar a ellas."

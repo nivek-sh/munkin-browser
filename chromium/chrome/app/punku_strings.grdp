@@ -427,4 +427,19 @@
   <message name="IDS_PUNKU_THEMES_EXPORT_ERROR" desc="Shown when saving a theme to a file fails.">
     The theme couldn’t be exported
   </message>
+  <message name="IDS_PUNKU_LAYOUT_CORNERS" desc="Label of the setting with the shape of the corners of the interface.">
+    Corners
+  </message>
+  <message name="IDS_PUNKU_LAYOUT_CORNERS_DESCRIPTION" desc="Description of the setting with the shape of the corners of the interface.">
+    Of the tabs, the buttons, the menus and the page
+  </message>
+  <message name="IDS_PUNKU_LAYOUT_CORNERS_STRAIGHT" desc="Option for the shape of the corners of the interface: right angles.">
+    Straight
+  </message>
+  <message name="IDS_PUNKU_LAYOUT_CORNERS_SOFT" desc="Option for the shape of the corners of the interface: a little rounded, the usual one.">
+    Soft
+  </message>
+  <message name="IDS_PUNKU_LAYOUT_CORNERS_ROUND" desc="Option for the shape of the corners of the interface: very rounded.">
+    Round
+  </message>
 </grit-part>

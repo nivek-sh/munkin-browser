@@ -31,6 +31,16 @@ export function getHtml(this: SettingsAppearanceLayoutPageElement) {
       sub-label="$i18n{themeEditorDescription}"
       @click="${this.onThemeEditorClick_}" external>
   </cr-link-row>
+  <div class="cr-row">
+    <div class="flex cr-padded-text" aria-hidden="true">
+      $i18n{corners}
+      <div class="cr-secondary-text">$i18n{cornersDescription}</div>
+    </div>
+    <settings-dropdown-menu id="corners" label="$i18n{corners}"
+        pref-key="punku.layout.corners"
+        .menuOptions="${this.cornersOptions_}">
+    </settings-dropdown-menu>
+  </div>
   ${this.tabStripUnificationEnabled_ ? html`
     <settings-toggle-button class="hr" id="tabScrollAutoShowOnOverflow"
         ?hidden="${this.showVerticalSettings_()}"
