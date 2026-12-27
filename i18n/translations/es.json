@@ -785,6 +785,81 @@
     "message": "Pasar a la barra"
   },
   {
+    "name": "IDS_PUNKU_SPACES_ALWAYS_OPEN_IN",
+    "source": "Always open <ph name=\"SITE\">$1<ex>github.com</ex></ph> in",
+    "message": "Abrir siempre <ph name=\"SITE\">$1<ex>github.com</ex></ph> en"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_SITES_LABEL",
+    "source": "Sites that open here",
+    "message": "Sitios que se abren aquí"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_SITES_PLACEHOLDER",
+    "source": "github.com",
+    "message": "github.com"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_SITES_ADD",
+    "source": "Add",
+    "message": "Añadir"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_SITES_ADD_ACCNAME",
+    "source": "Site to add",
+    "message": "Sitio que añadir"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_SITES_REMOVE",
+    "source": "Remove <ph name=\"SITE\">$1<ex>github.com</ex></ph>",
+    "message": "Quitar <ph name=\"SITE\">$1<ex>github.com</ex></ph>"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_OPENED_IN",
+    "source": "Opened in <ph name=\"SPACE\">$1<ex>Work</ex></ph>",
+    "message": "Se ha abierto en <ph name=\"SPACE\">$1<ex>Work</ex></ph>"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_OPENED_IN_GO",
+    "source": "Go",
+    "message": "Ir"
+  },
+  {
+    "name": "IDS_PUNKU_LINKS_TITLE",
+    "source": "In which space?",
+    "message": "¿En qué espacio?"
+  },
+  {
+    "name": "IDS_PUNKU_LINKS_COUNT",
+    "source": "{COUNT, plural, =1 {1 link} other {# links}}",
+    "message": "{COUNT, plural, =1 {1 enlace} other {# enlaces}}"
+  },
+  {
+    "name": "IDS_PUNKU_LINKS_REMEMBER",
+    "source": "Always there for <ph name=\"SITE\">$1<ex>github.com</ex></ph>",
+    "message": "Siempre ahí para <ph name=\"SITE\">$1<ex>github.com</ex></ph>"
+  },
+  {
+    "name": "IDS_PUNKU_LINKS_ENTER_KEY",
+    "source": "Enter",
+    "message": "Intro"
+  },
+  {
+    "name": "IDS_PUNKU_LINKS_CLOSE",
+    "source": "Close without opening it",
+    "message": "Cerrar sin abrirlo"
+  },
+  {
+    "name": "IDS_PUNKU_LINKS_SETTING",
+    "source": "Ask for the space of links from other programs",
+    "message": "Preguntar el espacio de los enlaces de otros programas"
+  },
+  {
+    "name": "IDS_PUNKU_LINKS_SETTING_DESCRIPTION",
+    "source": "If their site doesn’t have one. Otherwise, they open in the current space",
+    "message": "Si su sitio no tiene uno. Sin esto, se abren en el espacio actual"
+  },
+  {
     "name": "IDS_SETTINGS_PERFORMANCE_MEMORY_SAVER_MODE_SETTING_DESCRIPTION",
     "source": "Helium frees up memory from inactive tabs. This gives active tabs and other apps more computer resources and keeps Helium fast. Your inactive tabs automatically become active again when you go back to them.",
     "message": "Helium libera memoria de las pestañas inactivas. Esto proporciona más recursos informáticos a las pestañas activas y a otras aplicaciones, y permite que Helium siga funcionando con rapidez. Tus pestañas inactivas volverán a activarse automáticamente cuando vuelvas a ellas."

@@ -12,6 +12,7 @@
 #include "base/memory/raw_ptr.h"
 #include "base/strings/string_util.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/punku/spaces/site_list.h"
 #include "chrome/browser/ui/punku/spaces/space_container.h"
 #include "chrome/browser/ui/punku/spaces/space_icons.h"
 #include "chrome/browser/ui/punku/spaces/spaces_service.h"
@@ -37,6 +38,7 @@
 #include "ui/views/controls/button/image_button.h"
 #include "ui/views/controls/focus_ring.h"
 #include "ui/views/controls/highlight_path_generator.h"
+#include "ui/views/controls/textfield/textfield.h"
 #include "ui/views/layout/punku_corners.h"
 #include "ui/views/layout/table_layout.h"
 #include "ui/views/widget/widget.h"
@@ -183,6 +185,8 @@ class SpaceEditor : public ui::DialogModelDelegate {
 
   void OnIconSelected(std::string_view icon) { space_.icon = icon; }
 
+  void set_sites(SiteList* sites) { sites_ = sites; }
+
   void OnAccepted() {
     space_.name = base::TrimWhitespace(
         dialog_model()->GetTextfieldByUniqueId(kNameField)->text(),
@@ -194,6 +198,7 @@ class SpaceEditor : public ui::DialogModelDelegate {
           static_cast<SpaceContainerModel*>(field->combobox_model())
               ->GetValueAt(field->selected_index());
     }
+    space_.sites = sites_->Finish();
     std::move(accepted_).Run(space_);
   }
 
@@ -202,6 +207,8 @@ class SpaceEditor : public ui::DialogModelDelegate {
   base::OnceCallback<void(const Space&)> accepted_;
   // Keeps a collapsed tab strip that the pointer has expanded as it is.
   const std::unique_ptr<ExpandOnHoverLock> tab_strip_lock_;
+  // The bubble has both.
+  raw_ptr<SiteList, DisableDanglingPtrDetection> sites_ = nullptr;
 };
 
 }  // namespace
@@ -251,6 +258,13 @@ void ShowSpaceEditor(BrowserWindowInterface* browser,
         l10n_util::GetStringUTF16(IDS_PUNKU_SPACES_CONTAINER_LABEL),
         std::move(containers));
   }
+  auto sites = std::make_unique<SiteList>(space.sites);
+  editor->set_sites(sites.get());
+  views::View* const sites_field = sites->field();
+  builder.AddCustomField(
+      std::make_unique<views::BubbleDialogModelHost::CustomView>(
+          std::move(sites), views::BubbleDialogModelHost::FieldType::kControl,
+          sites_field));
 
   // The spaces may not be shown, like in full screen.
   views::View* const spaces =

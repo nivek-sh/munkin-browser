@@ -13,7 +13,10 @@
 #include <string_view>
 #include <vector>
 
+#include "base/functional/callback.h"
+#include "base/memory/raw_ptr.h"
 #include "base/memory/raw_ref.h"
+#include "base/memory/weak_ptr.h"
 #include "base/no_destructor.h"
 #include "base/scoped_observation.h"
 #include "chrome/browser/profiles/profile_keyed_service_factory.h"
@@ -23,6 +26,7 @@
 #include "components/keyed_service/core/keyed_service.h"
 
 class BrowserWindowInterface;
+class GURL;
 class Profile;
 
 namespace punku {
@@ -41,6 +45,9 @@ struct Space {
   std::optional<std::string> container;
   // Without a value, it's the general one.
   std::optional<Theme> theme;
+  // The sites that always open in it, as in site_rules.h. No two spaces have
+  // the same one.
+  std::vector<std::string> sites;
 };
 
 // The spaces of a profile, which all of its normal windows share, although each
@@ -72,6 +79,15 @@ class SpacesService : public KeyedService, public BrowserCollectionObserver {
   // Its tabs go to the space next to it. Does nothing with the last space.
   void Remove(std::string_view id);
 
+  // Returns the space whose sites have the closest match for the page at `url`,
+  // or null if none of them do.
+  const Space* FindSpaceForPage(const GURL& url) const;
+  // Returns the site that decides it, or an empty string.
+  std::string FindSiteForPage(const GURL& url) const;
+  // Makes `site` always open in the space with this id, or in none if it's
+  // empty.
+  void SetSpaceForSite(const std::string& site, std::string_view id);
+
   // Which space the pins of Helium's list are in, by their ids. It's an empty
   // string for the ones that were put in every space, and there's no value for
   // the ones that nobody has decided about, which are in every space too.
@@ -80,6 +96,10 @@ class SpacesService : public KeyedService, public BrowserCollectionObserver {
 
   // Returns null for windows without spaces, like popups and apps.
   WindowSpaces* GetOrCreate(BrowserWindowInterface* browser);
+
+  // Runs `callback` once there's a new normal window that's ready to be used.
+  void RunWithNextWindow(
+      base::OnceCallback<void(BrowserWindowInterface*)> callback);
 
   // Returns the space that a new window starts with.
   std::string GetInitialSpace();
@@ -92,6 +112,18 @@ class SpacesService : public KeyedService, public BrowserCollectionObserver {
   void OnBrowserCreated(BrowserWindowInterface* browser) override;
   void OnBrowserClosed(BrowserWindowInterface* browser) override;
 
+  // The closest match for a page.
+  struct PageMatch {
+    raw_ptr<const Space> space = nullptr;
+    std::string site;
+  };
+  PageMatch MatchPage(const GURL& url) const;
+
+  // Takes the sites of `space` from the other ones.
+  void TakeSites(const Space& space);
+
+  void RunNextWindowCallbacks();
+
   void Load();
   // Saves the spaces, and tells the windows.
   void OnChanged();
@@ -101,8 +133,11 @@ class SpacesService : public KeyedService, public BrowserCollectionObserver {
   std::vector<Space> spaces_;
   std::map<std::string, std::string> pin_spaces_;
   std::map<BrowserWindowInterface*, std::unique_ptr<WindowSpaces>> windows_;
+  std::vector<base::OnceCallback<void(BrowserWindowInterface*)>>
+      next_window_callbacks_;
   base::ScopedObservation<ProfileBrowserCollection, BrowserCollectionObserver>
       observation_{this};
+  base::WeakPtrFactory<SpacesService> weak_factory_{this};
 };
 
 class SpacesServiceFactory : public ProfileKeyedServiceFactory {

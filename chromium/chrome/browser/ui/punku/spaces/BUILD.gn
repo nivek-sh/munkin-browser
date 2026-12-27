@@ -2,6 +2,8 @@
 # You can use, redistribute, and/or modify this source code under
 # the terms of the GPL-3.0 license that can be found in the LICENSE file.
 
+import("//testing/test.gni")
+
 assert(!is_android)
 
 source_set("space_commands") {
@@ -12,6 +14,18 @@ source_set("space_commands") {
   public_deps = [
     "//ui/events:event_constants",
     "//ui/events:events_base",
+  ]
+}
+
+source_set("site_rules") {
+  sources = [
+    "site_rules.cc",
+    "site_rules.h",
+  ]
+  deps = [
+    "//base",
+    "//components/url_formatter",
+    "//url",
   ]
 }
 
@@ -30,9 +44,13 @@ source_set("tab_spaces") {
     "//ui/menus",
   ]
   deps = [
+    ":site_rules",
+    "//chrome/app:generated_resources",
     "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/navigator",
     "//chrome/browser/ui/tabs:tab_strip",
     "//content/public/browser",
+    "//ui/base",
   ]
 }
 
@@ -56,6 +74,10 @@ source_set("spaces") {
   sources = [
     "move_to_space_menu.cc",
     "move_to_space_menu.h",
+    "site_list.cc",
+    "site_list.h",
+    "site_menu.cc",
+    "site_menu.h",
     "space_container.cc",
     "space_container.h",
     "space_editor.cc",
@@ -80,6 +102,7 @@ source_set("spaces") {
     "window_spaces.h",
   ]
   public_deps = [
+    ":site_rules",
     ":space_commands",
     ":space_header",
     ":tab_spaces",
@@ -97,6 +120,7 @@ source_set("spaces") {
   ]
   deps = [
     "//brave/browser/containers",
+    "//brave/browser/containers:navigator",
     "//brave/browser/ui/containers",
     "//brave/components/containers/core/browser",
     "//brave/components/containers/core/common",
@@ -109,9 +133,13 @@ source_set("spaces") {
     "//chrome/browser/ui:browser_manager_service",
     "//chrome/browser/ui:layout_constants",
     "//chrome/browser/ui/color:color_headers",
+    "//chrome/browser/ui/navigator",
     "//chrome/browser/ui/punku/themes:commands",
     "//chrome/browser/ui/punku/themes:window_theme",
     "//chrome/browser/ui/tabs",
+    "//chrome/browser/ui/toasts",
+    "//chrome/browser/ui/toasts/api:toasts",
+    "//chrome/browser/ui/views:layout_provider",
     "//chrome/browser/ui/views/frame",
     "//chrome/browser/ui/views/frame:browser_view_header",
     "//chrome/browser/ui/views/frame:top_container_view",
@@ -136,6 +164,17 @@ source_set("spaces") {
     "//ui/gfx/animation",
     "//ui/gfx/geometry",
     "//ui/gfx/geometry:geometry_skia",
+    "//url",
+  ]
+}
+
+test("punku_spaces_unittests") {
+  sources = [ "site_rules_unittest.cc" ]
+  deps = [
+    ":site_rules",
+    "//base",
+    "//base/test:run_all_unittests",
+    "//testing/gtest",
     "//url",
   ]
 }

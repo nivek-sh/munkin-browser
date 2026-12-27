@@ -7,11 +7,16 @@
 #include <utility>
 
 #include "base/containers/map_util.h"
+#include "base/values.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/navigator/browser_navigator_params.h"
+#include "chrome/browser/ui/punku/spaces/site_rules.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
+#include "chrome/grit/generated_resources.h"
 #include "content/public/browser/storage_partition_config.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_contents_user_data.h"
+#include "ui/base/l10n/l10n_util.h"
 #include "ui/menus/simple_menu_model.h"
 
 namespace punku {
@@ -37,6 +42,12 @@ class RestoredTab : public content::WebContentsUserData<RestoredTab> {
 };
 
 WEB_CONTENTS_USER_DATA_KEY_IMPL(RestoredTab);
+
+tabs::TabHandle GetHandle(content::WebContents* contents) {
+  const tabs::TabInterface* const tab =
+      contents ? tabs::TabInterface::MaybeGetFromContents(contents) : nullptr;
+  return tab ? tab->GetHandle() : tabs::TabHandle::Null();
+}
 
 }  // namespace
 
@@ -90,6 +101,61 @@ std::optional<content::StoragePartitionConfig> TabSpaces::GetNewTabPartition(
   const TabSpaces* const spaces =
       browser ? Get(browser->GetUnownedUserDataHost()) : nullptr;
   return spaces ? spaces->GetPartition() : std::nullopt;
+}
+
+// static
+bool TabSpaces::HasSpaceForPage(BrowserWindowInterface* browser,
+                                const GURL& url) {
+  const TabSpaces* const spaces = Get(browser->GetUnownedUserDataHost());
+  return spaces && spaces->HasSpace(url);
+}
+
+// static
+bool TabSpaces::LeavesNewTab(BrowserWindowInterface* browser, const GURL& url) {
+  const TabSpaces* const spaces = Get(browser->GetUnownedUserDataHost());
+  return spaces && spaces->LeavesNewTabFor(url);
+}
+
+// static
+base::ScopedClosureRunner TabSpaces::RouteNewTab(
+    BrowserWindowInterface* browser,
+    NavigateParams* params) {
+  TabSpaces* const spaces = Get(browser->GetUnownedUserDataHost());
+  return spaces ? spaces->Route(params) : base::ScopedClosureRunner();
+}
+
+// static
+bool TabSpaces::OpenInOtherContainer(NavigateParams params) {
+  TabSpaces* const spaces = From({GetHandle(params.source_contents)});
+  return spaces && spaces->OpenElsewhere(std::move(params));
+}
+
+// static
+std::unique_ptr<ui::SimpleMenuModel> TabSpaces::CreateSiteMenu(
+    const std::vector<tabs::TabHandle>& tabs) {
+  TabSpaces* const spaces = From(tabs);
+  const std::string site =
+      spaces ? spaces->GetSiteForMenu(tabs) : std::string();
+  return site.empty() ? nullptr : spaces->CreateMenuForSite(site);
+}
+
+// static
+std::u16string TabSpaces::GetSiteMenuLabel(
+    const std::vector<tabs::TabHandle>& tabs) {
+  const TabSpaces* const spaces = From(tabs);
+  return l10n_util::GetStringFUTF16(
+      IDS_PUNKU_SPACES_ALWAYS_OPEN_IN,
+      GetSiteForDisplay(spaces ? spaces->GetSiteForMenu(tabs) : std::string()));
+}
+
+// static
+void TabSpaces::ShowTab(BrowserWindowInterface* browser,
+                        const base::Value& tab) {
+  TabStripModel* const model = browser->GetTabStripModel();
+  const int index = model->GetIndexOfTab(tabs::TabHandle(tab.GetInt()).Get());
+  if (index != TabStripModel::kNoTab) {
+    model->ActivateTabAt(index);
+  }
 }
 
 // static

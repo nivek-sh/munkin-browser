@@ -4,7 +4,6 @@
 
 #include "chrome/browser/ui/punku/search/centered_search.h"
 
-#include <algorithm>
 #include <memory>
 #include <optional>
 #include <utility>
@@ -12,7 +11,6 @@
 #include "base/callback_list.h"
 #include "base/functional/bind.h"
 #include "base/memory/raw_ptr.h"
-#include "base/memory/raw_ref.h"
 #include "base/memory/scoped_refptr.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/profiles/profile.h"
@@ -23,6 +21,7 @@
 #include "chrome/browser/ui/color/chrome_color_id.h"
 #include "chrome/browser/ui/omnibox/omnibox_controller.h"
 #include "chrome/browser/ui/omnibox/omnibox_edit_model.h"
+#include "chrome/browser/ui/punku/center/center_bubble.h"
 #include "chrome/browser/ui/punku/search/search_client.h"
 #include "chrome/browser/ui/punku/search/search_results.h"
 #include "chrome/browser/ui/punku/search/window_provider.h"
@@ -42,41 +41,29 @@
 #include "ui/base/metadata/metadata_header_macros.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
 #include "ui/base/models/image_model.h"
-#include "ui/base/mojom/dialog_button.mojom.h"
-#include "ui/base/unowned_user_data/scoped_unowned_user_data.h"
 #include "ui/events/event.h"
 #include "ui/events/event_handler.h"
 #include "ui/gfx/geometry/insets.h"
-#include "ui/gfx/geometry/rect.h"
-#include "ui/gfx/geometry/size.h"
 #include "ui/menus/simple_menu_model.h"
 #include "ui/touch_selection/touch_editing_controller.h"
 #include "ui/views/background.h"
 #include "ui/views/border.h"
-#include "ui/views/bubble/bubble_border.h"
-#include "ui/views/bubble/bubble_dialog_delegate_view.h"
 #include "ui/views/controls/image_view.h"
 #include "ui/views/controls/label.h"
 #include "ui/views/layout/box_layout_view.h"
-#include "ui/views/layout/punku_corners.h"
 #include "ui/views/style/typography.h"
 #include "ui/views/style/typography_provider.h"
+#include "ui/views/view_utils.h"
 #include "ui/views/widget/widget.h"
 
 namespace punku {
 
 namespace {
 
-constexpr int kWidth = 640;
-constexpr int kMinWidth = 320;
-constexpr int kMargin = 32;
-constexpr int kRadius = 16;
-constexpr int kPadding = 8;
+constexpr int kKeywordRadius = 8;
 constexpr int kFieldHeight = 48;
 constexpr int kFieldIconSize = 20;
 constexpr int kFieldSpacing = 12;
-// How far down the page it is, so that the list has room to grow.
-constexpr float kTop = 0.2f;
 
 // The address bar's text field, without an address bar.
 class SearchField : public OmniboxViewViews {
@@ -133,20 +120,14 @@ class EscapeHandler : public ui::EventHandler {
   const base::RepeatingClosure callback_;
 };
 
-class SearchView : public views::BoxLayoutView {
-  METADATA_HEADER(SearchView, views::BoxLayoutView)
+class SearchView : public CenterBubbleView {
+  METADATA_HEADER(SearchView, CenterBubbleView)
 
  public:
-  DECLARE_USER_DATA(SearchView);
-
   SearchView(BrowserWindowInterface* browser, SearchTarget target)
-      : browser_(*browser),
+      : CenterBubbleView(browser),
         target_(target),
         tab_(browser->GetActiveTabInterface()) {
-    scoped_unowned_user_data_.emplace(browser->GetUnownedUserDataHost(), *this);
-    SetOrientation(views::BoxLayout::Orientation::kVertical);
-    SetInsideBorderInsets(gfx::Insets(kPadding));
-
     controller_ =
         std::make_unique<OmniboxController>(std::make_unique<SearchClient>(
             browser, target,
@@ -167,7 +148,7 @@ class SearchView : public views::BoxLayoutView {
     keyword_ = row->AddChildView(std::make_unique<views::Label>());
     keyword_->SetBorder(views::CreateEmptyBorder(gfx::Insets::VH(4, 10)));
     keyword_->SetBackground(views::CreateRoundedRectBackground(
-        kColorOmniboxResultsChipBackground, kPadding));
+        kColorOmniboxResultsChipBackground, kKeywordRadius));
     keyword_->SetEnabledColor(kColorOmniboxKeywordSelected);
     keyword_->SetVisible(false);
 
@@ -196,7 +177,7 @@ class SearchView : public views::BoxLayoutView {
   }
 
   ~SearchView() override {
-    bubble_.reset();
+    ResetBubble();
     // They use the controller.
     field_->RemovePreTargetHandler(&escape_handler_);
     field_ = nullptr;
@@ -205,48 +186,17 @@ class SearchView : public views::BoxLayoutView {
     RemoveAllChildViews();
   }
 
-  static SearchView* From(BrowserWindowInterface* browser) {
-    return Get(browser->GetUnownedUserDataHost());
-  }
-
-  // The window of the bubble doesn't delete it, but it does delete this view.
-  void TakeBubble(std::unique_ptr<views::BubbleDialogDelegate> bubble) {
-    bubble_ = std::move(bubble);
-  }
-
   SearchTarget target() const { return target_; }
   OmniboxViewViews* field() { return field_; }
 
-  void Close() {
-    // It's asynchronous, so what called this can finish.
-    if (GetWidget()) {
-      GetWidget()->CloseWithReason(views::Widget::ClosedReason::kUnspecified);
-    }
-  }
-
-  // Closes it to open another one.
-  void Discard() {
-    scoped_unowned_user_data_.reset();
-    Close();
-  }
-
-  // views::BoxLayoutView:
+  // CenterBubbleView:
   void AddedToWidget() override {
     // It needs the colors of the window.
     field_->Init();
     // Puts the address in it.
     field_->Update();
   }
-  gfx::Size CalculatePreferredSize(
-      const views::SizeBounds& available_size) const override {
-    const int page_width =
-        BrowserView::GetBrowserViewForBrowser(&browser_.get())
-            ->contents_container()
-            ->width();
-    const int width = std::clamp(page_width - 2 * kMargin, kMinWidth, kWidth);
-    return gfx::Size(
-        width, GetLayoutManager()->GetPreferredHeightForWidth(this, width));
-  }
+  views::View* GetInitiallyFocused() override { return field_; }
 
  private:
   void OnActiveTabChanged(BrowserWindowInterface* browser) {
@@ -268,11 +218,9 @@ class SearchView : public views::BoxLayoutView {
     keyword_->SetVisible(has_keyword);
   }
 
-  const raw_ref<BrowserWindowInterface> browser_;
   const SearchTarget target_;
   // Only to compare it, because it may be gone.
   const raw_ptr<tabs::TabInterface, DisableDanglingPtrDetection> tab_;
-  std::unique_ptr<views::BubbleDialogDelegate> bubble_;
   std::unique_ptr<OmniboxController> controller_;
   EscapeHandler escape_handler_{
       base::BindRepeating(&SearchView::Close, base::Unretained(this))};
@@ -280,41 +228,14 @@ class SearchView : public views::BoxLayoutView {
   raw_ptr<OmniboxViewViews> field_ = nullptr;
   raw_ptr<SearchResults> results_ = nullptr;
   base::CallbackListSubscription active_tab_subscription_;
-  std::optional<ui::ScopedUnownedUserData<SearchView>>
-      scoped_unowned_user_data_;
 };
-
-DEFINE_USER_DATA(SearchView);
 
 BEGIN_METADATA(SearchView)
 END_METADATA
 
-class SearchBubble : public views::BubbleDialogDelegate {
- public:
-  SearchBubble(views::View* page, std::unique_ptr<SearchView> view)
-      : views::BubbleDialogDelegate(page,
-                                    views::BubbleBorder::NONE,
-                                    views::BubbleBorder::DIALOG_SHADOW,
-                                    /*autosize=*/true) {
-    SetButtons(static_cast<int>(ui::mojom::DialogButton::kNone));
-    SetShowTitle(false);
-    SetShowCloseButton(false);
-    SetAccessibleTitle(l10n_util::GetStringUTF16(IDS_PUNKU_SEARCH_ACCNAME));
-    SetBackgroundColor(kColorOmniboxResultsBackground);
-    set_corner_radius(punku::GetCornerRadius(kRadius));
-    set_margins(gfx::Insets());
-    set_fixed_width(view->GetPreferredSize().width());
-    SetInitiallyFocusedView(view->field());
-    SetContentsView(std::move(view));
-  }
-
-  // views::BubbleDialogDelegate:
-  gfx::Rect GetAnchorRect() const override {
-    gfx::Rect page = views::BubbleDialogDelegate::GetAnchorRect();
-    page.set_height(page.height() * kTop);
-    return page;
-  }
-};
+SearchView* GetOpenSearch(BrowserWindowInterface* browser) {
+  return views::AsViewClass<SearchView>(CenterBubbleView::From(browser));
+}
 
 }  // namespace
 
@@ -341,7 +262,7 @@ bool ShowCenteredSearch(BrowserWindowInterface* browser,
       }
     }
     browser = tabbed;
-    if (auto* const open = SearchView::From(browser)) {
+    if (auto* const open = GetOpenSearch(browser)) {
       open->Discard();
     }
     if (browser->GetWindow()->IsMinimized()) {
@@ -356,26 +277,26 @@ bool ShowCenteredSearch(BrowserWindowInterface* browser,
   }
 
   if (!is_user_initiated &&
-      (!browser_view->IsActive() || SearchView::From(browser))) {
+      (!browser_view->IsActive() || CenterBubbleView::From(browser))) {
     return true;
   }
-  if (auto* const open = SearchView::From(browser)) {
+  if (auto* const open = GetOpenSearch(browser)) {
     const bool is_same = open->target() == target;
     open->Discard();
     if (is_same) {
       return true;
     }
+  } else if (auto* const question = CenterBubbleView::From(browser)) {
+    // Someone has to answer it, and closing it would lose the links.
+    question->GetWidget()->Activate();
+    return true;
   }
 
   auto owned_view = std::make_unique<SearchView>(browser, target);
   SearchView* const view = owned_view.get();
-  auto bubble = std::make_unique<SearchBubble>(
-      browser_view->contents_container(), std::move(owned_view));
-  views::Widget* const widget =
-      views::BubbleDialogDelegate::CreateBubbleDeprecated(
-          bubble.get(), views::Widget::InitParams::NATIVE_WIDGET_OWNS_WIDGET);
-  view->TakeBubble(std::move(bubble));
-  widget->Show();
+  CenterBubbleView::Show(std::move(owned_view),
+                         l10n_util::GetStringUTF16(IDS_PUNKU_SEARCH_ACCNAME),
+                         /*closes_on_deactivate=*/true);
   // Selects the address and asks for the first suggestions.
   view->field()->SetFocus(/*is_user_initiated=*/true);
   return true;

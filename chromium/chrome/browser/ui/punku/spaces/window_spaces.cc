@@ -12,13 +12,20 @@
 #include "base/auto_reset.h"
 #include "base/containers/map_util.h"
 #include "base/functional/bind.h"
+#include "base/functional/callback_helpers.h"
 #include "base/task/sequenced_task_runner.h"
+#include "base/values.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/sessions/session_restore.h"
 #include "chrome/browser/sessions/session_service.h"
 #include "chrome/browser/sessions/session_service_factory.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/color/chrome_color_id.h"
+#include "chrome/browser/ui/navigator/browser_navigator.h"
+#include "chrome/browser/ui/navigator/browser_navigator_params.h"
 #include "chrome/browser/ui/punku/spaces/move_to_space_menu.h"
+#include "chrome/browser/ui/punku/spaces/site_menu.h"
+#include "chrome/browser/ui/punku/spaces/site_rules.h"
 #include "chrome/browser/ui/punku/spaces/space_commands.h"
 #include "chrome/browser/ui/punku/spaces/space_container.h"
 #include "chrome/browser/ui/punku/spaces/space_editor.h"
@@ -27,15 +34,24 @@
 #include "chrome/browser/ui/punku/themes/window_theme.h"
 #include "chrome/browser/ui/tabs/helium_pins_tab_controller.h"
 #include "chrome/browser/ui/tabs/helium_pins_util.h"
+#include "chrome/browser/ui/tabs/tab_enums.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/tabs/tab_strip_model_delegate.h"
+#include "chrome/browser/ui/toasts/api/toast_id.h"
+#include "chrome/browser/ui/toasts/toast_controller.h"
+#include "chrome/browser/ui/views/chrome_layout_provider.h"
 #include "chrome/common/webui_url_constants.h"
 #include "chrome/grit/generated_resources.h"
 #include "components/sessions/content/session_tab_helper.h"
 #include "components/sessions/core/session_id.h"
 #include "components/tabs/public/split_tab_data.h"
+#include "content/public/browser/navigation_controller.h"
+#include "content/public/browser/render_frame_host.h"
+#include "content/public/browser/storage_partition.h"
 #include "content/public/browser/storage_partition_config.h"
 #include "content/public/browser/web_contents.h"
+#include "ui/base/models/image_model.h"
+#include "ui/base/mojom/window_open_disposition.mojom.h"
 #include "ui/menus/simple_menu_model.h"
 #include "url/gurl.h"
 
@@ -46,8 +62,24 @@ namespace {
 // How long to wait for a drag, which pins and unpins the tabs as it goes.
 constexpr base::TimeDelta kSyncRetryDelay = base::Milliseconds(250);
 
+// How long a page can use a click for. The one in blink is 5 seconds.
+constexpr base::TimeDelta kActivationLifespan = base::Seconds(6);
+
 // What the session has for true, which only matters because it isn't empty.
 constexpr char kYes[] = "1";
+
+using ui::mojom::WindowOpenDisposition;
+
+// Returns whether nobody has used `tab` since it opened.
+bool IsEmptyNewTab(const tabs::TabInterface* tab) {
+  return tab && !tab->IsPinned() &&
+         tab->GetContents()->GetVisibleURL() == chrome::kChromeUINewTabURL &&
+         !tab->GetContents()->GetController().CanGoBack();
+}
+
+content::StoragePartitionConfig GetPartitionOf(content::WebContents& contents) {
+  return contents.GetPrimaryMainFrame()->GetStoragePartition()->GetConfig();
+}
 
 }  // namespace
 
@@ -83,6 +115,7 @@ void WindowSpaces::ShowSpace(const std::string& space, bool forward) {
     return;
   }
   will_switch_callbacks_.Notify(forward);
+  origins_.clear();
   active_space_ = space;
   if (tabs::TabInterface* const tab = FindTabToShow(space)) {
     // Even if it's already active, like a tab that's pinned in every space,
@@ -90,8 +123,7 @@ void WindowSpaces::ShowSpace(const std::string& space, bool forward) {
     model()->ActivateTab(tab);
     SetSpace(tab, space);
   } else {
-    base::AutoReset<std::optional<std::string>> new_tab_space(&new_tab_space_,
-                                                              space);
+    const auto new_tab_space = PutNewTabsIn(space);
     model()->delegate()->AddTabAt(GURL(), -1, /*foreground=*/true);
   }
   NotifyChanged();
@@ -137,6 +169,7 @@ void WindowSpaces::MoveTabsTo(const std::string& space,
   for (tabs::TabInterface* tab : moving) {
     SetPinnedInSpace(tab, tab->IsPinned());
     SetSpace(tab, space);
+    origins_.erase(tab->GetHandle());
     if (!tab->IsPinned() && !tab->GetGroup() && !tab->GetSplit()) {
       model()->MoveWebContentsAt(model()->GetIndexOfTab(tab),
                                  model()->count() - 1,
@@ -155,6 +188,11 @@ void WindowSpaces::MoveTabsTo(const std::string& space,
   }
   SharePins(moving);
   NotifyChanged();
+}
+
+base::AutoReset<std::optional<std::string>> WindowSpaces::PutNewTabsIn(
+    const std::string& space) {
+  return base::AutoReset<std::optional<std::string>>(&new_tab_space_, space);
 }
 
 void WindowSpaces::RestorePins(const std::vector<tabs::TabHandle>& tabs) {
@@ -226,6 +264,8 @@ void WindowSpaces::ReplaceSpace(const std::string& space,
     }
   }
   last_active_tabs_.erase(space);
+  std::erase_if(origins_,
+                [&space](const auto& it) { return it.second == space; });
   if (active_space_ == space) {
     active_space_ = heir;
     if (tabs::TabInterface* const active = model()->GetActiveTab()) {
@@ -398,6 +438,183 @@ std::optional<content::StoragePartitionConfig> WindowSpaces::GetPartition()
                : std::nullopt;
 }
 
+bool WindowSpaces::HasSpace(const GURL& url) const {
+  return service_->FindSpaceForPage(url);
+}
+
+bool WindowSpaces::LeavesNewTabFor(const GURL& url) const {
+  const Space* const space = service_->FindSpaceForPage(url);
+  return space && space->id != active_space_ &&
+         IsEmptyNewTab(model()->GetActiveTab());
+}
+
+base::ScopedClosureRunner WindowSpaces::Route(NavigateParams* params) {
+  // Whoever has chosen the space or the container knows better.
+  if (new_tab_space_ || params->storage_partition_config ||
+      (params->tabstrip_add_types & AddTabTypes::ADD_PINNED) ||
+      (params->disposition != WindowOpenDisposition::kNewForegroundTab &&
+       params->disposition != WindowOpenDisposition::kNewBackgroundTab) ||
+      !params->url.SchemeIsHTTPOrHTTPS()) {
+    return base::ScopedClosureRunner();
+  }
+
+  Profile* const profile = browser_->GetProfile();
+  const Space* const space = service_->FindSpaceForPage(params->url);
+  if (!space) {
+    if (!params->source_site_instance && !params->contents_to_insert) {
+      // Like a new tab, because it doesn't come from a page.
+      params->storage_partition_config = GetPartition();
+    }
+    return base::ScopedClosureRunner();
+  }
+
+  const std::string origin = GetSourceSpace(params->source_contents);
+  if (params->contents_to_insert) {
+    // The page that asked for it may talk to it, so it's too late to change its
+    // container.
+    const std::optional<content::StoragePartitionConfig> partition =
+        GetSpacePartition(profile, *space);
+    if (partition && partition != GetPartitionOf(*params->contents_to_insert)) {
+      return base::ScopedClosureRunner();
+    }
+  } else if (space->id != origin || !params->source_site_instance) {
+    params->storage_partition_config =
+        ::punku::GetNewTabPartition(profile, *space);
+  }
+  if (space->id == origin) {
+    return base::ScopedClosureRunner();
+  }
+
+  // Its place is after the tabs of that space, and not in a group of this one.
+  params->tabstrip_index = model()->count();
+  params->tabstrip_add_types |= AddTabTypes::ADD_FORCE_INDEX;
+  params->group.reset();
+
+  tabs::TabInterface* const active = model()->GetActiveTab();
+  const bool leaves_tab =
+      params->disposition == WindowOpenDisposition::kNewForegroundTab &&
+      IsEmptyNewTab(active);
+  new_tab_space_ = space->id;
+  return base::ScopedClosureRunner(base::BindOnce(
+      &WindowSpaces::OnRouted, GetWeakPtr(), base::Unretained(params), origin,
+      leaves_tab ? active->GetHandle() : tabs::TabHandle::Null()));
+}
+
+void WindowSpaces::OnRouted(const NavigateParams* params,
+                            const std::string& origin,
+                            tabs::TabHandle left_tab) {
+  new_tab_space_.reset();
+  content::WebContents* const contents = params->navigated_or_inserted_contents;
+  tabs::TabInterface* const tab =
+      contents ? tabs::TabInterface::MaybeGetFromContents(contents) : nullptr;
+  if (!tab || !spaces_.contains(tab->GetHandle())) {
+    return;
+  }
+  origins_[tab->GetHandle()] = origin;
+
+  // What opens the tab may still need the other one, or show its own toast.
+  if (left_tab != tabs::TabHandle::Null()) {
+    base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+        FROM_HERE, base::BindOnce(
+                       [](tabs::TabHandle handle) {
+                         if (tabs::TabInterface* const left = handle.Get()) {
+                           left->Close();
+                         }
+                       },
+                       left_tab));
+  }
+  if (params->disposition == WindowOpenDisposition::kNewBackgroundTab) {
+    base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+        FROM_HERE, base::BindOnce(&WindowSpaces::ShowOpenedToast, GetWeakPtr(),
+                                  tab->GetHandle()));
+  }
+}
+
+void WindowSpaces::ShowOpenedToast(tabs::TabHandle handle) {
+  const tabs::TabInterface* const tab = handle.Get();
+  ToastController* const toasts = ToastController::From(&browser_.get());
+  if (!tab || !toasts || !IsHidden(tab)) {
+    return;
+  }
+  const size_t index = service_->GetIndex(GetSpace(tab)).value_or(0);
+  ToastParams params(ToastId::kPunkuOpenedInSpace);
+  params.body_string_replacement_params = {service_->GetDisplayName(index)};
+  params.image_override = ui::ImageModel::FromVectorIcon(
+      *GetSpaceIcon(service_->spaces()[index].icon).icon,
+      kColorTabForegroundActiveFrameActive,
+      ChromeLayoutProvider::Get()->GetDistanceMetric(
+          DISTANCE_TOAST_BUBBLE_ICON_SIZE));
+  params.action_button_callback_data = base::Value(handle.raw_value());
+  toasts->MaybeShowToast(std::move(params));
+}
+
+bool WindowSpaces::OpenElsewhere(NavigateParams params) {
+  const Space* const space = service_->FindSpaceForPage(params.url);
+  if (!space || params.opened_by_another_window || !params.user_gesture ||
+      (params.disposition != WindowOpenDisposition::kNewForegroundTab &&
+       params.disposition != WindowOpenDisposition::kNewBackgroundTab) ||
+      space->id == GetSourceSpace(params.source_contents)) {
+    return false;
+  }
+  const std::optional<content::StoragePartitionConfig> partition =
+      GetSpacePartition(browser_->GetProfile(), *space);
+  if (!partition || partition == GetPartitionOf(*params.source_contents)) {
+    return false;
+  }
+  // Chromium takes the click as used when it creates a window, so that a page
+  // only opens one with each, but here it doesn't create it.
+  const base::TimeTicks interaction =
+      params.source_contents->GetLastInteractionTimeTicks();
+  const base::TimeTicks now = base::TimeTicks::Now();
+  if (interaction <= last_opened_elsewhere_ &&
+      now - last_opened_elsewhere_ < kActivationLifespan) {
+    return true;
+  }
+  last_opened_elsewhere_ = now;
+  // The page is still waiting for an answer.
+  params.browser = &browser_.get();
+  params.window_action = NavigateParams::WindowAction::kNoAction;
+  base::WeakPtr<content::WebContents> source =
+      params.source_contents->GetWeakPtr();
+  base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+      FROM_HERE,
+      base::BindOnce(&WindowSpaces::OpenNow, GetWeakPtr(), std::move(source),
+                     std::make_unique<NavigateParams>(std::move(params))));
+  return true;
+}
+
+void WindowSpaces::OpenNow(base::WeakPtr<content::WebContents> source,
+                           std::unique_ptr<NavigateParams> params) {
+  params->source_contents = source.get();
+  Navigate(params.get());
+}
+
+std::string WindowSpaces::GetSiteForMenu(
+    const std::vector<tabs::TabHandle>& tabs) const {
+  if (service_->spaces().size() == 1) {
+    return std::string();
+  }
+  std::string common;
+  for (const tabs::TabHandle handle : tabs) {
+    const tabs::TabInterface* const tab = handle.Get();
+    const GURL url = tab ? tab->GetContents()->GetVisibleURL() : GURL();
+    std::string site = service_->FindSiteForPage(url);
+    if (site.empty()) {
+      site = GetSite(url);
+    }
+    if (site.empty() || (!common.empty() && site != common)) {
+      return std::string();
+    }
+    common = site;
+  }
+  return common;
+}
+
+std::unique_ptr<ui::SimpleMenuModel> WindowSpaces::CreateMenuForSite(
+    const std::string& site) {
+  return std::make_unique<SiteMenu>(&service_.get(), site);
+}
+
 TabSpaces::SessionData WindowSpaces::GetData(
     const tabs::TabInterface* tab) const {
   SessionData data;
@@ -418,6 +635,7 @@ void WindowSpaces::OnTabStripModelChanged(
   const std::string old_space = active_space_;
   bool restored_active_tab = false;
   bool closed_page = false;
+  std::optional<std::string> origin;
 
   if (change.type() == TabStripModelChange::kInserted) {
     for (const auto& inserted : change.GetInsert()->contents) {
@@ -441,6 +659,11 @@ void WindowSpaces::OnTabStripModelChanged(
     }
   } else if (change.type() == TabStripModelChange::kRemoved) {
     for (const auto& removed : change.GetRemove()->contents) {
+      if (const auto it = origins_.find(removed.tab->GetHandle());
+          it != origins_.end()) {
+        origin = it->second;
+        origins_.erase(it);
+      }
       spaces_.erase(removed.tab->GetHandle());
       pinned_in_space_.erase(removed.tab->GetHandle());
       pinning_in_space_.erase(removed.tab->GetHandle());
@@ -463,12 +686,19 @@ void WindowSpaces::OnTabStripModelChanged(
     // showing another space. Closing that new tab does leave the space. The
     // model can't change until it has told everyone about this, so a tab of the
     // other space is active until then, which doesn't count as using it.
-    if (change.type() == TabStripModelChange::kRemoved &&
-        active_space_ != old_space && (closed_page || HasTabs(old_space))) {
-      last_active_tabs_ = std::move(last_active_tabs);
-      base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
-          FROM_HERE,
-          base::BindOnce(&WindowSpaces::ReturnTo, GetWeakPtr(), old_space));
+    if (change.type() == TabStripModelChange::kRemoved) {
+      std::optional<std::string> next;
+      if (origin && service_->GetIndex(*origin)) {
+        next = origin;
+      } else if (closed_page || HasTabs(old_space)) {
+        next = old_space;
+      }
+      if (next && *next != active_space_) {
+        last_active_tabs_ = std::move(last_active_tabs);
+        base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+            FROM_HERE,
+            base::BindOnce(&WindowSpaces::ReturnTo, GetWeakPtr(), *next));
+      }
     }
   }
   NotifyChanged();
@@ -524,6 +754,14 @@ void WindowSpaces::OnSplitTabChanged(const SplitTabChange& change) {
     }
   }
   NotifyChanged();
+}
+
+std::string WindowSpaces::GetSourceSpace(content::WebContents* contents) const {
+  const tabs::TabInterface* const tab =
+      contents ? tabs::TabInterface::MaybeGetFromContents(contents) : nullptr;
+  return tab && spaces_.contains(tab->GetHandle()) && !IsInEverySpace(tab)
+             ? GetSpace(tab)
+             : active_space_;
 }
 
 std::string WindowSpaces::ChooseSpace(tabs::TabInterface* tab, int index) {

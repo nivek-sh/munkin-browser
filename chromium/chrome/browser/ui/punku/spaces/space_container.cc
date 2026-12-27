@@ -11,6 +11,7 @@
 #include "base/memory/ptr_util.h"
 #include "base/strings/utf_string_conversions.h"
 #include "brave/browser/containers/container_specifier_utils.h"
+#include "brave/browser/containers/containers_navigator_utils.h"
 #include "brave/browser/containers/containers_service_factory.h"
 #include "brave/browser/ui/containers/container_model.h"
 #include "brave/components/containers/core/browser/container_specifier.h"
@@ -57,6 +58,18 @@ std::optional<content::StoragePartitionConfig> GetSpacePartition(
   return exists ? containers::GetStoragePartitionConfigForContainerSpecifier(
                       profile, containers::ContainerId(*space.container))
                 : std::nullopt;
+}
+
+std::optional<content::StoragePartitionConfig> GetNewTabPartition(
+    Profile* profile,
+    const Space& space) {
+  std::optional<content::StoragePartitionConfig> partition =
+      GetSpacePartition(profile, space);
+  if (!partition &&
+      base::FeatureList::IsEnabled(containers::features::kContainers)) {
+    partition = containers::GetNewTabStoragePartitionConfig(profile);
+  }
+  return partition;
 }
 
 // static

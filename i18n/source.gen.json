@@ -2953,6 +2953,96 @@
     "message": "Move to the bar"
   },
   {
+    "name": "IDS_PUNKU_SPACES_ALWAYS_OPEN_IN",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Item of the menu of a tab that opens a menu with the spaces, to choose the one where the site of the tab always opens.",
+    "message": "Always open <ph name=\"SITE\">$1<ex>github.com</ex></ph> in"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_SITES_LABEL",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Label of the list, when editing a space, of the sites that always open in it.",
+    "message": "Sites that open here"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_SITES_PLACEHOLDER",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Example of a site, shown in the empty text field to write one.",
+    "message": "github.com"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_SITES_ADD",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Button that adds the site that has been written to the ones that always open in a space.",
+    "message": "Add"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_SITES_ADD_ACCNAME",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Accessible name of the text field to write a site that always opens in a space.",
+    "message": "Site to add"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_SITES_REMOVE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Tooltip of the button that removes a site from the ones that always open in a space.",
+    "message": "Remove <ph name=\"SITE\">$1<ex>github.com</ex></ph>"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_OPENED_IN",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Shown for a moment when a tab opens in another space, because its site always opens there.",
+    "message": "Opened in <ph name=\"SPACE\">$1<ex>Work</ex></ph>"
+  },
+  {
+    "name": "IDS_PUNKU_SPACES_OPENED_IN_GO",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Button that shows a tab that has just opened in another space.",
+    "message": "Go"
+  },
+  {
+    "name": "IDS_PUNKU_LINKS_TITLE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Title of the question shown when another program opens a link, to choose the space where it opens.",
+    "message": "In which space?"
+  },
+  {
+    "name": "IDS_PUNKU_LINKS_COUNT",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Shown instead of the address in the question about the space of a link, when there are several.",
+    "message": "{COUNT, plural, =1 {1 link} other {# links}}"
+  },
+  {
+    "name": "IDS_PUNKU_LINKS_REMEMBER",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Check box in the question about the space of a link, so that its site always opens in the one that is chosen.",
+    "message": "Always there for <ph name=\"SITE\">$1<ex>github.com</ex></ph>"
+  },
+  {
+    "name": "IDS_PUNKU_LINKS_ENTER_KEY",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of the Enter key, next to the space that it chooses.",
+    "message": "Enter"
+  },
+  {
+    "name": "IDS_PUNKU_LINKS_CLOSE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Tooltip of the button that closes the question about the space of a link.",
+    "message": "Close without opening it"
+  },
+  {
+    "name": "IDS_PUNKU_LINKS_SETTING",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Label of the setting that asks for the space of the links that other programs open.",
+    "message": "Ask for the space of links from other programs"
+  },
+  {
+    "name": "IDS_PUNKU_LINKS_SETTING_DESCRIPTION",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Description of the setting that asks for the space of the links that other programs open.",
+    "message": "If their site doesn’t have one. Otherwise, they open in the current space"
+  },
+  {
     "name": "IDS_HELIUM_ONBOARDING_PAGE_TITLE",
     "source": "components/helium_onboarding/helium_onboarding_strings.grdp",
     "context": "The title of the Helium setup onboarding page.",

@@ -9,14 +9,17 @@
 
 #include "base/containers/map_util.h"
 #include "base/feature_list.h"
+#include "base/functional/bind.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/strings/utf_string_conversions.h"
+#include "base/task/sequenced_task_runner.h"
 #include "base/types/optional_util.h"
 #include "base/uuid.h"
 #include "base/values.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_manager_service_factory.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/punku/spaces/site_rules.h"
 #include "chrome/browser/ui/punku/spaces/space_icons.h"
 #include "chrome/browser/ui/punku/spaces/window_spaces.h"
 #include "chrome/browser/ui/tabs/helium_pins_list.h"
@@ -25,6 +28,7 @@
 #include "components/pref_registry/pref_registry_syncable.h"
 #include "components/prefs/pref_service.h"
 #include "ui/base/l10n/l10n_util.h"
+#include "url/gurl.h"
 
 namespace punku {
 
@@ -40,6 +44,7 @@ constexpr char kNameKey[] = "name";
 constexpr char kIconKey[] = "icon";
 constexpr char kContainerKey[] = "container";
 constexpr char kThemeKey[] = "theme";
+constexpr char kSitesKey[] = "sites";
 
 constexpr char kPinsPref[] = "punku.spaces.pins";
 
@@ -72,6 +77,7 @@ std::u16string SpacesService::GetDisplayName(size_t index) const {
 
 std::string SpacesService::Add(Space space) {
   space.id = base::Uuid::GenerateRandomV4().AsLowercaseString();
+  TakeSites(space);
   spaces_.push_back(space);
   OnChanged();
   return space.id;
@@ -91,6 +97,7 @@ void SpacesService::AddMissing(const std::vector<Space>& spaces) {
 
 void SpacesService::Edit(const Space& space) {
   if (const std::optional<size_t> index = GetIndex(space.id)) {
+    TakeSites(space);
     spaces_[*index] = space;
     OnChanged();
   }
@@ -126,6 +133,50 @@ void SpacesService::Remove(std::string_view id) {
   OnChanged();
 }
 
+const Space* SpacesService::FindSpaceForPage(const GURL& url) const {
+  return MatchPage(url).space;
+}
+
+std::string SpacesService::FindSiteForPage(const GURL& url) const {
+  return MatchPage(url).site;
+}
+
+SpacesService::PageMatch SpacesService::MatchPage(const GURL& url) const {
+  PageMatch closest;
+  std::optional<SiteMatch> closest_match;
+  for (const Space& space : spaces_) {
+    for (const std::string& site : space.sites) {
+      const std::optional<SiteMatch> match = MatchSite(site, url);
+      if (match > closest_match) {
+        closest_match = match;
+        closest = {.space = &space, .site = site};
+      }
+    }
+  }
+  return closest;
+}
+
+void SpacesService::SetSpaceForSite(const std::string& site,
+                                    std::string_view id) {
+  for (Space& space : spaces_) {
+    std::erase(space.sites, site);
+    if (space.id == id) {
+      space.sites.push_back(site);
+    }
+  }
+  OnChanged();
+}
+
+void SpacesService::TakeSites(const Space& space) {
+  for (Space& other : spaces_) {
+    if (other.id != space.id) {
+      std::erase_if(other.sites, [&space](const std::string& site) {
+        return std::ranges::contains(space.sites, site);
+      });
+    }
+  }
+}
+
 std::optional<std::string> SpacesService::GetPinSpace(
     const std::string& pin) const {
   return base::OptionalFromPtr(base::FindOrNull(pin_spaces_, pin));
@@ -156,6 +207,11 @@ WindowSpaces* SpacesService::GetOrCreate(BrowserWindowInterface* browser) {
   return window.get();
 }
 
+void SpacesService::RunWithNextWindow(
+    base::OnceCallback<void(BrowserWindowInterface*)> callback) {
+  next_window_callbacks_.push_back(std::move(callback));
+}
+
 std::string SpacesService::GetInitialSpace() {
   std::string space = spaces_.front().id;
   ProfileBrowserCollection::GetForProfile(&profile_.get())
@@ -179,7 +235,24 @@ void SpacesService::Shutdown() {
 }
 
 void SpacesService::OnBrowserCreated(BrowserWindowInterface* browser) {
-  GetOrCreate(browser);
+  if (GetOrCreate(browser) && !next_window_callbacks_.empty()) {
+    // It doesn't have tabs yet, and there may be more windows to restore.
+    base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+        FROM_HERE, base::BindOnce(&SpacesService::RunNextWindowCallbacks,
+                                  weak_factory_.GetWeakPtr()));
+  }
+}
+
+void SpacesService::RunNextWindowCallbacks() {
+  BrowserWindowInterface* const browser =
+      ProfileBrowserCollection::GetForProfile(&profile_.get())
+          ->FindTabbedBrowser();
+  if (!browser) {
+    return;
+  }
+  for (auto& callback : std::exchange(next_window_callbacks_, {})) {
+    std::move(callback).Run(browser);
+  }
 }
 
 void SpacesService::OnBrowserClosed(BrowserWindowInterface* browser) {
@@ -202,6 +275,13 @@ void SpacesService::Load() {
          .icon = icon ? *icon : std::string(),
          .container = base::OptionalFromPtr(dict->FindString(kContainerKey)),
          .theme = theme ? Theme::FromValue(*theme) : std::nullopt});
+    if (const base::ListValue* const sites = dict->FindList(kSitesKey)) {
+      for (const base::Value& site : *sites) {
+        if (site.is_string() && !site.GetString().empty()) {
+          spaces_.back().sites.push_back(site.GetString());
+        }
+      }
+    }
   }
   if (spaces_.empty()) {
     spaces_.push_back({.id = kFirstSpaceId, .icon = kFirstSpaceIcon});
@@ -229,6 +309,13 @@ void SpacesService::OnChanged() {
     }
     if (space.theme) {
       dict.Set(kThemeKey, space.theme->ToValue());
+    }
+    if (!space.sites.empty()) {
+      base::ListValue sites;
+      for (const std::string& site : space.sites) {
+        sites.Append(site);
+      }
+      dict.Set(kSitesKey, std::move(sites));
     }
     list.Append(std::move(dict));
   }

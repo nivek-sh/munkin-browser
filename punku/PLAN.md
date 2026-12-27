@@ -231,9 +231,18 @@ de arriba solo enseña la dirección completa.
 
 ### Enlaces, candado y archivo
 
-- **Reglas por sitio:** cada web se abre siempre en su espacio y contenedor.
-- **Enlaces de otros programas:** antes de abrirlos se pregunta en qué espacio, y se puede recordar para
-  ese sitio.
+- **Reglas por sitio:** cada espacio tiene su lista de sitios que se abren siempre en él y en su
+  contenedor, en «Editar espacio». También se elige con el clic derecho en una pestaña. Una regla vale
+  para los subdominios y puede llevar el comienzo de una ruta (`github.com/mi-equipo`); si hay varias,
+  gana la más concreta.
+- **Cuándo se aplican:** a los enlaces de otros programas y a las pestañas nuevas. Un enlace que se abre
+  en la misma pestaña se queda en ella. Si alguien elige un contenedor a mano, la regla no lo cambia.
+  Una ventana que la página puede controlar (como la de «Iniciar sesión con…») no cambia de contenedor,
+  porque dejaría de funcionar. Al cerrar la pestaña se vuelve al espacio de donde se vino.
+- **Enlaces de otros programas sin regla:** antes de abrirlos se pregunta en qué espacio, en el centro de
+  la página, como la búsqueda. Se puede recordar para ese sitio, y cerrar la pregunta no abre nada.
+  Varios enlaces juntos son una sola pregunta. Con un solo espacio no se pregunta, y se puede desactivar
+  en Ajustes, Apariencia.
 - **Espacios con candado:** se abren con Windows Hello (`device_reauth`, que Chromium usa para las
   contraseñas). Ocultan, pero no cifran: quien pueda leer el perfil puede leerlos.
 - **Archivar pestañas:** las que no se usan salen de la barra, pero se quedan en un archivo por espacio,
@@ -352,7 +361,7 @@ Cada fase termina con un navegador usable. No se pasa a la siguiente hasta cumpl
 **Hecho:** cambiar el aspecto por completo sin recompilar ni reiniciar.
 
 ### Fase 5: extras, por orden de valor
-- [ ] Reglas por sitio, y preguntar el espacio de los enlaces de otros programas
+- [x] Reglas por sitio, y preguntar el espacio de los enlaces de otros programas
 - [ ] IA con la suscripción propia: preguntar sobre la página, ordenar pestañas y pedir acciones
 - [ ] Archivo de pestañas
 - [ ] Espacios con candado

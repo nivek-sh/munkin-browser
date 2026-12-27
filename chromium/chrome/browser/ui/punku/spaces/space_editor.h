@@ -17,9 +17,9 @@ struct Space;
 // What the bubble points to: the bar or the button with the spaces.
 DECLARE_ELEMENT_IDENTIFIER_VALUE(kSpacesElementId);
 
-// Shows a bubble to choose the name, the icon and the container of `space`,
-// which is a new one if it doesn't have an id, and runs `accepted` with the
-// result. The name can be empty.
+// Shows a bubble to choose the name, the icon, the container and the sites of
+// `space`, which is a new one if it doesn't have an id, and runs `accepted`
+// with the result. The name can be empty.
 void ShowSpaceEditor(BrowserWindowInterface* browser,
                      const Space& space,
                      base::OnceCallback<void(const Space&)> accepted);

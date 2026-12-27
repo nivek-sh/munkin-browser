@@ -11,12 +11,19 @@
 #include <string>
 #include <vector>
 
+#include "base/functional/callback_helpers.h"
 #include "components/tab_groups/tab_group_id.h"
 #include "components/tabs/public/tab_interface.h"
 #include "ui/base/unowned_user_data/scoped_unowned_user_data.h"
 
 class BrowserWindowInterface;
+class GURL;
 class TabStripModel;
+struct NavigateParams;
+
+namespace base {
+class Value;
+}  // namespace base
 
 namespace content {
 class StoragePartitionConfig;
@@ -72,6 +79,38 @@ class TabSpaces {
   static std::optional<content::StoragePartitionConfig> GetNewTabPartition(
       BrowserWindowInterface* browser);
 
+  // Returns whether the page at `url` always opens in the same space, if
+  // `browser` has spaces.
+  static bool HasSpaceForPage(BrowserWindowInterface* browser, const GURL& url);
+
+  // Returns whether going to `url` from the active tab, which is a new one, has
+  // to open another one, because its page always opens in another space.
+  static bool LeavesNewTab(BrowserWindowInterface* browser, const GURL& url);
+
+  // Sends the new tab that `params` is about to open in `browser` to the space
+  // of its page, if it always opens in the same one. The caller has to keep the
+  // result until the tab has been inserted.
+  [[nodiscard]] static base::ScopedClosureRunner RouteNewTab(
+      BrowserWindowInterface* browser,
+      NavigateParams* params);
+
+  // Opens the window that the page in `params.source_contents` asks for, if it
+  // has to be in a space with another container. The one that Chromium creates
+  // can't change it. Returns whether Chromium must not create it, which is
+  // only for windows that the page can't talk to.
+  static bool OpenInOtherContainer(NavigateParams params);
+
+  // Returns the menu to choose the space where the page of `tabs` always opens,
+  // or null if they aren't of the same site.
+  static std::unique_ptr<ui::SimpleMenuModel> CreateSiteMenu(
+      const std::vector<tabs::TabHandle>& tabs);
+  // Returns the text of the item that opens it.
+  static std::u16string GetSiteMenuLabel(
+      const std::vector<tabs::TabHandle>& tabs);
+
+  // Shows the tab whose handle is `tab`, if it's still in `browser`.
+  static void ShowTab(BrowserWindowInterface* browser, const base::Value& tab);
+
   // Returns what the session has to remember about the tab with `contents`.
   static SessionData GetSessionData(content::WebContents* contents);
 
@@ -100,6 +139,15 @@ class TabSpaces {
   virtual bool TogglePins(const std::vector<tabs::TabHandle>& tabs) = 0;
   virtual std::optional<content::StoragePartitionConfig> GetPartition()
       const = 0;
+  virtual bool HasSpace(const GURL& url) const = 0;
+  virtual bool LeavesNewTabFor(const GURL& url) const = 0;
+  virtual base::ScopedClosureRunner Route(NavigateParams* params) = 0;
+  virtual bool OpenElsewhere(NavigateParams params) = 0;
+  // Returns the site that the menu is about, or an empty string.
+  virtual std::string GetSiteForMenu(
+      const std::vector<tabs::TabHandle>& tabs) const = 0;
+  virtual std::unique_ptr<ui::SimpleMenuModel> CreateMenuForSite(
+      const std::string& site) = 0;
   virtual SessionData GetData(const tabs::TabInterface* tab) const = 0;
 
  private:

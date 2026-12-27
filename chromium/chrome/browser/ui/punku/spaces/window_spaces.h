@@ -12,6 +12,7 @@
 #include <string>
 #include <vector>
 
+#include "base/auto_reset.h"
 #include "base/callback_list.h"
 #include "base/memory/raw_ref.h"
 #include "base/memory/weak_ptr.h"
@@ -54,6 +55,11 @@ class WindowSpaces : public TabSpaces, public TabStripModelObserver {
   void MoveTabsTo(const std::string& space,
                   const std::vector<tabs::TabHandle>& tabs) override;
 
+  // Puts the tabs that open in `space`, instead of where they usually go, until
+  // the result is gone.
+  [[nodiscard]] base::AutoReset<std::optional<std::string>> PutNewTabsIn(
+      const std::string& space);
+
   // Pins again the ones of `tabs` that a drag has unpinned.
   void RestorePins(const std::vector<tabs::TabHandle>& tabs);
 
@@ -92,6 +98,14 @@ class WindowSpaces : public TabSpaces, public TabStripModelObserver {
       const std::vector<tabs::TabHandle>& tabs) const override;
   bool TogglePins(const std::vector<tabs::TabHandle>& tabs) override;
   std::optional<content::StoragePartitionConfig> GetPartition() const override;
+  bool HasSpace(const GURL& url) const override;
+  bool LeavesNewTabFor(const GURL& url) const override;
+  base::ScopedClosureRunner Route(NavigateParams* params) override;
+  bool OpenElsewhere(NavigateParams params) override;
+  std::string GetSiteForMenu(
+      const std::vector<tabs::TabHandle>& tabs) const override;
+  std::unique_ptr<ui::SimpleMenuModel> CreateMenuForSite(
+      const std::string& site) override;
   SessionData GetData(const tabs::TabInterface* tab) const override;
 
   // TabStripModelObserver:
@@ -106,6 +120,22 @@ class WindowSpaces : public TabSpaces, public TabStripModelObserver {
                               tabs::TabInterface* tab,
                               int index) override;
   void OnSplitTabChanged(const SplitTabChange& change) override;
+
+  // Returns the space that a page opened from `contents` would be in.
+  std::string GetSourceSpace(content::WebContents* contents) const;
+
+  // Finishes what Route() started. `left_tab` is the empty tab that the new one
+  // replaces, if there is one.
+  void OnRouted(const NavigateParams* params,
+                const std::string& origin,
+                tabs::TabHandle left_tab);
+
+  // Tells that `tab` has opened in a space that isn't the one that's shown.
+  void ShowOpenedToast(tabs::TabHandle tab);
+
+  // Opens what OpenElsewhere() has left for later.
+  void OpenNow(base::WeakPtr<content::WebContents> source,
+               std::unique_ptr<NavigateParams> params);
 
   // Decides the space of a tab that has just been inserted.
   std::string ChooseSpace(tabs::TabInterface* tab, int index);
@@ -162,6 +192,12 @@ class WindowSpaces : public TabSpaces, public TabStripModelObserver {
   // The tabs that will be, once they're pinned.
   std::set<tabs::TabHandle> pinning_in_space_;
   std::map<std::string, tabs::TabHandle> last_active_tabs_;
+
+  // The space to go back to when closing a tab that opened in another one
+  // because of its site. Choosing a space by hand forgets it.
+  std::map<tabs::TabHandle, std::string> origins_;
+
+  base::TimeTicks last_opened_elsewhere_;
 
   // The space for the new tab that's being opened, if it isn't up to
   // ChooseSpace().

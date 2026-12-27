@@ -29,6 +29,13 @@ std::optional<content::StoragePartitionConfig> GetSpacePartition(
     Profile* profile,
     const Space& space);
 
+// Returns where a page that isn't opened from another one opens in `space`. If
+// the space doesn't decide it, it's as in the settings for new tabs. Each call
+// is for one tab, because it can create a temporary container.
+std::optional<content::StoragePartitionConfig> GetNewTabPartition(
+    Profile* profile,
+    const Space& space);
+
 // The containers to choose from for a space. It starts with the one that it
 // has.
 class SpaceContainerModel : public ui::SimpleComboboxModel {
