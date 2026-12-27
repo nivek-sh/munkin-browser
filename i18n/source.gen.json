@@ -2839,6 +2839,30 @@
     "message": "Space options"
   },
   {
+    "name": "IDS_PUNKU_THEMES_IMPORT",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Tooltip of the button that takes a theme from a file, and title of the dialog to choose the file.",
+    "message": "Import a theme"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_EXPORT",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Tooltip of the button that saves a theme to a file, and title of the dialog to choose the file.",
+    "message": "Export the theme"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_IMPORT_ERROR",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Shown when the file chosen to take a theme from does not have one.",
+    "message": "This file doesn’t have a theme"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_EXPORT_ERROR",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Shown when saving a theme to a file fails.",
+    "message": "The theme couldn’t be exported"
+  },
+  {
     "name": "IDS_HELIUM_ONBOARDING_PAGE_TITLE",
     "source": "components/helium_onboarding/helium_onboarding_strings.grdp",
     "context": "The title of the Helium setup onboarding page.",

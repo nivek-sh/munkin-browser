@@ -44,7 +44,7 @@ source_set("sessions") {
     "//chrome/browser/lifetime",
     "//chrome/browser/sessions",
     "//chrome/browser/ui:browser_manager_service",
-    "//chrome/browser/ui/select_file_policy",
+    "//chrome/browser/ui/punku/dialogs",
     "//chrome/browser/ui/tabs",
     "//chrome/browser/ui/views/frame",
     "//chrome/browser/ui/views/frame:browser_view_header",

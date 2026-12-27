@@ -22,14 +22,18 @@
 #include "base/strings/string_util.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/task/sequenced_task_runner.h"
+#include "base/task/thread_pool.h"
 #include "chrome/app/vector_icons/vector_icons.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/punku/dialogs/error_dialog.h"
+#include "chrome/browser/ui/punku/dialogs/file_chooser.h"
 #include "chrome/browser/ui/punku/spaces/space_editor.h"
 #include "chrome/browser/ui/punku/spaces/spaces_service.h"
 #include "chrome/browser/ui/punku/spaces/window_spaces.h"
 #include "chrome/browser/ui/punku/themes/color_field.h"
 #include "chrome/browser/ui/punku/themes/theme.h"
+#include "chrome/browser/ui/punku/themes/theme_file.h"
 #include "chrome/browser/ui/punku/themes/theme_swatches.h"
 #include "chrome/browser/ui/punku/themes/window_theme.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
@@ -38,6 +42,7 @@
 #include "chrome/browser/ui/views/interaction/browser_elements_views.h"
 #include "chrome/grit/generated_resources.h"
 #include "components/prefs/pref_service.h"
+#include "components/vector_icons/vector_icons.h"
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/base/metadata/metadata_header_macros.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
@@ -46,6 +51,7 @@
 #include "ui/color/color_id.h"
 #include "ui/color/color_provider.h"
 #include "ui/gfx/geometry/size.h"
+#include "ui/shell_dialogs/select_file_dialog.h"
 #include "ui/views/accessibility/view_accessibility.h"
 #include "ui/views/bubble/bubble_dialog_delegate_view.h"
 #include "ui/views/bubble/bubble_dialog_model_host.h"
@@ -118,7 +124,8 @@ class ThemeEditorView : public views::BoxLayoutView,
   ThemeEditorView(BrowserWindowInterface* browser,
                   WindowTheme* window,
                   std::unique_ptr<ExpandOnHoverLock> tab_strip_lock)
-      : prefs_(*browser->GetProfile()->GetPrefs()),
+      : browser_(*browser),
+        prefs_(*browser->GetProfile()->GetPrefs()),
         window_(window->GetWeakPtr()),
         tab_strip_lock_(std::move(tab_strip_lock)),
         general_theme_(Theme::FromValue(prefs_->GetDict(kThemePref))) {
@@ -137,9 +144,7 @@ class ThemeEditorView : public views::BoxLayoutView,
     SetOrientation(views::BoxLayout::Orientation::kVertical);
     SetBetweenChildSpacing(kSpacing);
     SetCrossAxisAlignment(views::BoxLayout::CrossAxisAlignment::kStretch);
-    if (spaces_) {
-      AddTargets();
-    }
+    AddTopRow();
     swatches_ =
         AddChildView(std::make_unique<ThemeSwatches>(base::BindRepeating(
             &ThemeEditorView::OnThemeChosen, base::Unretained(this))));
@@ -259,10 +264,25 @@ class ThemeEditorView : public views::BoxLayoutView,
     return index ? &service.spaces()[*index] : nullptr;
   }
 
-  // What to change: the theme of the space or the general one.
-  void AddTargets() {
+  void AddTopRow() {
     auto* const row = AddChildView(std::make_unique<views::BoxLayoutView>());
-    row->SetBetweenChildSpacing(kLabelSpacing);
+    row->SetBetweenChildSpacing(4);
+    row->SetCrossAxisAlignment(views::BoxLayout::CrossAxisAlignment::kCenter);
+    auto* const targets =
+        row->AddChildView(std::make_unique<views::BoxLayoutView>());
+    targets->SetBetweenChildSpacing(kLabelSpacing);
+    row->SetFlexForView(targets, 1);
+    if (spaces_) {
+      AddTargets(targets);
+    }
+    AddButton(row, IDS_PUNKU_THEMES_IMPORT, vector_icons::kFolderOpenIcon,
+              &ThemeEditorView::Import);
+    export_ = AddButton(row, IDS_PUNKU_THEMES_EXPORT, kFileSaveIcon,
+                        &ThemeEditorView::Export);
+  }
+
+  // What to change: the theme of the space or the general one.
+  void AddTargets(views::View* row) {
     const auto add = [&](int name, bool is_general) {
       auto* const button =
           row->AddChildView(std::make_unique<views::RadioButton>(
@@ -275,6 +295,19 @@ class ThemeEditorView : public views::BoxLayoutView,
     add(IDS_PUNKU_THEMES_GENERAL, true)
         ->SetTooltipText(
             l10n_util::GetStringUTF16(IDS_PUNKU_THEMES_GENERAL_TOOLTIP));
+  }
+
+  views::ImageButton* AddButton(views::View* row,
+                                int name,
+                                const gfx::VectorIcon& icon,
+                                void (ThemeEditorView::*pressed)()) {
+    auto* const button =
+        row->AddChildView(views::CreateVectorImageButtonWithNativeTheme(
+            base::BindRepeating(pressed, base::Unretained(this)), icon,
+            kIconSize));
+    button->SetTooltipText(l10n_util::GetStringUTF16(name));
+    button->GetViewAccessibility().SetName(l10n_util::GetStringUTF16(name));
+    return button;
   }
 
   void AddControls() {
@@ -314,20 +347,10 @@ class ThemeEditorView : public views::BoxLayoutView,
     code_->SetDefaultWidthInChars(9);
     code_->GetViewAccessibility().SetName(
         l10n_util::GetStringUTF16(IDS_PUNKU_THEMES_COLOR));
-    const auto add_button = [&](int name, const gfx::VectorIcon& icon,
-                                void (ThemeEditorView::*pressed)()) {
-      auto* const button =
-          color->AddChildView(views::CreateVectorImageButtonWithNativeTheme(
-              base::BindRepeating(pressed, base::Unretained(this)), icon,
-              kIconSize));
-      button->SetTooltipText(l10n_util::GetStringUTF16(name));
-      button->GetViewAccessibility().SetName(l10n_util::GetStringUTF16(name));
-      return button;
-    };
-    add_ = add_button(IDS_PUNKU_THEMES_ADD_COLOR, kAddIcon,
-                      &ThemeEditorView::AddColor);
-    remove_ = add_button(IDS_PUNKU_THEMES_REMOVE_COLOR, kRemoveIcon,
-                         &ThemeEditorView::RemoveSelectedColor);
+    add_ = AddButton(color.get(), IDS_PUNKU_THEMES_ADD_COLOR, kAddIcon,
+                     &ThemeEditorView::AddColor);
+    remove_ = AddButton(color.get(), IDS_PUNKU_THEMES_REMOVE_COLOR, kRemoveIcon,
+                        &ThemeEditorView::RemoveSelectedColor);
     add_row(IDS_PUNKU_THEMES_COLOR, std::move(color));
 
     brightness_ = add_slider(IDS_PUNKU_THEMES_BRIGHTNESS);
@@ -362,6 +385,61 @@ class ThemeEditorView : public views::BoxLayoutView,
     theme() = chosen;
     selected_color_ = 0;
     OnChanged();
+  }
+
+  void Import() {
+    auto on_read = base::BindOnce(&ThemeEditorView::OnImported,
+                                  weak_factory_.GetWeakPtr());
+    ChooseJsonFile(
+        &browser_.get(), ui::SelectFileDialog::SELECT_OPEN_FILE,
+        IDS_PUNKU_THEMES_IMPORT, std::u16string(),
+        base::BindOnce(
+            [](base::OnceCallback<void(std::optional<Theme>)> on_read,
+               const base::FilePath& path) {
+              base::ThreadPool::PostTaskAndReplyWithResult(
+                  FROM_HERE,
+                  {base::MayBlock(), base::TaskPriority::USER_VISIBLE},
+                  base::BindOnce(&ReadTheme, path), std::move(on_read));
+            },
+            std::move(on_read)));
+  }
+
+  void OnImported(std::optional<Theme> imported) {
+    if (imported) {
+      OnThemeChosen(imported);
+    } else {
+      ShowErrorDialog(&browser_.get(), IDS_PUNKU_THEMES_IMPORT_ERROR);
+    }
+  }
+
+  // Saves the theme as it's shown, even if it isn't the one of the space yet.
+  void Export() {
+    std::u16string name = l10n_util::GetStringUTF16(IDS_PUNKU_THEMES_TITLE);
+    if (const Space* const space = is_general_ ? nullptr : GetSpace()) {
+      const SpacesService& service = spaces_->service();
+      name += u" - " + service.GetDisplayName(*service.GetIndex(space->id));
+    }
+    auto on_written = base::BindOnce(
+        [](base::WeakPtr<BrowserWindowInterface> browser, bool success) {
+          if (!success && browser) {
+            ShowErrorDialog(browser.get(), IDS_PUNKU_THEMES_EXPORT_ERROR);
+          }
+        },
+        browser_->GetWeakPtr());
+    ChooseJsonFile(
+        &browser_.get(), ui::SelectFileDialog::SELECT_SAVEAS_FILE,
+        IDS_PUNKU_THEMES_EXPORT, name,
+        base::BindOnce(
+            [](const Theme& theme, base::OnceCallback<void(bool)> on_written,
+               const base::FilePath& path) {
+              base::ThreadPool::PostTaskAndReplyWithResult(
+                  FROM_HERE,
+                  {base::MayBlock(), base::TaskPriority::USER_VISIBLE,
+                   base::TaskShutdownBehavior::BLOCK_SHUTDOWN},
+                  base::BindOnce(&WriteTheme, path, theme),
+                  std::move(on_written));
+            },
+            *theme(), std::move(on_written)));
   }
 
   void AddColor() {
@@ -424,6 +502,7 @@ class ThemeEditorView : public views::BoxLayoutView,
     swatches_->SetSelected(shown);
     swatches_->SetNoneName(l10n_util::GetStringUTF16(
         is_general_ ? IDS_PUNKU_THEMES_NONE : IDS_PUNKU_THEMES_NONE_OF_SPACE));
+    export_->SetEnabled(shown.has_value());
     field_->SetColors(shown ? shown->colors : std::vector<SkColor>(),
                       selected_color_);
 
@@ -453,6 +532,7 @@ class ThemeEditorView : public views::BoxLayoutView,
         kModes.begin());
   }
 
+  const raw_ref<BrowserWindowInterface> browser_;
   const raw_ref<PrefService> prefs_;
   const base::WeakPtr<WindowTheme> window_;
   // Keeps a collapsed tab strip that the pointer has expanded as it is.
@@ -472,6 +552,7 @@ class ThemeEditorView : public views::BoxLayoutView,
   bool is_dragging_ = false;
   bool is_writing_ = false;
 
+  raw_ptr<views::ImageButton> export_ = nullptr;
   raw_ptr<ThemeSwatches> swatches_ = nullptr;
   raw_ptr<ColorField> field_ = nullptr;
   raw_ptr<views::Textfield> code_ = nullptr;

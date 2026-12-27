@@ -690,6 +690,26 @@
     "message": "Opciones del espacio"
   },
   {
+    "name": "IDS_PUNKU_THEMES_IMPORT",
+    "source": "Import a theme",
+    "message": "Importar un tema"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_EXPORT",
+    "source": "Export the theme",
+    "message": "Exportar el tema"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_IMPORT_ERROR",
+    "source": "This file doesn’t have a theme",
+    "message": "Este archivo no tiene un tema"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_EXPORT_ERROR",
+    "source": "The theme couldn’t be exported",
+    "message": "No se ha podido exportar el tema"
+  },
+  {
     "name": "IDS_SETTINGS_PERFORMANCE_MEMORY_SAVER_MODE_SETTING_DESCRIPTION",
     "source": "Helium frees up memory from inactive tabs. This gives active tabs and other apps more computer resources and keeps Helium fast. Your inactive tabs automatically become active again when you go back to them.",
     "message": "Helium libera memoria de las pestañas inactivas. Esto proporciona más recursos informáticos a las pestañas activas y a otras aplicaciones, y permite que Helium siga funcionando con rapidez. Tus pestañas inactivas volverán a activarse automáticamente cuando vuelvas a ellas."

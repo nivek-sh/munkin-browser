@@ -259,6 +259,8 @@ Los demás colores (texto, pestañas, botones) se calculan para que siempre se l
   espacio, desde Ajustes o con un atajo, y la ventana cambia mientras se edita. Nada se guarda hasta
   pulsar «Guardar»; cambiar de espacio lo cierra sin guardar.
 - **El archivo de un tema** es JSON y solo lleva datos, sin código ni direcciones web. Punku trae once.
+  Se importa y se exporta con los dos botones de arriba del editor; lo importado se ve al momento, pero
+  se guarda como cualquier otro cambio, con «Guardar».
 - **Fuera del tema:** la disposición y la densidad (la de Helium pide reiniciar). Las esquinas son un
   ajuste general.
 - **Dónde se guarda:** el general, en la preferencia `punku.theme`; el de cada espacio, con el espacio, y
@@ -333,7 +335,7 @@ Cada fase termina con un navegador usable. No se pasa a la siguiente hasta cumpl
 - [x] Cambio de espacio deslizando, con fundido de color. De paso, el hueco que queda a veces encima
       de «Nueva pestaña» al cambiar
 - [x] Editor de temas con vista previa, y temas incluidos
-- [ ] Importar y exportar temas
+- [x] Importar y exportar temas
 - [ ] Columna de favoritos
 - [ ] Esquinas rectas, suaves o redondas
 

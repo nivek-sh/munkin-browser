@@ -78,6 +78,15 @@ source_set("window_theme") {
   ]
 }
 
+source_set("file") {
+  sources = [
+    "theme_file.cc",
+    "theme_file.h",
+  ]
+  public_deps = [ ":theme" ]
+  deps = [ "//base" ]
+}
+
 source_set("editor") {
   sources = [
     "color_field.cc",
@@ -90,6 +99,7 @@ source_set("editor") {
     "theme_swatches.h",
   ]
   deps = [
+    ":file",
     ":painter",
     ":theme",
     ":window_theme",
@@ -99,12 +109,14 @@ source_set("editor") {
     "//chrome/app/vector_icons",
     "//chrome/browser/profiles:profile",
     "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/punku/dialogs",
     "//chrome/browser/ui/punku/spaces",
     "//chrome/browser/ui/views/frame",
     "//chrome/browser/ui/views/frame:browser_view_header",
     "//chrome/browser/ui/views/frame:top_container_view",
     "//chrome/browser/ui/views/interaction",
     "//components/prefs",
+    "//components/vector_icons",
     "//skia",
     "//ui/accessibility",
     "//ui/base",
@@ -113,15 +125,21 @@ source_set("editor") {
     "//ui/gfx",
     "//ui/gfx/geometry",
     "//ui/native_theme",
+    "//ui/shell_dialogs",
     "//ui/views",
   ]
 }
 
 # Not part of Chromium's own tests, because it's much faster to build alone.
 test("punku_themes_unittests") {
-  sources = [ "theme_unittest.cc" ]
+  sources = [
+    "theme_file_unittest.cc",
+    "theme_unittest.cc",
+  ]
   deps = [
+    ":file",
     ":theme",
+    "//base",
     "//base/test:run_all_unittests",
     "//base/test:test_support",
     "//testing/gtest",

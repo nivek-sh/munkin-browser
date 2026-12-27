@@ -10,17 +10,16 @@
 #include "base/files/file_path.h"
 #include "base/functional/bind.h"
 #include "base/functional/callback_helpers.h"
-#include "base/i18n/file_util_icu.h"
 #include "base/i18n/icubridge/date_time_formatter.h"
 #include "base/i18n/icubridge/icu_bridge.h"
-#include "base/memory/scoped_refptr.h"
 #include "base/strings/string_util.h"
 #include "base/time/time.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/browser_window/public/profile_browser_collection.h"
+#include "chrome/browser/ui/punku/dialogs/error_dialog.h"
+#include "chrome/browser/ui/punku/dialogs/file_chooser.h"
 #include "chrome/browser/ui/punku/sessions/session_store.h"
-#include "chrome/browser/ui/select_file_policy/chrome_select_file_policy.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/browser/ui/views/frame/toolbar_button_provider.h"
 #include "chrome/browser/ui/views/toolbar/app_menu_control.h"
@@ -31,7 +30,6 @@
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/base/models/dialog_model.h"
 #include "ui/shell_dialogs/select_file_dialog.h"
-#include "ui/shell_dialogs/selected_file_info.h"
 #include "ui/views/bubble/bubble_dialog_delegate_view.h"
 #include "ui/views/bubble/bubble_dialog_model_host.h"
 #include "ui/views/widget/widget.h"
@@ -44,8 +42,6 @@ using ButtonParams = ui::DialogModel::Button::Params;
 
 DEFINE_LOCAL_ELEMENT_IDENTIFIER_VALUE(kNameField);
 DEFINE_LOCAL_ELEMENT_IDENTIFIER_VALUE(kOnlyWindowField);
-
-constexpr base::FilePath::CharType kExtension[] = FILE_PATH_LITERAL("json");
 
 std::u16string FormatTime(base::Time time) {
   return base::i18n::IcuBridge::GetInstance().date_time_formatter().Format(
@@ -138,58 +134,6 @@ void ShowConfirmation(BrowserWindowInterface* browser,
                             .AddCancelButton(base::DoNothing())
                             .Build());
 }
-
-// Shows the system's dialog to choose a file, and deletes itself after.
-class FileChooser : public ui::SelectFileDialog::Listener {
- public:
-  using ChosenCallback = base::OnceCallback<void(const base::FilePath&)>;
-
-  static void Show(BrowserWindowInterface* browser,
-                   ui::SelectFileDialog::Type type,
-                   int title,
-                   const base::FilePath& name,
-                   ChosenCallback chosen) {
-    (new FileChooser(browser, std::move(chosen)))
-        ->Show(type, title, name, browser->GetWindow()->GetNativeWindow());
-  }
-
-  FileChooser(const FileChooser&) = delete;
-  FileChooser& operator=(const FileChooser&) = delete;
-
- private:
-  FileChooser(BrowserWindowInterface* browser, ChosenCallback chosen)
-      : profile_(browser->GetProfile()->GetWeakPtr()),
-        chosen_(std::move(chosen)),
-        dialog_(ui::SelectFileDialog::Create(
-            this,
-            std::make_unique<ChromeSelectFilePolicy>(nullptr))) {}
-  ~FileChooser() override { dialog_->ListenerDestroyed(); }
-
-  void Show(ui::SelectFileDialog::Type type,
-            int title,
-            const base::FilePath& name,
-            gfx::NativeWindow window) {
-    ui::SelectFileDialog::FileTypeInfo file_types({kExtension});
-    file_types.include_all_files = true;
-    dialog_->SelectFile(type, l10n_util::GetStringUTF16(title),
-                        profile_->last_selected_directory().Append(name),
-                        &file_types, /*file_type_index=*/1, kExtension, window);
-  }
-
-  // ui::SelectFileDialog::Listener:
-  void FileSelected(const ui::SelectedFileInfo& file, int index) override {
-    if (profile_) {
-      profile_->set_last_selected_directory(file.path().DirName());
-    }
-    std::move(chosen_).Run(file.path());
-    delete this;
-  }
-  void FileSelectionCanceled() override { delete this; }
-
-  const base::WeakPtr<Profile> profile_;
-  ChosenCallback chosen_;
-  const scoped_refptr<ui::SelectFileDialog> dialog_;
-};
 
 }  // namespace
 
@@ -316,21 +260,16 @@ void ChooseFileToExport(
     BrowserWindowInterface* browser,
     const std::u16string& name,
     base::OnceCallback<void(const base::FilePath&)> chosen) {
-  std::u16string file = name;
-  base::i18n::ReplaceIllegalCharacters(&file, '-');
-  FileChooser::Show(
-      browser, ui::SelectFileDialog::SELECT_SAVEAS_FILE,
-      IDS_PUNKU_SESSIONS_EXPORT_TITLE,
-      base::FilePath::FromUTF16Unsafe(file).AddExtension(kExtension),
-      std::move(chosen));
+  ChooseJsonFile(browser, ui::SelectFileDialog::SELECT_SAVEAS_FILE,
+                 IDS_PUNKU_SESSIONS_EXPORT_TITLE, name, std::move(chosen));
 }
 
 void ChooseFileToImport(
     BrowserWindowInterface* browser,
     base::OnceCallback<void(const base::FilePath&)> chosen) {
-  FileChooser::Show(browser, ui::SelectFileDialog::SELECT_OPEN_FILE,
-                    IDS_PUNKU_SESSIONS_IMPORT_TITLE, base::FilePath(),
-                    std::move(chosen));
+  ChooseJsonFile(browser, ui::SelectFileDialog::SELECT_OPEN_FILE,
+                 IDS_PUNKU_SESSIONS_IMPORT_TITLE, std::u16string(),
+                 std::move(chosen));
 }
 
 void ShowSessionErrorUnless(base::WeakPtr<BrowserWindowInterface> browser,
@@ -357,12 +296,7 @@ void ShowSessionErrorUnless(base::WeakPtr<BrowserWindowInterface> browser,
       message = IDS_PUNKU_SESSIONS_IMPORT_ERROR;
       break;
   }
-  ShowInWindow(browser.get(), ui::DialogModel::Builder()
-                                  .SetInternalName("PunkuSessionError")
-                                  .SetTitle(l10n_util::GetStringUTF16(message))
-                                  .SetIsAlertDialog()
-                                  .AddOkButton(base::DoNothing())
-                                  .Build());
+  ShowErrorDialog(browser.get(), message);
 }
 
 }  // namespace punku
