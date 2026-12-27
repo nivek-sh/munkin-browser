@@ -115,6 +115,9 @@ class WindowSpaces : public TabSpaces, public TabStripModelObserver {
   bool HasTabs(const std::string& space) const;
   tabs::TabInterface* FindTabToShow(const std::string& space) const;
 
+  // Gives the window the theme of the space that it shows.
+  void UpdateTheme();
+
   std::string GetSpace(const tabs::TabInterface* tab) const;
   bool IsPinnedInSpace(const tabs::TabInterface* tab) const;
   bool IsInEverySpace(const tabs::TabInterface* tab) const;

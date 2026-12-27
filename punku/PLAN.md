@@ -104,8 +104,8 @@ Revisado en el código de Helium 0.23.4 y en la documentación de Zen 1.27.
 Cada pestaña lleva el identificador de su espacio, y la barra muestra solo las del activo. Es el
 modelo de Zen, y permite cambiar de espacio al instante sin mover pestañas entre ventanas.
 
-- `SpacesService` (uno por perfil) guarda la lista en las preferencias: nombre, icono, orden y
-  contenedor. Después irá también el tema. `WindowSpaces` (uno por ventana) sabe en qué espacio está
+- `SpacesService` (uno por perfil) guarda la lista en las preferencias: nombre, icono, orden,
+  contenedor y tema. `WindowSpaces` (uno por ventana) sabe en qué espacio está
   cada pestaña y cuál se ve. Las ventanas de incógnito no tienen espacios.
 - El espacio de cada pestaña se guarda en la sesión con `CreateAddTabExtraDataCommand`, el
   mecanismo de Chromium que Helium ya usa para sus pins. Sobrevive a reinicios sin formato propio, y
@@ -254,8 +254,13 @@ Los demás colores (texto, pestañas, botones) se calculan para que siempre se l
 - **El archivo de un tema** es JSON y solo lleva datos, sin código ni direcciones web. Punku trae varios.
 - **Fuera del tema:** la disposición y la densidad (la de Helium pide reiniciar). Las esquinas son un
   ajuste general.
-- **Dónde engancha:** `Widget::SetUserColorOverride` y `SetColorModeOverride`, que Chromium ya tiene por
-  ventana, y `ThemedBackground`, que pinta el fondo de todas las barras.
+- **Dónde se guarda:** el general, en la preferencia `punku.theme`; el de cada espacio, con el espacio, y
+  viaja con las sesiones guardadas y exportadas.
+- **Dónde engancha:** cada ventana tiene un `WindowTheme`, que cambia la clave de la que Chromium saca
+  sus colores (`BrowserWidget::GetColorProviderKey`) y pinta el degradado donde pintan las barras
+  (`ThemedBackground`). Las pestañas y la dirección son translúcidas, para que se vea detrás.
+- **Lo que no cambia:** incógnito, las aplicaciones web y el contraste alto de Windows. Un tema de
+  Punku tapa al de una extensión, y sin tema Punku se ve como Helium.
 
 ## 5. Lo que no se puede copiar de Zen
 
@@ -317,8 +322,9 @@ Cada fase termina con un navegador usable. No se pasa a la siguiente hasta cumpl
 ### Fase 4: personalización
 - [x] Barras independientes, cada una con su forma de ocultarse, y extensiones según el lado
 - [x] Búsqueda en el centro
-- [ ] Motor de temas y tema por espacio
-- [ ] Cambio de espacio deslizando, con fundido de color
+- [x] Motor de temas y tema por espacio
+- [ ] Cambio de espacio deslizando, con fundido de color. De paso, el hueco que queda a veces encima
+      de «Nueva pestaña» al cambiar
 - [ ] Editor de temas con vista previa, y temas incluidos
 - [ ] Importar y exportar temas
 - [ ] Columna de favoritos

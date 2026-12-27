@@ -39,6 +39,7 @@ constexpr char kIdKey[] = "id";
 constexpr char kNameKey[] = "name";
 constexpr char kIconKey[] = "icon";
 constexpr char kContainerKey[] = "container";
+constexpr char kThemeKey[] = "theme";
 
 constexpr char kPinsPref[] = "punku.spaces.pins";
 
@@ -194,11 +195,13 @@ void SpacesService::Load() {
     }
     const std::string* const name = dict->FindString(kNameKey);
     const std::string* const icon = dict->FindString(kIconKey);
+    const base::DictValue* const theme = dict->FindDict(kThemeKey);
     spaces_.push_back(
         {.id = *id,
          .name = name ? base::UTF8ToUTF16(*name) : std::u16string(),
          .icon = icon ? *icon : std::string(),
-         .container = base::OptionalFromPtr(dict->FindString(kContainerKey))});
+         .container = base::OptionalFromPtr(dict->FindString(kContainerKey)),
+         .theme = theme ? Theme::FromValue(*theme) : std::nullopt});
   }
   if (spaces_.empty()) {
     spaces_.push_back({.id = kFirstSpaceId, .icon = kFirstSpaceIcon});
@@ -223,6 +226,9 @@ void SpacesService::OnChanged() {
                                .Set(kIconKey, space.icon);
     if (space.container) {
       dict.Set(kContainerKey, *space.container);
+    }
+    if (space.theme) {
+      dict.Set(kThemeKey, space.theme->ToValue());
     }
     list.Append(std::move(dict));
   }

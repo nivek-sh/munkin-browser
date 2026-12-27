@@ -19,6 +19,7 @@
 #include "chrome/browser/profiles/profile_keyed_service_factory.h"
 #include "chrome/browser/ui/browser_window/public/browser_collection_observer.h"
 #include "chrome/browser/ui/browser_window/public/profile_browser_collection.h"
+#include "chrome/browser/ui/punku/themes/theme.h"
 #include "components/keyed_service/core/keyed_service.h"
 
 class BrowserWindowInterface;
@@ -38,6 +39,8 @@ struct Space {
   // The id of the container that its new tabs open in, or an empty string for
   // none. Without a value, it's the one for all new tabs, from the settings.
   std::optional<std::string> container;
+  // Without a value, it's the general one.
+  std::optional<Theme> theme;
 };
 
 // The spaces of a profile, which all of its normal windows share, although each

@@ -24,6 +24,7 @@
 #include "chrome/browser/ui/punku/spaces/space_editor.h"
 #include "chrome/browser/ui/punku/spaces/space_icons.h"
 #include "chrome/browser/ui/punku/spaces/spaces_service.h"
+#include "chrome/browser/ui/punku/themes/window_theme.h"
 #include "chrome/browser/ui/tabs/helium_pins_tab_controller.h"
 #include "chrome/browser/ui/tabs/helium_pins_util.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
@@ -60,6 +61,7 @@ WindowSpaces::WindowSpaces(SpacesService* service,
     spaces_[tab->GetHandle()] = active_space_;
   }
   model()->AddObserver(this);
+  UpdateTheme();
 }
 
 WindowSpaces::~WindowSpaces() = default;
@@ -282,6 +284,7 @@ base::CallbackListSubscription WindowSpaces::RegisterChanged(
 }
 
 void WindowSpaces::NotifyChanged() {
+  UpdateTheme();
   changed_callbacks_.Notify();
 }
 
@@ -550,6 +553,14 @@ tabs::TabInterface* WindowSpaces::FindTabToShow(
     }
   }
   return latest;
+}
+
+void WindowSpaces::UpdateTheme() {
+  const std::optional<size_t> index = service_->GetIndex(active_space_);
+  if (WindowTheme* const theme = WindowTheme::From(&browser_.get())) {
+    theme->SetSpaceTheme(index ? service_->spaces()[*index].theme
+                               : std::nullopt);
+  }
 }
 
 std::string WindowSpaces::GetSpace(const tabs::TabInterface* tab) const {

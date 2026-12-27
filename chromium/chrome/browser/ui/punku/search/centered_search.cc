@@ -195,6 +195,7 @@ class SearchView : public views::BoxLayoutView {
   }
 
   ~SearchView() override {
+    bubble_.reset();
     // They use the controller.
     field_->RemovePreTargetHandler(&escape_handler_);
     field_ = nullptr;
@@ -205,6 +206,11 @@ class SearchView : public views::BoxLayoutView {
 
   static SearchView* From(BrowserWindowInterface* browser) {
     return Get(browser->GetUnownedUserDataHost());
+  }
+
+  // The window of the bubble doesn't delete it, but it does delete this view.
+  void TakeBubble(std::unique_ptr<views::BubbleDialogDelegate> bubble) {
+    bubble_ = std::move(bubble);
   }
 
   SearchTarget target() const { return target_; }
@@ -265,6 +271,7 @@ class SearchView : public views::BoxLayoutView {
   const SearchTarget target_;
   // Only to compare it, because it may be gone.
   const raw_ptr<tabs::TabInterface, DisableDanglingPtrDetection> tab_;
+  std::unique_ptr<views::BubbleDialogDelegate> bubble_;
   std::unique_ptr<OmniboxController> controller_;
   EscapeHandler escape_handler_{
       base::BindRepeating(&SearchView::Close, base::Unretained(this))};
@@ -359,15 +366,17 @@ bool ShowCenteredSearch(BrowserWindowInterface* browser,
     }
   }
 
-  auto view = std::make_unique<SearchView>(browser, target);
-  OmniboxViewViews* const field = view->field();
-  views::BubbleDialogDelegate::CreateBubbleDeprecated(
-      std::make_unique<SearchBubble>(browser_view->contents_container(),
-                                     std::move(view)),
-      views::Widget::InitParams::NATIVE_WIDGET_OWNS_WIDGET)
-      ->Show();
+  auto owned_view = std::make_unique<SearchView>(browser, target);
+  SearchView* const view = owned_view.get();
+  auto bubble = std::make_unique<SearchBubble>(
+      browser_view->contents_container(), std::move(owned_view));
+  views::Widget* const widget =
+      views::BubbleDialogDelegate::CreateBubbleDeprecated(
+          bubble.get(), views::Widget::InitParams::NATIVE_WIDGET_OWNS_WIDGET);
+  view->TakeBubble(std::move(bubble));
+  widget->Show();
   // Selects the address and asks for the first suggestions.
-  field->SetFocus(/*is_user_initiated=*/true);
+  view->field()->SetFocus(/*is_user_initiated=*/true);
   return true;
 }
 

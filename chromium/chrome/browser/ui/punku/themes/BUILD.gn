@@ -1,0 +1,68 @@
+# Copyright 2026 The Punku Authors
+# You can use, redistribute, and/or modify this source code under
+# the terms of the GPL-3.0 license that can be found in the LICENSE file.
+
+import("//testing/test.gni")
+
+assert(!is_android)
+
+source_set("theme") {
+  sources = [
+    "theme.cc",
+    "theme.h",
+  ]
+  public_deps = [
+    "//base",
+    "//skia",
+  ]
+  deps = [ "//ui/gfx:color_utils" ]
+}
+
+source_set("mixer") {
+  sources = [
+    "theme_color_mixer.cc",
+    "theme_color_mixer.h",
+  ]
+  deps = [
+    ":theme",
+    "//chrome/browser/ui/color:color_headers",
+    "//skia",
+    "//ui/color",
+  ]
+}
+
+source_set("window_theme") {
+  sources = [
+    "window_theme.cc",
+    "window_theme.h",
+  ]
+  public_deps = [
+    ":theme",
+    "//base",
+    "//components/prefs",
+    "//ui/base/unowned_user_data",
+  ]
+  deps = [
+    "//cc/paint",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/ui/browser_window",
+    "//skia",
+    "//ui/color",
+    "//ui/gfx",
+    "//ui/gfx/geometry",
+    "//ui/native_theme",
+    "//ui/views",
+  ]
+}
+
+# Not part of Chromium's own tests, because it's much faster to build alone.
+test("punku_themes_unittests") {
+  sources = [ "theme_unittest.cc" ]
+  deps = [
+    ":theme",
+    "//base/test:run_all_unittests",
+    "//base/test:test_support",
+    "//testing/gtest",
+    "//ui/gfx:color_utils",
+  ]
+}

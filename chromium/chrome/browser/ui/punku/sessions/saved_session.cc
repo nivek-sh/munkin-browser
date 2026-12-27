@@ -526,6 +526,9 @@ std::string SessionToJson(const SavedSession& session, SessionFileUse use) {
     if (space.container && use == SessionFileUse::kProfile) {
       space_value.Set("container", *space.container);
     }
+    if (space.theme) {
+      space_value.Set("theme", space.theme->ToValue());
+    }
     spaces.Append(std::move(space_value));
   }
   value.Set("spaces", std::move(spaces));
@@ -567,6 +570,7 @@ std::optional<SavedSession> SessionFromJson(std::string_view json,
       }
       const std::string* const name = dict->FindString("name");
       const std::string* const icon = dict->FindString("icon");
+      const base::DictValue* const theme = dict->FindDict("theme");
       session.spaces.push_back(
           {.id = *id,
            .name = name ? base::UTF8ToUTF16(*name) : std::u16string(),
@@ -574,7 +578,8 @@ std::optional<SavedSession> SessionFromJson(std::string_view json,
            .container =
                use == SessionFileUse::kProfile
                    ? base::OptionalFromPtr(dict->FindString("container"))
-                   : std::nullopt});
+                   : std::nullopt,
+           .theme = theme ? Theme::FromValue(*theme) : std::nullopt});
     }
   }
   if (const base::ListValue* const windows = value->FindList("windows")) {
