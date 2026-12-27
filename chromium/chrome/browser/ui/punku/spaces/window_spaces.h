@@ -45,6 +45,8 @@ class WindowSpaces : public TabSpaces, public TabStripModelObserver {
 
   // Shows `space` with the tab last used in it, or a new one if it's empty.
   void SwitchTo(const std::string& space);
+  // Shows the one after or before, going around.
+  void SwitchToNext(bool forward);
 
   // TabSpaces:
   // Moves `tabs` to `space`, with the rest of their splits. The ones that are
@@ -71,6 +73,12 @@ class WindowSpaces : public TabSpaces, public TabStripModelObserver {
   base::CallbackListSubscription RegisterChanged(
       base::RepeatingClosure callback);
   void NotifyChanged();
+
+  // Runs `callback` while the window still shows the space that it's going to
+  // leave, with whether the other one is after it.
+  using WillSwitchCallbackList = base::RepeatingCallbackList<void(bool)>;
+  base::CallbackListSubscription RegisterWillSwitch(
+      WillSwitchCallbackList::CallbackType callback);
 
   base::WeakPtr<WindowSpaces> GetWeakPtr();
 
@@ -104,6 +112,9 @@ class WindowSpaces : public TabSpaces, public TabStripModelObserver {
 
   // Shows the space of the tab that has just been activated.
   void FollowActiveTab(tabs::TabInterface* tab, bool is_restored);
+
+  void ShowSpace(const std::string& space, bool forward);
+  void NotifyWillSwitch(const std::string& space);
 
   // Switches back after closing the last tab of a space.
   void ReturnTo(const std::string& space);
@@ -159,6 +170,7 @@ class WindowSpaces : public TabSpaces, public TabStripModelObserver {
   bool is_sync_scheduled_ = false;
 
   base::RepeatingClosureList changed_callbacks_;
+  WillSwitchCallbackList will_switch_callbacks_;
   ui::ScopedUnownedUserData<TabSpaces> scoped_unowned_user_data_;
   base::WeakPtrFactory<WindowSpaces> weak_factory_{this};
 };

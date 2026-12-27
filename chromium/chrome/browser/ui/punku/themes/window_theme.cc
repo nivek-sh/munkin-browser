@@ -8,12 +8,18 @@
 #include <vector>
 
 #include "base/functional/bind.h"
+#include "base/location.h"
+#include "base/task/sequenced_task_runner.h"
 #include "base/types/optional_util.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/color/chrome_color_id.h"
 #include "chrome/browser/ui/punku/themes/theme_painter.h"
 #include "components/prefs/pref_service.h"
+#include "ui/color/color_provider.h"
 #include "ui/color/color_provider_key.h"
+#include "ui/gfx/animation/animation.h"
+#include "ui/gfx/animation/tween.h"
 #include "ui/gfx/canvas.h"
 #include "ui/gfx/color_utils.h"
 #include "ui/gfx/geometry/rect_f.h"
@@ -42,9 +48,11 @@ DEFINE_USER_DATA(WindowTheme);
 WindowTheme::WindowTheme(BrowserWindowInterface* browser,
                          views::Widget* widget,
                          base::RepeatingClosure colors_changed)
-    : browser_(*browser),
+    : views::AnimationDelegateViews(widget->GetRootView()),
+      browser_(*browser),
       widget_(*widget),
       colors_changed_(std::move(colors_changed)),
+      fade_(kThemeFadeDuration, this),
       scoped_unowned_user_data_(browser->GetUnownedUserDataHost(), *this) {
   PrefService* const prefs = browser->GetProfile()->GetPrefs();
   general_theme_ = Theme::FromValue(prefs->GetDict(kThemePref));
@@ -97,23 +105,70 @@ bool WindowTheme::Paint(const BrowserWindowInterface* browser,
     return false;
   }
 
-  const views::View* const root = window->widget_->GetRootView();
-  gfx::RectF bounds(root->GetLocalBounds());
-  if (view->GetWidget() == &window->widget_.get()) {
-    bounds = views::View::ConvertRectToTarget(root, view, bounds);
-  }
-
-  const bool dark_mode =
-      window->widget_->GetColorMode() == ui::ColorProviderKey::ColorMode::kDark;
-  PaintTheme(canvas, *theme, dark_mode, bounds);
+  window->PaintTheme(canvas, view, *theme,
+                     window->widget_->GetColorMode() ==
+                         ui::ColorProviderKey::ColorMode::kDark);
   return true;
 }
 
-void WindowTheme::SetSpaceTheme(const std::optional<Theme>& theme) {
-  if (space_theme_ != theme) {
-    space_theme_ = theme;
-    OnChanged();
+// static
+void WindowTheme::PaintFade(const BrowserWindowInterface* browser,
+                            gfx::Canvas* canvas,
+                            const views::View* view,
+                            ui::ColorId color) {
+  if (!IsFading(browser)) {
+    return;
   }
+  const WindowTheme* const window = From(browser);
+  const Look& look = *window->old_look_;
+  const U8CPU alpha = gfx::Tween::IntValueBetween(
+      gfx::Tween::CalculateValue(
+          gfx::Tween::EASE_IN_OUT,
+          window->fade_.is_animating() ? window->fade_.GetCurrentValue() : 0),
+      0xFF, 0);
+  if (look.theme) {
+    canvas->SaveLayerAlpha(alpha);
+    window->PaintTheme(canvas, view, *look.theme, look.dark_mode);
+    canvas->Restore();
+    return;
+  }
+  const SkColor old_color = color == kColorToolbar ? look.toolbar
+                            : color == ui::kColorFrameInactive
+                                ? look.inactive_frame
+                                : look.active_frame;
+  canvas->DrawColor(SkColorSetA(old_color, alpha));
+}
+
+// static
+bool WindowTheme::IsFading(const BrowserWindowInterface* browser) {
+  const WindowTheme* const window = From(browser);
+  return window && window->old_look_;
+}
+
+void WindowTheme::SetSpaceTheme(const std::optional<Theme>& theme) {
+  if (space_theme_ == theme) {
+    return;
+  }
+  // A fade that hasn't started still does it from the same place.
+  if (!old_look_ || fade_.is_animating()) {
+    old_look_.reset();
+    if (!is_previewing_ && widget_->IsVisible() &&
+        SteadyAnimation::IsWanted()) {
+      old_look_ = GetLook();
+    }
+  }
+  space_theme_ = theme;
+  if (old_look_ && old_look_->theme == base::OptionalFromPtr(GetTheme())) {
+    old_look_.reset();
+  }
+  fade_.Stop();
+  if (old_look_) {
+    // Once the tabs of the space are there, which is also when they slide.
+    base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+        FROM_HERE,
+        base::BindOnce(&WindowTheme::StartFade, weak_factory_.GetWeakPtr()));
+  }
+  OnChanged();
 }
 
 void WindowTheme::SetPreview(const std::optional<Theme>& theme,
@@ -170,6 +225,45 @@ void WindowTheme::UpdateKey(ui::ColorProviderKey& key) const {
   // is a theme, without adding anything to the key.
   key.app_background_color = GetAverageColor(GetThemeBackgroundColors(
       *theme, key.color_mode == ui::ColorProviderKey::ColorMode::kDark));
+}
+
+void WindowTheme::StartFade() {
+  if (old_look_) {
+    fade_.Start();
+  }
+}
+
+void WindowTheme::AnimationProgressed(const gfx::Animation* animation) {
+  SchedulePaintOfAll(widget_->GetRootView());
+}
+
+void WindowTheme::AnimationEnded(const gfx::Animation* animation) {
+  old_look_.reset();
+  if (views::View* const root = widget_->GetRootView()) {
+    SchedulePaintOfAll(root);
+  }
+}
+
+WindowTheme::Look WindowTheme::GetLook() const {
+  const ui::ColorProvider* const colors = widget_->GetColorProvider();
+  return {.theme = base::OptionalFromPtr(GetTheme()),
+          .dark_mode =
+              widget_->GetColorMode() == ui::ColorProviderKey::ColorMode::kDark,
+          .active_frame = colors->GetColor(ui::kColorFrameActive),
+          .inactive_frame = colors->GetColor(ui::kColorFrameInactive),
+          .toolbar = colors->GetColor(kColorToolbar)};
+}
+
+void WindowTheme::PaintTheme(gfx::Canvas* canvas,
+                             const views::View* view,
+                             const Theme& theme,
+                             bool dark_mode) const {
+  const views::View* const root = widget_->GetRootView();
+  gfx::RectF bounds(root->GetLocalBounds());
+  if (view->GetWidget() == &widget_.get()) {
+    bounds = views::View::ConvertRectToTarget(root, view, bounds);
+  }
+  punku::PaintTheme(canvas, theme, dark_mode, bounds);
 }
 
 const Theme* WindowTheme::GetTheme() const {

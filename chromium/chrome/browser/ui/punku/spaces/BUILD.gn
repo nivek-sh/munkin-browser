@@ -36,6 +36,22 @@ source_set("tab_spaces") {
   ]
 }
 
+# Apart because the layout of the tab strip looks for it.
+source_set("space_header") {
+  sources = [
+    "space_header.cc",
+    "space_header.h",
+  ]
+  public_deps = [
+    "//chrome/browser/ui/punku/section_header",
+    "//ui/base",
+  ]
+  deps = [
+    "//chrome/app:generated_resources",
+    "//ui/views",
+  ]
+}
+
 source_set("spaces") {
   sources = [
     "move_to_space_menu.cc",
@@ -46,6 +62,8 @@ source_set("spaces") {
     "space_editor.h",
     "space_icons.cc",
     "space_icons.h",
+    "space_slider.cc",
+    "space_slider.h",
     "spaces_bar.cc",
     "spaces_bar.h",
     "spaces_button.cc",
@@ -56,11 +74,14 @@ source_set("spaces") {
     "spaces_menu.h",
     "spaces_service.cc",
     "spaces_service.h",
+    "view_picture.cc",
+    "view_picture.h",
     "window_spaces.cc",
     "window_spaces.h",
   ]
   public_deps = [
     ":space_commands",
+    ":space_header",
     ":tab_spaces",
     "//base",
     "//chrome/browser/profiles:profile",
@@ -80,6 +101,7 @@ source_set("spaces") {
     "//brave/components/containers/core/browser",
     "//brave/components/containers/core/common",
     "//brave/components/containers/core/mojom",
+    "//cc/paint",
     "//chrome/app:generated_resources",
     "//chrome/app/vector_icons",
     "//chrome/browser/sessions",
@@ -97,6 +119,7 @@ source_set("spaces") {
     "//chrome/browser/ui/views/tabs/common",
     "//chrome/browser/ui/views/tabs/dragging",
     "//chrome/browser/ui/views/tabs/shared",
+    "//chrome/browser/ui/views/tabs/vertical",
     "//chrome/common",
     "//components/pref_registry",
     "//components/prefs",
@@ -104,10 +127,15 @@ source_set("spaces") {
     "//components/tabs:public",
     "//components/vector_icons",
     "//content/public/browser",
+    "//skia",
+    "//ui/accessibility",
     "//ui/color",
     "//ui/compositor",
     "//ui/events",
     "//ui/gfx",
+    "//ui/gfx/animation",
+    "//ui/gfx/geometry",
+    "//ui/gfx/geometry:geometry_skia",
     "//url",
   ]
 }

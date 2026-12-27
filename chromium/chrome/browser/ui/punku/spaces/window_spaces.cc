@@ -67,9 +67,22 @@ WindowSpaces::WindowSpaces(SpacesService* service,
 WindowSpaces::~WindowSpaces() = default;
 
 void WindowSpaces::SwitchTo(const std::string& space) {
+  ShowSpace(space,
+            service_->GetIndex(space) > service_->GetIndex(active_space_));
+}
+
+void WindowSpaces::SwitchToNext(bool forward) {
+  const std::vector<Space>& spaces = service_->spaces();
+  const size_t active = service_->GetIndex(active_space_).value_or(0);
+  const size_t next = active + (forward ? 1 : spaces.size() - 1);
+  ShowSpace(spaces[next % spaces.size()].id, forward);
+}
+
+void WindowSpaces::ShowSpace(const std::string& space, bool forward) {
   if (space == active_space_ || !service_->GetIndex(space)) {
     return;
   }
+  will_switch_callbacks_.Notify(forward);
   active_space_ = space;
   if (tabs::TabInterface* const tab = FindTabToShow(space)) {
     // Even if it's already active, like a tab that's pinned in every space,
@@ -96,6 +109,12 @@ void WindowSpaces::MoveTabsTo(const std::string& space,
   });
   if (moving.empty()) {
     return;
+  }
+
+  tabs::TabInterface* const active = model()->GetActiveTab();
+  const bool follows_active = std::ranges::contains(moving, active);
+  if (follows_active) {
+    NotifyWillSwitch(space);
   }
 
   // A group is in a single space, so it only goes along as a whole.
@@ -125,8 +144,7 @@ void WindowSpaces::MoveTabsTo(const std::string& space,
     }
   }
 
-  tabs::TabInterface* const active = model()->GetActiveTab();
-  if (active && std::ranges::contains(moving, active)) {
+  if (follows_active) {
     active_space_ = space;
     last_active_tabs_[space] = active->GetHandle();
   }
@@ -283,6 +301,18 @@ base::CallbackListSubscription WindowSpaces::RegisterChanged(
   return changed_callbacks_.Add(std::move(callback));
 }
 
+base::CallbackListSubscription WindowSpaces::RegisterWillSwitch(
+    WillSwitchCallbackList::CallbackType callback) {
+  return will_switch_callbacks_.Add(std::move(callback));
+}
+
+void WindowSpaces::NotifyWillSwitch(const std::string& space) {
+  if (space != active_space_) {
+    will_switch_callbacks_.Notify(service_->GetIndex(space) >
+                                  service_->GetIndex(active_space_));
+  }
+}
+
 void WindowSpaces::NotifyChanged() {
   UpdateTheme();
   changed_callbacks_.Notify();
@@ -299,12 +329,11 @@ bool WindowSpaces::IsHidden(const tabs::TabInterface* tab) const {
 void WindowSpaces::Run(int command_id) {
   const std::vector<Space>& spaces = service_->spaces();
   const int count = static_cast<int>(spaces.size());
-  const int active = service_->GetIndex(active_space_).value_or(0);
 
   if (command_id == kNextSpaceCommand) {
-    SwitchTo(spaces[(active + 1) % count].id);
+    SwitchToNext(/*forward=*/true);
   } else if (command_id == kPreviousSpaceCommand) {
-    SwitchTo(spaces[(active + count - 1) % count].id);
+    SwitchToNext(/*forward=*/false);
   } else if (command_id == kNewSpaceCommand) {
     ShowNewSpaceEditor();
   } else if (const int to_switch = command_id - kSwitchToSpaceCommand;
@@ -508,8 +537,12 @@ std::string WindowSpaces::ChooseSpace(tabs::TabInterface* tab, int index) {
 void WindowSpaces::FollowActiveTab(tabs::TabInterface* tab, bool is_restored) {
   // A tab that's in every space only decides which one to show when it's the
   // active tab of a restored session.
-  if (!IsInEverySpace(tab) || is_restored ||
-      SessionRestore::IsRestoring(browser_->GetProfile())) {
+  const bool is_restoring =
+      is_restored || SessionRestore::IsRestoring(browser_->GetProfile());
+  if (!IsInEverySpace(tab) || is_restoring) {
+    if (!is_restoring) {
+      NotifyWillSwitch(GetSpace(tab));
+    }
     active_space_ = GetSpace(tab);
   }
   SetSpace(tab, active_space_);

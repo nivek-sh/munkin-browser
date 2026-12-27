@@ -14,7 +14,9 @@
 #include "chrome/browser/ui/color/chrome_color_id.h"
 #include "chrome/browser/ui/layout_constants.h"
 #include "chrome/browser/ui/punku/spaces/space_editor.h"
+#include "chrome/browser/ui/punku/spaces/space_header.h"
 #include "chrome/browser/ui/punku/spaces/space_icons.h"
+#include "chrome/browser/ui/punku/spaces/space_slider.h"
 #include "chrome/browser/ui/punku/spaces/spaces_menu.h"
 #include "chrome/browser/ui/punku/spaces/spaces_service.h"
 #include "chrome/browser/ui/punku/spaces/window_spaces.h"
@@ -24,21 +26,25 @@
 #include "chrome/browser/ui/views/frame/tab_strip_region_view.h"
 #include "chrome/browser/ui/views/tabs/common/pinned_tab_container_view.h"
 #include "chrome/browser/ui/views/tabs/common/split_tab_view.h"
+#include "chrome/browser/ui/views/tabs/common/tab_strip_view.h"
 #include "chrome/browser/ui/views/tabs/common/unpinned_tab_container_view.h"
 #include "chrome/browser/ui/views/tabs/shared/tab_strip_flat_edge_button.h"
 #include "chrome/grit/generated_resources.h"
 #include "components/vector_icons/vector_icons.h"
 #include "ui/accessibility/ax_enums.mojom.h"
 #include "ui/base/l10n/l10n_util.h"
+#include "ui/base/menu_source_utils.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
 #include "ui/base/models/image_model.h"
 #include "ui/base/mojom/menu_source_type.mojom.h"
+#include "ui/events/event.h"
 #include "ui/gfx/geometry/insets.h"
 #include "ui/gfx/geometry/rect.h"
 #include "ui/views/accessibility/view_accessibility.h"
 #include "ui/views/animation/ink_drop.h"
 #include "ui/views/controls/menu/menu_runner.h"
 #include "ui/views/controls/menu/menu_types.h"
+#include "ui/views/controls/scroll_view.h"
 #include "ui/views/view_class_properties.h"
 #include "ui/views/view_utils.h"
 
@@ -48,7 +54,7 @@ namespace {
 
 constexpr int kGap = 2;
 constexpr int kLabelPadding = 6;
-// The active space needs this much more than its icon to show its name.
+// The only space needs this much more than its icon to show its name.
 constexpr int kMinLabelWidth = 36;
 
 int GetButtonSize() {
@@ -180,7 +186,10 @@ views::View* SpacesBar::AddTo(views::View* parent,
       GetLayoutConstant(LayoutConstant::kVerticalTabStripHorizontalPadding);
   bar->SetProperty(views::kMarginsKey,
                    gfx::Insets::TLBR(kGap, padding, 0, padding));
-  return parent->AddChildView(std::move(bar));
+  SpacesBar* const bar_ptr = parent->AddChildView(std::move(bar));
+  bar_ptr->slider_ =
+      std::make_unique<SpaceSlider>(browser, spaces, parent, bar_ptr);
+  return bar_ptr;
 }
 
 gfx::Size SpacesBar::CalculatePreferredSize(
@@ -200,9 +209,12 @@ void SpacesBar::Layout(PassKey) {
   const int count = buttons_.size() + 1;
   const int columns = GetColumns(width());
 
-  // The active space takes the width that the others leave, for its name.
+  // The width that's left goes before the last button, or to the name of the
+  // space if there's only one.
   const int extra = width() - (count * (size + kGap) - kGap);
-  const bool show_name = !stacked_ && extra >= kMinLabelWidth;
+  const bool show_name =
+      !stacked_ && buttons_.size() == 1 && extra >= kMinLabelWidth;
+  const bool has_one_row = !stacked_ && extra >= 0;
   // A collapsed tab strip only has room for a column, which fills it.
   const int cell_width = columns == 1 ? width() : size;
 
@@ -211,9 +223,10 @@ void SpacesBar::Layout(PassKey) {
   int column = 0;
   for (views::View* button : children()) {
     int button_width = cell_width;
-    if (show_name && button != new_space_button_ &&
-        views::AsViewClass<SpaceButton>(button)->active()) {
+    if (show_name && button != new_space_button_) {
       button_width += extra;
+    } else if (has_one_row && !show_name && button == new_space_button_) {
+      x += extra;
     }
     if (column == columns) {
       column = 0;
@@ -230,13 +243,19 @@ void SpacesBar::ShowContextMenuForViewImpl(
     views::View* source,
     const gfx::Point& point,
     ui::mojom::MenuSourceType source_type) {
-  if (!spaces_) {
-    return;
+  if (spaces_) {
+    auto* const button = views::AsViewClass<SpaceButton>(source);
+    ShowMenu(button ? button->space() : spaces_->active_space(),
+             gfx::Rect(point, gfx::Size()), source_type);
   }
+}
+
+void SpacesBar::ShowMenu(const std::string& space,
+                         const gfx::Rect& anchor,
+                         ui::mojom::MenuSourceType source_type) {
   menu_runner_.reset();
   menu_ = std::make_unique<SpacesMenu>(
-      &browser_.get(), spaces_.get(),
-      views::AsViewClass<SpaceButton>(source)->space(),
+      &browser_.get(), spaces_.get(), space,
       stacked_ ? SpacesMenu::Order::kColumn : SpacesMenu::Order::kRow);
   menu_runner_ = std::make_unique<views::MenuRunner>(
       menu_.get(), views::MenuRunner::CONTEXT_MENU,
@@ -245,7 +264,7 @@ void SpacesBar::ShowContextMenuForViewImpl(
       BrowserView::GetBrowserViewForBrowser(&browser_.get())
           ->tab_strip_view()
           ->GetExpandOnHoverLock(ExpandOnHoverLockType::kKeepCurrentState);
-  menu_runner_->RunMenuAt(GetWidget(), nullptr, gfx::Rect(point, gfx::Size()),
+  menu_runner_->RunMenuAt(GetWidget(), nullptr, anchor,
                           views::MenuAnchorPosition::kTopLeft, source_type);
 }
 
@@ -293,9 +312,13 @@ base::OnceClosure SpacesBar::TakeTabs(std::vector<tabs::TabHandle> tabs) {
 
 void SpacesBar::OnSpacesChanged() {
   UpdateButtons();
+  UpdateHeader();
   // The views of the tabs may not have followed the model yet.
   UpdateTabs();
   UpdateTabsSoon();
+  if (slider_) {
+    slider_->Prepare();
+  }
 }
 
 void SpacesBar::OnMenuClosed() {
@@ -305,6 +328,7 @@ void SpacesBar::OnMenuClosed() {
 void SpacesBar::SetStacked(bool stacked) {
   if (stacked_ != stacked) {
     stacked_ = stacked;
+    UpdateHeader();
     PreferredSizeChanged();
   }
 }
@@ -347,6 +371,47 @@ void SpacesBar::UpdateButtons() {
     PreferredSizeChanged();
   }
   InvalidateLayout();
+}
+
+void SpacesBar::UpdateHeader() {
+  BrowserView* const browser_view =
+      BrowserView::GetBrowserViewForBrowser(&browser_.get());
+  TabStripRegionView* const region =
+      browser_view ? browser_view->tab_strip_view() : nullptr;
+  auto* const tab_strip =
+      region && region->Contains(this)
+          ? views::AsViewClass<TabStripView>(region->GetTabStripView())
+          : nullptr;
+  if (!spaces_ || !tab_strip) {
+    return;
+  }
+  SpaceHeader* header = SpaceHeader::FindIn(tab_strip);
+  if (!header) {
+    // The focus goes through it before the tabs.
+    header = tab_strip->AddChildViewAt(
+        std::make_unique<SpaceHeader>(base::BindRepeating(
+            [](SpacesBar* bar, const gfx::Rect& anchor,
+               const ui::Event& event) {
+              if (bar->spaces_) {
+                bar->ShowMenu(bar->spaces_->active_space(), anchor,
+                              ui::GetMenuSourceTypeForEvent(event));
+              }
+            },
+            base::Unretained(this))),
+        tab_strip->GetIndexOf(tab_strip->unpinned_tabs_scroll_view()).value());
+    header->SetDoubleClickCallback(base::BindRepeating(
+        [](SpacesBar* bar) {
+          if (bar->spaces_) {
+            bar->spaces_->ShowSpaceEditor(bar->spaces_->active_space());
+          }
+        },
+        base::Unretained(this)));
+    header->set_context_menu_controller(this);
+  }
+  const SpacesService& service = spaces_->service();
+  const size_t index = service.GetIndex(spaces_->active_space()).value_or(0);
+  header->SetTitle(service.GetDisplayName(index));
+  header->SetVisible(!stacked_ && service.spaces().size() > 1);
 }
 
 void SpacesBar::UpdateTabs() {
@@ -394,8 +459,34 @@ void SpacesBar::UpdateTabs() {
 void SpacesBar::UpdateTabsSoon() {
   weak_factory_.InvalidateWeakPtrs();
   base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
-      FROM_HERE,
-      base::BindOnce(&SpacesBar::UpdateTabs, weak_factory_.GetWeakPtr()));
+      FROM_HERE, base::BindOnce(
+                     [](base::WeakPtr<SpacesBar> bar) {
+                       if (bar) {
+                         bar->UpdateHeader();
+                         bar->UpdateTabs();
+                         bar->ScrollToActiveTab();
+                         if (bar->slider_) {
+                           bar->slider_->Start();
+                         }
+                       }
+                     },
+                     weak_factory_.GetWeakPtr()));
+}
+
+void SpacesBar::ScrollToActiveTab() {
+  BrowserView* const browser_view =
+      BrowserView::GetBrowserViewForBrowser(&browser_.get());
+  TabStripRegionView* const region =
+      browser_view ? browser_view->tab_strip_view() : nullptr;
+  if (!spaces_ || scrolled_space_ == spaces_->active_space() || !region ||
+      !region->Contains(this)) {
+    return;
+  }
+  scrolled_space_ = spaces_->active_space();
+  if (auto* const tab_strip =
+          views::AsViewClass<TabStripView>(region->GetTabStripView())) {
+    tab_strip->OnActiveTabChanged(browser_->GetTabStripModel()->GetActiveTab());
+  }
 }
 
 int SpacesBar::GetColumns(int width) const {

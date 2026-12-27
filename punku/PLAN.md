@@ -194,8 +194,13 @@ La barra de pestañas vertical y la superior son independientes, como en Zen:
   extensión sale sin sus botones de fijar y cerrar. También pasa con su disposición original.
 - **Un solo fondo** para toda la ventana, sin cajas alrededor de cada barra.
 - **Con pestañas horizontales** nada de esto cambia: la navegación sigue en la barra superior.
-- **Cambiar de espacio:** el nombre arriba de las pestañas y los iconos al pie. Al deslizar sobre la
-  barra, las pestañas se desplazan y el color de un espacio se funde con el del otro.
+- **Cambiar de espacio:** el nombre arriba de las pestañas y los iconos al pie. Las pestañas se desplazan
+  y el color de un espacio se funde con el del otro. Lo que está fijado en todos no se mueve.
+- **Cómo se cambia:** con dos dedos en el panel táctil, con la rueda sobre los iconos, con Ctrl y la
+  rueda sobre las pestañas, con un clic o con los atajos de siempre.
+- **El nombre del espacio** no parece una pestaña: va en negrita, sin icono ni fondo. A su lado, un botón
+  de tres puntos abre el menú del espacio, igual que el clic derecho. Un doble clic en el nombre lo edita.
+- **Sin animación** si el sistema pide menos movimiento. Con un solo espacio, el nombre sigue al pie.
 
 ### Búsqueda
 
@@ -325,7 +330,7 @@ Cada fase termina con un navegador usable. No se pasa a la siguiente hasta cumpl
 - [x] Barras independientes, cada una con su forma de ocultarse, y extensiones según el lado
 - [x] Búsqueda en el centro
 - [x] Motor de temas y tema por espacio
-- [ ] Cambio de espacio deslizando, con fundido de color. De paso, el hueco que queda a veces encima
+- [x] Cambio de espacio deslizando, con fundido de color. De paso, el hueco que queda a veces encima
       de «Nueva pestaña» al cambiar
 - [x] Editor de temas con vista previa, y temas incluidos
 - [ ] Importar y exportar temas

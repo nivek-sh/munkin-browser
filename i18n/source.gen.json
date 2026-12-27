@@ -2833,6 +2833,12 @@
     "message": "Save"
   },
   {
+    "name": "IDS_PUNKU_SPACES_OPTIONS",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Tooltip of the button next to the name of the space, that opens a menu to change its name, icon and theme, or to delete it.",
+    "message": "Space options"
+  },
+  {
     "name": "IDS_HELIUM_ONBOARDING_PAGE_TITLE",
     "source": "components/helium_onboarding/helium_onboarding_strings.grdp",
     "context": "The title of the Helium setup onboarding page.",

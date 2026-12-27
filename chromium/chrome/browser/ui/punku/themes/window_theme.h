@@ -11,9 +11,14 @@
 #include "base/functional/callback.h"
 #include "base/memory/raw_ref.h"
 #include "base/memory/weak_ptr.h"
+#include "base/time/time.h"
+#include "chrome/browser/ui/punku/themes/steady_animation.h"
 #include "chrome/browser/ui/punku/themes/theme.h"
 #include "components/prefs/pref_change_registrar.h"
+#include "third_party/skia/include/core/SkColor.h"
 #include "ui/base/unowned_user_data/scoped_unowned_user_data.h"
+#include "ui/color/color_id.h"
+#include "ui/views/animation/animation_delegate_views.h"
 
 class BrowserWindowInterface;
 
@@ -36,10 +41,13 @@ namespace punku {
 // look like in Helium.
 inline constexpr char kThemePref[] = "punku.theme";
 
+// How long a window takes to go from the theme of a space to another one's.
+inline constexpr base::TimeDelta kThemeFadeDuration = base::Milliseconds(260);
+
 // What a window looks like: the theme of the space that it shows, or else the
 // general one. The windows that already have a look of their own, like
 // incognito ones and apps, don't have it.
-class WindowTheme {
+class WindowTheme : public views::AnimationDelegateViews {
  public:
   DECLARE_USER_DATA(WindowTheme);
 
@@ -49,7 +57,7 @@ class WindowTheme {
               base::RepeatingClosure colors_changed);
   WindowTheme(const WindowTheme&) = delete;
   WindowTheme& operator=(const WindowTheme&) = delete;
-  ~WindowTheme();
+  ~WindowTheme() override;
 
   static std::unique_ptr<WindowTheme> MaybeCreate(
       BrowserWindowInterface* browser,
@@ -67,6 +75,15 @@ class WindowTheme {
                     gfx::Canvas* canvas,
                     const views::View* view);
 
+  // Paints over that, or over `color` if there is no theme, what's left of the
+  // theme that the window had.
+  static void PaintFade(const BrowserWindowInterface* browser,
+                        gfx::Canvas* canvas,
+                        const views::View* view,
+                        ui::ColorId color);
+  static bool IsFading(const BrowserWindowInterface* browser);
+
+  // Fades to it.
   void SetSpaceTheme(const std::optional<Theme>& theme);
 
   // Shows `theme`, or no theme, until EndPreview(). While `is_dragging`, which
@@ -81,7 +98,28 @@ class WindowTheme {
   // Puts the theme in the key that the colors of the window come from.
   void UpdateKey(ui::ColorProviderKey& key) const;
 
+  // views::AnimationDelegateViews:
+  void AnimationProgressed(const gfx::Animation* animation) override;
+  void AnimationEnded(const gfx::Animation* animation) override;
+
  private:
+  // What the window looked like.
+  struct Look {
+    std::optional<Theme> theme;
+    bool dark_mode;
+    // For when there is no theme.
+    SkColor active_frame;
+    SkColor inactive_frame;
+    SkColor toolbar;
+  };
+
+  Look GetLook() const;
+  void StartFade();
+  void PaintTheme(gfx::Canvas* canvas,
+                  const views::View* view,
+                  const Theme& theme,
+                  bool dark_mode) const;
+
   // Returns null if there is none, or if the system decides the colors.
   const Theme* GetTheme() const;
   void OnGeneralThemeChanged();
@@ -96,6 +134,9 @@ class WindowTheme {
   std::optional<Theme> preview_;
   // The one that the colors still come from.
   std::optional<Theme> drag_start_;
+  // There's one while it fades.
+  std::optional<Look> old_look_;
+  SteadyAnimation fade_;
   PrefChangeRegistrar prefs_;
   ui::ScopedUnownedUserData<WindowTheme> scoped_unowned_user_data_;
   base::WeakPtrFactory<WindowTheme> weak_factory_{this};

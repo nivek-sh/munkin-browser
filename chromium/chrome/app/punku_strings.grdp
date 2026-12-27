@@ -412,4 +412,7 @@
   <message name="IDS_PUNKU_THEMES_SAVE" desc="Button that keeps the changes to a theme.">
     Save
   </message>
+  <message name="IDS_PUNKU_SPACES_OPTIONS" desc="Tooltip of the button next to the name of the space, that opens a menu to change its name, icon and theme, or to delete it.">
+    Space options
+  </message>
 </grit-part>

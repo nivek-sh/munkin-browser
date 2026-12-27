@@ -52,6 +52,8 @@ source_set("mixer") {
 
 source_set("window_theme") {
   sources = [
+    "steady_animation.cc",
+    "steady_animation.h",
     "window_theme.cc",
     "window_theme.h",
   ]
@@ -59,17 +61,20 @@ source_set("window_theme") {
     ":theme",
     "//base",
     "//components/prefs",
+    "//skia",
     "//ui/base/unowned_user_data",
+    "//ui/color",
+    "//ui/gfx/animation",
+    "//ui/views",
   ]
   deps = [
     ":painter",
     "//chrome/browser/profiles:profile",
     "//chrome/browser/ui/browser_window",
-    "//ui/color",
+    "//chrome/browser/ui/color:color_headers",
     "//ui/gfx",
     "//ui/gfx/geometry",
     "//ui/native_theme",
-    "//ui/views",
   ]
 }
 

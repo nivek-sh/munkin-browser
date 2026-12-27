@@ -29,12 +29,14 @@ class MenuRunner;
 namespace punku {
 
 class SpaceButton;
+class SpaceSlider;
 class SpacesMenu;
 class WindowSpaces;
 
-// The spaces at the foot of the vertical tab strip: the active one with its
-// name, the others with just their icon, and a button to add one. When the tab
-// strip is collapsed, they're in a column. Tabs can be dropped on them.
+// The spaces at the foot of the vertical tab strip: an icon for each one, and a
+// button to add one. When the tab strip is collapsed, they're in a column. Tabs
+// can be dropped on them. The name of the active one is above the tabs, unless
+// it's the only one.
 //
 // It also hides the tabs of the other spaces from the tab strip.
 class SpacesBar : public views::View,
@@ -68,12 +70,19 @@ class SpacesBar : public views::View,
   base::OnceClosure TakeTabs(std::vector<tabs::TabHandle> tabs) override;
 
   void OnSpacesChanged();
+  void ShowMenu(const std::string& space,
+                const gfx::Rect& anchor,
+                ui::mojom::MenuSourceType source_type);
   void OnMenuClosed();
   void SetStacked(bool stacked);
 
   void UpdateButtons();
+  // Adds the header to the tab strip if it doesn't have it.
+  void UpdateHeader();
   void UpdateTabs();
   void UpdateTabsSoon();
+  // The tab strip did it before the tabs of the space were visible.
+  void ScrollToActiveTab();
 
   // Returns how many buttons fit in each row, for a bar that's `width` wide.
   int GetColumns(int width) const;
@@ -88,6 +97,9 @@ class SpacesBar : public views::View,
   // The one that would take the tabs that are being dragged.
   raw_ptr<SpaceButton> drop_button_ = nullptr;
 
+  // The last space that has been scrolled.
+  std::string scrolled_space_;
+  std::unique_ptr<SpaceSlider> slider_;
   std::unique_ptr<SpacesMenu> menu_;
   std::unique_ptr<views::MenuRunner> menu_runner_;
   // Keeps a collapsed tab strip that the pointer has expanded as it is.
