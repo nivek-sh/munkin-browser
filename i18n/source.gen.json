@@ -2893,6 +2893,66 @@
     "message": "Round"
   },
   {
+    "name": "IDS_PUNKU_BOOKMARKS_TITLE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Title of the column with bookmarks, next to the vertical tabs.",
+    "message": "Bookmarks"
+  },
+  {
+    "name": "IDS_PUNKU_BOOKMARKS_OPTIONS",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Tooltip of the button in the title of the column with bookmarks that opens its menu.",
+    "message": "Bookmark options"
+  },
+  {
+    "name": "IDS_PUNKU_BOOKMARKS_EMPTY",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Shown in the column with bookmarks when it has none.",
+    "message": "Bookmarks with a name show up here"
+  },
+  {
+    "name": "IDS_PUNKU_BOOKMARKS_RESIZE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Accessible name of the edge of the column with bookmarks, that changes its width.",
+    "message": "Width of the bookmarks column"
+  },
+  {
+    "name": "IDS_PUNKU_BOOKMARKS_COLUMN",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Label of the setting that shows bookmarks in a column.",
+    "message": "Bookmarks column"
+  },
+  {
+    "name": "IDS_PUNKU_BOOKMARKS_COLUMN_DESCRIPTION",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Description of the setting that shows bookmarks in a column.",
+    "message": "Next to the tabs, with the bookmarks that have a name. The bookmarks bar keeps the ones without one"
+  },
+  {
+    "name": "IDS_PUNKU_BOOKMARKS_SHOW_COLUMN",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Menu item with a check mark that shows bookmarks in a column.",
+    "message": "Show bookmarks column"
+  },
+  {
+    "name": "IDS_PUNKU_BOOKMARKS_COMMAND",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of the keyboard shortcut that hides the column with bookmarks, or shows it again.",
+    "message": "Hide or show the bookmarks column"
+  },
+  {
+    "name": "IDS_PUNKU_BOOKMARKS_MOVE_TO_COLUMN",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Item of the menu of a bookmark or folder that takes it from the bookmarks bar to the column with bookmarks.",
+    "message": "Move to the column"
+  },
+  {
+    "name": "IDS_PUNKU_BOOKMARKS_MOVE_TO_BAR",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Item of the menu of a bookmark or folder that takes it from the column with bookmarks to the bookmarks bar.",
+    "message": "Move to the bar"
+  },
+  {
     "name": "IDS_HELIUM_ONBOARDING_PAGE_TITLE",
     "source": "components/helium_onboarding/helium_onboarding_strings.grdp",
     "context": "The title of the Helium setup onboarding page.",

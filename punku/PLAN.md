@@ -190,6 +190,14 @@ La barra de pestañas vertical y la superior son independientes, como en Zen:
   tienen, en una columna propia, en el mismo lado que las pestañas: pestañas | favoritos | página. Esa
   columna no llega arriba: empieza debajo de la barra superior. Cada carpeta o favorito se puede pasar de
   un sitio al otro. El panel de marcadores de Chromium no sirve: cualquier otro panel ocupa su lugar.
+  - Se enciende en Ajustes, Apariencia, con el clic derecho en la barra de favoritos o con un atajo que
+    cada quien elige. De fábrica está apagada.
+  - Las carpetas se abren ahí mismo. Un favorito cambia de sitio arrastrándolo o con su menú, y el sitio
+    se guarda con él; al apagar la columna todos vuelven a la barra, en el mismo orden.
+  - El borde cambia el ancho. Si la ventana es estrecha, la columna se encoge y al final se quita.
+  - Se esconde junto con las pestañas. Si arriba no queda nada que mostrar, la barra de favoritos se quita.
+  - El menú » de la barra, cuando no caben todos los que no tienen nombre, muestra también los que
+    vienen después y ya están en la columna.
 - **Fallo de Helium, sin arreglar:** con las pestañas a la derecha y ocultas, el panel lateral de una
   extensión sale sin sus botones de fijar y cerrar. También pasa con su disposición original.
 - **Un solo fondo** para toda la ventana, sin cajas alrededor de cada barra.
@@ -338,7 +346,7 @@ Cada fase termina con un navegador usable. No se pasa a la siguiente hasta cumpl
       de «Nueva pestaña» al cambiar
 - [x] Editor de temas con vista previa, y temas incluidos
 - [x] Importar y exportar temas
-- [ ] Columna de favoritos
+- [x] Columna de favoritos
 - [x] Esquinas rectas, suaves o redondas
 
 **Hecho:** cambiar el aspecto por completo sin recompilar ni reiniciar.

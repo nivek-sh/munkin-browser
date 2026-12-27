@@ -1,0 +1,106 @@
+# Copyright 2026 The Punku Authors
+# You can use, redistribute, and/or modify this source code under
+# the terms of the GPL-3.0 license that can be found in the LICENSE file.
+
+assert(!is_android)
+
+source_set("commands") {
+  sources = [ "bookmark_commands.h" ]
+}
+
+source_set("place") {
+  sources = [
+    "bookmark_place.cc",
+    "bookmark_place.h",
+  ]
+  deps = [
+    "//base",
+    "//components/bookmarks/browser",
+    "//components/prefs",
+  ]
+}
+
+# Apart because the code that shows the bookmarks bar looks for it.
+source_set("bookmarks_bar") {
+  sources = [
+    "bookmarks_bar.cc",
+    "bookmarks_bar.h",
+  ]
+  deps = [
+    ":place",
+    "//base",
+    "//chrome/browser/bookmarks",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/tab_group_sync:factories",
+    "//components/bookmarks/browser",
+    "//components/bookmarks/common",
+    "//components/prefs",
+    "//components/saved_tab_groups/public",
+  ]
+}
+
+source_set("drop") {
+  sources = [
+    "bookmark_drop.cc",
+    "bookmark_drop.h",
+  ]
+  public_deps = [
+    ":place",
+    "//ui/base/dragdrop/mojom:mojom_headers",
+  ]
+  deps = [
+    "//base",
+    "//chrome/browser/bookmarks",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/ui/bookmarks",
+    "//chrome/browser/ui/browser_window",
+    "//components/bookmarks/browser",
+    "//components/prefs",
+    "//ui/base",
+    "//ui/base/dragdrop/mojom",
+  ]
+}
+
+source_set("column") {
+  sources = [
+    "bookmarks_column.cc",
+    "bookmarks_column.h",
+  ]
+  public_deps = [
+    "//base",
+    "//components/bookmarks/browser",
+    "//components/prefs",
+    "//ui/base",
+    "//ui/views",
+  ]
+  deps = [
+    ":drop",
+    ":place",
+    "//chrome/app:generated_resources",
+    "//chrome/browser/bookmarks",
+    "//chrome/browser/favicon",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/ui:layout_constants",
+    "//chrome/browser/ui/bookmarks",
+    "//chrome/browser/ui/bookmarks/controllers",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/color:color_headers",
+    "//chrome/browser/ui/punku/section_header",
+    "//chrome/browser/ui/tabs",
+    "//chrome/browser/ui/views/bookmarks",
+    "//chrome/browser/ui/views/frame:browser_view_header",
+    "//chrome/browser/ui/views/frame:themed_background",
+    "//chrome/browser/ui/views/tabs/shared",
+    "//components/bookmarks/common",
+    "//components/browser_apis/ui_controllers/bookmark_bar",
+    "//components/url_formatter",
+    "//components/vector_icons",
+    "//ui/accessibility",
+    "//ui/base/dragdrop/mojom",
+    "//ui/base/mojom",
+    "//ui/compositor",
+    "//ui/events",
+    "//ui/gfx",
+    "//ui/gfx/geometry",
+  ]
+}

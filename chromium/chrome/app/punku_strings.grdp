@@ -442,4 +442,34 @@
   <message name="IDS_PUNKU_LAYOUT_CORNERS_ROUND" desc="Option for the shape of the corners of the interface: very rounded.">
     Round
   </message>
+  <message name="IDS_PUNKU_BOOKMARKS_TITLE" desc="Title of the column with bookmarks, next to the vertical tabs.">
+    Bookmarks
+  </message>
+  <message name="IDS_PUNKU_BOOKMARKS_OPTIONS" desc="Tooltip of the button in the title of the column with bookmarks that opens its menu.">
+    Bookmark options
+  </message>
+  <message name="IDS_PUNKU_BOOKMARKS_EMPTY" desc="Shown in the column with bookmarks when it has none.">
+    Bookmarks with a name show up here
+  </message>
+  <message name="IDS_PUNKU_BOOKMARKS_RESIZE" desc="Accessible name of the edge of the column with bookmarks, that changes its width.">
+    Width of the bookmarks column
+  </message>
+  <message name="IDS_PUNKU_BOOKMARKS_COLUMN" desc="Label of the setting that shows bookmarks in a column.">
+    Bookmarks column
+  </message>
+  <message name="IDS_PUNKU_BOOKMARKS_COLUMN_DESCRIPTION" desc="Description of the setting that shows bookmarks in a column.">
+    Next to the tabs, with the bookmarks that have a name. The bookmarks bar keeps the ones without one
+  </message>
+  <message name="IDS_PUNKU_BOOKMARKS_SHOW_COLUMN" desc="Menu item with a check mark that shows bookmarks in a column.">
+    Show bookmarks column
+  </message>
+  <message name="IDS_PUNKU_BOOKMARKS_COMMAND" desc="Name of the keyboard shortcut that hides the column with bookmarks, or shows it again.">
+    Hide or show the bookmarks column
+  </message>
+  <message name="IDS_PUNKU_BOOKMARKS_MOVE_TO_COLUMN" desc="Item of the menu of a bookmark or folder that takes it from the bookmarks bar to the column with bookmarks.">
+    Move to the column
+  </message>
+  <message name="IDS_PUNKU_BOOKMARKS_MOVE_TO_BAR" desc="Item of the menu of a bookmark or folder that takes it from the column with bookmarks to the bookmarks bar.">
+    Move to the bar
+  </message>
 </grit-part>

@@ -59,6 +59,11 @@ export function getHtml(this: SettingsAppearanceLayoutPageElement) {
       label="$i18n{fullHeightTabs}"
       sub-label="$i18n{fullHeightTabsDescription}">
   </settings-toggle-button>
+  <settings-toggle-button class="hr"
+      pref-key="punku.bookmarks.column"
+      label="$i18n{bookmarksColumn}"
+      sub-label="$i18n{bookmarksColumnDescription}">
+  </settings-toggle-button>
   <settings-toggle-button class="hr" disabled
       ?hidden="${!this.showVerticalTabsExpandOnHoverSetting_() ||
                  !this.isExpandOnHoverForcedByZenMode_()}"
