@@ -304,4 +304,112 @@
   <message name="IDS_PUNKU_SEARCH_CENTERED_DESCRIPTION" desc="Description of the setting that opens the search in the center of the window.">
     New tabs and the address open it over the page
   </message>
+  <message name="IDS_PUNKU_THEMES_EDIT" desc="Menu item that opens the bubble to change the colors of the window while it shows a space.">
+    Theme…
+  </message>
+  <message name="IDS_PUNKU_THEMES_TITLE" desc="Title of the bubble to change the colors of the window.">
+    Theme
+  </message>
+  <message name="IDS_PUNKU_THEMES_COMMAND" desc="Name of the keyboard shortcut that opens the bubble to change the colors of the window.">
+    Change the theme
+  </message>
+  <message name="IDS_PUNKU_THEMES_SETTING" desc="Label of the setting that opens the bubble to change the colors of the window.">
+    Window theme
+  </message>
+  <message name="IDS_PUNKU_THEMES_SETTING_DESCRIPTION" desc="Description of the setting that opens the bubble to change the colors of the window.">
+    Colors, gradient and grain, for the whole browser or for each space
+  </message>
+  <message name="IDS_PUNKU_THEMES_THIS_SPACE" desc="Option of what a theme is for: only the space that the window shows. The other option is General.">
+    This space
+  </message>
+  <message name="IDS_PUNKU_THEMES_GENERAL" desc="Option of what a theme is for: all the spaces without a theme of their own.">
+    General
+  </message>
+  <message name="IDS_PUNKU_THEMES_GENERAL_TOOLTIP" desc="Tooltip of the option General, one of the things that a theme can be for.">
+    For the spaces without a theme of their own
+  </message>
+  <message name="IDS_PUNKU_THEMES_INCLUDED_ACCNAME" desc="Accessible name of the list of themes that come with the browser.">
+    Included themes
+  </message>
+  <message name="IDS_PUNKU_THEMES_NONE" desc="Option of the list of themes: the usual look of the browser.">
+    No theme
+  </message>
+  <message name="IDS_PUNKU_THEMES_NONE_OF_SPACE" desc="Option of the list of themes for a space: not to have its own, but the general one.">
+    The general one
+  </message>
+  <message name="IDS_PUNKU_THEMES_NIGHT" desc="Name of a theme with dark purple and blue colors.">
+    Night
+  </message>
+  <message name="IDS_PUNKU_THEMES_OCEAN" desc="Name of a theme with dark blue colors.">
+    Ocean
+  </message>
+  <message name="IDS_PUNKU_THEMES_FOREST" desc="Name of a theme with dark green colors.">
+    Forest
+  </message>
+  <message name="IDS_PUNKU_THEMES_EMBER" desc="Name of a theme with dark red and purple colors.">
+    Ember
+  </message>
+  <message name="IDS_PUNKU_THEMES_GRAPHITE" desc="Name of a theme with dark gray colors.">
+    Graphite
+  </message>
+  <message name="IDS_PUNKU_THEMES_DAWN" desc="Name of a theme with light orange, pink and blue colors.">
+    Dawn
+  </message>
+  <message name="IDS_PUNKU_THEMES_SKY" desc="Name of a theme with light blue colors.">
+    Sky
+  </message>
+  <message name="IDS_PUNKU_THEMES_MINT" desc="Name of a theme with light green colors.">
+    Mint
+  </message>
+  <message name="IDS_PUNKU_THEMES_LAVENDER" desc="Name of a theme with light purple colors.">
+    Lavender
+  </message>
+  <message name="IDS_PUNKU_THEMES_ROSE" desc="Name of a theme with light pink colors.">
+    Rose
+  </message>
+  <message name="IDS_PUNKU_THEMES_SAND" desc="Name of a theme with light brown colors.">
+    Sand
+  </message>
+  <message name="IDS_PUNKU_THEMES_COLORS_ACCNAME" desc="Accessible name of the area where the colors of a theme are chosen.">
+    Colors of the theme
+  </message>
+  <message name="IDS_PUNKU_THEMES_COLOR_ACCNAME" desc="Accessible name of one of the colors of a theme, that has up to three.">
+    Color <ph name="NUMBER">$1<ex>2</ex></ph>
+  </message>
+  <message name="IDS_PUNKU_THEMES_CHOOSE_COLOR" desc="Shown over the area with colors when there is no theme.">
+    Click to choose a color
+  </message>
+  <message name="IDS_PUNKU_THEMES_COLOR" desc="Label of the field with the code of a color, like #5B2A9D.">
+    Color
+  </message>
+  <message name="IDS_PUNKU_THEMES_ADD_COLOR" desc="Tooltip of the button that adds a color to the gradient of a theme.">
+    Add a color
+  </message>
+  <message name="IDS_PUNKU_THEMES_REMOVE_COLOR" desc="Tooltip of the button that removes the selected color from the gradient of a theme.">
+    Remove this color
+  </message>
+  <message name="IDS_PUNKU_THEMES_BRIGHTNESS" desc="Label of the slider with how bright a color is.">
+    Brightness
+  </message>
+  <message name="IDS_PUNKU_THEMES_DIRECTION" desc="Label of the slider with the angle of the gradient of a theme.">
+    Direction
+  </message>
+  <message name="IDS_PUNKU_THEMES_GRAIN" desc="Label of the slider with how much noise, like that of old photos, a theme has over its colors.">
+    Grain
+  </message>
+  <message name="IDS_PUNKU_THEMES_MODE" desc="Label of the choice between a light theme and a dark one.">
+    Mode
+  </message>
+  <message name="IDS_PUNKU_THEMES_MODE_AUTO" desc="Option for the mode of a theme: light or dark, like the browser.">
+    Automatic
+  </message>
+  <message name="IDS_PUNKU_THEMES_MODE_LIGHT" desc="Option for the mode of a theme: dark text on light colors.">
+    Light
+  </message>
+  <message name="IDS_PUNKU_THEMES_MODE_DARK" desc="Option for the mode of a theme: light text on dark colors.">
+    Dark
+  </message>
+  <message name="IDS_PUNKU_THEMES_SAVE" desc="Button that keeps the changes to a theme.">
+    Save
+  </message>
 </grit-part>

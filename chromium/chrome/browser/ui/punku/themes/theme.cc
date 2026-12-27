@@ -37,17 +37,6 @@ constexpr SkColor kDarkText = SkColorSetRGB(0x1B, 0x1B, 0x1F);
 // that are closer to its color, or is less visible on purpose.
 constexpr float kMinContrast = 7.0f;
 
-std::optional<SkColor> ParseColor(const base::Value& value) {
-  const std::string* const text = value.GetIfString();
-  uint32_t rgb = 0;
-  if (!text || text->size() != 7 || text->front() != '#' ||
-      !std::ranges::all_of(text->substr(1), base::IsHexDigit<char>) ||
-      !base::HexStringToUInt(text->substr(1), &rgb)) {
-    return std::nullopt;
-  }
-  return SkColorSetA(rgb, SK_AlphaOPAQUE);
-}
-
 // The gradient between two readable colors may not be readable: halfway from
 // red to green there's a brown darker than both.
 bool IsReadable(const std::vector<SkColor>& colors, SkColor text) {
@@ -83,7 +72,9 @@ std::optional<Theme> Theme::FromValue(const base::DictValue& value) {
   }
   Theme theme;
   for (const base::Value& color_value : *colors) {
-    const std::optional<SkColor> color = ParseColor(color_value);
+    const std::string* const text = color_value.GetIfString();
+    const std::optional<SkColor> color =
+        text ? ParseColor(*text) : std::nullopt;
     if (!color) {
       return std::nullopt;
     }
@@ -106,7 +97,7 @@ std::optional<Theme> Theme::FromValue(const base::DictValue& value) {
 base::DictValue Theme::ToValue() const {
   base::ListValue color_values;
   for (SkColor color : colors) {
-    color_values.Append(base::StringPrintf("#%06X", color & 0xFFFFFF));
+    color_values.Append(FormatColor(color));
   }
   const auto it = std::ranges::find(
       kModes, mode, [](const auto& entry) { return entry.second; });
@@ -115,6 +106,20 @@ base::DictValue Theme::ToValue() const {
       .Set(kAngleKey, angle)
       .Set(kGrainKey, grain)
       .Set(kModeKey, it->first);
+}
+
+std::optional<SkColor> ParseColor(std::string_view text) {
+  uint32_t rgb = 0;
+  if (text.size() != 7 || text.front() != '#' ||
+      !std::ranges::all_of(text.substr(1), base::IsHexDigit<char>) ||
+      !base::HexStringToUInt(text.substr(1), &rgb)) {
+    return std::nullopt;
+  }
+  return SkColorSetA(rgb, SK_AlphaOPAQUE);
+}
+
+std::string FormatColor(SkColor color) {
+  return base::StringPrintf("#%06X", color & 0xFFFFFF);
 }
 
 SkColor GetThemeTextColor(bool dark_mode) {

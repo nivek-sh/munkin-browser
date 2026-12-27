@@ -2617,6 +2617,222 @@
     "message": "New tabs and the address open it over the page"
   },
   {
+    "name": "IDS_PUNKU_THEMES_EDIT",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Menu item that opens the bubble to change the colors of the window while it shows a space.",
+    "message": "Theme…"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_TITLE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Title of the bubble to change the colors of the window.",
+    "message": "Theme"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_COMMAND",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of the keyboard shortcut that opens the bubble to change the colors of the window.",
+    "message": "Change the theme"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_SETTING",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Label of the setting that opens the bubble to change the colors of the window.",
+    "message": "Window theme"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_SETTING_DESCRIPTION",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Description of the setting that opens the bubble to change the colors of the window.",
+    "message": "Colors, gradient and grain, for the whole browser or for each space"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_THIS_SPACE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Option of what a theme is for: only the space that the window shows. The other option is General.",
+    "message": "This space"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_GENERAL",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Option of what a theme is for: all the spaces without a theme of their own.",
+    "message": "General"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_GENERAL_TOOLTIP",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Tooltip of the option General, one of the things that a theme can be for.",
+    "message": "For the spaces without a theme of their own"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_INCLUDED_ACCNAME",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Accessible name of the list of themes that come with the browser.",
+    "message": "Included themes"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_NONE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Option of the list of themes: the usual look of the browser.",
+    "message": "No theme"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_NONE_OF_SPACE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Option of the list of themes for a space: not to have its own, but the general one.",
+    "message": "The general one"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_NIGHT",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of a theme with dark purple and blue colors.",
+    "message": "Night"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_OCEAN",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of a theme with dark blue colors.",
+    "message": "Ocean"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_FOREST",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of a theme with dark green colors.",
+    "message": "Forest"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_EMBER",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of a theme with dark red and purple colors.",
+    "message": "Ember"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_GRAPHITE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of a theme with dark gray colors.",
+    "message": "Graphite"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_DAWN",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of a theme with light orange, pink and blue colors.",
+    "message": "Dawn"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_SKY",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of a theme with light blue colors.",
+    "message": "Sky"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_MINT",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of a theme with light green colors.",
+    "message": "Mint"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_LAVENDER",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of a theme with light purple colors.",
+    "message": "Lavender"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_ROSE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of a theme with light pink colors.",
+    "message": "Rose"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_SAND",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of a theme with light brown colors.",
+    "message": "Sand"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_COLORS_ACCNAME",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Accessible name of the area where the colors of a theme are chosen.",
+    "message": "Colors of the theme"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_COLOR_ACCNAME",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Accessible name of one of the colors of a theme, that has up to three.",
+    "message": "Color <ph name=\"NUMBER\">$1<ex>2</ex></ph>"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_CHOOSE_COLOR",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Shown over the area with colors when there is no theme.",
+    "message": "Click to choose a color"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_COLOR",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Label of the field with the code of a color, like #5B2A9D.",
+    "message": "Color"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_ADD_COLOR",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Tooltip of the button that adds a color to the gradient of a theme.",
+    "message": "Add a color"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_REMOVE_COLOR",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Tooltip of the button that removes the selected color from the gradient of a theme.",
+    "message": "Remove this color"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_BRIGHTNESS",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Label of the slider with how bright a color is.",
+    "message": "Brightness"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_DIRECTION",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Label of the slider with the angle of the gradient of a theme.",
+    "message": "Direction"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_GRAIN",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Label of the slider with how much noise, like that of old photos, a theme has over its colors.",
+    "message": "Grain"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_MODE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Label of the choice between a light theme and a dark one.",
+    "message": "Mode"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_MODE_AUTO",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Option for the mode of a theme: light or dark, like the browser.",
+    "message": "Automatic"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_MODE_LIGHT",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Option for the mode of a theme: dark text on light colors.",
+    "message": "Light"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_MODE_DARK",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Option for the mode of a theme: light text on dark colors.",
+    "message": "Dark"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_SAVE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Button that keeps the changes to a theme.",
+    "message": "Save"
+  },
+  {
     "name": "IDS_HELIUM_ONBOARDING_PAGE_TITLE",
     "source": "components/helium_onboarding/helium_onboarding_strings.grdp",
     "context": "The title of the Helium setup onboarding page.",

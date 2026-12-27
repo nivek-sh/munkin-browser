@@ -27,6 +27,10 @@ export function getHtml(this: SettingsAppearanceLayoutPageElement) {
       </controlled-radio-button>
     `)}
   </settings-radio-group>
+  <cr-link-row class="hr" id="themeEditor" label="$i18n{themeEditor}"
+      sub-label="$i18n{themeEditorDescription}"
+      @click="${this.onThemeEditorClick_}" external>
+  </cr-link-row>
   ${this.tabStripUnificationEnabled_ ? html`
     <settings-toggle-button class="hr" id="tabScrollAutoShowOnOverflow"
         ?hidden="${this.showVerticalSettings_()}"

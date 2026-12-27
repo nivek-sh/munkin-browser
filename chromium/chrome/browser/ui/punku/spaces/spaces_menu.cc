@@ -7,10 +7,12 @@
 #include <utility>
 
 #include "base/i18n/rtl.h"
+#include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/punku/spaces/space_commands.h"
 #include "chrome/browser/ui/punku/spaces/space_icons.h"
 #include "chrome/browser/ui/punku/spaces/spaces_service.h"
 #include "chrome/browser/ui/punku/spaces/window_spaces.h"
+#include "chrome/browser/ui/punku/themes/theme_commands.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/grit/generated_resources.h"
 #include "ui/base/models/image_model.h"
@@ -21,7 +23,15 @@ namespace punku {
 
 namespace {
 
-enum Command { kNew, kEdit, kMoveBack, kMoveForward, kDelete, kFirstSpace };
+enum Command {
+  kNew,
+  kEdit,
+  kTheme,
+  kMoveBack,
+  kMoveForward,
+  kDelete,
+  kFirstSpace
+};
 
 }  // namespace
 
@@ -40,6 +50,7 @@ SpacesMenu::SpacesMenu(BrowserWindowInterface* browser,
   AddItemWithStringId(kNew, IDS_PUNKU_SPACES_NEW);
   AddSeparator(ui::NORMAL_SEPARATOR);
   AddItemWithStringId(kEdit, IDS_PUNKU_SPACES_EDIT);
+  AddItemWithStringId(kTheme, IDS_PUNKU_THEMES_EDIT);
   int back = IDS_PUNKU_SPACES_MOVE_UP;
   int forward = IDS_PUNKU_SPACES_MOVE_DOWN;
   if (order == Order::kRow) {
@@ -66,6 +77,11 @@ void SpacesMenu::ExecuteCommand(int command_id, int event_flags) {
       break;
     case kEdit:
       spaces_->ShowSpaceEditor(space_);
+      break;
+    case kTheme:
+      // The window shows what it looks like.
+      spaces_->SwitchTo(space_);
+      chrome::ExecuteCommand(&browser_.get(), kEditThemeCommand);
       break;
     case kMoveBack:
       spaces_->service().Move(space_, -1);

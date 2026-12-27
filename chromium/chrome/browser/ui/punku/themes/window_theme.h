@@ -10,6 +10,7 @@
 
 #include "base/functional/callback.h"
 #include "base/memory/raw_ref.h"
+#include "base/memory/weak_ptr.h"
 #include "chrome/browser/ui/punku/themes/theme.h"
 #include "components/prefs/pref_change_registrar.h"
 #include "ui/base/unowned_user_data/scoped_unowned_user_data.h"
@@ -68,6 +69,15 @@ class WindowTheme {
 
   void SetSpaceTheme(const std::optional<Theme>& theme);
 
+  // Shows `theme`, or no theme, until EndPreview(). While `is_dragging`, which
+  // changes it all the time, only the background follows: working out the
+  // colors is slow, and Chromium keeps every set of them.
+  void SetPreview(const std::optional<Theme>& theme, bool is_dragging);
+  void EndPreview();
+  bool is_previewing() const { return is_previewing_; }
+
+  base::WeakPtr<WindowTheme> GetWeakPtr();
+
   // Puts the theme in the key that the colors of the window come from.
   void UpdateKey(ui::ColorProviderKey& key) const;
 
@@ -82,8 +92,13 @@ class WindowTheme {
   const base::RepeatingClosure colors_changed_;
   std::optional<Theme> general_theme_;
   std::optional<Theme> space_theme_;
+  bool is_previewing_ = false;
+  std::optional<Theme> preview_;
+  // The one that the colors still come from.
+  std::optional<Theme> drag_start_;
   PrefChangeRegistrar prefs_;
   ui::ScopedUnownedUserData<WindowTheme> scoped_unowned_user_data_;
+  base::WeakPtrFactory<WindowTheme> weak_factory_{this};
 };
 
 }  // namespace punku

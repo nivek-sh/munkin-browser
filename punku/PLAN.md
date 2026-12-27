@@ -249,9 +249,11 @@ Los demás colores (texto, pestañas, botones) se calculan para que siempre se l
 
 - **Uno general y, si se quiere, uno por espacio.** Las páginas web siguen el modo claro u oscuro del
   espacio.
-- **El editor** es una página nuestra dentro de una burbuja junto al espacio: el cambio se ve en la
-  propia ventana.
-- **El archivo de un tema** es JSON y solo lleva datos, sin código ni direcciones web. Punku trae varios.
+- **El editor** es una burbuja junto al espacio, hecha con controles nativos en vez de una página web:
+  abre al instante y toca muchos menos archivos de Chromium. Se abre con el clic derecho en un
+  espacio, desde Ajustes o con un atajo, y la ventana cambia mientras se edita. Nada se guarda hasta
+  pulsar «Guardar»; cambiar de espacio lo cierra sin guardar.
+- **El archivo de un tema** es JSON y solo lleva datos, sin código ni direcciones web. Punku trae once.
 - **Fuera del tema:** la disposición y la densidad (la de Helium pide reiniciar). Las esquinas son un
   ajuste general.
 - **Dónde se guarda:** el general, en la preferencia `punku.theme`; el de cada espacio, con el espacio, y
@@ -325,7 +327,7 @@ Cada fase termina con un navegador usable. No se pasa a la siguiente hasta cumpl
 - [x] Motor de temas y tema por espacio
 - [ ] Cambio de espacio deslizando, con fundido de color. De paso, el hueco que queda a veces encima
       de «Nueva pestaña» al cambiar
-- [ ] Editor de temas con vista previa, y temas incluidos
+- [x] Editor de temas con vista previa, y temas incluidos
 - [ ] Importar y exportar temas
 - [ ] Columna de favoritos
 - [ ] Esquinas rectas, suaves o redondas

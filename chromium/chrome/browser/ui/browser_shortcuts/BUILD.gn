@@ -33,6 +33,7 @@ source_set("browser_shortcuts") {
     "//chrome/browser/ui/helium:helium_layout_state_controller",
     "//chrome/browser/ui/punku/layout:commands",
     "//chrome/browser/ui/punku/spaces:space_commands",
+    "//chrome/browser/ui/punku/themes:commands",
     "//chrome/common:constants",
     "//ui/events:event_constants",
     "//ui/events:events_base",

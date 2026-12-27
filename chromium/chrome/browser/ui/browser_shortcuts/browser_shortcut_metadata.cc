@@ -16,6 +16,7 @@
 #include "chrome/browser/ui/helium/helium_layout_state_controller.h"
 #include "chrome/browser/ui/punku/layout/layout_commands.h"
 #include "chrome/browser/ui/punku/spaces/space_commands.h"
+#include "chrome/browser/ui/punku/themes/theme_commands.h"
 #include "chrome/common/pref_names.h"
 #include "chrome/grit/generated_resources.h"
 #include "components/prefs/pref_service.h"
@@ -279,6 +280,8 @@ std::optional<BrowserShortcutCommandLabel> GetBrowserShortcutCommandLabel(
       return Label(IDS_PUNKU_LAYOUT_COMMAND_TOP_BAR);
     case punku::kToggleTabsBarCommand:
       return Label(IDS_PUNKU_LAYOUT_COMMAND_TABS_BAR);
+    case punku::kEditThemeCommand:
+      return Label(IDS_PUNKU_THEMES_COMMAND);
     case IDC_TOGGLE_ZEN_MODE:
       return Label(IDS_SHORTCUT_COMMAND_TOGGLE_ZEN_MODE);
     case IDC_CARET_BROWSING_TOGGLE:
@@ -382,6 +385,7 @@ std::vector<int> GetBrowserShortcutCommandsWithoutDefault(
   commands.push_back(IDC_BROWSER_LAYOUT_VERTICAL);
   commands.push_back(IDC_TOGGLE_ZEN_MODE);
   commands.push_back(IDC_OPTIONS);
+  commands.push_back(punku::kEditThemeCommand);
   for (const int space_command : punku::kSpaceCommands) {
 #if BUILDFLAG(IS_WIN)
     // The others are in space_accelerators.h.

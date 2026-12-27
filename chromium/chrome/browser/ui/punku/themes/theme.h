@@ -6,6 +6,8 @@
 #define CHROME_BROWSER_UI_PUNKU_THEMES_THEME_H_
 
 #include <optional>
+#include <string>
+#include <string_view>
 #include <vector>
 
 #include "base/values.h"
@@ -47,6 +49,10 @@ struct Theme {
   double grain = 0;
   Mode mode = Mode::kAuto;
 };
+
+// Colors as they are written in a theme: a number sign and six digits.
+std::optional<SkColor> ParseColor(std::string_view text);
+std::string FormatColor(SkColor color);
 
 // The color of the text on a theme.
 SkColor GetThemeTextColor(bool dark_mode);

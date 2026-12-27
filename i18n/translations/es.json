@@ -505,6 +505,186 @@
     "message": "Las pestañas nuevas y la dirección la abren sobre la página"
   },
   {
+    "name": "IDS_PUNKU_THEMES_EDIT",
+    "source": "Theme…",
+    "message": "Tema…"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_TITLE",
+    "source": "Theme",
+    "message": "Tema"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_COMMAND",
+    "source": "Change the theme",
+    "message": "Cambiar el tema"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_SETTING",
+    "source": "Window theme",
+    "message": "Tema de la ventana"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_SETTING_DESCRIPTION",
+    "source": "Colors, gradient and grain, for the whole browser or for each space",
+    "message": "Colores, degradado y grano, para todo el navegador o para cada espacio"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_THIS_SPACE",
+    "source": "This space",
+    "message": "Este espacio"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_GENERAL",
+    "source": "General",
+    "message": "General"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_GENERAL_TOOLTIP",
+    "source": "For the spaces without a theme of their own",
+    "message": "Para los espacios sin tema propio"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_INCLUDED_ACCNAME",
+    "source": "Included themes",
+    "message": "Temas incluidos"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_NONE",
+    "source": "No theme",
+    "message": "Sin tema"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_NONE_OF_SPACE",
+    "source": "The general one",
+    "message": "El general"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_NIGHT",
+    "source": "Night",
+    "message": "Noche"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_OCEAN",
+    "source": "Ocean",
+    "message": "Océano"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_FOREST",
+    "source": "Forest",
+    "message": "Bosque"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_EMBER",
+    "source": "Ember",
+    "message": "Brasa"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_GRAPHITE",
+    "source": "Graphite",
+    "message": "Grafito"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_DAWN",
+    "source": "Dawn",
+    "message": "Alba"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_SKY",
+    "source": "Sky",
+    "message": "Cielo"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_MINT",
+    "source": "Mint",
+    "message": "Menta"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_LAVENDER",
+    "source": "Lavender",
+    "message": "Lavanda"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_ROSE",
+    "source": "Rose",
+    "message": "Rosa"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_SAND",
+    "source": "Sand",
+    "message": "Arena"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_COLORS_ACCNAME",
+    "source": "Colors of the theme",
+    "message": "Colores del tema"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_COLOR_ACCNAME",
+    "source": "Color <ph name=\"NUMBER\">$1<ex>2</ex></ph>",
+    "message": "Color <ph name=\"NUMBER\">$1<ex>2</ex></ph>"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_CHOOSE_COLOR",
+    "source": "Click to choose a color",
+    "message": "Haz clic para elegir un color"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_COLOR",
+    "source": "Color",
+    "message": "Color"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_ADD_COLOR",
+    "source": "Add a color",
+    "message": "Añadir un color"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_REMOVE_COLOR",
+    "source": "Remove this color",
+    "message": "Quitar este color"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_BRIGHTNESS",
+    "source": "Brightness",
+    "message": "Brillo"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_DIRECTION",
+    "source": "Direction",
+    "message": "Dirección"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_GRAIN",
+    "source": "Grain",
+    "message": "Grano"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_MODE",
+    "source": "Mode",
+    "message": "Modo"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_MODE_AUTO",
+    "source": "Automatic",
+    "message": "Automático"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_MODE_LIGHT",
+    "source": "Light",
+    "message": "Claro"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_MODE_DARK",
+    "source": "Dark",
+    "message": "Oscuro"
+  },
+  {
+    "name": "IDS_PUNKU_THEMES_SAVE",
+    "source": "Save",
+    "message": "Guardar"
+  },
+  {
     "name": "IDS_SETTINGS_PERFORMANCE_MEMORY_SAVER_MODE_SETTING_DESCRIPTION",
     "source": "Helium frees up memory from inactive tabs. This gives active tabs and other apps more computer resources and keeps Helium fast. Your inactive tabs automatically become active again when you go back to them.",
     "message": "Helium libera memoria de las pestañas inactivas. Esto proporciona más recursos informáticos a las pestañas activas y a otras aplicaciones, y permite que Helium siga funcionando con rapidez. Tus pestañas inactivas volverán a activarse automáticamente cuando vuelvas a ellas."

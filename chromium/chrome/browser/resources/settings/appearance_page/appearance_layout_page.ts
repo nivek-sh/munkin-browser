@@ -2,6 +2,7 @@
 // You can use, redistribute, and/or modify this source code under
 // the terms of the GPL-3.0 license that can be found in the LICENSE file.
 
+import 'chrome://resources/cr_elements/cr_link_row/cr_link_row.js';
 import '../controls/controlled_radio_button.js';
 import '../controls/settings_radio_group.js';
 import '../controls/settings_toggle_button.js';
@@ -99,6 +100,10 @@ export class SettingsAppearanceLayoutPageElement extends
       'helium.browser.zen_mode': 'zenModePref_',
       'helium.browser.zen_mode_sidebar_pinned': 'zenModeSidebarPinnedPref_',
     });
+  }
+
+  protected onThemeEditorClick_() {
+    chrome.send('openThemeEditor');
   }
 
   protected showVerticalSettings_(): boolean {

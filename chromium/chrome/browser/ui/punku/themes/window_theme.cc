@@ -4,29 +4,19 @@
 
 #include "chrome/browser/ui/punku/themes/window_theme.h"
 
-#include <cmath>
-#include <numbers>
 #include <utility>
 #include <vector>
 
 #include "base/functional/bind.h"
-#include "base/no_destructor.h"
-#include "base/rand_util.h"
-#include "cc/paint/paint_flags.h"
-#include "cc/paint/paint_image.h"
-#include "cc/paint/paint_shader.h"
+#include "base/types/optional_util.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/punku/themes/theme_painter.h"
 #include "components/prefs/pref_service.h"
-#include "third_party/skia/include/core/SkBitmap.h"
-#include "third_party/skia/include/core/SkMatrix.h"
 #include "ui/color/color_provider_key.h"
 #include "ui/gfx/canvas.h"
 #include "ui/gfx/color_utils.h"
-#include "ui/gfx/geometry/point_f.h"
-#include "ui/gfx/geometry/rect.h"
 #include "ui/gfx/geometry/rect_f.h"
-#include "ui/gfx/geometry/skia_conversions.h"
 #include "ui/native_theme/native_theme.h"
 #include "ui/views/view.h"
 #include "ui/views/widget/widget.h"
@@ -37,47 +27,6 @@ namespace {
 
 // Less than this and the accent color is gray, like the theme.
 constexpr double kMinSaturation = 0.08;
-
-const cc::PaintImage& GetGrain() {
-  static const base::NoDestructor<cc::PaintImage> image([] {
-    constexpr int kSize = 256;
-    constexpr int kMaxAlpha = 40;
-    SkBitmap bitmap;
-    bitmap.allocN32Pixels(kSize, kSize);
-    for (int y = 0; y < kSize; ++y) {
-      for (int x = 0; x < kSize; ++x) {
-        const int value = base::RandIntInclusive(-kMaxAlpha, kMaxAlpha);
-        bitmap.erase(SkColorSetA(value > 0 ? SK_ColorWHITE : SK_ColorBLACK,
-                                 std::abs(value)),
-                     SkIRect::MakeXYWH(x, y, 1, 1));
-      }
-    }
-    bitmap.setImmutable();
-    return cc::PaintImage::CreateFromBitmap(std::move(bitmap));
-  }());
-  return *image;
-}
-
-// Returns a gradient that goes from side to side of `bounds`.
-sk_sp<cc::PaintShader> CreateGradient(const std::vector<SkColor>& colors,
-                                      int angle,
-                                      const gfx::RectF& bounds) {
-  const double radians = angle * std::numbers::pi / 180;
-  const double x = std::sin(radians);
-  const double y = -std::cos(radians);
-  const double half =
-      (std::abs(bounds.width() * x) + std::abs(bounds.height() * y)) / 2;
-  const gfx::PointF center = bounds.CenterPoint();
-  const SkPoint points[] = {
-      SkPoint::Make(center.x() - x * half, center.y() - y * half),
-      SkPoint::Make(center.x() + x * half, center.y() + y * half)};
-  std::vector<SkColor4f> stops;
-  for (SkColor color : colors) {
-    stops.push_back(SkColor4f::FromColor(color));
-  }
-  return cc::PaintShader::MakeLinearGradient(points, stops.data(), nullptr,
-                                             stops.size(), SkTileMode::kClamp);
-}
 
 void SchedulePaintOfAll(views::View* view) {
   view->SchedulePaint();
@@ -144,9 +93,8 @@ bool WindowTheme::Paint(const BrowserWindowInterface* browser,
                         const views::View* view) {
   const WindowTheme* const window = From(browser);
   const Theme* const theme = window ? window->GetTheme() : nullptr;
-  gfx::Rect clip;
-  if (!theme || !canvas->GetClipBounds(&clip)) {
-    return theme;
+  if (!theme) {
+    return false;
   }
 
   const views::View* const root = window->widget_->GetRootView();
@@ -157,28 +105,7 @@ bool WindowTheme::Paint(const BrowserWindowInterface* browser,
 
   const bool dark_mode =
       window->widget_->GetColorMode() == ui::ColorProviderKey::ColorMode::kDark;
-  const std::vector<SkColor> colors =
-      GetThemeBackgroundColors(*theme, dark_mode);
-  cc::PaintFlags flags;
-  if (colors.size() > 1) {
-    flags.setShader(CreateGradient(colors, theme->angle, bounds));
-    flags.setDither(true);
-  } else {
-    flags.setColor(colors.front());
-  }
-  canvas->DrawRect(clip, flags);
-
-  if (theme->grain > 0) {
-    // Each point of the grain is a pixel of the screen.
-    const float scale = 1 / canvas->image_scale();
-    SkMatrix matrix = SkMatrix::Translate(bounds.x(), bounds.y());
-    matrix.preScale(scale, scale);
-    cc::PaintFlags grain;
-    grain.setShader(cc::PaintShader::MakeImage(GetGrain(), SkTileMode::kRepeat,
-                                               SkTileMode::kRepeat, &matrix));
-    grain.setAlphaf(static_cast<float>(theme->grain));
-    canvas->DrawRect(clip, grain);
-  }
+  PaintTheme(canvas, *theme, dark_mode, bounds);
   return true;
 }
 
@@ -189,8 +116,38 @@ void WindowTheme::SetSpaceTheme(const std::optional<Theme>& theme) {
   }
 }
 
+void WindowTheme::SetPreview(const std::optional<Theme>& theme,
+                             bool is_dragging) {
+  if (is_dragging && !drag_start_) {
+    if (const Theme* const old_theme = GetTheme()) {
+      drag_start_ = *old_theme;
+    }
+  }
+  is_previewing_ = true;
+  preview_ = theme;
+  if (is_dragging && drag_start_) {
+    SchedulePaintOfAll(widget_->GetRootView());
+    return;
+  }
+  drag_start_.reset();
+  OnChanged();
+}
+
+void WindowTheme::EndPreview() {
+  if (is_previewing_) {
+    is_previewing_ = false;
+    preview_.reset();
+    drag_start_.reset();
+    OnChanged();
+  }
+}
+
+base::WeakPtr<WindowTheme> WindowTheme::GetWeakPtr() {
+  return weak_factory_.GetWeakPtr();
+}
+
 void WindowTheme::UpdateKey(ui::ColorProviderKey& key) const {
-  const Theme* const theme = GetTheme();
+  const Theme* const theme = drag_start_ ? &*drag_start_ : GetTheme();
   if (!theme) {
     return;
   }
@@ -220,10 +177,13 @@ const Theme* WindowTheme::GetTheme() const {
       ui::ColorProviderKey::ForcedColors::kNone) {
     return nullptr;
   }
+  if (is_previewing_) {
+    return base::OptionalToPtr(preview_);
+  }
   if (space_theme_) {
     return &*space_theme_;
   }
-  return general_theme_ ? &*general_theme_ : nullptr;
+  return base::OptionalToPtr(general_theme_);
 }
 
 void WindowTheme::OnGeneralThemeChanged() {
