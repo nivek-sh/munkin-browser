@@ -50,6 +50,7 @@ source_set("ai") {
     "//chrome/browser/bookmarks",
     "//chrome/browser/ui/browser_window",
     "//chrome/browser/ui/navigator",
+    "//chrome/browser/ui/punku/archive:tab_archive",
     "//chrome/browser/ui/punku/spaces",
     "//chrome/browser/ui/punku/spaces:tab_spaces",
     "//chrome/browser/ui/tabs:tab_enums",

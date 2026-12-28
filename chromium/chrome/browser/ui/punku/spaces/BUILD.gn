@@ -134,6 +134,7 @@ source_set("spaces") {
     "//chrome/browser/ui:layout_constants",
     "//chrome/browser/ui/color:color_headers",
     "//chrome/browser/ui/navigator",
+    "//chrome/browser/ui/punku/archive:tab_archive",
     "//chrome/browser/ui/punku/themes:commands",
     "//chrome/browser/ui/punku/themes:window_theme",
     "//chrome/browser/ui/tabs",

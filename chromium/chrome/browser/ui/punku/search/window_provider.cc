@@ -26,6 +26,8 @@
 #include "chrome/browser/ui/browser_window.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface_iterator.h"
+#include "chrome/browser/ui/punku/archive/archive_menu.h"
+#include "chrome/browser/ui/punku/archive/archive_service.h"
 #include "chrome/browser/ui/punku/spaces/space_icons.h"
 #include "chrome/browser/ui/punku/spaces/spaces_service.h"
 #include "chrome/browser/ui/punku/spaces/window_spaces.h"
@@ -50,10 +52,12 @@ namespace {
 
 // Between the pages that are visited often and the rest.
 constexpr int kTabRelevance = 1250;
+constexpr int kArchivedRelevance = 1245;
 constexpr int kSpaceRelevance = 1240;
 constexpr int kCommandRelevance = 1230;
 
 constexpr size_t kMaxTabs = 3;
+constexpr size_t kMaxArchived = 3;
 constexpr size_t kMaxSpaces = 2;
 constexpr size_t kMaxCommands = 2;
 
@@ -97,6 +101,16 @@ bool Matches(const std::vector<std::u16string>& words, std::u16string_view in) {
   });
 }
 
+// Returns `url` without what says little about it.
+std::u16string GetAddress(const GURL& url) {
+  return url_formatter::FormatUrl(
+      url,
+      url_formatter::kFormatUrlOmitDefaults |
+          url_formatter::kFormatUrlOmitHTTPS |
+          url_formatter::kFormatUrlOmitTrivialSubdomains,
+      base::UnescapeRule::SPACES, nullptr, nullptr, nullptr);
+}
+
 void ActivateTab(tabs::TabHandle handle) {
   tabs::TabInterface* const tab = handle.Get();
   if (!tab) {
@@ -106,6 +120,14 @@ void ActivateTab(tabs::TabHandle handle) {
   TabStripModel* const model = browser->GetTabStripModel();
   model->ActivateTabAt(model->GetIndexOfTab(tab));
   browser->GetWindow()->Activate();
+}
+
+void OpenArchived(base::WeakPtr<BrowserWindowInterface> browser,
+                  base::WeakPtr<ArchiveService> archive,
+                  const std::string& item) {
+  if (browser && archive) {
+    archive->Open(item, browser.get(), ArchiveService::Show::kNow);
+  }
 }
 
 void ShowSpace(base::WeakPtr<BrowserWindowInterface> browser,
@@ -149,6 +171,7 @@ void WindowProvider::Start(const AutocompleteInput& input,
     return;
   }
   AddTabs(words);
+  AddArchived(words);
   AddSpaces(words);
   if (input.text().size() >= kMinCommandLength) {
     AddCommands(words);
@@ -170,12 +193,7 @@ void WindowProvider::AddTabs(const Words& words) {
       if (tab == active || !page) {
         continue;
       }
-      const std::u16string address = url_formatter::FormatUrl(
-          page->GetVisibleURL(),
-          url_formatter::kFormatUrlOmitDefaults |
-              url_formatter::kFormatUrlOmitHTTPS |
-              url_formatter::kFormatUrlOmitTrivialSubdomains,
-          base::UnescapeRule::SPACES, nullptr, nullptr, nullptr);
+      const std::u16string address = GetAddress(page->GetVisibleURL());
       const std::u16string& title =
           page->GetTitle().empty() ? address : page->GetTitle();
       if (!Matches(words, title + u" " + address)) {
@@ -200,6 +218,41 @@ void WindowProvider::AddTabs(const Words& words) {
       if (++count == kMaxTabs) {
         return;
       }
+    }
+  }
+}
+
+void WindowProvider::AddArchived(const Words& words) {
+  ArchiveService* const archive =
+      ArchiveServiceFactory::GetForProfile(browser_->GetProfile());
+  if (!archive) {
+    return;
+  }
+  size_t count = 0;
+  for (const ArchivedItem* const item :
+       archive->GetItems(/*space=*/std::string())) {
+    const std::u16string name = GetArchivedItemName(*item);
+    const std::u16string address = GetAddress(item->url);
+    if (!Matches(words, name + u" " + address)) {
+      continue;
+    }
+    AutocompleteMatch match = CreateMatch(
+        omnibox::AutocompleteMatchType::kHistoryTitle,
+        kArchivedRelevance - count, name,
+        l10n_util::GetStringFUTF16(IDS_PUNKU_SEARCH_ARCHIVED, address),
+        base::MakeRefCounted<WindowAction>(
+            name, vector_icons::kSearchIcon, on_chosen_,
+            base::BindRepeating(&OpenArchived, browser_->GetWeakPtr(),
+                                archive->GetWeakPtr(), item->id)));
+    // For its icon.
+    match.destination_url = item->url;
+    if (item->type == ArchivedItem::Type::kTab) {
+      // To join it with the suggestion to visit the same page.
+      match.stripped_destination_url = GURL();
+    }
+    matches_.push_back(std::move(match));
+    if (++count == kMaxArchived) {
+      return;
     }
   }
 }

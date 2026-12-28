@@ -82,6 +82,7 @@ TEST(PromptTest, ParsesTheProposal) {
       R"({"title": "Tidy", "actions": [
         {"type": "group", "name": "Trip", "tabs": [1, 2, 2]},
         {"type": "move", "space": 2, "tabs": [3]},
+        {"type": "archive", "tabs": [3]},
         {"type": "close", "tabs": [1]},
         {"type": "open", "urls": ["https://a.example/"]},
         {"type": "bookmark", "folder": "Food", "tabs": [2]}]})",
@@ -89,18 +90,20 @@ TEST(PromptTest, ParsesTheProposal) {
   ASSERT_TRUE(proposal.has_value());
   EXPECT_FALSE(proposal->needs_tabs);
   EXPECT_EQ("Tidy", proposal->title);
-  ASSERT_THAT(proposal->actions, SizeIs(5));
+  ASSERT_THAT(proposal->actions, SizeIs(6));
   EXPECT_EQ(ActionType::kGroup, proposal->actions[0].type);
   EXPECT_EQ("Trip", proposal->actions[0].name);
   EXPECT_THAT(proposal->actions[0].tabs, ElementsAre(1, 2));
   EXPECT_EQ(ActionType::kMove, proposal->actions[1].type);
   EXPECT_EQ(1u, proposal->actions[1].space);
-  EXPECT_EQ(ActionType::kClose, proposal->actions[2].type);
-  EXPECT_EQ(ActionType::kOpen, proposal->actions[3].type);
-  EXPECT_THAT(proposal->actions[3].urls,
+  EXPECT_EQ(ActionType::kArchive, proposal->actions[2].type);
+  EXPECT_THAT(proposal->actions[2].tabs, ElementsAre(3));
+  EXPECT_EQ(ActionType::kClose, proposal->actions[3].type);
+  EXPECT_EQ(ActionType::kOpen, proposal->actions[4].type);
+  EXPECT_THAT(proposal->actions[4].urls,
               ElementsAre(GURL("https://a.example/")));
-  EXPECT_EQ(ActionType::kBookmark, proposal->actions[4].type);
-  EXPECT_EQ("Food", proposal->actions[4].name);
+  EXPECT_EQ(ActionType::kBookmark, proposal->actions[5].type);
+  EXPECT_EQ("Food", proposal->actions[5].name);
 }
 
 TEST(PromptTest, LeavesOutWhatItCannotDo) {

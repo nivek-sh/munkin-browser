@@ -5,6 +5,7 @@
 #ifndef CHROME_BROWSER_UI_PUNKU_SPACES_SPACES_MENU_H_
 #define CHROME_BROWSER_UI_PUNKU_SPACES_SPACES_MENU_H_
 
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -47,6 +48,8 @@ class SpacesMenu : public ui::SimpleMenuModel,
   const std::string space_;
   // The ids of the spaces, in the order of their items.
   std::vector<std::string> space_ids_;
+  // Null if there's nothing archived.
+  std::unique_ptr<ui::SimpleMenuModel> archive_menu_;
 };
 
 }  // namespace punku

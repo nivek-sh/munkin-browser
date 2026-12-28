@@ -100,6 +100,8 @@ std::optional<ProposedAction> ReadAction(const base::DictValue& dict,
       return std::nullopt;
     }
     action.space = space - 1;
+  } else if (*type == "archive") {
+    action.type = ProposedAction::Type::kArchive;
   } else if (*type == "close") {
     action.type = ProposedAction::Type::kClose;
   } else if (*type == "bookmark") {
@@ -150,6 +152,7 @@ You can propose changes in the browser. The person sees each one and decides. On
 {"title": "Tidy 7 tabs", "actions": [
   {"type": "group", "name": "Trip to Lima", "tabs": [12, 15]},
   {"type": "move", "space": 2, "tabs": [18]},
+  {"type": "archive", "tabs": [20]},
   {"type": "close", "tabs": [21]},
   {"type": "open", "urls": ["https://example.com/"]},
   {"type": "bookmark", "folder": "Recipes", "tabs": [30]}
@@ -158,7 +161,7 @@ You can propose changes in the browser. The person sees each one and decides. On
 
 - "tabs" has the numbers that the shared tabs and pages have. "space" is the number of a space in the list of spaces. "folder" is optional. Leave out the actions that aren't needed.
 - Write the title and the names in the person's language. Don't mention the numbers of the tabs in your text, because the person doesn't see them.
-- Close tabs only if the person asks for it, or if they are clearly repeated.
+- To archive a tab closes it and keeps it in a list, from which the person can open it again. It's for the ones that they aren't using but may want later. Close tabs only if the person asks for it, or if they are clearly repeated.
 - If you need to know which tabs are open and the list hasn't been shared, answer only with this block, and the browser will ask the person for permission to share it:
 
 ```punku

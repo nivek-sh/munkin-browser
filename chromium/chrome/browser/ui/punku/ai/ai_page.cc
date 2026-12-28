@@ -44,6 +44,7 @@ AiPage::AiPage(content::WebUI* web_ui) : content::WebUIController(web_ui) {
       {"addTabList", IDS_PUNKU_AI_ADD_TAB_LIST},
       {"applied", IDS_PUNKU_AI_APPLIED},
       {"apply", IDS_PUNKU_AI_APPLY},
+      {"archiveTabs", IDS_PUNKU_AI_ARCHIVE_TABS},
       {"bookmark", IDS_PUNKU_AI_BOOKMARK},
       {"bookmarkIn", IDS_PUNKU_AI_BOOKMARK_IN},
       {"byDefault", IDS_PUNKU_AI_BY_DEFAULT},

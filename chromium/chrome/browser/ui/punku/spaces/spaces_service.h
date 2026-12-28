@@ -13,6 +13,7 @@
 #include <string_view>
 #include <vector>
 
+#include "base/callback_list.h"
 #include "base/functional/callback.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/raw_ref.h"
@@ -78,6 +79,13 @@ class SpacesService : public KeyedService, public BrowserCollectionObserver {
 
   // Its tabs go to the space next to it. Does nothing with the last space.
   void Remove(std::string_view id);
+  // Runs `callback` with the id of a space that has been removed, and with the
+  // one that its tabs go to.
+  using RemovedCallbackList =
+      base::RepeatingCallbackList<void(const std::string& space,
+                                       const std::string& heir)>;
+  base::CallbackListSubscription RegisterRemoved(
+      RemovedCallbackList::CallbackType callback);
 
   // Returns the space whose sites have the closest match for the page at `url`,
   // or null if none of them do.
@@ -135,6 +143,7 @@ class SpacesService : public KeyedService, public BrowserCollectionObserver {
   std::map<BrowserWindowInterface*, std::unique_ptr<WindowSpaces>> windows_;
   std::vector<base::OnceCallback<void(BrowserWindowInterface*)>>
       next_window_callbacks_;
+  RemovedCallbackList removed_callbacks_;
   base::ScopedObservation<ProfileBrowserCollection, BrowserCollectionObserver>
       observation_{this};
   base::WeakPtrFactory<SpacesService> weak_factory_{this};

@@ -5,7 +5,6 @@
 #include "chrome/browser/ui/punku/sessions/sessions_service.h"
 
 #include <algorithm>
-#include <limits>
 #include <set>
 #include <string_view>
 #include <utility>
@@ -15,14 +14,11 @@
 #include "base/files/file_util.h"
 #include "base/functional/bind.h"
 #include "base/metrics/field_trial_params.h"
-#include "base/pickle.h"
 #include "base/process/process.h"
 #include "base/strings/strcat.h"
 #include "base/task/task_traits.h"
 #include "base/task/thread_pool.h"
 #include "brave/browser/containers/containers_service_factory.h"
-#include "brave/components/containers/core/browser/containers_service.h"
-#include "brave/components/containers/core/mojom/containers.mojom.h"
 #include "chrome/browser/history/history_service_factory.h"
 #include "chrome/browser/lifetime/application_lifetime_desktop.h"
 #include "chrome/browser/profiles/profile.h"
@@ -38,7 +34,6 @@
 #include "components/pref_registry/pref_registry_syncable.h"
 #include "components/prefs/pref_service.h"
 #include "components/sessions/core/command_storage_features.h"
-#include "components/sessions/core/serialized_navigation_entry.h"
 #include "components/sessions/core/session_constants.h"
 #include "components/sessions/core/session_types.h"
 #include "components/tabs/public/tab_interface.h"
@@ -101,37 +96,6 @@ BrowserWindowInterface* FindBlankWindow(Profile* profile) {
     }
   }
   return windows[0];
-}
-
-// The pages that were in a container that has since been deleted open without
-// one, rather than in one that isn't in any list.
-void LeaveMissingContainers(sessions::SessionWindow& window, Profile* profile) {
-  const containers::ContainersService* const service =
-      ContainersServiceFactory::GetForProfile(profile);
-  std::set<std::string> containers;
-  if (service) {
-    for (const auto& container : service->GetContainers()) {
-      containers.insert(container->id);
-    }
-  }
-  for (const auto& tab : window.tabs) {
-    for (sessions::SerializedNavigationEntry& page : tab->navigations) {
-      const auto& container = page.storage_partition_key();
-      if (!container || containers.contains(container->second)) {
-        continue;
-      }
-      // The prefix is what tells the container when it's read again.
-      page.set_virtual_url_prefix(std::string());
-      base::Pickle pickle;
-      page.WriteToPickle(std::numeric_limits<int>::max(), &pickle);
-      base::PickleIterator iterator(pickle);
-      sessions::SerializedNavigationEntry outside;
-      if (outside.ReadFromPickle(&iterator)) {
-        outside.set_index(page.index());
-        page = std::move(outside);
-      }
-    }
-  }
 }
 
 // Gives the groups and splits of `browser` the looks they had in `saved`, which

@@ -8,6 +8,7 @@
 
 #include "base/i18n/rtl.h"
 #include "chrome/browser/ui/browser_commands.h"
+#include "chrome/browser/ui/punku/archive/tab_archive.h"
 #include "chrome/browser/ui/punku/spaces/space_commands.h"
 #include "chrome/browser/ui/punku/spaces/space_icons.h"
 #include "chrome/browser/ui/punku/spaces/spaces_service.h"
@@ -30,6 +31,7 @@ enum Command {
   kMoveBack,
   kMoveForward,
   kDelete,
+  kArchive,
   kFirstSpace
 };
 
@@ -63,6 +65,12 @@ SpacesMenu::SpacesMenu(BrowserWindowInterface* browser,
   AddItemWithStringId(kMoveBack, back);
   AddItemWithStringId(kMoveForward, forward);
   AddItemWithStringId(kDelete, IDS_PUNKU_SPACES_DELETE);
+  archive_menu_ = TabArchive::CreateMenu(browser, space_);
+  if (archive_menu_) {
+    AddSeparator(ui::NORMAL_SEPARATOR);
+    AddSubMenuWithStringId(kArchive, IDS_PUNKU_ARCHIVE_TITLE,
+                           archive_menu_.get());
+  }
 }
 
 SpacesMenu::~SpacesMenu() = default;

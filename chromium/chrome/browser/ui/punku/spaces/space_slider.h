@@ -15,6 +15,7 @@
 #include "base/timer/timer.h"
 #include "chrome/browser/ui/punku/themes/steady_animation.h"
 #include "components/tabs/public/tab_interface.h"
+#include "ui/base/class_property.h"
 #include "ui/events/event_handler.h"
 #include "ui/views/animation/animation_delegate_views.h"
 #include "ui/views/view_tracker.h"
@@ -33,6 +34,10 @@ namespace punku {
 
 struct ViewPicture;
 class WindowSpaces;
+
+// Whether a view of the vertical tab strip is about the active space, so that
+// it has to slide with the tabs.
+extern const ui::ClassProperty<bool>* const kSlidesWithSpacesKey;
 
 // Slides the tabs of the vertical tab strip when the window goes from one space
 // to another, which it also does when someone swipes over it. The tab strip

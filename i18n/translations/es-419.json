@@ -1170,6 +1170,91 @@
     "message": "Lo que preguntes y compartas va a <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> con tu propia cuenta. Punku solo guarda la conversación en este equipo."
   },
   {
+    "name": "IDS_PUNKU_ARCHIVE_AFTER",
+    "source": "Archive unused tabs",
+    "message": "Archivar las pestañas sin usar"
+  },
+  {
+    "name": "IDS_PUNKU_ARCHIVE_AFTER_DAY",
+    "source": "After 1 day",
+    "message": "Tras 1 día"
+  },
+  {
+    "name": "IDS_PUNKU_ARCHIVE_AFTER_DESCRIPTION",
+    "source": "They go to “Archived”, below your tabs, and stay there until you open or delete them. Pinned tabs, tabs that are playing something and half-filled forms don’t go",
+    "message": "Van a «Archivadas», debajo de tus pestañas, y ahí siguen hasta que las abras o las borres. No van las fijadas, las que reproducen algo ni los formularios a medio rellenar"
+  },
+  {
+    "name": "IDS_PUNKU_ARCHIVE_AFTER_MONTH",
+    "source": "After 30 days",
+    "message": "Tras 30 días"
+  },
+  {
+    "name": "IDS_PUNKU_ARCHIVE_AFTER_NEVER",
+    "source": "Never",
+    "message": "Nunca"
+  },
+  {
+    "name": "IDS_PUNKU_ARCHIVE_AFTER_WEEK",
+    "source": "After 7 days",
+    "message": "Tras 7 días"
+  },
+  {
+    "name": "IDS_PUNKU_ARCHIVE_COMMAND",
+    "source": "Archive the tab",
+    "message": "Archivar la pestaña"
+  },
+  {
+    "name": "IDS_PUNKU_ARCHIVE_DELETE",
+    "source": "Delete from the archive",
+    "message": "Borrar del archivo"
+  },
+  {
+    "name": "IDS_PUNKU_ARCHIVE_DELETE_ALL",
+    "source": "Empty the archive…",
+    "message": "Vaciar el archivo…"
+  },
+  {
+    "name": "IDS_PUNKU_ARCHIVE_DELETE_ALL_TITLE",
+    "source": "{COUNT, plural, =1 {Delete what’s archived in this space?} other {Delete the # items archived in this space?}}",
+    "message": "{COUNT, plural, =1 {¿Borrar lo que hay archivado en este espacio?} other {¿Borrar los # elementos archivados en este espacio?}}"
+  },
+  {
+    "name": "IDS_PUNKU_ARCHIVE_GROUP",
+    "source": "<ph name=\"NAME\">$1<ex>Trip to Lima</ex></ph> · <ph name=\"TABS\">$2<ex>3 tabs</ex></ph>",
+    "message": "<ph name=\"NAME\">$1<ex>Trip to Lima</ex></ph> · <ph name=\"TABS\">$2<ex>3 tabs</ex></ph>"
+  },
+  {
+    "name": "IDS_PUNKU_ARCHIVE_REOPEN",
+    "source": "Reopen",
+    "message": "Volver a abrir"
+  },
+  {
+    "name": "IDS_PUNKU_ARCHIVE_SHOW_MORE",
+    "source": "Show <ph name=\"COUNT\">$1<ex>25</ex></ph> more",
+    "message": "Mostrar <ph name=\"COUNT\">$1<ex>25</ex></ph> más"
+  },
+  {
+    "name": "IDS_PUNKU_ARCHIVE_TABS",
+    "source": "{COUNT, plural, =1 {Archive tab} other {Archive tabs}}",
+    "message": "{COUNT, plural, =1 {Archivar pestaña} other {Archivar pestañas}}"
+  },
+  {
+    "name": "IDS_PUNKU_ARCHIVE_TITLE",
+    "source": "Archived",
+    "message": "Archivadas"
+  },
+  {
+    "name": "IDS_PUNKU_AI_ARCHIVE_TABS",
+    "source": "Archive",
+    "message": "Archivar"
+  },
+  {
+    "name": "IDS_PUNKU_SEARCH_ARCHIVED",
+    "source": "<ph name=\"ADDRESS\">$1<ex>example.com</ex></ph> · Archived",
+    "message": "<ph name=\"ADDRESS\">$1<ex>example.com</ex></ph> · Archivada"
+  },
+  {
     "name": "IDS_SETTINGS_PERFORMANCE_MEMORY_SAVER_MODE_SETTING_DESCRIPTION",
     "source": "Helium frees up memory from inactive tabs. This gives active tabs and other apps more computer resources and keeps Helium fast. Your inactive tabs automatically become active again when you go back to them.",
     "message": "Helium libera memoria de las pestañas que se encuentren inactivas. Brindando mas recursos a otras pestañas y aplicaciones, manteniendo Helium rápido. Las pestañas inactivas se resumen automáticamente al regresar a ellas."

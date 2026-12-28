@@ -703,4 +703,55 @@
   <message name="IDS_PUNKU_AI_WARNING" desc="Shown before the first question to the AI.">
     What you ask and share goes to <ph name="PROGRAM">$1<ex>Claude</ex></ph> with your own account. Punku only keeps the conversation on this computer.
   </message>
+  <message name="IDS_PUNKU_ARCHIVE_AFTER" desc="Menu item that opens the list of times after which the tabs that nobody uses are archived.">
+    Archive unused tabs
+  </message>
+  <message name="IDS_PUNKU_ARCHIVE_AFTER_DAY" desc="How long tabs can go unused before they are archived.">
+    After 1 day
+  </message>
+  <message name="IDS_PUNKU_ARCHIVE_AFTER_DESCRIPTION" desc="Description of the setting to choose after how long the tabs that nobody uses are archived.">
+    They go to “Archived”, below your tabs, and stay there until you open or delete them. Pinned tabs, tabs that are playing something and half-filled forms don’t go
+  </message>
+  <message name="IDS_PUNKU_ARCHIVE_AFTER_MONTH" desc="How long tabs can go unused before they are archived.">
+    After 30 days
+  </message>
+  <message name="IDS_PUNKU_ARCHIVE_AFTER_NEVER" desc="The tabs that nobody uses are never archived.">
+    Never
+  </message>
+  <message name="IDS_PUNKU_ARCHIVE_AFTER_WEEK" desc="How long tabs can go unused before they are archived.">
+    After 7 days
+  </message>
+  <message name="IDS_PUNKU_ARCHIVE_COMMAND" desc="Name of the keyboard shortcut that archives the active tab.">
+    Archive the tab
+  </message>
+  <message name="IDS_PUNKU_ARCHIVE_DELETE" desc="Menu item that deletes something from the archive.">
+    Delete from the archive
+  </message>
+  <message name="IDS_PUNKU_ARCHIVE_DELETE_ALL" desc="Menu item that deletes everything in the archive of a space.">
+    Empty the archive…
+  </message>
+  <message name="IDS_PUNKU_ARCHIVE_DELETE_ALL_TITLE" desc="Title of the dialog shown before deleting everything in the archive of a space. An archived group counts as one.">
+    {COUNT, plural, =1 {Delete what’s archived in this space?} other {Delete the # items archived in this space?}}
+  </message>
+  <message name="IDS_PUNKU_ARCHIVE_GROUP" desc="An archived group of tabs.">
+    <ph name="NAME">$1<ex>Trip to Lima</ex></ph> · <ph name="TABS">$2<ex>3 tabs</ex></ph>
+  </message>
+  <message name="IDS_PUNKU_ARCHIVE_REOPEN" desc="Menu item that takes a tab or a group out of the archive.">
+    Reopen
+  </message>
+  <message name="IDS_PUNKU_ARCHIVE_SHOW_MORE" desc="Button at the end of the list of archived tabs.">
+    Show <ph name="COUNT">$1<ex>25</ex></ph> more
+  </message>
+  <message name="IDS_PUNKU_ARCHIVE_TABS" desc="Menu item that archives the selected tabs.">
+    {COUNT, plural, =1 {Archive tab} other {Archive tabs}}
+  </message>
+  <message name="IDS_PUNKU_ARCHIVE_TITLE" desc="Name of the list of archived tabs.">
+    Archived
+  </message>
+  <message name="IDS_PUNKU_AI_ARCHIVE_TABS" desc="Change that the AI proposes: to archive some tabs.">
+    Archive
+  </message>
+  <message name="IDS_PUNKU_SEARCH_ARCHIVED" desc="Suggestion of the search that opens an archived tab.">
+    <ph name="ADDRESS">$1<ex>example.com</ex></ph> · Archived
+  </message>
 </grit-part>

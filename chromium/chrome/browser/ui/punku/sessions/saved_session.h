@@ -24,9 +24,17 @@
 class BrowserWindowInterface;
 class Profile;
 
+namespace base {
+class DictValue;
+}  // namespace base
+
 namespace sessions {
 struct SessionWindow;
 }  // namespace sessions
+
+namespace tabs {
+class TabInterface;
+}  // namespace tabs
 
 namespace punku {
 
@@ -96,10 +104,19 @@ struct SavedSession {
 // if there's one.
 SavedSession CaptureSession(Profile* profile, BrowserWindowInterface* window);
 
+// Returns some of the tabs that `browser` has, with their groups and splits.
+// The ones without a page to go back to are left out.
+SavedWindow CaptureTabs(BrowserWindowInterface* browser,
+                        const std::vector<tabs::TabInterface*>& tabs);
+
 // Returns the window as SessionRestore expects it. It has to be called on the
 // UI thread, like CaptureSession().
 std::unique_ptr<sessions::SessionWindow> ToSessionWindow(
     const SavedWindow& window);
+
+// The pages that were in a container that has since been deleted open without
+// one, rather than in one that isn't in any list.
+void LeaveMissingContainers(sessions::SessionWindow& window, Profile* profile);
 
 // Who a file is for. The ones that leave the profile don't have what was typed
 // in the pages, nor anything that only makes sense in it. What comes from
@@ -108,6 +125,9 @@ std::unique_ptr<sessions::SessionWindow> ToSessionWindow(
 enum class SessionFileUse { kProfile, kOutside };
 
 // These can be called on any sequence.
+base::DictValue WindowToValue(const SavedWindow& window, SessionFileUse use);
+std::optional<SavedWindow> WindowFromValue(const base::DictValue& value,
+                                           SessionFileUse use);
 std::string SessionToJson(const SavedSession& session, SessionFileUse use);
 std::optional<SavedSession> SessionFromJson(std::string_view json,
                                             SessionFileUse use);

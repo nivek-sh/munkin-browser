@@ -218,8 +218,8 @@ de arriba solo enseña la dirección completa.
 - **Se abre** al pedir una pestaña nueva, al pulsar la dirección, con Ctrl+L y sola en una ventana o
   pestaña vacía. La pestaña no se crea hasta elegir algo, y con Escape todo queda como estaba. Buscar
   dentro de la página no cambia.
-- **Encuentra** pestañas abiertas de cualquier espacio, favoritos, historial, espacios y acciones. Las
-  archivadas, cuando exista el archivo.
+- **Encuentra** pestañas abiertas de cualquier espacio, archivadas, favoritos, historial, espacios
+  y acciones.
 - **Una pestaña ya abierta** sale una sola vez, y elegirla lleva a ella. Escribir su dirección completa y
   pulsar Intro la abre otra vez.
 - **Buscar en un solo sitio** sigue igual: `@historial`, `@marcadores` o la palabra de un buscador, y Tab.
@@ -245,8 +245,18 @@ de arriba solo enseña la dirección completa.
   en Ajustes, Apariencia.
 - **Espacios con candado:** se abren con Windows Hello (`device_reauth`, que Chromium usa para las
   contraseñas). Ocultan, pero no cifran: quien pueda leer el perfil puede leerlos.
-- **Archivar pestañas:** las que no se usan salen de la barra, pero se quedan en un archivo por espacio,
-  con búsqueda. Nunca se borran solas.
+- **Archivar pestañas:** las que nadie mira en 7 días salen de la lista y van a «Archivadas», una sección
+  plegada al final de las pestañas, con las de cada espacio. El tiempo se elige en Ajustes, Apariencia, y
+  se puede apagar. También se archivan a mano, con el clic derecho, un atajo o la IA.
+- **Qué no se archiva solo:** las fijadas, la que está a la vista, las que suenan, graban o están en una
+  llamada, los PDF y los formularios a medio rellenar. Un grupo y una vista dividida van enteros, y solo
+  si no se ha usado ninguna de sus pestañas. Los días sin abrir el navegador no cuentan.
+- **Volver a abrir** una archivada la devuelve a su espacio, con su contenedor y su historial de atrás y
+  adelante. Nunca se borran solas, tampoco al borrar el historial, y al borrar un espacio pasan al que se
+  queda sus pestañas. Las que cierra uno mismo no van al archivo. En incógnito no hay archivo.
+- **Por dentro,** `ArchiveService` guarda un archivo JSON por elemento en la carpeta `Punku Archive` del
+  perfil. Lo escribe antes de cerrar las pestañas, y al reabrirlas tarda medio minuto en borrarlo, para que
+  un cierre inesperado no pierda ninguna.
 
 ### IA con la suscripción de cada quien
 
@@ -259,7 +269,7 @@ sesión iniciada (Claude, Codex, Antigravity u OpenCode), como T3 Code. Sin ning
 - **Qué ve:** la página que está a la vista, que se puede quitar. Con «+» o con @ se añaden otras
   pestañas, el texto seleccionado o la lista de pestañas del espacio. Solo se envía al preguntar, y nunca
   desde incógnito ni desde espacios con candado.
-- **Qué hace:** agrupar, mover y cerrar pestañas, abrir páginas y guardar favoritos. La IA solo lo
+- **Qué hace:** agrupar, mover, archivar y cerrar pestañas, abrir páginas y guardar favoritos. La IA solo lo
   propone: Punku comprueba cada cosa, la enseña con sus propios datos y no la hace hasta que se acepta.
   Hace falta porque una página puede llevar órdenes escondidas para la IA.
 - **Programa, modelo y razonamiento** se eligen en la columna, y uno de ellos es el de por defecto.
@@ -401,7 +411,7 @@ Cada fase termina con un navegador usable. No se pasa a la siguiente hasta cumpl
 ### Fase 5: extras, por orden de valor
 - [x] Reglas por sitio, y preguntar el espacio de los enlaces de otros programas
 - [x] IA con la suscripción propia: preguntar sobre la página, ordenar pestañas y pedir acciones
-- [ ] Archivo de pestañas
+- [x] Archivo de pestañas
 - [ ] Espacios con candado
 - [ ] Glance
 - [ ] Carpetas

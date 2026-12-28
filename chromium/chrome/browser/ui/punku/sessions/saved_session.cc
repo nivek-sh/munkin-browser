@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <iterator>
+#include <limits>
 #include <map>
 #include <set>
 #include <tuple>
@@ -23,8 +24,11 @@
 #include "base/token.h"
 #include "base/types/optional_util.h"
 #include "base/values.h"
+#include "brave/browser/containers/containers_service_factory.h"
 #include "brave/components/containers/content/browser/session_utils.h"
+#include "brave/components/containers/core/browser/containers_service.h"
 #include "brave/components/containers/core/common/features.h"
+#include "brave/components/containers/core/mojom/containers.mojom.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/sessions/session_common_utils.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
@@ -157,7 +161,9 @@ std::optional<SavedTab> CaptureTab(tabs::TabInterface* tab) {
   return saved;
 }
 
-SavedWindow CaptureWindow(BrowserWindowInterface* browser) {
+// Captures the tabs of `browser` for which `is_wanted` is true.
+template <typename IsWanted>
+SavedWindow CaptureWindow(BrowserWindowInterface* browser, IsWanted is_wanted) {
   SavedWindow saved;
   saved.bounds = browser->GetWindow()->GetRestoredBounds();
   saved.maximized = browser->GetWindow()->GetRestoredState() ==
@@ -165,7 +171,9 @@ SavedWindow CaptureWindow(BrowserWindowInterface* browser) {
 
   TabStripModel* const model = browser->GetTabStripModel();
   for (tabs::TabInterface* tab : *model) {
-    if (std::optional<SavedTab> saved_tab = CaptureTab(tab)) {
+    std::optional<SavedTab> saved_tab =
+        is_wanted(tab) ? CaptureTab(tab) : std::nullopt;
+    if (saved_tab) {
       if (tab == model->GetActiveTab()) {
         saved.active_tab = saved.tabs.size();
       }
@@ -176,12 +184,16 @@ SavedWindow CaptureWindow(BrowserWindowInterface* browser) {
   if (model->group_model()) {
     for (const tab_groups::TabGroupId& id :
          model->group_model()->ListTabGroups()) {
-      saved.groups.emplace(
-          id, *model->group_model()->GetTabGroup(id)->visual_data());
+      if (std::ranges::contains(saved.tabs, id, &SavedTab::group)) {
+        saved.groups.emplace(
+            id, *model->group_model()->GetTabGroup(id)->visual_data());
+      }
     }
   }
   for (const split_tabs::SplitTabId& id : model->ListSplits()) {
-    saved.splits.emplace(id, *model->GetSplitData(id)->visual_data());
+    if (std::ranges::contains(saved.tabs, id, &SavedTab::split)) {
+      saved.splits.emplace(id, *model->GetSplitData(id)->visual_data());
+    }
   }
   return saved;
 }
@@ -313,6 +325,129 @@ std::optional<SavedTab> TabFromValue(const base::DictValue& value,
   return tab;
 }
 
+}  // namespace
+
+SavedTab::SavedTab() = default;
+SavedTab::SavedTab(SavedTab&&) = default;
+SavedTab& SavedTab::operator=(SavedTab&&) = default;
+SavedTab::~SavedTab() = default;
+
+SavedWindow::SavedWindow() = default;
+SavedWindow::SavedWindow(SavedWindow&&) = default;
+SavedWindow& SavedWindow::operator=(SavedWindow&&) = default;
+SavedWindow::~SavedWindow() = default;
+
+SavedSession::SavedSession() = default;
+SavedSession::SavedSession(SavedSession&&) = default;
+SavedSession& SavedSession::operator=(SavedSession&&) = default;
+SavedSession::~SavedSession() = default;
+
+int SavedSession::GetTabCount() const {
+  size_t count = 0;
+  for (const SavedWindow& window : windows) {
+    count += window.tabs.size();
+  }
+  return static_cast<int>(count);
+}
+
+SavedWindow CaptureTabs(BrowserWindowInterface* browser,
+                        const std::vector<tabs::TabInterface*>& tabs) {
+  return CaptureWindow(browser, [&](const tabs::TabInterface* tab) {
+    return std::ranges::contains(tabs, tab);
+  });
+}
+
+SavedSession CaptureSession(Profile* profile, BrowserWindowInterface* window) {
+  SavedSession session;
+  ProfileBrowserCollection::GetForProfile(profile)->ForEach(
+      [&](BrowserWindowInterface* browser) {
+        if (browser->GetType() == BrowserWindowInterface::Type::TYPE_NORMAL &&
+            !browser->IsDeleteScheduled() && browser->GetWindow() &&
+            (!window || browser == window)) {
+          SavedWindow saved = CaptureWindow(
+              browser, [](const tabs::TabInterface*) { return true; });
+          if (!saved.tabs.empty()) {
+            session.windows.push_back(std::move(saved));
+          }
+        }
+        return true;
+      },
+      BrowserCollection::Order::kActivation);
+  std::ranges::reverse(session.windows);
+
+  if (const SpacesService* const spaces =
+          SpacesServiceFactory::GetForProfile(profile)) {
+    std::set<std::string> used;
+    for (const SavedWindow& saved : session.windows) {
+      for (const SavedTab& tab : saved.tabs) {
+        if (const auto space = tab.extra_data.find(TabSpaces::kSpaceKey);
+            space != tab.extra_data.end()) {
+          used.insert(space->second);
+        }
+      }
+    }
+    std::ranges::copy_if(
+        spaces->spaces(), std::back_inserter(session.spaces),
+        [&](const Space& space) { return used.contains(space.id); });
+  }
+  return session;
+}
+
+std::unique_ptr<sessions::SessionWindow> ToSessionWindow(
+    const SavedWindow& window) {
+  auto result = std::make_unique<sessions::SessionWindow>();
+  result->type = sessions::SessionWindow::TYPE_NORMAL;
+  result->selected_tab_index = static_cast<int>(window.active_tab);
+  result->bounds = window.bounds;
+  result->show_state = window.maximized ? ui::mojom::WindowShowState::kMaximized
+                                        : ui::mojom::WindowShowState::kNormal;
+  for (const SavedTab& tab : window.tabs) {
+    auto result_tab = std::make_unique<sessions::SessionTab>();
+    for (const SavedPage& page : tab.pages) {
+      SerializedNavigationEntry entry = ToEntry(page);
+      entry.set_index(static_cast<int>(result_tab->navigations.size()));
+      result_tab->navigations.push_back(std::move(entry));
+    }
+    result_tab->current_navigation_index = static_cast<int>(tab.page);
+    result_tab->pinned = tab.pinned;
+    result_tab->group = tab.group;
+    result_tab->split_id = tab.split;
+    result_tab->last_active_time = base::Time::Now();
+    result_tab->extra_data = tab.extra_data;
+    result->tabs.push_back(std::move(result_tab));
+  }
+  return result;
+}
+
+void LeaveMissingContainers(sessions::SessionWindow& window, Profile* profile) {
+  const containers::ContainersService* const service =
+      ContainersServiceFactory::GetForProfile(profile);
+  std::set<std::string> containers;
+  if (service) {
+    for (const auto& container : service->GetContainers()) {
+      containers.insert(container->id);
+    }
+  }
+  for (const auto& tab : window.tabs) {
+    for (sessions::SerializedNavigationEntry& page : tab->navigations) {
+      const auto& container = page.storage_partition_key();
+      if (!container || containers.contains(container->second)) {
+        continue;
+      }
+      // The prefix is what tells the container when it's read again.
+      page.set_virtual_url_prefix(std::string());
+      base::Pickle pickle;
+      page.WriteToPickle(std::numeric_limits<int>::max(), &pickle);
+      base::PickleIterator iterator(pickle);
+      sessions::SerializedNavigationEntry outside;
+      if (outside.ReadFromPickle(&iterator)) {
+        outside.set_index(page.index());
+        page = std::move(outside);
+      }
+    }
+  }
+}
+
 base::DictValue WindowToValue(const SavedWindow& window, SessionFileUse use) {
   base::ListValue tabs;
   for (const SavedTab& tab : window.tabs) {
@@ -420,92 +555,6 @@ std::optional<SavedWindow> WindowFromValue(const base::DictValue& value,
     }
   }
   return window;
-}
-
-}  // namespace
-
-SavedTab::SavedTab() = default;
-SavedTab::SavedTab(SavedTab&&) = default;
-SavedTab& SavedTab::operator=(SavedTab&&) = default;
-SavedTab::~SavedTab() = default;
-
-SavedWindow::SavedWindow() = default;
-SavedWindow::SavedWindow(SavedWindow&&) = default;
-SavedWindow& SavedWindow::operator=(SavedWindow&&) = default;
-SavedWindow::~SavedWindow() = default;
-
-SavedSession::SavedSession() = default;
-SavedSession::SavedSession(SavedSession&&) = default;
-SavedSession& SavedSession::operator=(SavedSession&&) = default;
-SavedSession::~SavedSession() = default;
-
-int SavedSession::GetTabCount() const {
-  size_t count = 0;
-  for (const SavedWindow& window : windows) {
-    count += window.tabs.size();
-  }
-  return static_cast<int>(count);
-}
-
-SavedSession CaptureSession(Profile* profile, BrowserWindowInterface* window) {
-  SavedSession session;
-  ProfileBrowserCollection::GetForProfile(profile)->ForEach(
-      [&](BrowserWindowInterface* browser) {
-        if (browser->GetType() == BrowserWindowInterface::Type::TYPE_NORMAL &&
-            !browser->IsDeleteScheduled() && browser->GetWindow() &&
-            (!window || browser == window)) {
-          SavedWindow saved = CaptureWindow(browser);
-          if (!saved.tabs.empty()) {
-            session.windows.push_back(std::move(saved));
-          }
-        }
-        return true;
-      },
-      BrowserCollection::Order::kActivation);
-  std::ranges::reverse(session.windows);
-
-  if (const SpacesService* const spaces =
-          SpacesServiceFactory::GetForProfile(profile)) {
-    std::set<std::string> used;
-    for (const SavedWindow& saved : session.windows) {
-      for (const SavedTab& tab : saved.tabs) {
-        if (const auto space = tab.extra_data.find(TabSpaces::kSpaceKey);
-            space != tab.extra_data.end()) {
-          used.insert(space->second);
-        }
-      }
-    }
-    std::ranges::copy_if(
-        spaces->spaces(), std::back_inserter(session.spaces),
-        [&](const Space& space) { return used.contains(space.id); });
-  }
-  return session;
-}
-
-std::unique_ptr<sessions::SessionWindow> ToSessionWindow(
-    const SavedWindow& window) {
-  auto result = std::make_unique<sessions::SessionWindow>();
-  result->type = sessions::SessionWindow::TYPE_NORMAL;
-  result->selected_tab_index = static_cast<int>(window.active_tab);
-  result->bounds = window.bounds;
-  result->show_state = window.maximized ? ui::mojom::WindowShowState::kMaximized
-                                        : ui::mojom::WindowShowState::kNormal;
-  for (const SavedTab& tab : window.tabs) {
-    auto result_tab = std::make_unique<sessions::SessionTab>();
-    for (const SavedPage& page : tab.pages) {
-      SerializedNavigationEntry entry = ToEntry(page);
-      entry.set_index(static_cast<int>(result_tab->navigations.size()));
-      result_tab->navigations.push_back(std::move(entry));
-    }
-    result_tab->current_navigation_index = static_cast<int>(tab.page);
-    result_tab->pinned = tab.pinned;
-    result_tab->group = tab.group;
-    result_tab->split_id = tab.split;
-    result_tab->last_active_time = base::Time::Now();
-    result_tab->extra_data = tab.extra_data;
-    result->tabs.push_back(std::move(result_tab));
-  }
-  return result;
 }
 
 std::string SessionToJson(const SavedSession& session, SessionFileUse use) {

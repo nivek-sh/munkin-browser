@@ -73,7 +73,7 @@ SplitAnswer SplitProposal(std::string_view answer, bool is_complete);
 
 // Something that the AI proposes to do.
 struct ProposedAction {
-  enum class Type { kGroup, kMove, kClose, kOpen, kBookmark };
+  enum class Type { kGroup, kMove, kArchive, kClose, kOpen, kBookmark };
 
   ProposedAction();
   ProposedAction(const ProposedAction&);

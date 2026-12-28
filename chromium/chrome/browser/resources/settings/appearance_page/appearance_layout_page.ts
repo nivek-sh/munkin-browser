@@ -56,6 +56,7 @@ export class SettingsAppearanceLayoutPageElement extends
     return {
       browserLayoutPref_: {type: Object},
       browserLayoutOptions_: {type: Array},
+      archiveAfterOptions_: {type: Array},
       cornersOptions_: {type: Array},
       tabStripUnificationEnabled_: {type: Boolean},
       zenModePref_: {type: Object},
@@ -90,6 +91,14 @@ export class SettingsAppearanceLayoutPageElement extends
       name: loadTimeData.getString('browserLayoutVertical'),
       preview: 'vertical',
     },
+  ];
+
+  // The values are days.
+  protected accessor archiveAfterOptions_: DropdownMenuOptionList = [
+    {value: 1, name: loadTimeData.getString('archiveAfterDay')},
+    {value: 7, name: loadTimeData.getString('archiveAfterWeek')},
+    {value: 30, name: loadTimeData.getString('archiveAfterMonth')},
+    {value: 0, name: loadTimeData.getString('archiveAfterNever')},
   ];
 
   // The values are the ones of punku::Corners.

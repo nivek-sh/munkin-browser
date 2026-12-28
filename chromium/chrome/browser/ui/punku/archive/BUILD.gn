@@ -1,0 +1,117 @@
+# Copyright 2026 The Punku Authors
+# You can use, redistribute, and/or modify this source code under
+# the terms of the GPL-3.0 license that can be found in the LICENSE file.
+
+import("//testing/test.gni")
+
+assert(!is_android)
+
+source_set("commands") {
+  sources = [ "archive_commands.h" ]
+}
+
+source_set("prefs") {
+  sources = [ "archive_prefs.h" ]
+}
+
+# What the rest of the code uses. It depends on little, so that the tab strip
+# model can depend on it.
+source_set("tab_archive") {
+  sources = [
+    "tab_archive.cc",
+    "tab_archive.h",
+  ]
+  public_deps = [ "//components/tabs:public" ]
+  deps = [
+    "//base",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/ui/browser_window",
+    "//content/public/browser",
+    "//ui/menus",
+  ]
+}
+
+source_set("usage_gaps") {
+  sources = [
+    "usage_gaps.cc",
+    "usage_gaps.h",
+  ]
+  public_deps = [ "//base" ]
+}
+
+source_set("archive") {
+  sources = [
+    "archive_icon.cc",
+    "archive_icon.h",
+    "archive_menu.cc",
+    "archive_menu.h",
+    "archive_section.cc",
+    "archive_section.h",
+    "archive_service.cc",
+    "archive_service.h",
+    "archive_store.cc",
+    "archive_store.h",
+  ]
+  public_deps = [
+    ":tab_archive",
+    "//base",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/ui/punku/sessions",
+    "//components/keyed_service/core",
+    "//components/tabs:public",
+    "//skia",
+    "//ui/base",
+    "//ui/menus",
+    "//ui/views",
+    "//url",
+  ]
+  deps = [
+    ":prefs",
+    ":usage_gaps",
+    "//base:i18n",
+    "//brave/browser/containers",
+    "//chrome/app:generated_resources",
+    "//chrome/browser/favicon",
+    "//chrome/browser/performance_manager",
+    "//chrome/browser/sessions",
+    "//chrome/browser/ui:browser_manager_service",
+    "//chrome/browser/ui:browser_tabrestore",
+    "//chrome/browser/ui:layout_constants",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/color:color_headers",
+    "//chrome/browser/ui/punku/spaces",
+    "//chrome/browser/ui/tabs",
+    "//chrome/browser/ui/tabs:tab_strip",
+    "//chrome/browser/ui/views/frame",
+    "//chrome/browser/ui/views/frame:browser_view_header",
+    "//chrome/browser/ui/views/tabs/shared",
+    "//chrome/common",
+    "//components/constrained_window",
+    "//components/favicon/content",
+    "//components/performance_manager",
+    "//components/pref_registry",
+    "//components/prefs",
+    "//components/sessions",
+    "//components/split_tabs",
+    "//components/tab_groups",
+    "//components/url_formatter",
+    "//components/vector_icons",
+    "//content/public/browser",
+    "//content/public/common",
+    "//ui/base/mojom",
+    "//ui/compositor",
+    "//ui/events",
+    "//ui/gfx",
+    "//ui/gfx/geometry",
+  ]
+}
+
+test("punku_archive_unittests") {
+  sources = [ "usage_gaps_unittest.cc" ]
+  deps = [
+    ":usage_gaps",
+    "//base",
+    "//base/test:run_all_unittests",
+    "//testing/gtest",
+  ]
+}

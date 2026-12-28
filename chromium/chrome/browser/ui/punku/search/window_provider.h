@@ -33,6 +33,7 @@ class WindowProvider : public AutocompleteProvider {
 
   using Words = std::vector<std::u16string>;
   void AddTabs(const Words& words);
+  void AddArchived(const Words& words);
   void AddSpaces(const Words& words);
   void AddCommands(const Words& words);
   AutocompleteMatch CreateMatch(omnibox::AutocompleteMatchType type,

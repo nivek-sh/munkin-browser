@@ -39,7 +39,7 @@ export interface Source {
 }
 
 export interface Action {
-  type: 'group'|'move'|'close'|'open'|'bookmark';
+  type: 'group'|'move'|'archive'|'close'|'open'|'bookmark';
   name: string;
   items: Array<{title: string, url: string}>;
 }

@@ -47,6 +47,8 @@ constexpr float kPullRatio = 0.4f;
 
 }  // namespace
 
+DEFINE_UI_CLASS_PROPERTY_KEY(bool, kSlidesWithSpacesKey, false)
+
 SpaceSlider::SpaceSlider(BrowserWindowInterface* browser,
                          WindowSpaces* spaces,
                          views::View* strip,
@@ -157,7 +159,9 @@ void SpaceSlider::OnWillSwitch(bool forward) {
   old_space_ = spaces_->active_space();
   old_pins_ = GetShownPins();
   for (views::View* view : GetSlidingViews(/*with_pins=*/true)) {
-    pictures_.push_back(TakePicture(view, &strip_.get()));
+    if (view->GetVisible() || !view->GetProperty(kSlidesWithSpacesKey)) {
+      pictures_.push_back(TakePicture(view, &strip_.get()));
+    }
   }
   pull_ = pull;
   SetOffset(pull);
@@ -277,7 +281,8 @@ std::vector<views::View*> SpaceSlider::GetSlidingViews(bool with_pins) const {
         sliding.push_back(header);
       }
       sliding.push_back(tab_strip->unpinned_tabs_scroll_view());
-    } else if (views::IsViewClass<VerticalTabStripBottomContainer>(child)) {
+    } else if (views::IsViewClass<VerticalTabStripBottomContainer>(child) ||
+               child->GetProperty(kSlidesWithSpacesKey)) {
       sliding.push_back(child);
     }
   }

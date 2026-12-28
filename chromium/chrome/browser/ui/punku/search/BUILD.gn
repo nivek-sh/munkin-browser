@@ -44,6 +44,7 @@ source_set("impl") {
     "//chrome/browser/ui/omnibox",
     "//chrome/browser/ui/punku/ai",
     "//chrome/browser/ui/punku/ai:views",
+    "//chrome/browser/ui/punku/archive",
     "//chrome/browser/ui/punku/center",
     "//chrome/browser/ui/punku/spaces",
     "//chrome/browser/ui/tabs:tab_strip",

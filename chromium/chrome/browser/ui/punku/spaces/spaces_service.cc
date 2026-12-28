@@ -130,7 +130,13 @@ void SpacesService::Remove(std::string_view id) {
   for (const auto& [browser, window] : windows_) {
     window->ReplaceSpace(removed, heir);
   }
+  removed_callbacks_.Notify(removed, heir);
   OnChanged();
+}
+
+base::CallbackListSubscription SpacesService::RegisterRemoved(
+    RemovedCallbackList::CallbackType callback) {
+  return removed_callbacks_.Add(std::move(callback));
 }
 
 const Space* SpacesService::FindSpaceForPage(const GURL& url) const {

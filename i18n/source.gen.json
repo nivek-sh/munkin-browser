@@ -3415,6 +3415,108 @@
     "message": "What you ask and share goes to <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> with your own account. Punku only keeps the conversation on this computer."
   },
   {
+    "name": "IDS_PUNKU_ARCHIVE_AFTER",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Menu item that opens the list of times after which the tabs that nobody uses are archived.",
+    "message": "Archive unused tabs"
+  },
+  {
+    "name": "IDS_PUNKU_ARCHIVE_AFTER_DAY",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "How long tabs can go unused before they are archived.",
+    "message": "After 1 day"
+  },
+  {
+    "name": "IDS_PUNKU_ARCHIVE_AFTER_DESCRIPTION",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Description of the setting to choose after how long the tabs that nobody uses are archived.",
+    "message": "They go to “Archived”, below your tabs, and stay there until you open or delete them. Pinned tabs, tabs that are playing something and half-filled forms don’t go"
+  },
+  {
+    "name": "IDS_PUNKU_ARCHIVE_AFTER_MONTH",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "How long tabs can go unused before they are archived.",
+    "message": "After 30 days"
+  },
+  {
+    "name": "IDS_PUNKU_ARCHIVE_AFTER_NEVER",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "The tabs that nobody uses are never archived.",
+    "message": "Never"
+  },
+  {
+    "name": "IDS_PUNKU_ARCHIVE_AFTER_WEEK",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "How long tabs can go unused before they are archived.",
+    "message": "After 7 days"
+  },
+  {
+    "name": "IDS_PUNKU_ARCHIVE_COMMAND",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of the keyboard shortcut that archives the active tab.",
+    "message": "Archive the tab"
+  },
+  {
+    "name": "IDS_PUNKU_ARCHIVE_DELETE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Menu item that deletes something from the archive.",
+    "message": "Delete from the archive"
+  },
+  {
+    "name": "IDS_PUNKU_ARCHIVE_DELETE_ALL",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Menu item that deletes everything in the archive of a space.",
+    "message": "Empty the archive…"
+  },
+  {
+    "name": "IDS_PUNKU_ARCHIVE_DELETE_ALL_TITLE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Title of the dialog shown before deleting everything in the archive of a space. An archived group counts as one.",
+    "message": "{COUNT, plural, =1 {Delete what’s archived in this space?} other {Delete the # items archived in this space?}}"
+  },
+  {
+    "name": "IDS_PUNKU_ARCHIVE_GROUP",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "An archived group of tabs.",
+    "message": "<ph name=\"NAME\">$1<ex>Trip to Lima</ex></ph> · <ph name=\"TABS\">$2<ex>3 tabs</ex></ph>"
+  },
+  {
+    "name": "IDS_PUNKU_ARCHIVE_REOPEN",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Menu item that takes a tab or a group out of the archive.",
+    "message": "Reopen"
+  },
+  {
+    "name": "IDS_PUNKU_ARCHIVE_SHOW_MORE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Button at the end of the list of archived tabs.",
+    "message": "Show <ph name=\"COUNT\">$1<ex>25</ex></ph> more"
+  },
+  {
+    "name": "IDS_PUNKU_ARCHIVE_TABS",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Menu item that archives the selected tabs.",
+    "message": "{COUNT, plural, =1 {Archive tab} other {Archive tabs}}"
+  },
+  {
+    "name": "IDS_PUNKU_ARCHIVE_TITLE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of the list of archived tabs.",
+    "message": "Archived"
+  },
+  {
+    "name": "IDS_PUNKU_AI_ARCHIVE_TABS",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Change that the AI proposes: to archive some tabs.",
+    "message": "Archive"
+  },
+  {
+    "name": "IDS_PUNKU_SEARCH_ARCHIVED",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Suggestion of the search that opens an archived tab.",
+    "message": "<ph name=\"ADDRESS\">$1<ex>example.com</ex></ph> · Archived"
+  },
+  {
     "name": "IDS_HELIUM_ONBOARDING_PAGE_TITLE",
     "source": "components/helium_onboarding/helium_onboarding_strings.grdp",
     "context": "The title of the Helium setup onboarding page.",

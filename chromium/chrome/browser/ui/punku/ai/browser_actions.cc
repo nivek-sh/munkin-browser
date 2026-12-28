@@ -22,6 +22,7 @@
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/navigator/browser_navigator.h"
 #include "chrome/browser/ui/navigator/browser_navigator_params.h"
+#include "chrome/browser/ui/punku/archive/tab_archive.h"
 #include "chrome/browser/ui/punku/spaces/spaces_service.h"
 #include "chrome/browser/ui/punku/spaces/tab_spaces.h"
 #include "chrome/browser/ui/punku/spaces/window_spaces.h"
@@ -236,6 +237,9 @@ base::DictValue DescribeAction(BrowserWindowInterface* browser,
                    : std::string();
       break;
     }
+    case ProposedAction::Type::kArchive:
+      type = "archive";
+      break;
     case ProposedAction::Type::kClose:
       type = "close";
       break;
@@ -274,6 +278,16 @@ void RunAction(BrowserWindowInterface* browser,
         }
         window->MoveTabsTo(spaces[action.space], handles);
       }
+      break;
+    }
+    case ProposedAction::Type::kArchive: {
+      std::vector<tabs::TabHandle> handles;
+      for (const tabs::TabInterface* const tab : tabs) {
+        if (!tab->IsPinned()) {
+          handles.push_back(tab->GetHandle());
+        }
+      }
+      TabArchive::Archive(handles);
       break;
     }
     case ProposedAction::Type::kClose:

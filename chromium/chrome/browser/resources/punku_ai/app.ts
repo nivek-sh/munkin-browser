@@ -584,6 +584,8 @@ export class PunkuAiAppElement extends PunkuAiAppElementBase {
                              loadTimeData.getString('groupUnnamed');
       case 'move':
         return loadTimeData.getStringF('moveTo', action.name);
+      case 'archive':
+        return loadTimeData.getString('archiveTabs');
       case 'close':
         return loadTimeData.getString('closeTabs');
       case 'open':

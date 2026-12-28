@@ -41,6 +41,16 @@ export function getHtml(this: SettingsAppearanceLayoutPageElement) {
         .menuOptions="${this.cornersOptions_}">
     </settings-dropdown-menu>
   </div>
+  <div class="cr-row">
+    <div class="flex cr-padded-text" aria-hidden="true">
+      $i18n{archiveAfter}
+      <div class="cr-secondary-text">$i18n{archiveAfterDescription}</div>
+    </div>
+    <settings-dropdown-menu id="archiveAfter" label="$i18n{archiveAfter}"
+        pref-key="punku.archive.after_days"
+        .menuOptions="${this.archiveAfterOptions_}">
+    </settings-dropdown-menu>
+  </div>
   ${this.tabStripUnificationEnabled_ ? html`
     <settings-toggle-button class="hr" id="tabScrollAutoShowOnOverflow"
         ?hidden="${this.showVerticalSettings_()}"
