@@ -23,6 +23,7 @@
 #include "chrome/browser/ui/punku/spaces/space_icons.h"
 #include "chrome/browser/ui/punku/spaces/spaces_service.h"
 #include "chrome/browser/ui/punku/spaces/window_spaces.h"
+#include "chrome/browser/ui/punku/strip/strips.h"
 #include "chrome/browser/ui/tabs/tab_group_model.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/grit/generated_resources.h"
@@ -49,6 +50,7 @@ namespace {
 enum ItemId {
   kNewSubfolder = 1000,
   kChangeIcon,
+  kToggleStrip,
   kSleepTabs,
   kMoveToSpace,
   kTurnIntoSpace,
@@ -100,6 +102,11 @@ void SleepTabs(BrowserWindowInterface* browser,
   if (WindowFolders* const folders = WindowFolders::From(browser)) {
     folders->SleepTabsOf(group);
   }
+}
+
+void ToggleStrip(BrowserWindowInterface* browser,
+                 const tab_groups::TabGroupId& group) {
+  Strips::Toggle(browser, group);
 }
 
 WindowSpaces* GetSpaces(BrowserWindowInterface* browser) {
@@ -253,6 +260,12 @@ std::vector<views::LabelButton*> AddFolderMenuItems(
   menu->AddChildView(std::move(picker));
 
   menu->AddChildView(std::move(separator));
+  if (Strips::AreEnabled(browser)) {
+    add_item(
+        kToggleStrip,
+        Folders::IsStrip(group) ? IDS_PUNKU_STRIP_STOP : IDS_PUNKU_STRIP_SHOW,
+        kStripIcon, run(&ToggleStrip));
+  }
   if (Folders::IsShownIn(browser)) {
     add_item(kSleepTabs, IDS_PUNKU_FOLDERS_SLEEP_TABS, kBedtimeIcon,
              run(&SleepTabs));

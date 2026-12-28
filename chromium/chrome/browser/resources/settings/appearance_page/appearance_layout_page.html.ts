@@ -120,6 +120,11 @@ export function getHtml(this: SettingsAppearanceLayoutPageElement) {
       sub-label="$i18n{sleepFolderTabsDescription}">
   </settings-toggle-button>
   <settings-toggle-button class="hr"
+      pref-key="punku.strip.enabled"
+      label="$i18n{strip}"
+      sub-label="$i18n{stripDescription}">
+  </settings-toggle-button>
+  <settings-toggle-button class="hr"
       pref-key="punku.glance.enabled"
       label="$i18n{glance}"
       sub-label="$i18n{glanceDescription}">

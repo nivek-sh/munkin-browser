@@ -18,6 +18,7 @@
 #include "chrome/browser/ui/punku/bookmarks/bookmark_commands.h"
 #include "chrome/browser/ui/punku/layout/layout_commands.h"
 #include "chrome/browser/ui/punku/spaces/space_commands.h"
+#include "chrome/browser/ui/punku/strip/strip_commands.h"
 #include "chrome/browser/ui/punku/themes/theme_commands.h"
 #include "chrome/common/pref_names.h"
 #include "chrome/grit/generated_resources.h"
@@ -72,6 +73,26 @@ BrowserShortcutCommandLabel Label(int message_id) {
 
 BrowserShortcutCommandLabel Label(int message_id, std::u16string replacement) {
   return {message_id, std::move(replacement)};
+}
+
+std::optional<BrowserShortcutCommandLabel> GetStripCommandLabel(
+    int command_id) {
+  switch (command_id) {
+    case punku::kPreviousStripPageCommand:
+      return Label(IDS_PUNKU_STRIP_COMMAND_PREVIOUS);
+    case punku::kNextStripPageCommand:
+      return Label(IDS_PUNKU_STRIP_COMMAND_NEXT);
+    case punku::kMoveStripPageBackCommand:
+      return Label(IDS_PUNKU_STRIP_COMMAND_MOVE_BACK);
+    case punku::kMoveStripPageForwardCommand:
+      return Label(IDS_PUNKU_STRIP_COMMAND_MOVE_FORWARD);
+    case punku::kWholeStripPageCommand:
+      return Label(IDS_PUNKU_STRIP_COMMAND_WHOLE);
+    case punku::kHalfStripPageCommand:
+      return Label(IDS_PUNKU_STRIP_COMMAND_HALF);
+    default:
+      return std::nullopt;
+  }
 }
 
 std::optional<BrowserShortcutCommandLabel> GetSpaceCommandLabel(
@@ -341,6 +362,9 @@ std::optional<BrowserShortcutCommandLabel> GetBrowserShortcutCommandLabel(
 
   if (auto space_label = GetSpaceCommandLabel(command_id)) {
     return space_label;
+  }
+  if (auto strip_label = GetStripCommandLabel(command_id)) {
+    return strip_label;
   }
 
   DCHECK(false) << "Missing browser shortcut label for command id "

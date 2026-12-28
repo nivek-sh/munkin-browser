@@ -14,6 +14,7 @@
 #include "base/memory/raw_ref.h"
 #include "chrome/browser/ui/punku/glance/link_clicks.h"
 #include "chrome/browser/ui/punku/glance/window_glances.h"
+#include "chrome/browser/ui/punku/strip/strips.h"
 #include "components/split_tabs/split_tab_visual_data.h"
 #include "content/public/browser/web_contents_observer.h"
 #include "ui/base/metadata/metadata_header_macros.h"
@@ -65,9 +66,11 @@ class GlanceFrame : public views::View, public content::WebContentsObserver {
   static gfx::Rect GetPageBounds(const gfx::Rect& bounds);
   static gfx::RoundedCornersF GetPageCorners();
 
-  // Returns whether the base is one of the two pages of a split, which are both
-  // shown, and how they're laid out.
-  bool CoversSplit() const { return split_look_.has_value(); }
+  // Returns whether the base is one of the two pages of a split or a strip,
+  // which are both shown, and how they're laid out.
+  bool CoversSplit() const {
+    return split_look_.has_value() || strip_pages_.size() > 1;
+  }
   split_tabs::SplitTabLayout GetSplitLayout() const;
 
   // Sets the space that the two pages of a split leave between them, and the
@@ -110,6 +113,7 @@ class GlanceFrame : public views::View, public content::WebContentsObserver {
 
   bool has_accelerator_ = false;
   std::optional<split_tabs::SplitTabVisualData> split_look_;
+  std::vector<Strips::PageInView> strip_pages_;
   int split_gap_ = 0;
   gfx::RoundedCornersF base_corners_;
 

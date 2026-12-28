@@ -15,6 +15,7 @@
 #include "chrome/browser/ui/color/chrome_color_id.h"
 #include "chrome/browser/ui/exclusive_access/exclusive_access_manager.h"
 #include "chrome/browser/ui/exclusive_access/fullscreen_controller.h"
+#include "chrome/browser/ui/punku/strip/strip_layout.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/grit/generated_resources.h"
 #include "components/tabs/public/split_tab_data.h"
@@ -308,6 +309,7 @@ GlanceFrame* GlanceFrame::AddTo(views::View* contents_area,
 void GlanceFrame::Update() {
   tabs::TabInterface* const glance = glances_.GetShownGlance();
   split_look_.reset();
+  strip_pages_.clear();
   if (!glance) {
     SetBases({});
     Observe(nullptr);
@@ -323,7 +325,13 @@ void GlanceFrame::Update() {
       bases.push_back(tab->GetContents());
     }
   } else {
-    bases.push_back(base->GetContents());
+    strip_pages_ = Strips::GetBehindGlance(&browser_.get());
+    for (const Strips::PageInView& page : strip_pages_) {
+      bases.push_back(page.tab->GetContents());
+    }
+    if (bases.empty()) {
+      bases.push_back(base->GetContents());
+    }
   }
   const bool is_new = web_contents() != glance->GetContents();
   SetBases(bases);
@@ -401,6 +409,16 @@ void GlanceFrame::Layout(PassKey) {
       first.set_height(first_size);
       second.Inset(gfx::Insets().set_top(first_size + split_gap_));
     }
+  }
+  if (CoversSplit() && !split_look_) {
+    const auto get_bounds = [&](const Strips::PageInView& page) {
+      const StripPlace place =
+          GetStripPlace(page.start, page.is_whole, bounds.width(), split_gap_);
+      return gfx::Rect(bounds.x() + place.x, bounds.y(), place.width,
+                       bounds.height());
+    };
+    first = get_bounds(strip_pages_[0]);
+    second = get_bounds(strip_pages_[1]);
   }
   base_views_[0]->SetBoundsRect(first);
   base_views_[1]->SetBoundsRect(second);

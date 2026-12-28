@@ -12,6 +12,7 @@
 #include "chrome/browser/performance_manager/public/user_tuning/user_tuning_utils.h"
 #include "chrome/browser/resource_coordinator/lifecycle_unit_state.mojom.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/punku/strip/strips.h"
 #include "chrome/browser/ui/tabs/helium_pins_util.h"
 #include "chrome/browser/ui/tabs/tab_close_types_data.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
@@ -124,7 +125,8 @@ void TabSleep::SleepNow(tabs::TabHandle handle) {
   }
 
   TabStripModel* const model = browser_->GetTabStripModel();
-  if (model->IsTabInForeground(model->GetIndexOfTab(tab))) {
+  if (!Strips::TakeOut(tab) &&
+      model->IsTabInForeground(model->GetIndexOfTab(tab))) {
     std::set<tabs::TabInterface*> leaving = {tab};
     if (tab->GetSplit()) {
       const std::vector<tabs::TabInterface*> split =

@@ -94,6 +94,15 @@ void LayOutTab(BrowserWindowInterface* browser, const tabs::TabInterface* tab) {
   }
 }
 
+void RepaintTab(BrowserWindowInterface* browser,
+                const tabs::TabInterface* tab) {
+  TabStripRegionView* const tab_strip = GetTabStrip(browser);
+  if (views::View* const view =
+          tab_strip ? tab_strip->GetTabAnchorView(tab->GetHandle()) : nullptr) {
+    view->SchedulePaint();
+  }
+}
+
 void LayOutListedTabs(BrowserWindowInterface* browser) {
   TabStripRegionView* const tab_strip = GetTabStrip(browser);
   if (tab_strip && !IsVertical(tab_strip)) {

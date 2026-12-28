@@ -51,6 +51,7 @@ class WindowFolders : public Folders, public TabStripModelObserver {
   static WindowFolders* From(BrowserWindowInterface* browser);
 
   void SetIcon(const tab_groups::TabGroupId& group, const std::string& icon);
+  void SetIsStrip(const tab_groups::TabGroupId& group, bool is_strip);
 
   // Returns whether there can be another folder inside `group`.
   bool CanAddSubfolder(const tab_groups::TabGroupId& group) const;
@@ -59,6 +60,9 @@ class WindowFolders : public Folders, public TabStripModelObserver {
 
   // Puts all the tabs of `group` to sleep, with the ones of the folders inside.
   void SleepTabsOf(const tab_groups::TabGroupId& group);
+
+  // Folders:
+  void SaveStripState(tabs::TabInterface* tab) override;
 
  private:
   // One of the things in the list of a space: a folder, a tab or a split.
@@ -187,6 +191,9 @@ class WindowFolders : public Folders, public TabStripModelObserver {
   void SetLevel(const tab_groups::TabGroupId& group, int level);
   void SaveInSession(const tab_groups::TabGroupId& group);
   void SaveInSession(tabs::TabInterface* tab, const std::string& value);
+  void SaveInSession(tabs::TabInterface* tab,
+                     const std::string& key,
+                     const std::string& value);
 
   void ExpandActiveFolder();
 

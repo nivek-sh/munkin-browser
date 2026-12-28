@@ -2617,6 +2617,96 @@
     "message": "New tabs and the address open it over the page"
   },
   {
+    "name": "IDS_PUNKU_STRIP_COMMAND_HALF",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of the keyboard shortcut that makes the page being used take half of the window, in a folder of tabs shown as a strip.",
+    "message": "Give the page half of the window"
+  },
+  {
+    "name": "IDS_PUNKU_STRIP_COMMAND_MOVE_BACK",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of the keyboard shortcut that moves the page being used one place back in a folder of tabs shown as a strip.",
+    "message": "Move the page back in the strip"
+  },
+  {
+    "name": "IDS_PUNKU_STRIP_COMMAND_MOVE_FORWARD",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of the keyboard shortcut that moves the page being used one place forward in a folder of tabs shown as a strip.",
+    "message": "Move the page forward in the strip"
+  },
+  {
+    "name": "IDS_PUNKU_STRIP_COMMAND_NEXT",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of the keyboard shortcut that goes to the next page of a folder of tabs shown as a strip.",
+    "message": "Go to the next page of the strip"
+  },
+  {
+    "name": "IDS_PUNKU_STRIP_COMMAND_PREVIOUS",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of the keyboard shortcut that goes to the previous page of a folder of tabs shown as a strip.",
+    "message": "Go to the previous page of the strip"
+  },
+  {
+    "name": "IDS_PUNKU_STRIP_COMMAND_WHOLE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of the keyboard shortcut that makes the page being used take the whole window, in a folder of tabs shown as a strip.",
+    "message": "Give the page the whole window"
+  },
+  {
+    "name": "IDS_PUNKU_STRIP_NEW_TAB_BESIDE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Menu item of the active tab that opens a new one beside it, so that each page takes half of the window.",
+    "message": "New tab beside this one"
+  },
+  {
+    "name": "IDS_PUNKU_STRIP_OPEN_LINK_BESIDE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Menu item of a link that opens it in a new tab beside this one, so that each page takes half of the window.",
+    "message": "Open link beside"
+  },
+  {
+    "name": "IDS_PUNKU_STRIP_PUT_BESIDE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Menu item of a tab that puts it beside the active one, so that each page takes half of the window.",
+    "message": "See beside the current tab"
+  },
+  {
+    "name": "IDS_PUNKU_STRIP_SETTING",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Setting that allows folders of tabs to be shown as strips, with their pages side by side.",
+    "message": "See folders as strips"
+  },
+  {
+    "name": "IDS_PUNKU_STRIP_SETTING_DESCRIPTION",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Description of the setting that allows folders of tabs to be shown as strips, with their pages side by side.",
+    "message": "The pages of a folder go side by side, each one in half of the window or in all of it. Move along them with Alt and the wheel"
+  },
+  {
+    "name": "IDS_PUNKU_STRIP_SHOW",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Tooltip of a button and menu item of a folder of tabs that shows its pages side by side, as a strip that moves sideways.",
+    "message": "See as a strip"
+  },
+  {
+    "name": "IDS_PUNKU_STRIP_STOP",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Tooltip of a button and menu item of a folder of tabs shown as a strip that goes back to showing one page at a time.",
+    "message": "Stop seeing as a strip"
+  },
+  {
+    "name": "IDS_PUNKU_STRIP_TAKE_HALF",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Menu item of a tab in a folder shown as a strip, whose page takes the whole window, that makes it take half of it.",
+    "message": "Take half of the window"
+  },
+  {
+    "name": "IDS_PUNKU_STRIP_TAKE_WHOLE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Menu item of a tab in a folder shown as a strip, whose page takes half of the window, that makes it take all of it.",
+    "message": "Take the whole window"
+  },
+  {
     "name": "IDS_PUNKU_THEMES_EDIT",
     "source": "chrome/app/punku_strings.grdp",
     "context": "Menu item that opens the bubble to change the colors of the window while it shows a space.",

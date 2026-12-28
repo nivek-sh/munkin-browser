@@ -47,6 +47,7 @@ source_set("glance") {
   public_deps = [
     ":glances",
     "//base",
+    "//chrome/browser/ui/punku/strip:strips",
     "//chrome/browser/ui/tabs:tab_strip",
     "//content/public/browser",
     "//ui/aura",
@@ -69,6 +70,7 @@ source_set("glance") {
     "//chrome/browser/ui/navigator",
     "//chrome/browser/ui/punku/spaces",
     "//chrome/browser/ui/punku/spaces:tab_spaces",
+    "//chrome/browser/ui/punku/strip:strip_layout",
     "//chrome/browser/ui/tabs:tab_enums",
     "//components/prefs",
     "//components/sessions",

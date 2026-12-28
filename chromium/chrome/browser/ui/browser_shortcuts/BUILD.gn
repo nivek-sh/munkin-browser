@@ -35,6 +35,7 @@ source_set("browser_shortcuts") {
     "//chrome/browser/ui/punku/bookmarks:commands",
     "//chrome/browser/ui/punku/layout:commands",
     "//chrome/browser/ui/punku/spaces:space_commands",
+    "//chrome/browser/ui/punku/strip:commands",
     "//chrome/browser/ui/punku/themes:commands",
     "//chrome/common:constants",
     "//ui/events:event_constants",

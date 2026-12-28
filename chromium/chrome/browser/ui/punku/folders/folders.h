@@ -63,10 +63,15 @@ class Folders {
   static Look GetLook(const tab_groups::TabGroupId& group);
   // Returns the id of the icon that someone has chosen, or an empty string.
   static std::string GetIcon(const tab_groups::TabGroupId& group);
+  // Returns whether its pages are shown side by side, as in strips.h.
+  static bool IsStrip(const tab_groups::TabGroupId& group);
 
   // Runs `callback` when `group` has to be shown in another way.
   static base::CallbackListSubscription RegisterChanged(
       const tab_groups::TabGroupId& group,
+      base::RepeatingClosure callback);
+  // Runs `callback` when any of them has to.
+  static base::CallbackListSubscription RegisterAnyChanged(
       base::RepeatingClosure callback);
 
   // Returns the tabs of `group` and of the folders inside, in order.
@@ -130,6 +135,7 @@ class Folders {
   struct Folder {
     int level = 0;
     std::string icon;
+    bool is_strip = false;
     Look look;
   };
 
@@ -155,6 +161,8 @@ class Folders {
                     const gfx::Point& point_in_screen) = 0;
   virtual void EndDrag(bool is_canceled) = 0;
   virtual bool IsMakingFolder(const tabs::TabInterface* tab) const = 0;
+  // Remembers in the session what tab_strip_state.h says about `tab`.
+  virtual void SaveStripState(tabs::TabInterface* tab) = 0;
   virtual void Restore(tabs::TabInterface* tab, const std::string& value) = 0;
   virtual void Restore(const tab_groups::TabGroupId& group,
                        const std::string& value) = 0;

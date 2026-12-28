@@ -19,6 +19,7 @@
 class BrowserWindowInterface;
 
 namespace views {
+class ImageButton;
 class Label;
 class View;
 class Widget;
@@ -30,8 +31,9 @@ class FolderList;
 class FolderMark;
 
 // What the header of a tab group needs to be a folder in the vertical tabs: its
-// icon with the colour, how many tabs it has while it's closed, and the list of
-// them that opens when the mouse stays over it.
+// icon with the colour, how many tabs it has while it's closed, the button to
+// see it as a strip, and the list of its tabs that opens when the mouse stays
+// over it.
 class FolderHeader {
  public:
   // Adds its views to `header`, around `title`, which shows the name.
@@ -43,7 +45,7 @@ class FolderHeader {
   ~FolderHeader();
 
   // `is_button_shown` is whether the button that opens the menu is where the
-  // number of tabs goes.
+  // number of tabs goes, because the header is being used.
   void Update(const tab_groups::TabGroupId& group,
               tab_groups::TabGroupColorId color,
               bool is_closed,
@@ -57,12 +59,14 @@ class FolderHeader {
 
  private:
   void ShowList();
+  void ToggleStrip();
 
   const raw_ref<BrowserWindowInterface> browser_;
   const raw_ref<views::View> header_;
   const raw_ref<views::Label> title_;
   raw_ptr<FolderMark> mark_ = nullptr;
   raw_ptr<views::Label> count_ = nullptr;
+  raw_ptr<views::ImageButton> strip_button_ = nullptr;
 
   std::optional<tab_groups::TabGroupId> group_;
   bool is_closed_ = false;

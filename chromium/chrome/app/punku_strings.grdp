@@ -304,6 +304,51 @@
   <message name="IDS_PUNKU_SEARCH_CENTERED_DESCRIPTION" desc="Description of the setting that opens the search in the center of the window.">
     New tabs and the address open it over the page
   </message>
+  <message name="IDS_PUNKU_STRIP_COMMAND_HALF" desc="Name of the keyboard shortcut that makes the page being used take half of the window, in a folder of tabs shown as a strip.">
+    Give the page half of the window
+  </message>
+  <message name="IDS_PUNKU_STRIP_COMMAND_MOVE_BACK" desc="Name of the keyboard shortcut that moves the page being used one place back in a folder of tabs shown as a strip.">
+    Move the page back in the strip
+  </message>
+  <message name="IDS_PUNKU_STRIP_COMMAND_MOVE_FORWARD" desc="Name of the keyboard shortcut that moves the page being used one place forward in a folder of tabs shown as a strip.">
+    Move the page forward in the strip
+  </message>
+  <message name="IDS_PUNKU_STRIP_COMMAND_NEXT" desc="Name of the keyboard shortcut that goes to the next page of a folder of tabs shown as a strip.">
+    Go to the next page of the strip
+  </message>
+  <message name="IDS_PUNKU_STRIP_COMMAND_PREVIOUS" desc="Name of the keyboard shortcut that goes to the previous page of a folder of tabs shown as a strip.">
+    Go to the previous page of the strip
+  </message>
+  <message name="IDS_PUNKU_STRIP_COMMAND_WHOLE" desc="Name of the keyboard shortcut that makes the page being used take the whole window, in a folder of tabs shown as a strip.">
+    Give the page the whole window
+  </message>
+  <message name="IDS_PUNKU_STRIP_NEW_TAB_BESIDE" desc="Menu item of the active tab that opens a new one beside it, so that each page takes half of the window.">
+    New tab beside this one
+  </message>
+  <message name="IDS_PUNKU_STRIP_OPEN_LINK_BESIDE" desc="Menu item of a link that opens it in a new tab beside this one, so that each page takes half of the window.">
+    Open link beside
+  </message>
+  <message name="IDS_PUNKU_STRIP_PUT_BESIDE" desc="Menu item of a tab that puts it beside the active one, so that each page takes half of the window.">
+    See beside the current tab
+  </message>
+  <message name="IDS_PUNKU_STRIP_SETTING" desc="Setting that allows folders of tabs to be shown as strips, with their pages side by side.">
+    See folders as strips
+  </message>
+  <message name="IDS_PUNKU_STRIP_SETTING_DESCRIPTION" desc="Description of the setting that allows folders of tabs to be shown as strips, with their pages side by side.">
+    The pages of a folder go side by side, each one in half of the window or in all of it. Move along them with Alt and the wheel
+  </message>
+  <message name="IDS_PUNKU_STRIP_SHOW" desc="Tooltip of a button and menu item of a folder of tabs that shows its pages side by side, as a strip that moves sideways.">
+    See as a strip
+  </message>
+  <message name="IDS_PUNKU_STRIP_STOP" desc="Tooltip of a button and menu item of a folder of tabs shown as a strip that goes back to showing one page at a time.">
+    Stop seeing as a strip
+  </message>
+  <message name="IDS_PUNKU_STRIP_TAKE_HALF" desc="Menu item of a tab in a folder shown as a strip, whose page takes the whole window, that makes it take half of it.">
+    Take half of the window
+  </message>
+  <message name="IDS_PUNKU_STRIP_TAKE_WHOLE" desc="Menu item of a tab in a folder shown as a strip, whose page takes half of the window, that makes it take all of it.">
+    Take the whole window
+  </message>
   <message name="IDS_PUNKU_THEMES_EDIT" desc="Menu item that opens the bubble to change the colors of the window while it shows a space.">
     Theme…
   </message>

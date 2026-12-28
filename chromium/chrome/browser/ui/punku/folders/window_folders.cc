@@ -30,6 +30,7 @@
 #include "chrome/browser/ui/punku/spaces/spaces_service.h"
 #include "chrome/browser/ui/punku/spaces/tab_spaces.h"
 #include "chrome/browser/ui/punku/spaces/window_spaces.h"
+#include "chrome/browser/ui/punku/strip/tab_strip_state.h"
 #include "chrome/browser/ui/tabs/tab_group_model.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/tabs/tab_strip_model_delegate.h"
@@ -126,6 +127,19 @@ void WindowFolders::SetIcon(const tab_groups::TabGroupId& group,
   SaveInSession(group);
   changed_.insert(group);
   UpdateViewsSoon();
+}
+
+void WindowFolders::SetIsStrip(const tab_groups::TabGroupId& group,
+                               bool is_strip) {
+  GetAll()[group].is_strip = is_strip;
+  SaveInSession(group);
+  changed_.insert(group);
+  UpdateViewsSoon();
+}
+
+void WindowFolders::SaveStripState(tabs::TabInterface* tab) {
+  SaveInSession(tab, kTabStripSessionKey,
+                GetTabStripSessionValue(tab->GetHandle()));
 }
 
 bool WindowFolders::CanAddSubfolder(const tab_groups::TabGroupId& group) const {
@@ -306,17 +320,18 @@ void WindowFolders::Restore(tabs::TabInterface* tab, const std::string& value) {
 void WindowFolders::Restore(const tab_groups::TabGroupId& group,
                             const std::string& value) {
   Folder& folder = GetAll()[group];
-  if (folder.level > 0 || !folder.icon.empty()) {
+  if (folder.level > 0 || !folder.icon.empty() || folder.is_strip) {
     return;
   }
-  const std::optional<std::pair<std::string_view, std::string_view>> parts =
-      base::SplitStringOnce(value, '|');
+  const std::vector<std::string_view> parts = base::SplitStringPiece(
+      value, "|", base::KEEP_WHITESPACE, base::SPLIT_WANT_ALL);
   int level = 0;
-  if (!parts || !base::StringToInt(parts->first, &level)) {
+  if (parts.size() < 2 || !base::StringToInt(parts[0], &level)) {
     return;
   }
   folder.level = std::clamp(level, 0, kMaxFolderLevel);
-  folder.icon = std::string(parts->second);
+  folder.icon = std::string(parts[1]);
+  folder.is_strip = parts.size() > 2;
   SaveInSession(group);
   changed_.insert(group);
   Update();
@@ -389,6 +404,9 @@ void WindowFolders::OnTabStripModelChanged(
     for (const auto& inserted : change.GetInsert()->contents) {
       if (inserted.tab->GetGroup()) {
         SaveInSession(inserted.tab, GetSessionValue(*inserted.tab->GetGroup()));
+      }
+      if (GetTabStripState(inserted.tab->GetHandle()) != TabStripState()) {
+        SaveStripState(inserted.tab);
       }
     }
   } else if (change.type() == TabStripModelChange::kRemoved) {
@@ -979,12 +997,18 @@ void WindowFolders::SaveInSession(const tab_groups::TabGroupId& group) {
 
 void WindowFolders::SaveInSession(tabs::TabInterface* tab,
                                   const std::string& value) {
+  SaveInSession(tab, kSessionKey, value);
+}
+
+void WindowFolders::SaveInSession(tabs::TabInterface* tab,
+                                  const std::string& key,
+                                  const std::string& value) {
   SessionService* const session =
       SessionServiceFactory::GetForProfile(browser_->GetProfile());
   const SessionID tab_id =
       sessions::SessionTabHelper::IdForTab(tab->GetContents());
   if (session && tab_id.is_valid()) {
-    session->AddTabExtraData(browser_->GetSessionID(), tab_id, kSessionKey,
+    session->AddTabExtraData(browser_->GetSessionID(), tab_id, key.c_str(),
                              value);
   }
 }

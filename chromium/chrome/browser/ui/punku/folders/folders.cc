@@ -8,11 +8,13 @@
 
 #include "base/containers/map_util.h"
 #include "base/functional/bind.h"
+#include "base/functional/callback_helpers.h"
 #include "base/no_destructor.h"
 #include "base/strings/strcat.h"
 #include "base/strings/string_number_conversions.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/punku/glance/glances.h"
+#include "chrome/browser/ui/punku/strip/tab_strip_state.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "content/public/browser/web_contents.h"
 
@@ -55,6 +57,12 @@ std::string Folders::GetIcon(const tab_groups::TabGroupId& group) {
 }
 
 // static
+bool Folders::IsStrip(const tab_groups::TabGroupId& group) {
+  const Folder* const folder = base::FindOrNull(GetAll(), group);
+  return folder && folder->is_strip;
+}
+
+// static
 base::CallbackListSubscription Folders::RegisterChanged(
     const tab_groups::TabGroupId& group,
     base::RepeatingClosure callback) {
@@ -67,6 +75,14 @@ base::CallbackListSubscription Folders::RegisterChanged(
         }
       },
       group, std::move(callback)));
+}
+
+// static
+base::CallbackListSubscription Folders::RegisterAnyChanged(
+    base::RepeatingClosure callback) {
+  return GetChangedCallbacks().Add(
+      base::IgnoreArgs<const std::set<tab_groups::TabGroupId>&>(
+          std::move(callback)));
 }
 
 // static
@@ -169,11 +185,25 @@ Folders::SessionData Folders::GetSessionData(content::WebContents* contents) {
   const std::string value = tab && tab->GetGroup()
                                 ? GetSessionValue(*tab->GetGroup())
                                 : std::string();
-  return value.empty() ? SessionData() : SessionData{{kSessionKey, value}};
+  SessionData data =
+      value.empty() ? SessionData() : SessionData{{kSessionKey, value}};
+  if (const std::string strip =
+          tab ? GetTabStripSessionValue(tab->GetHandle()) : std::string();
+      !strip.empty()) {
+    data[kTabStripSessionKey] = strip;
+  }
+  return data;
 }
 
 // static
 void Folders::RestoreTab(tabs::TabInterface* tab, const SessionData& data) {
+  if (const std::string* const strip =
+          base::FindOrNull(data, std::string(kTabStripSessionKey))) {
+    SetTabStripState(tab->GetHandle(), ParseTabStripSessionValue(*strip));
+    if (Folders* const folders = From(tab)) {
+      folders->SaveStripState(tab);
+    }
+  }
   const std::string* const value =
       base::FindOrNull(data, std::string(kSessionKey));
   Folders* const folders = From(tab);
@@ -219,9 +249,10 @@ std::map<tab_groups::TabGroupId, Folders::Folder>& Folders::GetAll() {
 // static
 std::string Folders::GetSessionValue(const tab_groups::TabGroupId& group) {
   const Folder* const folder = base::FindOrNull(GetAll(), group);
-  return folder && (folder->level > 0 || !folder->icon.empty())
-             ? base::StrCat(
-                   {base::NumberToString(folder->level), "|", folder->icon})
+  return folder && (folder->level > 0 || !folder->icon.empty() ||
+                    folder->is_strip)
+             ? base::StrCat({base::NumberToString(folder->level), "|",
+                             folder->icon, folder->is_strip ? "|strip" : ""})
              : std::string();
 }
 

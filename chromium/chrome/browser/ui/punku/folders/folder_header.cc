@@ -16,13 +16,16 @@
 #include "chrome/browser/ui/layout_constants.h"
 #include "chrome/browser/ui/punku/folders/folder_list.h"
 #include "chrome/browser/ui/punku/folders/folders.h"
+#include "chrome/browser/ui/punku/icons/vector_icons.h"
 #include "chrome/browser/ui/punku/spaces/space_icons.h"
+#include "chrome/browser/ui/punku/strip/strips.h"
 #include "chrome/browser/ui/tabs/tab_group_theme.h"
 #include "chrome/grit/generated_resources.h"
 #include "components/vector_icons/vector_icons.h"
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/base/metadata/metadata_header_macros.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
+#include "ui/base/models/image_model.h"
 #include "ui/color/color_provider.h"
 #include "ui/gfx/canvas.h"
 #include "ui/gfx/geometry/insets.h"
@@ -31,7 +34,11 @@
 #include "ui/gfx/paint_vector_icon.h"
 #include "ui/gfx/scoped_canvas.h"
 #include "ui/gfx/vector_icon_types.h"
+#include "ui/views/accessibility/view_accessibility.h"
 #include "ui/views/background.h"
+#include "ui/views/controls/button/image_button.h"
+#include "ui/views/controls/focus_ring.h"
+#include "ui/views/controls/highlight_path_generator.h"
 #include "ui/views/controls/label.h"
 #include "ui/views/layout/flex_layout_types.h"
 #include "ui/views/style/typography.h"
@@ -48,7 +55,9 @@ constexpr int kDotGap = 5;
 constexpr int kIconSize = 16;
 constexpr int kTitleGap = 7;
 constexpr int kCountGap = 6;
+constexpr int kStripButtonSize = 20;
 constexpr SkAlpha kCountAlpha = 0xA0;
+constexpr SkAlpha kStripButtonAlpha = 0x24;
 
 // How long the mouse has to stay over a closed folder to open its list.
 constexpr base::TimeDelta kShowDelay = base::Milliseconds(350);
@@ -129,6 +138,24 @@ FolderHeader::FolderHeader(BrowserWindowInterface* browser,
   count->SetProperty(views::kMarginsKey, gfx::Insets::TLBR(0, kCountGap, 0, 0));
   count_ = header->AddChildViewAt(std::move(count), index + 1);
 
+  auto strip_button = std::make_unique<views::ImageButton>(
+      base::BindRepeating(&FolderHeader::ToggleStrip, base::Unretained(this)));
+  strip_button->SetPreferredSize(gfx::Size(kStripButtonSize, kStripButtonSize));
+  strip_button->SetImageHorizontalAlignment(views::ImageButton::ALIGN_CENTER);
+  strip_button->SetImageVerticalAlignment(views::ImageButton::ALIGN_MIDDLE);
+  strip_button->SetProperty(views::kMarginsKey,
+                            gfx::Insets::TLBR(0, kCountGap, 0, 0));
+  strip_button->SetProperty(
+      views::kFlexBehaviorKey,
+      views::FlexSpecification(views::MinimumFlexSizeRule::kPreferredSnapToZero,
+                               views::MaximumFlexSizeRule::kPreferred));
+  views::InstallRoundRectHighlightPathGenerator(
+      strip_button.get(), gfx::Insets(),
+      GetLayoutConstant(LayoutConstant::kVerticalTabCornerRadius) / 2);
+  views::FocusRing::Install(strip_button.get());
+  strip_button->SetVisible(false);
+  strip_button_ = header->AddChildViewAt(std::move(strip_button), index + 2);
+
   auto mark = std::make_unique<FolderMark>();
   mark->SetProperty(views::kFlexBehaviorKey,
                     views::FlexSpecification(
@@ -173,6 +200,26 @@ void FolderHeader::Update(const tab_groups::TabGroupId& group,
   count_->SetText(base::FormatNumber(Folders::GetLook(group).tab_count));
   count_->SetEnabledColor(SkColorSetA(foreground, kCountAlpha));
   count_->SetVisible(is_closed && !is_button_shown);
+
+  const bool is_strip = Folders::IsStrip(group);
+  strip_button_->SetVisible(Strips::AreEnabled(&browser_.get()) &&
+                            (is_strip || is_button_shown));
+  strip_button_->SetImageModel(
+      views::Button::STATE_NORMAL,
+      ui::ImageModel::FromVectorIcon(
+          kStripIcon,
+          is_strip ? foreground : SkColorSetA(foreground, kCountAlpha),
+          kIconSize));
+  strip_button_->SetBackground(
+      is_strip
+          ? views::CreateRoundedRectBackground(
+                SkColorSetA(foreground, kStripButtonAlpha),
+                GetLayoutConstant(LayoutConstant::kVerticalTabCornerRadius) / 2)
+          : nullptr);
+  const std::u16string strip_name = l10n_util::GetStringUTF16(
+      is_strip ? IDS_PUNKU_STRIP_STOP : IDS_PUNKU_STRIP_SHOW);
+  strip_button_->SetTooltipText(strip_name);
+  strip_button_->GetViewAccessibility().SetName(strip_name);
 }
 
 void FolderHeader::OnMouseEntered() {
@@ -202,6 +249,13 @@ void FolderHeader::HideList() {
 void FolderHeader::ShowList() {
   if (is_closed_ && group_ && header_->GetWidget() && !list_) {
     list_ = FolderList::Show(&browser_.get(), &header_.get(), *group_);
+  }
+}
+
+void FolderHeader::ToggleStrip() {
+  if (group_) {
+    HideList();
+    Strips::Toggle(&browser_.get(), *group_);
   }
 }
 

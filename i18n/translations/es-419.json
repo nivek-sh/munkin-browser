@@ -790,6 +790,81 @@
     "message": "Las pestañas nuevas y la dirección la abren sobre la página"
   },
   {
+    "name": "IDS_PUNKU_STRIP_COMMAND_HALF",
+    "source": "Give the page half of the window",
+    "message": "Dar a la página media ventana"
+  },
+  {
+    "name": "IDS_PUNKU_STRIP_COMMAND_MOVE_BACK",
+    "source": "Move the page back in the strip",
+    "message": "Mover la página hacia atrás en la tira"
+  },
+  {
+    "name": "IDS_PUNKU_STRIP_COMMAND_MOVE_FORWARD",
+    "source": "Move the page forward in the strip",
+    "message": "Mover la página hacia delante en la tira"
+  },
+  {
+    "name": "IDS_PUNKU_STRIP_COMMAND_NEXT",
+    "source": "Go to the next page of the strip",
+    "message": "Ir a la página siguiente de la tira"
+  },
+  {
+    "name": "IDS_PUNKU_STRIP_COMMAND_PREVIOUS",
+    "source": "Go to the previous page of the strip",
+    "message": "Ir a la página anterior de la tira"
+  },
+  {
+    "name": "IDS_PUNKU_STRIP_COMMAND_WHOLE",
+    "source": "Give the page the whole window",
+    "message": "Dar a la página toda la ventana"
+  },
+  {
+    "name": "IDS_PUNKU_STRIP_NEW_TAB_BESIDE",
+    "source": "New tab beside this one",
+    "message": "Nueva pestaña al lado de esta"
+  },
+  {
+    "name": "IDS_PUNKU_STRIP_OPEN_LINK_BESIDE",
+    "source": "Open link beside",
+    "message": "Abrir enlace al lado"
+  },
+  {
+    "name": "IDS_PUNKU_STRIP_PUT_BESIDE",
+    "source": "See beside the current tab",
+    "message": "Ver al lado de la pestaña actual"
+  },
+  {
+    "name": "IDS_PUNKU_STRIP_SETTING",
+    "source": "See folders as strips",
+    "message": "Ver carpetas en tira"
+  },
+  {
+    "name": "IDS_PUNKU_STRIP_SETTING_DESCRIPTION",
+    "source": "The pages of a folder go side by side, each one in half of the window or in all of it. Move along them with Alt and the wheel",
+    "message": "Las páginas de una carpeta van una al lado de otra, cada una en media ventana o en toda. Muévete por ellas con Alt y la rueda"
+  },
+  {
+    "name": "IDS_PUNKU_STRIP_SHOW",
+    "source": "See as a strip",
+    "message": "Ver en tira"
+  },
+  {
+    "name": "IDS_PUNKU_STRIP_STOP",
+    "source": "Stop seeing as a strip",
+    "message": "Dejar de ver en tira"
+  },
+  {
+    "name": "IDS_PUNKU_STRIP_TAKE_HALF",
+    "source": "Take half of the window",
+    "message": "Ocupar media ventana"
+  },
+  {
+    "name": "IDS_PUNKU_STRIP_TAKE_WHOLE",
+    "source": "Take the whole window",
+    "message": "Ocupar toda la ventana"
+  },
+  {
     "name": "IDS_PUNKU_THEMES_EDIT",
     "source": "Theme…",
     "message": "Tema…"

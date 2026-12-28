@@ -24,6 +24,9 @@ void LayOutListedTabs(BrowserWindowInterface* browser);
 // Lays out `tab` again in the vertical tab strip, after changing its indent.
 void LayOutTab(BrowserWindowInterface* browser, const tabs::TabInterface* tab);
 
+// Paints `tab` again in whichever tab strip `browser` has.
+void RepaintTab(BrowserWindowInterface* browser, const tabs::TabInterface* tab);
+
 }  // namespace punku
 
 #endif  // CHROME_BROWSER_UI_PUNKU_SPACES_LISTED_TABS_H_

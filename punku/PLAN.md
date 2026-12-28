@@ -92,7 +92,7 @@ Revisado en el código de Helium 0.23.4 y en la documentación de Zen 1.27.
 | **Atajos configurables** | Sí | Registrar los nuestros | Bajo |
 | **Glance** (previsualizar un enlace encima) | No existe | Construirlo | Medio |
 | **Carpetas** | Solo grupos de pestañas | Empezar con grupos; carpetas después | Medio |
-| **Split de 4** | Máximo 2, fijado en Chromium | Al final, si aún se echa en falta | Alto |
+| **Split de 4** | Máximo 2, fijado en Chromium | En su lugar, una tira de páginas como la de niri | Alto |
 | **Mods** (CSS de la comunidad) | No existe | Ver la sección 5 | — |
 | **Boosts** (retocar una web) | No existe | CSS por sitio | Medio |
 | **Importar desde Zen** | Sí | Ampliarlo a espacios cuando existan | Bajo |
@@ -294,6 +294,25 @@ de arriba solo enseña la dirección completa.
   hay dentro de qué es el orden y el nivel, así que nada se rompe si algo de Chromium mueve un grupo.
 - **Después:** carpetas que se llenan solas, con un canal RSS o con lo de GitHub, como en Zen.
 
+### La tira
+
+- **Qué es:** las páginas de una carpeta, una al lado de otra, como en niri. Cada carpeta tiene un botón para
+  verse así. Las demás siguen como siempre, con una página a la vez.
+- **Cada página ocupa media ventana o toda.** No hay otros tamaños ni desplazamiento libre: así nunca hay más
+  de dos páginas a la vista, y las otras no gastan en dibujarse.
+- **El desplazamiento es por grupos que caben enteros.** Con dos páginas enteras seguidas se pasa de una a
+  otra de golpe, y con mitades, de mitad en mitad. Solo se ve una página cortada si una mitad no tiene otra
+  mitad al lado.
+- **Cómo se mueve:** con Alt y la rueda, con Ctrl+Alt+←/→, o eligiendo la pestaña en la lista. Con Mayús se
+  mueve la página de sitio, y con Ctrl+Alt+↑/↓ ocupa toda la ventana o media.
+- **En la lista**, una raya marca las que están a la vista. La página activa lleva un borde.
+- **Sustituye a la vista dividida:** juntar dos pestañas crea una carpeta en tira con dos mitades. Las vistas
+  divididas que ya había se convierten solas. Las que llevan una pestaña fijada siguen siendo las de Chromium,
+  porque una fijada no puede estar en una carpeta.
+- **Se apaga** en Ajustes, Apariencia, y entonces vuelve la vista dividida de Chromium.
+- **Por dentro**, las dos páginas a la vista usan los dos huecos que Chromium ya tiene para la vista dividida.
+  Las que se van se dibujan aparte mientras dura el movimiento. El motor no se toca.
+
 ### Boosts
 
 - **Qué son:** el aspecto de una web, a gusto de cada quien, y se recuerda. Un color que la tiñe, con su
@@ -475,10 +494,9 @@ Cada fase termina con un navegador usable. No se pasa a la siguiente hasta cumpl
 - [x] Vistazo (el Glance de Zen)
 - [x] Carpetas
 - [x] Boosts, a mano o descritos a la IA
-- [ ] Split de 3 y 4
+- [x] La tira, en lugar del split de 3 y 4
 
-Ideas de Zen, por decidir: una barra propia en cada mitad de la vista dividida, y carpetas que se llenan
-solas con RSS o GitHub.
+Idea de Zen, por decidir: carpetas que se llenan solas con RSS o GitHub.
 
 ### Fase 6: servicios propios
 Mientras no existan:
