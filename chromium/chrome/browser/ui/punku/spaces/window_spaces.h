@@ -50,7 +50,8 @@ class WindowSpaces : public TabSpaces, public TabStripModelObserver {
   void SwitchToNext(bool forward);
 
   // TabSpaces:
-  // Moves `tabs` to `space`, with the rest of their splits. The ones that are
+  // Moves `tabs` to `space`, with the rest of their splits and with what's
+  // under or over them if there are glances. The ones that are
   // pinned stay so, but only there. The window follows the active tab.
   void MoveTabsTo(const std::string& space,
                   const std::vector<tabs::TabHandle>& tabs) override;
@@ -163,8 +164,10 @@ class WindowSpaces : public TabSpaces, public TabStripModelObserver {
   bool IsPinnedInSpace(const tabs::TabInterface* tab) const;
   bool IsInEverySpace(const tabs::TabInterface* tab) const;
 
-  // These also tell the session.
+  // These also tell the session. A glance and its base are always in the same
+  // space.
   void SetSpace(tabs::TabInterface* tab, const std::string& space);
+  void SaveSpace(tabs::TabInterface* tab, const std::string& space);
   void SetPinnedInSpace(tabs::TabInterface* tab, bool pinned_in_space);
   void SaveSessionData(tabs::TabInterface* tab,
                        const char* key,

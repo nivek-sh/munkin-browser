@@ -33,6 +33,7 @@
 #include "chrome/browser/sessions/session_common_utils.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/browser_window/public/profile_browser_collection.h"
+#include "chrome/browser/ui/punku/glance/glances.h"
 #include "chrome/browser/ui/punku/spaces/tab_spaces.h"
 #include "chrome/browser/ui/tabs/helium_pins_tab_controller.h"
 #include "chrome/browser/ui/tabs/tab_group_model.h"
@@ -174,7 +175,7 @@ SavedWindow CaptureWindow(BrowserWindowInterface* browser, IsWanted is_wanted) {
     std::optional<SavedTab> saved_tab =
         is_wanted(tab) ? CaptureTab(tab) : std::nullopt;
     if (saved_tab) {
-      if (tab == model->GetActiveTab()) {
+      if (tab == Glances::GetListedTab(model->GetActiveTab())) {
         saved.active_tab = saved.tabs.size();
       }
       saved.tabs.push_back(*std::move(saved_tab));
@@ -364,8 +365,10 @@ SavedSession CaptureSession(Profile* profile, BrowserWindowInterface* window) {
         if (browser->GetType() == BrowserWindowInterface::Type::TYPE_NORMAL &&
             !browser->IsDeleteScheduled() && browser->GetWindow() &&
             (!window || browser == window)) {
-          SavedWindow saved = CaptureWindow(
-              browser, [](const tabs::TabInterface*) { return true; });
+          SavedWindow saved =
+              CaptureWindow(browser, [](const tabs::TabInterface* tab) {
+                return !Glances::GetBase(tab);
+              });
           if (!saved.tabs.empty()) {
             session.windows.push_back(std::move(saved));
           }

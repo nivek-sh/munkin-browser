@@ -229,7 +229,7 @@ de arriba solo enseña la dirección completa.
 - **Para apagarla:** en Ajustes, Apariencia, «Buscar en el centro de la ventana».
 - **Por dentro,** otro `OmniboxController`, el motor de sugerencias de Chromium, con una lista nuestra.
 
-### Enlaces, candado y archivo
+### Enlaces y archivo
 
 - **Reglas por sitio:** cada espacio tiene su lista de sitios que se abren siempre en él y en su
   contenedor, en «Editar espacio». También se elige con el clic derecho en una pestaña. Una regla vale
@@ -243,8 +243,6 @@ de arriba solo enseña la dirección completa.
   la página, como la búsqueda. Se puede recordar para ese sitio, y cerrar la pregunta no abre nada.
   Varios enlaces juntos son una sola pregunta. Con un solo espacio no se pregunta, y se puede desactivar
   en Ajustes, Apariencia.
-- **Espacios con candado:** se abren con Windows Hello (`device_reauth`, que Chromium usa para las
-  contraseñas). Ocultan, pero no cifran: quien pueda leer el perfil puede leerlos.
 - **Archivar pestañas:** las que nadie mira en 7 días salen de la lista y van a «Archivadas», una sección
   plegada al final de las pestañas, con las de cada espacio. El tiempo se elige en Ajustes, Apariencia, y
   se puede apagar. También se archivan a mano, con el clic derecho, un atajo o la IA.
@@ -258,6 +256,22 @@ de arriba solo enseña la dirección completa.
   perfil. Lo escribe antes de cerrar las pestañas, y al reabrirlas tarda medio minuto en borrarlo, para que
   un cierre inesperado no pierda ninguna.
 
+### Vistazo
+
+- **Qué es:** Alt + clic en un enlace lo abre flotando sobre la página, oscurecida, con el sitio escrito
+  arriba. También está en el clic derecho del enlace. Se cierra con Esc, con la X o pulsando fuera.
+- **Tres botones** a su izquierda: cerrar, abrir como pestaña y poner al lado. No recarga: conserva lo
+  escrito y la posición.
+- **Pestañas fijadas:** sus enlaces a otro sitio se abren así con un clic normal, para que sigan donde
+  estaban. Si el sitio tiene un espacio, manda el espacio.
+- **Va con su pestaña:** usa su contenedor, se queda en ella al mirar otra, cambia de espacio con ella y se
+  cierra con ella. Hay uno por pestaña. Sus enlaces se abren dentro; los formularios que piden otra
+  ventana, en una pestaña. No se guarda al cerrar Punku ni en las sesiones.
+- **Para apagarlo:** en Ajustes, Apariencia, por separado para Alt + clic y para las fijadas. Sin él,
+  Alt + clic descarga el enlace, como en Chromium.
+- **Por dentro** es una pestaña de verdad que la lista no enseña. Por eso funcionan en ella las
+  extensiones, el historial y los permisos.
+
 ### IA con la suscripción de cada quien
 
 Punku no tiene IA propia ni servidores: usa el programa que cada quien ya tiene instalado y con su
@@ -268,7 +282,7 @@ sesión iniciada (Claude, Codex, Antigravity u OpenCode), como T3 Code. Sin ning
   en el equipo, y se puede borrar.
 - **Qué ve:** la página que está a la vista, que se puede quitar. Con «+» o con @ se añaden otras
   pestañas, el texto seleccionado o la lista de pestañas del espacio. Solo se envía al preguntar, y nunca
-  desde incógnito ni desde espacios con candado.
+  desde incógnito.
 - **Qué hace:** agrupar, mover, archivar y cerrar pestañas, abrir páginas y guardar favoritos. La IA solo lo
   propone: Punku comprueba cada cosa, la enseña con sus propios datos y no la hace hasta que se acepta.
   Hace falta porque una página puede llevar órdenes escondidas para la IA.
@@ -299,7 +313,7 @@ icono junto al reloj dice qué agentes hay, y desde él se levanta su ventana pa
   un canal local del usuario de Windows, sin abrir ningún puerto. Cada programa se autoriza una vez.
 - **Los mismos espacios.** El agente ve qué espacios hay, qué pestañas y qué sesiones iniciadas tiene cada
   uno, y trabaja con ellas. Al autorizarlo se elige en qué espacios puede entrar; los demás no existen
-  para él, y los que tienen candado nunca.
+  para él.
 - **Por qué dentro y no un navegador aparte:** Chromium no deja que dos procesos usen el mismo perfil, y
   copiarlo dejaría las sesiones a medias. Una ventana oculta del mismo Punku ya comparte todo.
 - **No es un Playwright metido dentro.** Playwright maneja el navegador desde fuera con el protocolo de
@@ -412,8 +426,8 @@ Cada fase termina con un navegador usable. No se pasa a la siguiente hasta cumpl
 - [x] Reglas por sitio, y preguntar el espacio de los enlaces de otros programas
 - [x] IA con la suscripción propia: preguntar sobre la página, ordenar pestañas y pedir acciones
 - [x] Archivo de pestañas
-- [ ] Espacios con candado
-- [ ] Glance
+- ~~Espacios con candado~~ (descartado el 2026-12-27, tras ver el diseño)
+- [x] Vistazo (el Glance de Zen)
 - [ ] Carpetas
 - [ ] Boosts, a mano o descritos a la IA
 - [ ] Split de 3 y 4

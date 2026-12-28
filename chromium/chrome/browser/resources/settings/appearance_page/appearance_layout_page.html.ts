@@ -111,6 +111,16 @@ export function getHtml(this: SettingsAppearanceLayoutPageElement) {
       sub-label="$i18n{askForSpaceDescription}">
   </settings-toggle-button>
   <settings-toggle-button class="hr"
+      pref-key="punku.glance.enabled"
+      label="$i18n{glance}"
+      sub-label="$i18n{glanceDescription}">
+  </settings-toggle-button>
+  <settings-toggle-button class="hr"
+      pref-key="punku.glance.pins"
+      label="$i18n{glanceForPins}"
+      sub-label="$i18n{glanceForPinsDescription}">
+  </settings-toggle-button>
+  <settings-toggle-button class="hr"
       pref-key="helium.browser.show_progress_bar"
       label="$i18n{showProgressBar}">
   </settings-toggle-button>

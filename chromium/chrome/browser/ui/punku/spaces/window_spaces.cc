@@ -23,6 +23,7 @@
 #include "chrome/browser/ui/color/chrome_color_id.h"
 #include "chrome/browser/ui/navigator/browser_navigator.h"
 #include "chrome/browser/ui/navigator/browser_navigator_params.h"
+#include "chrome/browser/ui/punku/glance/glances.h"
 #include "chrome/browser/ui/punku/spaces/move_to_space_menu.h"
 #include "chrome/browser/ui/punku/spaces/site_menu.h"
 #include "chrome/browser/ui/punku/spaces/site_rules.h"
@@ -135,7 +136,19 @@ void WindowSpaces::MoveTabsTo(const std::string& space,
     return;
   }
 
-  std::vector<tabs::TabInterface*> moving = WithSplits(tabs);
+  std::vector<tabs::TabHandle> with_bases = tabs;
+  for (const tabs::TabHandle handle : tabs) {
+    if (const tabs::TabInterface* const base = Glances::GetBase(handle.Get())) {
+      with_bases.push_back(base->GetHandle());
+    }
+  }
+  std::vector<tabs::TabInterface*> moving = WithSplits(with_bases);
+  for (size_t i = 0, count = moving.size(); i < count; ++i) {
+    tabs::TabInterface* const glance = Glances::GetGlance(moving[i]);
+    if (glance && !std::ranges::contains(moving, glance)) {
+      moving.push_back(glance);
+    }
+  }
   std::erase_if(moving, [&](tabs::TabInterface* tab) {
     return !IsInEverySpace(tab) && GetSpace(tab) == space;
   });
@@ -170,7 +183,8 @@ void WindowSpaces::MoveTabsTo(const std::string& space,
     SetPinnedInSpace(tab, tab->IsPinned());
     SetSpace(tab, space);
     origins_.erase(tab->GetHandle());
-    if (!tab->IsPinned() && !tab->GetGroup() && !tab->GetSplit()) {
+    if (!tab->IsPinned() && !tab->GetGroup() && !tab->GetSplit() &&
+        !Glances::GetBase(tab)) {
       model()->MoveWebContentsAt(model()->GetIndexOfTab(tab),
                                  model()->count() - 1,
                                  /*select_after_move=*/false, std::nullopt);
@@ -768,7 +782,9 @@ std::string WindowSpaces::ChooseSpace(tabs::TabInterface* tab, int index) {
   if (new_tab_space_) {
     return *new_tab_space_;
   }
-  const tabs::TabInterface* const opener = model()->GetOpenerOfTabAt(index);
+  const tabs::TabInterface* const base = Glances::GetBase(tab);
+  const tabs::TabInterface* const opener =
+      base ? base : model()->GetOpenerOfTabAt(index);
   return opener && !IsInEverySpace(opener) ? GetSpace(opener) : active_space_;
 }
 
@@ -844,10 +860,24 @@ bool WindowSpaces::IsPinnedInSpace(const tabs::TabInterface* tab) const {
 }
 
 bool WindowSpaces::IsInEverySpace(const tabs::TabInterface* tab) const {
+  if (const tabs::TabInterface* const base = Glances::GetBase(tab)) {
+    return IsInEverySpace(base);
+  }
   return tab->IsPinned() && !IsPinnedInSpace(tab);
 }
 
 void WindowSpaces::SetSpace(tabs::TabInterface* tab, const std::string& space) {
+  tabs::TabInterface* const base = Glances::GetBase(tab);
+  tabs::TabInterface* const companion = base ? base : Glances::GetGlance(tab);
+  // One of them may be on its way out of the window.
+  if (companion && spaces_.contains(companion->GetHandle())) {
+    SaveSpace(companion, space);
+  }
+  SaveSpace(tab, space);
+}
+
+void WindowSpaces::SaveSpace(tabs::TabInterface* tab,
+                             const std::string& space) {
   std::string& current = spaces_[tab->GetHandle()];
   if (current != space) {
     current = space;

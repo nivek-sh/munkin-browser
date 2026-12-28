@@ -29,6 +29,7 @@
 #include "chrome/browser/ui/punku/archive/archive_menu.h"
 #include "chrome/browser/ui/punku/archive/archive_prefs.h"
 #include "chrome/browser/ui/punku/archive/usage_gaps.h"
+#include "chrome/browser/ui/punku/glance/glances.h"
 #include "chrome/browser/ui/punku/spaces/spaces_service.h"
 #include "chrome/browser/ui/punku/spaces/tab_spaces.h"
 #include "chrome/browser/ui/punku/spaces/window_spaces.h"
@@ -397,7 +398,8 @@ bool ArchiveService::IsUnused(tabs::TabInterface* tab,
                               base::TimeDelta limit) const {
   const TabStripModel* const model =
       tab->GetBrowserWindowInterface()->GetTabStripModel();
-  return !tab->IsPinned() &&
+  return !tab->IsPinned() && !Glances::GetBase(tab) &&
+         !Glances::GetGlance(tab) &&
          !model->IsTabInForeground(model->GetIndexOfTab(tab)) && HasPage(tab) &&
          GetUnusedTime(ReadGaps(*profile_->GetPrefs()), GetLastUsed(tab),
                        base::Time::Now()) >= limit &&

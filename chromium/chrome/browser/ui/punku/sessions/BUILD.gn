@@ -45,6 +45,7 @@ source_set("sessions") {
     "//chrome/browser/sessions",
     "//chrome/browser/ui:browser_manager_service",
     "//chrome/browser/ui/punku/dialogs",
+    "//chrome/browser/ui/punku/glance:glances",
     "//chrome/browser/ui/tabs",
     "//chrome/browser/ui/views/frame",
     "//chrome/browser/ui/views/frame:browser_view_header",

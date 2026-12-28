@@ -79,6 +79,7 @@ source_set("archive") {
     "//chrome/browser/ui:layout_constants",
     "//chrome/browser/ui/browser_window",
     "//chrome/browser/ui/color:color_headers",
+    "//chrome/browser/ui/punku/glance:glances",
     "//chrome/browser/ui/punku/spaces",
     "//chrome/browser/ui/tabs",
     "//chrome/browser/ui/tabs:tab_strip",

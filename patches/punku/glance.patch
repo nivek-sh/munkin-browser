@@ -1,0 +1,821 @@
+--- a/chrome/browser/BUILD.gn
++++ b/chrome/browser/BUILD.gn
+@@ -1581,6 +1581,7 @@ source_set("core") {
+   } else {
+     public_deps = [
+       "//chrome/browser/ui/omnibox/omnibox_everywhere:impl",
++      "//chrome/browser/ui/punku/glance:glances",
+       "//chrome/browser/ui/punku/spaces:tab_spaces",
+       "//chrome/browser/ui/webui/omnibox_everywhere",
+       "//chrome/browser/ui/webui/omnibox_popup",
+--- a/chrome/browser/chrome_content_browser_client.cc
++++ b/chrome/browser/chrome_content_browser_client.cc
+@@ -219,6 +219,7 @@
+ #include "chrome/browser/ui/navigator/browser_navigator.h"
+ #include "chrome/browser/ui/navigator/browser_navigator_params.h"
+ #include "chrome/browser/ui/prefs/pref_watcher.h"
++#include "chrome/browser/ui/punku/glance/glances.h"
+ #include "chrome/browser/ui/select_file_policy/chrome_select_file_policy.h"
+ #include "chrome/browser/ui/startup/google_chrome_scheme_util.h"
+ #include "chrome/browser/ui/startup/url_util.h"
+@@ -4706,6 +4707,12 @@ bool ChromeContentBrowserClient::CanCrea
+                                               web_contents))) {
+     return false;
+   }
++  // Only the page can navigate all of it, not what it embeds.
++  if (opener_suppressed && !opener->GetParentOrOuterDocument() &&
++      punku::Glances::OpenInPlace(blocked_params.CreateNavigateParams(
++          opener->GetProcess(), web_contents))) {
++    return false;
++  }
+ #endif
+   NavigateParams nav_params =
+       blocked_params.CreateNavigateParams(opener->GetProcess(), web_contents);
+--- a/chrome/browser/extensions/BUILD.gn
++++ b/chrome/browser/extensions/BUILD.gn
+@@ -977,6 +977,7 @@ source_set("extensions") {
+       "//chrome/browser/ui/punku/archive:prefs",
+       "//chrome/browser/ui/punku/bookmarks:place",
+       "//chrome/browser/ui/punku/layout:prefs",
++      "//chrome/browser/ui/punku/glance:prefs",
+       "//chrome/browser/ui/punku/links",
+       "//chrome/browser/ui/punku/search",
+       "//chrome/browser/ui/toolbar",
+--- a/chrome/browser/renderer_context_menu/BUILD.gn
++++ b/chrome/browser/renderer_context_menu/BUILD.gn
+@@ -163,6 +163,8 @@ source_set("impl") {
+       "//chrome/browser/ui/containers",
+       "//chrome/browser/ui/lens",
+       "//chrome/browser/ui/profiles",
++      "//chrome/browser/ui/punku/glance:commands",
++      "//chrome/browser/ui/punku/glance:glances",
+       "//chrome/browser/ui/qrcode_generator",
+       "//chrome/browser/ui/read_anything",
+       "//chrome/browser/ui/send_tab_to_self",
+--- a/chrome/browser/renderer_context_menu/render_view_context_menu.cc
++++ b/chrome/browser/renderer_context_menu/render_view_context_menu.cc
+@@ -137,6 +137,8 @@
+ #include "chrome/browser/ui/passwords/ui_utils.h"
+ #include "chrome/browser/ui/profiles/profile_colors_util.h"
+ #include "chrome/browser/ui/profiles/profile_view_utils.h"
++#include "chrome/browser/ui/punku/glance/glance_commands.h"
++#include "chrome/browser/ui/punku/glance/glances.h"
+ #include "chrome/browser/ui/qrcode_generator/qrcode_generator_bubble_controller.h"
+ #include "chrome/browser/ui/read_anything/read_anything_controller.h"
+ #include "chrome/browser/ui/read_anything/read_anything_entry_point_controller.h"
+@@ -814,6 +816,11 @@ int CollapseCommandsForUMA(int id) {
+     return IDC_OPEN_LINK_IN_PROFILE_FIRST;
+   }
+ 
++  // It has no value of its own.
++  if (id == punku::kOpenLinkInGlanceCommand) {
++    return IDC_CONTENT_CONTEXT_OPENLINKNEWTAB;
++  }
++
+   return id;
+ }
+ 
+@@ -2081,6 +2088,13 @@ void RenderViewContextMenu::AppendLinkIt
+         menu_model_.SetElementIdentifierAt(command_index,
+                                            kOpenLinkInSplitMenuItem);
+       }
++      if (punku::Glances::CanOpen(GetWebContents(), params_.link_url)) {
++        menu_model_.AddItemWithStringIdAndIcon(
++            punku::kOpenLinkInGlanceCommand, IDS_PUNKU_GLANCE_OPEN_LINK,
++            ui::ImageModel::FromVectorIcon(kPictureInPictureAltIcon,
++                                           ui::kColorMenuIcon,
++                                           kTabMenuIconSize));
++      }
+ 
+       if (IsNormalBrowser()) {
+         containers::ContainersOpenMenu::Params containers_params;
+@@ -3638,6 +3652,7 @@ bool RenderViewContextMenu::IsCommandIdE
+ 
+     case IDC_OPEN_IN_CONTAINER:
+     case IDC_CONTENT_CONTEXT_OPENLINKSPLITVIEW:
++    case punku::kOpenLinkInGlanceCommand:
+       return navigation_allowed && params_.link_url.is_valid() &&
+              params_.link_url.IsStandard() &&
+              IsOpenLinkAllowedByDlp(params_.link_url);
+@@ -4038,6 +4053,16 @@ void RenderViewContextMenu::ExecuteComma
+       OpenLinkInSplitView();
+ #endif  // !BUILDFLAG(IS_ANDROID)
+       break;
++    case punku::kOpenLinkInGlanceCommand:
++      punku::Glances::Open(
++          source_web_contents_,
++          GetOpenURLParamsWithExtraHeaders(
++              params_.link_url, params_.frame_url, params_.frame_origin,
++              ui::mojom::WindowOpenDisposition::kNewForegroundTab,
++              ui::PAGE_TRANSITION_LINK,
++              /*extra_headers=*/std::string(),
++              /*started_from_context_menu=*/true));
++      break;
+     case IDC_CONTENT_CONTEXT_SAVELINKAS:
+       CheckSupervisedUserURLFilterAndSaveLinkAs();
+       break;
+--- a/chrome/browser/sessions/BUILD.gn
++++ b/chrome/browser/sessions/BUILD.gn
+@@ -156,6 +156,7 @@ source_set("impl") {
+       "//chrome/browser/ui:session_crashed_bubble",
+       "//chrome/browser/ui:ui_features",
+       "//chrome/browser/ui/browser_window:create_browser_window",
++      "//chrome/browser/ui/punku/glance:glances",
+       "//chrome/browser/ui/punku/spaces:tab_spaces",
+       "//chrome/browser/ui/startup",
+       "//chrome/browser/ui/tabs:tab_strip",
+--- a/chrome/browser/sessions/session_restore.cc
++++ b/chrome/browser/sessions/session_restore.cc
+@@ -73,6 +73,7 @@
+ #include "chrome/browser/ui/browser_window/public/profile_browser_collection.h"
+ #include "chrome/browser/ui/navigator/browser_navigator.h"
+ #include "chrome/browser/ui/navigator/browser_navigator_params.h"
++#include "chrome/browser/ui/punku/glance/glances.h"
+ #include "chrome/browser/ui/startup/startup_browser_creator.h"
+ #include "chrome/browser/ui/startup/startup_tab.h"
+ #include "chrome/browser/ui/startup/startup_types.h"
+@@ -809,6 +810,7 @@ class SessionRestoreImpl : public Browse
+     DVLOG(1) << "ProcessSessionWindows " << windows->size();
+ 
+     PruneWindows(windows);
++    punku::Glances::DropFromSession(*windows);
+ 
+     if (windows->empty()) {
+       // Restore was unsuccessful. The cookie/storage systems can also delete
+--- a/chrome/browser/sessions/session_service_base.cc
++++ b/chrome/browser/sessions/session_service_base.cc
+@@ -31,6 +31,7 @@
+ #include "chrome/browser/ui/browser_window.h"
+ #include "chrome/browser/ui/browser_window/public/browser_window_interface_iterator.h"
+ #include "chrome/browser/ui/browser_window/public/profile_browser_collection.h"
++#include "chrome/browser/ui/punku/glance/glances.h"
+ #include "chrome/browser/ui/punku/spaces/tab_spaces.h"
+ #include "chrome/browser/ui/startup/startup_browser_creator.h"
+ #include "chrome/browser/ui/tabs/features.h"
+@@ -685,6 +686,10 @@ void SessionServiceBase::BuildCommandsFo
+     }
+   }
+ 
++  for (const auto& [key, value] : punku::Glances::GetSessionData(tab)) {
++    command_storage_manager()->AppendRebuildCommand(
++        sessions::CreateAddTabExtraDataCommand(session_id, key, value));
++  }
+   for (const auto& [key, value] : punku::TabSpaces::GetSessionData(tab)) {
+     command_storage_manager()->AppendRebuildCommand(
+         sessions::CreateAddTabExtraDataCommand(session_id, key, value));
+--- a/chrome/browser/ui/BUILD.gn
++++ b/chrome/browser/ui/BUILD.gn
+@@ -1075,6 +1075,7 @@ source_set("browser_ui_prefs") {
+     "//chrome/browser/ui/punku/bookmarks:place",
+     "//chrome/browser/ui/punku/corners:prefs",
+     "//chrome/browser/ui/punku/layout:prefs",
++    "//chrome/browser/ui/punku/glance:prefs",
+     "//chrome/browser/ui/punku/links",
+     "//chrome/browser/upgrade_detector",
+     "//chrome/common",
+@@ -1674,6 +1675,7 @@ if (!is_android) {
+       "//chrome/browser/tab_group_sync:factories",
+       "//chrome/browser/ui/browser_web_contents_delegate",
+       "//chrome/browser/ui/browser_window",
++      "//chrome/browser/ui/punku/glance:glances",
+       "//chrome/browser/ui/tabs:tab_enums",
+       "//chrome/browser/ui/tabs:tab_group",
+       "//chrome/browser/ui/tabs:tab_strip",
+--- a/chrome/browser/ui/browser_tab_strip_model_delegate.cc
++++ b/chrome/browser/ui/browser_tab_strip_model_delegate.cc
+@@ -29,6 +29,7 @@
+ #include "chrome/browser/ui/browser_window/public/browser_window_features.h"
+ #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+ #include "chrome/browser/ui/browser_window/public/create_browser_window.h"
++#include "chrome/browser/ui/punku/glance/glances.h"
+ #include "chrome/browser/ui/tabs/helium_pins_util.h"
+ #include "chrome/browser/ui/tabs/saved_tab_groups/saved_tab_group_utils.h"
+ #include "chrome/browser/ui/tabs/split_tab_metrics.h"
+@@ -107,6 +108,9 @@ BrowserTabStripModelDelegate::~BrowserTa
+ std::vector<tabs::TabHandle>
+ BrowserTabStripModelDelegate::HandleUserClosingTabs(
+     std::vector<tabs::TabHandle> tab_handles) {
++  if (punku::Glances::HandleUserClosingTabs(browser_, tab_handles)) {
++    return tab_handles;
++  }
+   return helium_pins::HandleUserClosingTabs(browser_, std::move(tab_handles));
+ }
+ 
+--- a/chrome/browser/ui/browser_ui_prefs.cc
++++ b/chrome/browser/ui/browser_ui_prefs.cc
+@@ -15,6 +15,7 @@
+ #include "chrome/browser/ui/layout_constants.h"
+ #include "chrome/browser/ui/punku/bookmarks/bookmark_place.h"
+ #include "chrome/browser/ui/punku/corners/corners_prefs.h"
++#include "chrome/browser/ui/punku/glance/glance_prefs.h"
+ #include "chrome/browser/ui/punku/layout/layout_prefs.h"
+ #include "chrome/browser/ui/punku/links/outside_links.h"
+ #include "chrome/browser/ui/punku/search/centered_search.h"
+@@ -154,6 +155,8 @@ void RegisterBrowserUserPrefs(user_prefs
+   registry->RegisterBooleanPref(punku::kFullHeightTabsPref, true);
+   registry->RegisterBooleanPref(punku::kCenteredSearchPref, true);
+   registry->RegisterBooleanPref(punku::kAskForSpacePref, true);
++  registry->RegisterBooleanPref(punku::kGlancePref, true);
++  registry->RegisterBooleanPref(punku::kGlanceForPinsPref, true);
+   registry->RegisterDictionaryPref(punku::kThemePref);
+   punku::RegisterBookmarksColumnPrefs(registry);
+ 
+--- a/chrome/browser/ui/browser_web_contents_delegate/BUILD.gn
++++ b/chrome/browser/ui/browser_web_contents_delegate/BUILD.gn
+@@ -35,6 +35,7 @@ if (!is_android) {
+       "//chrome/browser/ui/browser_ui_controller",
+       "//chrome/browser/ui/exclusive_access",
+       "//chrome/browser/ui/location_bar",
++      "//chrome/browser/ui/punku/glance:glances",
+       "//chrome/browser/ui/views:status_bubble",
+       "//chrome/browser/ui/views/frame:browser_view_header",
+       "//chrome/browser/ui/views/frame:contents_web_view",
+--- a/chrome/browser/ui/browser_web_contents_delegate/browser_web_contents_delegate.cc
++++ b/chrome/browser/ui/browser_web_contents_delegate/browser_web_contents_delegate.cc
+@@ -46,6 +46,7 @@
+ #include "chrome/browser/ui/location_bar/location_bar.h"
+ #include "chrome/browser/ui/navigator/browser_navigator.h"
+ #include "chrome/browser/ui/navigator/browser_navigator_params.h"
++#include "chrome/browser/ui/punku/glance/glances.h"
+ #include "chrome/browser/ui/punku/search/centered_search.h"
+ #include "chrome/browser/ui/tab_dialogs.h"
+ #include "chrome/browser/ui/tab_modal_confirm_dialog.h"
+@@ -874,6 +875,7 @@ void BrowserWebContentsDelegate::SetCont
+ 
+ void BrowserWebContentsDelegate::UpdateTargetURL(content::WebContents* source,
+                                                  const GURL& url) {
++  punku::Glances::SetHoveredLink(source, url);
+   std::vector<StatusBubble*> status_bubbles =
+       browser_ui_controller_->GetStatusBubbles();
+   for (StatusBubble* status_bubble : status_bubbles) {
+--- a/chrome/browser/ui/navigator/BUILD.gn
++++ b/chrome/browser/ui/navigator/BUILD.gn
+@@ -97,6 +97,7 @@ source_set("impl") {
+       "//chrome/browser/ui/browser_ui_controller",
+       "//chrome/browser/ui/browser_window",
+       "//chrome/browser/ui/location_bar",
++      "//chrome/browser/ui/punku/glance:glances",
+       "//chrome/browser/ui/punku/spaces:tab_spaces",
+       "//chrome/browser/ui/tabs:features",
+       "//chrome/browser/ui/tabs:tab_strip",
+--- a/chrome/browser/ui/navigator/browser_navigator.cc
++++ b/chrome/browser/ui/navigator/browser_navigator.cc
+@@ -42,6 +42,7 @@
+ #include "chrome/browser/ui/location_bar/location_bar.h"
+ #include "chrome/browser/ui/navigator/browser_navigator_params.h"
+ #include "chrome/browser/ui/navigator/browser_navigator_params_utils.h"
++#include "chrome/browser/ui/punku/glance/glances.h"
+ #include "chrome/browser/ui/punku/spaces/tab_spaces.h"
+ #include "chrome/browser/ui/singleton_tabs.h"
+ #include "chrome/browser/ui/status_bubble.h"
+@@ -1058,9 +1059,15 @@ base::WeakPtr<content::NavigationHandle>
+   // Some dispositions need coercion to base types.
+   NormalizeDisposition(params);
+ 
++  // It may go over the page that opens it.
++  const tabs::TabHandle glance_base =
++      punku::Glances::Claim(params->browser, params);
++  const bool is_glance = glance_base != tabs::TabHandle::Null();
++
+   // Its site may always open in another space.
+   const base::ScopedClosureRunner space_router =
+-      punku::TabSpaces::RouteNewTab(params->browser, params);
++      is_glance ? base::ScopedClosureRunner()
++                : punku::TabSpaces::RouteNewTab(params->browser, params);
+ 
+   // If a new window has been created, it needs to be shown.
+   if (params->window_action == NavigateParams::WindowAction::kNoAction &&
+@@ -1222,11 +1229,17 @@ base::WeakPtr<content::NavigationHandle>
+           group = params->browser->GetTabStripModel()->GetFocusedGroup();
+         }
+       }
++      if (is_glance) {
++        punku::Glances::Add(params->browser, tab_to_insert->GetHandle(),
++                            glance_base);
++      }
+       // The navigation should insert a new tab into the target Browser.
+       params->browser->GetTabStripModel()->AddTab(
+           std::move(tab_to_insert), params->tabstrip_index, params->transition,
+           params->tabstrip_add_types, group);
+-      MaybeShowZenModeNewTabCreatedToast(*params);
++      if (!is_glance) {
++        MaybeShowZenModeNewTabCreatedToast(*params);
++      }
+ 
+       // For NEW_SPLIT_VIEW, pair the new tab with the active tab. The
+       // "already split" case is handled above by navigating the partner pane.
+--- a/chrome/browser/ui/tabs/BUILD.gn
++++ b/chrome/browser/ui/tabs/BUILD.gn
+@@ -415,6 +415,7 @@ if (!is_android) {
+       "//chrome/browser/ui/commerce",
+       "//chrome/browser/ui/helium:helium_layout_state_controller",
+       "//chrome/browser/ui/punku/archive:tab_archive",
++      "//chrome/browser/ui/punku/glance:glances",
+       "//chrome/browser/ui/punku/spaces:tab_spaces",
+       "//chrome/browser/ui/send_tab_to_self",
+       "//chrome/browser/ui/tabs/alert:tab_alert",
+--- a/chrome/browser/ui/tabs/tab_strip_model.cc
++++ b/chrome/browser/ui/tabs/tab_strip_model.cc
+@@ -62,6 +62,7 @@
+ #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+ #include "chrome/browser/ui/browser_window/public/global_browser_collection.h"
+ #include "chrome/browser/ui/punku/archive/tab_archive.h"
++#include "chrome/browser/ui/punku/glance/glances.h"
+ #include "chrome/browser/ui/punku/spaces/tab_spaces.h"
+ #include "chrome/browser/ui/send_tab_to_self/send_tab_to_self_bubble.h"
+ #include "chrome/browser/ui/tab_ui_helper.h"
+@@ -1197,6 +1198,10 @@ void TabStripModel::ActivateTab(tabs::Ta
+   CHECK(tab);
+   CHECK(static_cast<tabs::TabModel*>(tab)->owning_model() == this)
+       << "Tab does not belong to this TabStripModel.";
++  tab = punku::Glances::GetTabToActivate(
++      tab,
++      user_gesture.type == TabStripUserGestureDetails::GestureType::kMouse ||
++          user_gesture.type == TabStripUserGestureDetails::GestureType::kTouch);
+ 
+   TRACE_EVENT0("ui", "TabStripModel::ActivateTab");
+ 
+@@ -1674,7 +1679,9 @@ bool TabStripModel::IsTabInForeground(in
+     return false;
+   }
+ 
+-  const tabs::TabInterface* active_tab = GetActiveTab();
++  // The tab under a glance is the one that looks active.
++  const tabs::TabInterface* active_tab =
++      punku::Glances::GetListedTab(GetActiveTab());
+   if (!active_tab) {
+     return false;
+   }
+@@ -1689,7 +1696,7 @@ bool TabStripModel::IsTabInForeground(in
+             index < static_cast<int>(index_range.GetMax()));
+   }
+ 
+-  return active_index() == index;
++  return GetTabAtIndex(index) == active_tab;
+ }
+ 
+ std::optional<tab_groups::TabGroupId> TabStripModel::GetTabGroupForTab(
+@@ -4418,7 +4425,8 @@ std::vector<tabs::TabHandle> TabStripMod
+   // ones.
+   std::vector<tabs::TabHandle> tabs;
+   for (tabs::TabInterface* tab : *this) {
+-    if (!selection_model_.IsSelected(tab)) {
++    if (!selection_model_.IsSelected(tab) &&
++        !IsTabInForeground(GetIndexOfTab(tab))) {
+       tabs.push_back(tab->GetHandle());
+     }
+   }
+@@ -5003,7 +5011,10 @@ void TabStripModel::SelectMRUTab(TabRela
+     }
+ 
+     for (int i = 0; i < count(); ++i) {
+-      mru_cycle_list_.push_back(i);
++      // Its glance takes its place.
++      if (!punku::Glances::GetGlance(GetTabAtIndex(i))) {
++        mru_cycle_list_.push_back(i);
++      }
+     }
+ 
+     std::sort(mru_cycle_list_.begin(), mru_cycle_list_.end(),
+@@ -5041,7 +5052,7 @@ void TabStripModel::SelectRelativeTab(Ta
+     return;
+   }
+ 
+-  const int start_index = active_index();
++  const int start_index = punku::Glances::GetListedIndex(this, active_index());
+ 
+   std::optional<tab_groups::TabGroupId> focused_group = GetFocusedGroup();
+   const int delta = direction == TabRelativeDirection::kNext ? 1 : -1;
+@@ -6562,6 +6573,14 @@ std::optional<int> TabStripModel::Determ
+         std::get<tabs::DanglingUntriagedTabInterface>(tab_or_collection);
+     start_index = GetIndexOfTab(tab);
+     block_size = 1;
++
++    // Closing a glance shows what was under it.
++    if (const int base_index =
++            punku::Glances::GetListedIndex(this, start_index);
++        base_index != start_index) {
++      return GetTabIndexAfterClosing(base_index,
++                                     gfx::Range(start_index, start_index + 1));
++    }
+   } else {
+     tabs::TabCollection* collection =
+         std::get<tabs::DanglingUntriagedTabCollection>(tab_or_collection);
+--- a/chrome/browser/extensions/api/settings_private/prefs_util.cc
++++ b/chrome/browser/extensions/api/settings_private/prefs_util.cc
+@@ -37,6 +37,7 @@
+ #include "chrome/browser/ui/punku/archive/archive_prefs.h"
+ #include "chrome/browser/ui/punku/bookmarks/bookmark_place.h"
+ #include "chrome/browser/ui/punku/corners/corners_prefs.h"
++#include "chrome/browser/ui/punku/glance/glance_prefs.h"
+ #include "chrome/browser/ui/punku/layout/layout_prefs.h"
+ #include "chrome/browser/ui/punku/links/outside_links.h"
+ #include "chrome/browser/ui/punku/search/centered_search.h"
+@@ -248,6 +249,8 @@ const PrefsUtil::TypedPrefMap& PrefsUtil
+   (*s_allowlist)[punku::kAiPref] = settings_api::PrefType::kBoolean;
+   (*s_allowlist)[punku::kArchiveAfterPref] = settings_api::PrefType::kNumber;
+   (*s_allowlist)[punku::kAskForSpacePref] = settings_api::PrefType::kBoolean;
++  (*s_allowlist)[punku::kGlancePref] = settings_api::PrefType::kBoolean;
++  (*s_allowlist)[punku::kGlanceForPinsPref] = settings_api::PrefType::kBoolean;
+   (*s_allowlist)[punku::kBookmarksColumnPref] =
+       settings_api::PrefType::kBoolean;
+   (*s_allowlist)[punku::kCornersPref] = settings_api::PrefType::kNumber;
+--- a/chrome/browser/ui/views/frame/BUILD.gn
++++ b/chrome/browser/ui/views/frame/BUILD.gn
+@@ -3271,6 +3271,7 @@ source_set("multi_contents_view_impl") {
+   public_deps = [ ":multi_contents_view" ]
+   deps = [
+     ":browser_view_header",
++    ":contents_container_outline",
+     ":contents_container_view",
+     ":contents_separator",
+     ":contents_web_view",
+@@ -3292,8 +3293,10 @@ source_set("multi_contents_view_impl") {
+     "//chrome/browser/ui:sad_tab",
+     "//chrome/browser/ui:view_ids",
+     "//chrome/browser/ui/color:color_headers",
++    "//chrome/browser/ui/punku/glance",
+     "//chrome/browser/ui/read_anything:views",
+     "//chrome/browser/ui/tabs:tab_strip",
++    "//chrome/browser/ui/views/helium:frame_corner_radius",
+     "//chrome/browser/ui/views/new_tab_footer",
+     "//chrome/browser/ui/views/toolbar",
+     "//chrome/common:constants",
+--- a/chrome/browser/ui/views/frame/browser_view.cc
++++ b/chrome/browser/ui/views/frame/browser_view.cc
+@@ -2257,6 +2257,7 @@ void BrowserView::OnActiveTabChanged(con
+ 
+     multi_contents_view_->GetInactiveContentsView()->SetWebContents(nullptr);
+     active_contents_view->SetWebContents(nullptr);
++    multi_contents_view_->UpdateGlance();
+   }
+ 
+   // Do this before updating InfoBarContainer as the InfoBarContainer may
+@@ -4665,6 +4666,7 @@ void BrowserView::ShowSplitView(bool foc
+ 
+   std::vector<tabs::TabInterface*> split_tabs = split_data->ListTabs();
+ 
++  multi_contents_view_->UpdateGlance();
+   for (size_t i = 0; tabs::TabInterface* tab : split_tabs) {
+     multi_contents_view_->SetWebContentsAtIndex(tab->GetContents(), i++);
+   }
+--- a/chrome/browser/ui/views/frame/multi_contents_view.cc
++++ b/chrome/browser/ui/views/frame/multi_contents_view.cc
+@@ -16,11 +16,13 @@
+ #include "chrome/browser/profiles/profile.h"
+ #include "chrome/browser/ui/browser_element_identifiers.h"
+ #include "chrome/browser/ui/color/chrome_color_id.h"
++#include "chrome/browser/ui/punku/glance/glance_frame.h"
+ #include "chrome/browser/ui/read_anything/read_anything_immersive_overlay_view.h"
+ #include "chrome/browser/ui/sad_tab_helper.h"
+ #include "chrome/browser/ui/tabs/tab_strip_model.h"
+ #include "chrome/browser/ui/view_ids.h"
+ #include "chrome/browser/ui/views/frame/browser_view.h"
++#include "chrome/browser/ui/views/frame/contents_container_outline.h"
+ #include "chrome/browser/ui/views/frame/contents_container_view.h"
+ #include "chrome/browser/ui/views/frame/contents_separator.h"
+ #include "chrome/browser/ui/views/frame/contents_web_view.h"
+@@ -32,6 +34,7 @@
+ #include "chrome/browser/ui/views/frame/safe_invoke/safe_invoke.h"
+ #include "chrome/browser/ui/views/frame/scrim_view.h"
+ #include "chrome/browser/ui/views/frame/themed_background.h"
++#include "chrome/browser/ui/views/helium/frame_corner_radius.h"
+ #include "chrome/browser/ui/views/new_tab_footer/footer_web_view.h"
+ #include "chrome/browser/ui/views/toolbar/toolbar_view.h"
+ #include "chrome/common/pref_names.h"
+@@ -58,6 +61,8 @@
+ 
+ namespace {
+ constexpr int kSnapDistance = 15;
++// What ContentsContainerView leaves around a page in a split.
++constexpr int kSplitPageInset = 2 + ContentsContainerOutline::kThickness;
+ constexpr float kZenTopChromeAttachedThreshold = 0.5f;
+ 
+ bool IsTopChromeAttached(const BrowserView& browser_view,
+@@ -92,6 +97,8 @@ MultiContentsView::MultiContentsView(
+ 
+   background_view_ =
+       AddChildView(std::make_unique<MultiContentsBackgroundView>(browser_view));
++  glance_frame_ = punku::GlanceFrame::AddTo(this, children().size(),
++                                            browser_view->browser());
+ 
+   contents_container_views_.push_back(
+       AddChildView(std::make_unique<ContentsContainerView>(browser_view_)));
+@@ -210,6 +217,7 @@ MultiContentsView::~MultiContentsView()
+   resize_area_ = nullptr;
+   contents_separators_.Reset();
+   background_view_ = nullptr;
++  glance_frame_ = nullptr;
+   RemoveAllChildViews();
+ }
+ 
+@@ -242,7 +250,7 @@ void MultiContentsView::SetBackgroundRad
+ 
+   background_view_->SetRoundedCorners(radii);
+ 
+-  if (!IsInSplitView()) {
++  if (!IsInSplitView() && !ShowsGlance()) {
+     GetActiveContentsContainerView()->SetRoundedCorners(radii);
+     GetInactiveContentsContainerView()->SetRoundedCorners(
+         gfx::RoundedCornersF());
+@@ -592,6 +600,17 @@ views::ProposedLayout MultiContentsView:
+                                 : kSplitViewContentInset);
+     available_space.Inset(single_insets);
+   }
++  if (glance_frame_) {
++    const bool shows_glance = ShowsGlance();
++    const gfx::Rect glance_space =
++        shows_glance ? GetGlanceSpace(available_space, gfx::Rect(width, height))
++                     : gfx::Rect();
++    layouts.child_layouts.emplace_back(glance_frame_.get(), shows_glance,
++                                       glance_space);
++    if (shows_glance) {
++      available_space = punku::GlanceFrame::GetPageBounds(glance_space);
++    }
++  }
+   ViewSizes sizes = GetViewSizes(available_space);
+ 
+   gfx::Rect start_rect, resize_rect, end_rect;
+@@ -627,7 +646,51 @@ views::ProposedLayout MultiContentsView:
+   return layouts;
+ }
+ 
++bool MultiContentsView::ShowsGlance() const {
++  return glance_frame_ && glance_frame_->IsNeeded() && !IsInSplitView();
++}
++
++gfx::Rect MultiContentsView::GetGlanceSpace(
++    const gfx::Rect& contents_space,
++    const gfx::Rect& whole_space) const {
++  // The page keeps the place that it has as the contents, so that it doesn't
++  // move.
++  gfx::Rect space = contents_space;
++  if (glance_frame_->CoversSplit()) {
++    space = whole_space;
++    space.Inset(split_view_insets_);
++    space.Inset(kSplitPageInset);
++  } else if (ShouldUseRoundedFrame()) {
++    space.Inset(ContentsContainerOutline::kThickness);
++  }
++  return space;
++}
++
++void MultiContentsView::UpdateGlance() {
++  if (glance_frame_) {
++    glance_frame_->Update();
++    InvalidateLayout();
++  }
++}
++
+ void MultiContentsView::BeforeApplyLayout(const views::ProposedLayout& layout) {
++  if (const bool shows_glance = ShowsGlance(); shows_glance_ != shows_glance) {
++    shows_glance_ = shows_glance;
++    UpdateContentsBorderAndOverlay();
++  }
++  if (shows_glance_) {
++    const bool is_side_by_side = glance_frame_->GetSplitLayout() ==
++                                 split_tabs::SplitTabLayout::kSideBySide;
++    const gfx::Size resize_size = resize_area_->GetPreferredSize();
++    const bool has_frame =
++        glance_frame_->CoversSplit() || ShouldUseRoundedFrame();
++    glance_frame_->SetBaseLook(
++        (is_side_by_side ? resize_size.width() : resize_size.height()) +
++            2 * kSplitPageInset,
++        has_frame ? gfx::RoundedCornersF(GetGenericFrameRadius())
++                  : GetBackgroundRadii());
++  }
++
+   if (!target_content_bounds_) {
+     for (auto& contents : contents_container_views_) {
+       contents->SetTargetContentBounds(std::nullopt);
+@@ -905,8 +968,9 @@ void MultiContentsView::UpdateContentsBo
+   const bool is_in_split = IsInSplitView();
+   const bool is_side_by_side =
+       GetSplitLayout() == split_tabs::SplitTabLayout::kSideBySide;
++  const bool shows_glance = ShowsGlance();
+   const bool should_round_single_contents =
+-      !is_in_split && ShouldUseRoundedFrame();
++      !is_in_split && ShouldUseRoundedFrame() && !shows_glance;
+   const bool is_drop_target_visible = drop_target_view_->GetVisible();
+   const bool is_drop_target_on_start =
+       is_drop_target_visible &&
+@@ -955,7 +1019,9 @@ void MultiContentsView::UpdateContentsBo
+         (is_single_contents_view && should_round_single_contents);
+     if (!should_round_contents) {
+       contents_container_view->SetRoundedCorners(
+-          is_active ? GetBackgroundRadii() : gfx::RoundedCornersF());
++          is_active ? (shows_glance ? punku::GlanceFrame::GetPageCorners()
++                                    : GetBackgroundRadii())
++                    : gfx::RoundedCornersF());
+     }
+     contents_container_view->UpdateBorderAndOverlay(
+         is_in_split, should_round_contents, is_active,
+--- a/chrome/browser/ui/views/frame/multi_contents_view.h
++++ b/chrome/browser/ui/views/frame/multi_contents_view.h
+@@ -40,6 +40,10 @@ namespace gfx {
+ class RoundedCornersF;
+ }  // namespace gfx
+ 
++namespace punku {
++class GlanceFrame;
++}  // namespace punku
++
+ namespace views {
+ class WebView;
+ }  // namespace views
+@@ -99,6 +103,10 @@ class MultiContentsView
+   // the layout and prevent a re-layout of WebContents.
+   void ShowSplitView(split_tabs::SplitTabVisualData visual_data);
+ 
++  // Follows the active tab when it's over the page of another one. No view can
++  // be showing its page.
++  void UpdateGlance();
++
+   // Preserves the active WebContents and hides the second ContentsContainerView
+   // and resize handle.
+   void CloseSplitView();
+@@ -296,6 +304,13 @@ class MultiContentsView
+ 
+   void UpdateContentsBorderAndOverlay() const;
+ 
++  // Returns whether the contents float over the page of another tab.
++  bool ShowsGlance() const;
++  // Returns the space of the page that's below, given the one that the contents
++  // would have without a glance and the one of the whole view.
++  gfx::Rect GetGlanceSpace(const gfx::Rect& contents_space,
++                           const gfx::Rect& whole_space) const;
++
+   double CalculateRatioWithSnapPoints(double start_size,
+                                       double total_size) const;
+ 
+@@ -307,6 +322,11 @@ class MultiContentsView
+ 
+   raw_ptr<MultiContentsBackgroundView> background_view_;
+ 
++  // What's around the contents when they float. It's null in the windows that
++  // can't have them so.
++  raw_ptr<punku::GlanceFrame> glance_frame_ = nullptr;
++  bool shows_glance_ = false;
++
+   // Holds ContentsContainerViews, when not in a split view the second
+   // ContentsContainerView is not visible.
+   std::vector<raw_ptr<ContentsContainerView, DanglingUntriaged>>
+--- a/chrome/browser/ui/views/tabs/BUILD.gn
++++ b/chrome/browser/ui/views/tabs/BUILD.gn
+@@ -469,6 +469,7 @@ source_set("tab_strip_impl") {
+     "//chrome/browser/ui/browser_window",
+     "//chrome/browser/ui/color:color_headers",
+     "//chrome/browser/ui/navigator",
++    "//chrome/browser/ui/punku/glance:glances",
+     "//chrome/browser/ui/punku/spaces:tab_spaces",
+     "//chrome/browser/ui/tabs",
+     "//chrome/browser/ui/tabs:features",
+--- a/chrome/browser/ui/views/tabs/browser_tab_strip_controller.cc
++++ b/chrome/browser/ui/views/tabs/browser_tab_strip_controller.cc
+@@ -27,6 +27,7 @@
+ #include "chrome/browser/ui/browser_window/public/browser_window_features.h"
+ #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+ #include "chrome/browser/ui/navigator/browser_navigator_params.h"
++#include "chrome/browser/ui/punku/glance/glances.h"
+ #include "chrome/browser/ui/punku/search/centered_search.h"
+ #include "chrome/browser/ui/tabs/features.h"
+ #include "chrome/browser/ui/tabs/public/tab_features.h"
+@@ -225,7 +226,8 @@ bool BrowserTabStripController::IsActive
+ }
+ 
+ std::optional<int> BrowserTabStripController::GetActiveIndex() const {
+-  const int active_index = model_->active_index();
++  const int active_index =
++      punku::Glances::GetListedIndex(model_, model_->active_index());
+   if (IsValidIndex(active_index)) {
+     return active_index;
+   }
+--- a/chrome/browser/ui/views/tabs/tab_strip.cc
++++ b/chrome/browser/ui/views/tabs/tab_strip.cc
+@@ -35,6 +35,7 @@
+ #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+ #include "chrome/browser/ui/color/chrome_color_id.h"
+ #include "chrome/browser/ui/layout_constants.h"
++#include "chrome/browser/ui/punku/glance/glances.h"
+ #include "chrome/browser/ui/punku/spaces/tab_spaces.h"
+ #include "chrome/browser/ui/tabs/alert/tab_alert_controller.h"
+ #include "chrome/browser/ui/tabs/new_tab_grouping_user_data.h"
+@@ -1536,10 +1537,20 @@ void TabStrip::SetSelection(const ui::Li
+   CHECK(new_selection.active().has_value())
+       << "We should never transition to a state where no tab is active.";
+ 
+-  Tab* const new_active_tab = tab_at(new_selection.active().value());
+-  Tab* const old_active_tab = selected_tabs_.active().has_value()
+-                                  ? tab_at(selected_tabs_.active().value())
+-                                  : nullptr;
++  // The tab under a glance is the one that looks active.
++  const auto get_listed = [this](std::optional<size_t> index) {
++    return index.has_value()
++               ? std::optional<size_t>(punku::Glances::GetListedIndex(
++                     GetBrowserWindowInterface()->GetTabStripModel(),
++                     static_cast<int>(index.value())))
++               : std::nullopt;
++  };
++  const std::optional<size_t> new_active = get_listed(new_selection.active());
++  const std::optional<size_t> old_active = get_listed(selected_tabs_.active());
++
++  Tab* const new_active_tab = tab_at(new_active.value());
++  Tab* const old_active_tab =
++      old_active.has_value() ? tab_at(old_active.value()) : nullptr;
+ 
+   if (new_active_tab != old_active_tab) {
+     if (old_active_tab) {
+@@ -1560,8 +1571,7 @@ void TabStrip::SetSelection(const ui::Li
+       new_active_tab->ActiveStateChanged();
+     }
+ 
+-    tab_container_->SetActiveTab(selected_tabs_.active(),
+-                                 new_selection.active());
++    tab_container_->SetActiveTab(old_active, new_active);
+   }
+ 
+   for (int selection : new_selection.selected_indices()) {
+--- a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
++++ b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
+@@ -615,6 +615,10 @@ void AddAppearanceStrings(content::WebUI
+       {"themeEditorDescription", IDS_PUNKU_THEMES_SETTING_DESCRIPTION},
+       {"askForSpace", IDS_PUNKU_LINKS_SETTING},
+       {"askForSpaceDescription", IDS_PUNKU_LINKS_SETTING_DESCRIPTION},
++      {"glance", IDS_PUNKU_GLANCE_SETTING},
++      {"glanceDescription", IDS_PUNKU_GLANCE_SETTING_DESCRIPTION},
++      {"glanceForPins", IDS_PUNKU_GLANCE_PINS_SETTING},
++      {"glanceForPinsDescription", IDS_PUNKU_GLANCE_PINS_SETTING_DESCRIPTION},
+       {"ai", IDS_PUNKU_AI_SETTING},
+       {"aiDescription", IDS_PUNKU_AI_SETTING_DESCRIPTION},
+       {"bookmarksColumn", IDS_PUNKU_BOOKMARKS_COLUMN},
+--- a/chrome/browser/ui/views/tabs/common/BUILD.gn
++++ b/chrome/browser/ui/views/tabs/common/BUILD.gn
+@@ -125,6 +125,7 @@ source_set("impl") {
+     "//chrome/browser/ui/browser_window",
+     "//chrome/browser/ui/color:color_headers",
+     "//chrome/browser/ui/punku/spaces:space_header",
++    "//chrome/browser/ui/punku/glance:glances",
+     "//chrome/browser/ui/punku/spaces:tab_spaces",
+     "//chrome/browser/ui/startup",
+     "//chrome/browser/ui/tab_contents",
+--- a/chrome/browser/ui/views/tabs/common/root_tab_collection_node.cc
++++ b/chrome/browser/ui/views/tabs/common/root_tab_collection_node.cc
+@@ -5,6 +5,7 @@
+ #include "chrome/browser/ui/views/tabs/common/root_tab_collection_node.h"
+ 
+ #include "base/stl_util.h"
++#include "chrome/browser/ui/punku/glance/glances.h"
+ #include "chrome/browser/ui/tabs/tab_group_model.h"
+ #include "chrome/browser/ui/tabs/tab_strip_model.h"
+ #include "chrome/browser/ui/ui_features.h"
+@@ -209,7 +210,8 @@ void RootTabCollectionNode::OnTabStripMo
+     if (selection.new_tab) {
+       changed_tabs.insert(selection.new_tab);
+     }
+-    on_active_tab_changed_callback_list_.Notify(selection.new_tab);
++    on_active_tab_changed_callback_list_.Notify(
++        punku::Glances::GetListedTab(selection.new_tab));
+   }
+ 
+   if (selection.selection_changed()) {
+@@ -232,6 +234,7 @@ void RootTabCollectionNode::OnTabStripMo
+     selected_tabs_ = selected_tabs;
+   }
+ 
++  punku::Glances::AddListedTabs(changed_tabs);
+   NotifyTabSelectionChanged(changed_tabs);
+ }
+ 
+--- a/chrome/browser/ui/views/tabs/dragging/BUILD.gn
++++ b/chrome/browser/ui/views/tabs/dragging/BUILD.gn
+@@ -72,6 +72,7 @@ source_set("impl") {
+     "//chrome/browser/ui/browser_window",
+     "//chrome/browser/ui/browser_window:create_browser_window",
+     "//chrome/browser/ui/omnibox",
++    "//chrome/browser/ui/punku/glance:glances",
+     "//chrome/browser/ui/punku/spaces:tab_spaces",
+     "//chrome/browser/ui/tabs",
+     "//chrome/browser/ui/tabs:tab_enums",
+--- a/chrome/browser/ui/views/tabs/dragging/tab_drag_controller.cc
++++ b/chrome/browser/ui/views/tabs/dragging/tab_drag_controller.cc
+@@ -34,6 +34,7 @@
+ #include "chrome/browser/ui/browser_window/public/browser_window_interface_iterator.h"
+ #include "chrome/browser/ui/browser_window/public/create_browser_window.h"
+ #include "chrome/browser/ui/omnibox/omnibox_next_features.h"
++#include "chrome/browser/ui/punku/glance/glances.h"
+ #include "chrome/browser/ui/sad_tab_helper.h"
+ #include "chrome/browser/ui/tabs/split_tab_util.h"
+ #include "chrome/browser/ui/tabs/tab_enums.h"
+@@ -1779,8 +1780,11 @@ TabDragController::Detach(ReleaseCapture
+       !initial_selection_model_.empty() &&
+       initial_selection_model_.active().has_value()) {
+     const int initial_active_index = initial_selection_model_.active().value();
++    // The strip doesn't list the glance of a dragged tab, so it can't be it.
+     if (attached_model->ContainsIndex(initial_active_index) &&
+-        std::ranges::find(dragged_indices, initial_active_index) ==
++        std::ranges::find(dragged_indices,
++                          punku::Glances::GetListedIndex(
++                              attached_model, initial_active_index)) ==
+             dragged_indices.end()) {
+       ui::ListSelectionModel selection =
+           attached_model->selection_model().GetListSelectionModel();

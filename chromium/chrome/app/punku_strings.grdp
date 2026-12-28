@@ -754,4 +754,31 @@
   <message name="IDS_PUNKU_SEARCH_ARCHIVED" desc="Suggestion of the search that opens an archived tab.">
     <ph name="ADDRESS">$1<ex>example.com</ex></ph> · Archived
   </message>
+  <message name="IDS_PUNKU_GLANCE_CLOSE" desc="Tooltip of the button that closes a glance, which is a page that floats over another one.">
+    Close
+  </message>
+  <message name="IDS_PUNKU_GLANCE_OPEN_AS_TAB" desc="Tooltip of the button that turns a glance, which is a page that floats over another one, into a tab.">
+    Open as a tab
+  </message>
+  <message name="IDS_PUNKU_GLANCE_OPEN_LINK" desc="Menu item of a link that opens it in a page that floats over the current one.">
+    Open link in a glance
+  </message>
+  <message name="IDS_PUNKU_GLANCE_PINS_SETTING" desc="Setting to open the links of the pinned tabs in a page that floats over them.">
+    Open links from pinned tabs in a glance
+  </message>
+  <message name="IDS_PUNKU_GLANCE_PINS_SETTING_DESCRIPTION" desc="Description of the setting to open the links of the pinned tabs in a page that floats over them.">
+    Only the ones that go to another site
+  </message>
+  <message name="IDS_PUNKU_GLANCE_PUT_BESIDE" desc="Tooltip of the button that puts a glance, which is a page that floats over another one, side by side with that one.">
+    Put it beside the page
+  </message>
+  <message name="IDS_PUNKU_GLANCE_SETTING" desc="Setting to open links in a page that floats over the current one.">
+    Open links in a glance with Alt+click
+  </message>
+  <message name="IDS_PUNKU_GLANCE_SETTING_DESCRIPTION" desc="Description of the setting to open links in a page that floats over the current one.">
+    The page floats over the one you’re on, and closes with Esc. If this is off, Alt+click downloads the link
+  </message>
+  <message name="IDS_PUNKU_GLANCE_TITLE" desc="Name of a page that floats over another one, for screen readers.">
+    Glance
+  </message>
 </grit-part>

@@ -48,6 +48,7 @@ source_set("tab_spaces") {
     "//chrome/app:generated_resources",
     "//chrome/browser/ui/browser_window",
     "//chrome/browser/ui/navigator",
+    "//chrome/browser/ui/punku/glance:glances",
     "//chrome/browser/ui/tabs:tab_strip",
     "//content/public/browser",
     "//ui/base",
@@ -72,6 +73,8 @@ source_set("space_header") {
 
 source_set("spaces") {
   sources = [
+    "listed_tabs.cc",
+    "listed_tabs.h",
     "move_to_space_menu.cc",
     "move_to_space_menu.h",
     "site_list.cc",
@@ -135,6 +138,7 @@ source_set("spaces") {
     "//chrome/browser/ui/color:color_headers",
     "//chrome/browser/ui/navigator",
     "//chrome/browser/ui/punku/archive:tab_archive",
+    "//chrome/browser/ui/punku/glance:glances",
     "//chrome/browser/ui/punku/themes:commands",
     "//chrome/browser/ui/punku/themes:window_theme",
     "//chrome/browser/ui/tabs",

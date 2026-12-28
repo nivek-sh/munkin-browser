@@ -5,7 +5,6 @@
 #include "chrome/browser/ui/punku/spaces/spaces_bar.h"
 
 #include <algorithm>
-#include <map>
 #include <utility>
 
 #include "base/functional/bind.h"
@@ -13,6 +12,7 @@
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/color/chrome_color_id.h"
 #include "chrome/browser/ui/layout_constants.h"
+#include "chrome/browser/ui/punku/spaces/listed_tabs.h"
 #include "chrome/browser/ui/punku/spaces/space_editor.h"
 #include "chrome/browser/ui/punku/spaces/space_header.h"
 #include "chrome/browser/ui/punku/spaces/space_icons.h"
@@ -24,10 +24,7 @@
 #include "chrome/browser/ui/tabs/vertical_tab_strip_state_controller.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/browser/ui/views/frame/tab_strip_region_view.h"
-#include "chrome/browser/ui/views/tabs/common/pinned_tab_container_view.h"
-#include "chrome/browser/ui/views/tabs/common/split_tab_view.h"
 #include "chrome/browser/ui/views/tabs/common/tab_strip_view.h"
-#include "chrome/browser/ui/views/tabs/common/unpinned_tab_container_view.h"
 #include "chrome/browser/ui/views/tabs/shared/tab_strip_flat_edge_button.h"
 #include "chrome/grit/generated_resources.h"
 #include "components/vector_icons/vector_icons.h"
@@ -415,45 +412,7 @@ void SpacesBar::UpdateHeader() {
 }
 
 void SpacesBar::UpdateTabs() {
-  BrowserView* const browser_view =
-      BrowserView::GetBrowserViewForBrowser(&browser_.get());
-  TabStripRegionView* const tab_strip =
-      browser_view ? browser_view->tab_strip_view() : nullptr;
-  if (!tab_strip || !tab_strip->Contains(this)) {
-    return;
-  }
-
-  // The tab strip's layout and its drags skip the children that something else
-  // has hidden. A child can be a tab, a split or a group.
-  std::map<views::View*, bool> children;
-  const TabStripModel* const model = browser_->GetTabStripModel();
-  for (tabs::TabInterface* tab : *model) {
-    std::vector<views::View*> nested;
-    views::View* view = tab_strip->GetTabAnchorView(tab->GetHandle());
-    while (view &&
-           !views::IsViewClass<UnpinnedTabContainerView>(view->parent()) &&
-           !views::IsViewClass<PinnedTabContainerView>(view->parent())) {
-      nested.push_back(view);
-      view = view->parent();
-    }
-    if (!view) {
-      continue;
-    }
-    children[view] |= !TabSpaces::IsTabHidden(tab);
-
-    // A tab that was hidden on its own, before entering a split or a group, is
-    // only hidden with it from then on. Collapsed groups hide their tabs too.
-    const bool is_collapsed =
-        tab->GetGroup() && model->IsGroupCollapsed(*tab->GetGroup());
-    for (views::View* inner : nested) {
-      if (!is_collapsed || views::IsViewClass<SplitTabView>(inner->parent())) {
-        inner->SetVisible(true);
-      }
-    }
-  }
-  for (const auto& [child, visible] : children) {
-    child->SetVisible(visible);
-  }
+  UpdateListedTabs(&browser_.get());
 }
 
 void SpacesBar::UpdateTabsSoon() {

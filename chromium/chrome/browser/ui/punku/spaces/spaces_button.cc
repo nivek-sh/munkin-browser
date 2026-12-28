@@ -10,6 +10,7 @@
 #include "base/functional/bind.h"
 #include "base/task/sequenced_task_runner.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/punku/spaces/listed_tabs.h"
 #include "chrome/browser/ui/punku/spaces/move_to_space_menu.h"
 #include "chrome/browser/ui/punku/spaces/space_editor.h"
 #include "chrome/browser/ui/punku/spaces/space_icons.h"
@@ -157,9 +158,7 @@ void SpacesButton::UpdateTabStrip() {
       browser_view ? browser_view->tab_strip_view() : nullptr;
   // The window may be using the vertical tab strip, which has its own bar.
   if (tab_strip && tab_strip->Contains(this)) {
-    // Focusing a group hides the tabs outside of it, so this lays them out
-    // again.
-    tab_strip->OnTabGroupFocusChanged(std::nullopt, std::nullopt);
+    LayOutListedTabs(&browser_.get());
   }
 }
 

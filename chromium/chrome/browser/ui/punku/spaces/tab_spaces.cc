@@ -10,6 +10,7 @@
 #include "base/values.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/navigator/browser_navigator_params.h"
+#include "chrome/browser/ui/punku/glance/glances.h"
 #include "chrome/browser/ui/punku/spaces/site_rules.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/grit/generated_resources.h"
@@ -56,7 +57,7 @@ DEFINE_USER_DATA(TabSpaces);
 // static
 bool TabSpaces::IsTabHidden(const tabs::TabInterface* tab) {
   const TabSpaces* const spaces = From(tab);
-  return spaces && spaces->IsHidden(tab);
+  return Glances::GetBase(tab) || (spaces && spaces->IsHidden(tab));
 }
 
 // static

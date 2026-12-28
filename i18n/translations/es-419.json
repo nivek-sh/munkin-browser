@@ -1255,6 +1255,51 @@
     "message": "<ph name=\"ADDRESS\">$1<ex>example.com</ex></ph> · Archivada"
   },
   {
+    "name": "IDS_PUNKU_GLANCE_CLOSE",
+    "source": "Close",
+    "message": "Cerrar"
+  },
+  {
+    "name": "IDS_PUNKU_GLANCE_OPEN_AS_TAB",
+    "source": "Open as a tab",
+    "message": "Abrir como pestaña"
+  },
+  {
+    "name": "IDS_PUNKU_GLANCE_OPEN_LINK",
+    "source": "Open link in a glance",
+    "message": "Abrir enlace en un vistazo"
+  },
+  {
+    "name": "IDS_PUNKU_GLANCE_PINS_SETTING",
+    "source": "Open links from pinned tabs in a glance",
+    "message": "Abrir en un vistazo los enlaces de las pestañas fijadas"
+  },
+  {
+    "name": "IDS_PUNKU_GLANCE_PINS_SETTING_DESCRIPTION",
+    "source": "Only the ones that go to another site",
+    "message": "Solo los que llevan a otro sitio"
+  },
+  {
+    "name": "IDS_PUNKU_GLANCE_PUT_BESIDE",
+    "source": "Put it beside the page",
+    "message": "Poner al lado"
+  },
+  {
+    "name": "IDS_PUNKU_GLANCE_SETTING",
+    "source": "Open links in a glance with Alt+click",
+    "message": "Abrir enlaces en un vistazo con Alt + clic"
+  },
+  {
+    "name": "IDS_PUNKU_GLANCE_SETTING_DESCRIPTION",
+    "source": "The page floats over the one you’re on, and closes with Esc. If this is off, Alt+click downloads the link",
+    "message": "La página flota sobre la que estás viendo y se cierra con Esc. Si lo desactivas, Alt + clic descarga el enlace"
+  },
+  {
+    "name": "IDS_PUNKU_GLANCE_TITLE",
+    "source": "Glance",
+    "message": "Vistazo"
+  },
+  {
     "name": "IDS_SETTINGS_PERFORMANCE_MEMORY_SAVER_MODE_SETTING_DESCRIPTION",
     "source": "Helium frees up memory from inactive tabs. This gives active tabs and other apps more computer resources and keeps Helium fast. Your inactive tabs automatically become active again when you go back to them.",
     "message": "Helium libera memoria de las pestañas que se encuentren inactivas. Brindando mas recursos a otras pestañas y aplicaciones, manteniendo Helium rápido. Las pestañas inactivas se resumen automáticamente al regresar a ellas."

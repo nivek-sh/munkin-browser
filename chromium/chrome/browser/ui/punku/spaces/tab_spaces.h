@@ -50,7 +50,8 @@ class TabSpaces {
 
   virtual ~TabSpaces() = default;
 
-  // Returns whether `tab` is in a space other than the one its window shows.
+  // Returns whether the tab strip doesn't list `tab`, because it's in a space
+  // other than the one its window shows or because it's a glance.
   static bool IsTabHidden(const tabs::TabInterface* tab);
 
   // Returns the first index from `index`, going forward or backward by `step`,

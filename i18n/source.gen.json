@@ -3517,6 +3517,60 @@
     "message": "<ph name=\"ADDRESS\">$1<ex>example.com</ex></ph> · Archived"
   },
   {
+    "name": "IDS_PUNKU_GLANCE_CLOSE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Tooltip of the button that closes a glance, which is a page that floats over another one.",
+    "message": "Close"
+  },
+  {
+    "name": "IDS_PUNKU_GLANCE_OPEN_AS_TAB",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Tooltip of the button that turns a glance, which is a page that floats over another one, into a tab.",
+    "message": "Open as a tab"
+  },
+  {
+    "name": "IDS_PUNKU_GLANCE_OPEN_LINK",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Menu item of a link that opens it in a page that floats over the current one.",
+    "message": "Open link in a glance"
+  },
+  {
+    "name": "IDS_PUNKU_GLANCE_PINS_SETTING",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Setting to open the links of the pinned tabs in a page that floats over them.",
+    "message": "Open links from pinned tabs in a glance"
+  },
+  {
+    "name": "IDS_PUNKU_GLANCE_PINS_SETTING_DESCRIPTION",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Description of the setting to open the links of the pinned tabs in a page that floats over them.",
+    "message": "Only the ones that go to another site"
+  },
+  {
+    "name": "IDS_PUNKU_GLANCE_PUT_BESIDE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Tooltip of the button that puts a glance, which is a page that floats over another one, side by side with that one.",
+    "message": "Put it beside the page"
+  },
+  {
+    "name": "IDS_PUNKU_GLANCE_SETTING",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Setting to open links in a page that floats over the current one.",
+    "message": "Open links in a glance with Alt+click"
+  },
+  {
+    "name": "IDS_PUNKU_GLANCE_SETTING_DESCRIPTION",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Description of the setting to open links in a page that floats over the current one.",
+    "message": "The page floats over the one you’re on, and closes with Esc. If this is off, Alt+click downloads the link"
+  },
+  {
+    "name": "IDS_PUNKU_GLANCE_TITLE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of a page that floats over another one, for screen readers.",
+    "message": "Glance"
+  },
+  {
     "name": "IDS_HELIUM_ONBOARDING_PAGE_TITLE",
     "source": "components/helium_onboarding/helium_onboarding_strings.grdp",
     "context": "The title of the Helium setup onboarding page.",
