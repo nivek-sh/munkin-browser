@@ -6,41 +6,27 @@
 
 #include <memory>
 #include <utility>
-#include <vector>
 
 #include "base/functional/bind.h"
 #include "base/memory/raw_ptr.h"
 #include "base/strings/string_util.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/punku/spaces/icon_picker.h"
 #include "chrome/browser/ui/punku/spaces/site_list.h"
 #include "chrome/browser/ui/punku/spaces/space_container.h"
-#include "chrome/browser/ui/punku/spaces/space_icons.h"
 #include "chrome/browser/ui/punku/spaces/spaces_service.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/browser/ui/views/frame/tab_strip_region_view.h"
 #include "chrome/browser/ui/views/frame/top_container_view.h"
 #include "chrome/browser/ui/views/interaction/browser_elements_views.h"
 #include "chrome/grit/generated_resources.h"
-#include "ui/accessibility/ax_enums.mojom.h"
 #include "ui/base/l10n/l10n_util.h"
-#include "ui/base/metadata/metadata_header_macros.h"
-#include "ui/base/metadata/metadata_impl_macros.h"
 #include "ui/base/models/dialog_model.h"
-#include "ui/base/models/image_model.h"
 #include "ui/base/ui_base_types.h"
-#include "ui/color/color_id.h"
 #include "ui/compositor/compositor.h"
-#include "ui/gfx/geometry/size.h"
-#include "ui/views/accessibility/view_accessibility.h"
-#include "ui/views/background.h"
 #include "ui/views/bubble/bubble_dialog_delegate_view.h"
 #include "ui/views/bubble/bubble_dialog_model_host.h"
-#include "ui/views/controls/button/image_button.h"
-#include "ui/views/controls/focus_ring.h"
-#include "ui/views/controls/highlight_path_generator.h"
 #include "ui/views/controls/textfield/textfield.h"
-#include "ui/views/layout/punku_corners.h"
-#include "ui/views/layout/table_layout.h"
 #include "ui/views/widget/widget.h"
 
 namespace punku {
@@ -51,128 +37,6 @@ namespace {
 
 DEFINE_LOCAL_ELEMENT_IDENTIFIER_VALUE(kNameField);
 DEFINE_LOCAL_ELEMENT_IDENTIFIER_VALUE(kContainerField);
-
-constexpr int kColumns = 8;
-constexpr int kCellSize = 32;
-constexpr int kCellRadius = 8;
-constexpr int kIconSize = 20;
-
-// One of the icons to choose from. It works like a radio button.
-class IconButton : public views::ImageButton {
-  METADATA_HEADER(IconButton, views::ImageButton)
-
- public:
-  IconButton(const SpaceIcon& icon, PressedCallback callback)
-      : views::ImageButton(std::move(callback)), icon_(icon) {
-    const std::u16string name = l10n_util::GetStringUTF16(icon.name);
-    SetTooltipText(name);
-    GetViewAccessibility().SetName(name);
-    GetViewAccessibility().SetRole(ax::mojom::Role::kRadioButton);
-    SetPreferredSize(gfx::Size(kCellSize, kCellSize));
-    SetImageHorizontalAlignment(ALIGN_CENTER);
-    SetImageVerticalAlignment(ALIGN_MIDDLE);
-    views::InstallRoundRectHighlightPathGenerator(this, gfx::Insets(),
-                                                  GetCornerRadius(kCellRadius));
-    views::FocusRing::Install(this);
-    // The arrow keys move between the views of a group.
-    SetGroup(0);
-    SetSelected(false);
-  }
-
-  bool selected() const { return selected_; }
-  std::string_view icon_id() const { return icon_.id; }
-
-  void SetSelected(bool selected) {
-    selected_ = selected;
-    SetImageModel(STATE_NORMAL,
-                  ui::ImageModel::FromVectorIcon(
-                      *icon_.icon,
-                      selected ? ui::kColorSysOnTonalContainer : ui::kColorIcon,
-                      kIconSize));
-    SetBackground(selected ? views::CreateRoundedRectBackground(
-                                 ui::kColorSysTonalContainer,
-                                 GetCornerRadius(kCellRadius))
-                           : nullptr);
-    UpdateAccessibleCheckedState();
-  }
-
-  // views::ImageButton:
-  void UpdateAccessibleCheckedState() override {
-    GetViewAccessibility().SetCheckedState(
-        selected_ ? ax::mojom::CheckedState::kTrue
-                  : ax::mojom::CheckedState::kFalse);
-  }
-  bool IsGroupFocusTraversable() const override { return false; }
-  views::View* GetSelectedViewForGroup(int group) override {
-    return parent()->GetSelectedViewForGroup(group);
-  }
-
- private:
-  const SpaceIcon icon_;
-  bool selected_ = false;
-};
-
-BEGIN_METADATA(IconButton)
-END_METADATA
-
-class IconPicker : public views::View {
-  METADATA_HEADER(IconPicker, views::View)
-
- public:
-  using SelectedCallback = base::RepeatingCallback<void(std::string_view)>;
-
-  IconPicker(std::string_view selected, SelectedCallback callback)
-      : callback_(std::move(callback)) {
-    auto* const layout =
-        SetLayoutManager(std::make_unique<views::TableLayout>());
-    for (int i = 0; i < kColumns; ++i) {
-      layout->AddColumn(views::LayoutAlignment::kCenter,
-                        views::LayoutAlignment::kCenter, 1.0f,
-                        views::TableLayout::ColumnSize::kFixed, kCellSize, 0);
-    }
-    const base::span<const SpaceIcon> icons = GetSpaceIcons();
-    layout->AddRows((icons.size() + kColumns - 1) / kColumns,
-                    views::TableLayout::kFixedSize, kCellSize);
-
-    for (const SpaceIcon& icon : icons) {
-      auto* const button = AddChildView(std::make_unique<IconButton>(
-          icon, base::BindRepeating(&IconPicker::Select, base::Unretained(this),
-                                    icon.id)));
-      buttons_.push_back(button);
-    }
-    Select(GetSpaceIcon(selected).id);
-
-    GetViewAccessibility().SetRole(ax::mojom::Role::kRadioGroup);
-    GetViewAccessibility().SetName(
-        l10n_util::GetStringUTF16(IDS_PUNKU_SPACES_ICON_LABEL));
-  }
-
-  // views::View:
-  views::View* GetSelectedViewForGroup(int group) override {
-    for (IconButton* button : buttons_) {
-      if (button->selected()) {
-        return button;
-      }
-    }
-    return nullptr;
-  }
-
-  void Select(std::string_view id) {
-    for (IconButton* button : buttons_) {
-      if (button->selected() != (button->icon_id() == id)) {
-        button->SetSelected(!button->selected());
-      }
-    }
-    callback_.Run(id);
-  }
-
- private:
-  const SelectedCallback callback_;
-  std::vector<raw_ptr<IconButton>> buttons_;
-};
-
-BEGIN_METADATA(IconPicker)
-END_METADATA
 
 class SpaceEditor : public ui::DialogModelDelegate {
  public:
@@ -229,8 +93,9 @@ void ShowSpaceEditor(BrowserWindowInterface* browser,
   SpaceEditor* const editor = editor_ptr.get();
 
   auto picker = std::make_unique<IconPicker>(
-      space.icon, base::BindRepeating(&SpaceEditor::OnIconSelected,
-                                      base::Unretained(editor)));
+      GetSpaceIcon(space.icon).id,
+      base::BindRepeating(&SpaceEditor::OnIconSelected,
+                          base::Unretained(editor)));
   views::View* const picker_view = picker.get();
 
   ui::DialogModel::Builder builder(std::move(editor_ptr));

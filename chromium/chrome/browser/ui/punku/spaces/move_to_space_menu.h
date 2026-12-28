@@ -19,8 +19,7 @@ namespace punku {
 
 class WindowSpaces;
 
-// The submenu of a tab's menu to move it, and the other selected ones, to
-// another space.
+// The submenu to move some tabs to another space.
 class MoveToSpaceMenu : public ui::SimpleMenuModel,
                         public ui::SimpleMenuModel::Delegate {
  public:
@@ -29,9 +28,11 @@ class MoveToSpaceMenu : public ui::SimpleMenuModel,
                   std::vector<tabs::TabHandle> tabs);
   ~MoveToSpaceMenu() override;
 
- private:
+ protected:
   // ui::SimpleMenuModel::Delegate:
   void ExecuteCommand(int command_id, int event_flags) override;
+
+ private:
   bool GetAcceleratorForCommandId(int command_id,
                                   ui::Accelerator* accelerator) const override;
 

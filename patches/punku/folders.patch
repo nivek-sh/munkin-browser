@@ -1,0 +1,1354 @@
+--- a/chrome/browser/extensions/BUILD.gn
++++ b/chrome/browser/extensions/BUILD.gn
+@@ -977,6 +977,7 @@ source_set("extensions") {
+       "//chrome/browser/ui/punku/archive:prefs",
+       "//chrome/browser/ui/punku/bookmarks:place",
+       "//chrome/browser/ui/punku/layout:prefs",
++      "//chrome/browser/ui/punku/folders:prefs",
+       "//chrome/browser/ui/punku/glance:prefs",
+       "//chrome/browser/ui/punku/links",
+       "//chrome/browser/ui/punku/search",
+--- a/chrome/browser/ui/BUILD.gn
++++ b/chrome/browser/ui/BUILD.gn
+@@ -614,6 +614,7 @@ if (!is_android) {
+     sources = [ "unload_controller.cc" ]
+     public_deps = [ ":unload_controller" ]
+     deps = [
++      "//chrome/browser/ui/punku/folders",
+       ":browser_commands",
+       ":browser_live_tab_context",
+       ":browser_manager_service",
+@@ -863,6 +864,7 @@ if (!is_android) {
+       "//build:branding_buildflags",
+       "//chrome/app:command_ids",
+       "//chrome/app:generated_resources",
++      "//chrome/browser/ui/punku/folders",
+       "//chrome/browser/ui/punku/search",
+       "//chrome/browser:browser_process",
+       "//chrome/browser:chained_back_navigation_tracker",
+@@ -1075,6 +1077,7 @@ source_set("browser_ui_prefs") {
+     "//chrome/browser/ui/punku/bookmarks:place",
+     "//chrome/browser/ui/punku/corners:prefs",
+     "//chrome/browser/ui/punku/layout:prefs",
++    "//chrome/browser/ui/punku/folders:prefs",
+     "//chrome/browser/ui/punku/glance:prefs",
+     "//chrome/browser/ui/punku/links",
+     "//chrome/browser/upgrade_detector",
+--- a/chrome/browser/ui/browser_commands.cc
++++ b/chrome/browser/ui/browser_commands.cc
+@@ -104,6 +104,7 @@
+ #include "chrome/browser/ui/omnibox/omnibox_edit_model.h"
+ #include "chrome/browser/ui/omnibox/omnibox_next_features.h"
+ #include "chrome/browser/ui/passwords/manage_passwords_ui_controller.h"
++#include "chrome/browser/ui/punku/folders/folders.h"
+ #include "chrome/browser/ui/punku/search/centered_search.h"
+ #include "chrome/browser/ui/punku/spaces/tab_spaces.h"
+ #include "chrome/browser/ui/qrcode_generator/qrcode_generator_bubble_controller.h"
+@@ -1511,6 +1512,16 @@ void CloseTab(BrowserWindowInterface* br
+     return;
+   }
+ 
++  std::vector<tabs::TabHandle> closing_tabs;
++  for (const tabs::TabInterface* tab : *browser->GetTabStripModel()) {
++    if (tab->IsSelected()) {
++      closing_tabs.push_back(tab->GetHandle());
++    }
++  }
++  if (punku::Folders::PutToSleep(closing_tabs)) {
++    return;
++  }
++
+   // Persistent pins are hibernated with their whole split, so the handling of
+   // splits below doesn't apply to them.
+   if (helium_pins::IsPersistentPin(active_tab)) {
+--- a/chrome/browser/ui/browser_ui_prefs.cc
++++ b/chrome/browser/ui/browser_ui_prefs.cc
+@@ -15,6 +15,7 @@
+ #include "chrome/browser/ui/layout_constants.h"
+ #include "chrome/browser/ui/punku/bookmarks/bookmark_place.h"
+ #include "chrome/browser/ui/punku/corners/corners_prefs.h"
++#include "chrome/browser/ui/punku/folders/folder_prefs.h"
+ #include "chrome/browser/ui/punku/glance/glance_prefs.h"
+ #include "chrome/browser/ui/punku/layout/layout_prefs.h"
+ #include "chrome/browser/ui/punku/links/outside_links.h"
+@@ -155,6 +156,7 @@ void RegisterBrowserUserPrefs(user_prefs
+   registry->RegisterBooleanPref(punku::kFullHeightTabsPref, true);
+   registry->RegisterBooleanPref(punku::kCenteredSearchPref, true);
+   registry->RegisterBooleanPref(punku::kAskForSpacePref, true);
++  registry->RegisterBooleanPref(punku::kSleepFolderTabsPref, true);
+   registry->RegisterBooleanPref(punku::kGlancePref, true);
+   registry->RegisterBooleanPref(punku::kGlanceForPinsPref, true);
+   registry->RegisterDictionaryPref(punku::kThemePref);
+--- a/chrome/browser/ui/unload_controller.cc
++++ b/chrome/browser/ui/unload_controller.cc
+@@ -30,6 +30,7 @@
+ #include "chrome/browser/ui/browser_window/public/browser_window_interface_iterator.h"
+ #include "chrome/browser/ui/browser_window/public/desktop_browser_window_capabilities.h"
+ #include "chrome/browser/ui/chrome_pages.h"
++#include "chrome/browser/ui/punku/folders/folders.h"
+ #include "chrome/browser/ui/tabs/helium_pins_util.h"
+ #include "chrome/browser/ui/tabs/tab_close_types_data.h"
+ #include "chrome/browser/ui/tabs/tab_enums.h"
+@@ -280,9 +281,11 @@ void UnloadController::BeforeUnloadFired
+     return;
+   }
+ 
+-  // Pins that the user closes are hibernated instead.
++  // Pins and the tabs of folders that the user closes are hibernated instead.
+   if (helium_pins::HandleBeforeUnloadFired(web_contents, proceed,
+-                                           is_attempting_to_close_browser())) {
++                                           is_attempting_to_close_browser()) ||
++      punku::Folders::HandleBeforeUnloadFired(
++          web_contents, proceed, is_attempting_to_close_browser())) {
+     if (!proceed) {
+       DevToolsWindow::OnPageCloseCanceled(web_contents);
+     }
+--- a/chrome/browser/ui/tabs/BUILD.gn
++++ b/chrome/browser/ui/tabs/BUILD.gn
+@@ -240,6 +240,7 @@ if (!is_android) {
+     ]
+ 
+     deps = [
++      "//chrome/browser/ui/punku/folders",
+       ":tab_group",
+       ":tab_model",
+       ":tab_strip_model_observer",
+@@ -317,6 +318,7 @@ if (!is_android) {
+     ]
+ 
+     deps = [
++      "//chrome/browser/ui/punku/folders",
+       ":tab_group",
+       ":tab_menu",
+       ":tab_model",
+@@ -387,6 +389,7 @@ if (!is_android) {
+     ]
+ 
+     deps = [
++      "//chrome/browser/ui/punku/folders",
+       ":tab_group",
+       ":tab_model",
+       ":tab_strip",
+@@ -415,6 +418,7 @@ if (!is_android) {
+       "//chrome/browser/ui/commerce",
+       "//chrome/browser/ui/helium:helium_layout_state_controller",
+       "//chrome/browser/ui/punku/archive:tab_archive",
++      "//chrome/browser/ui/punku/folders",
+       "//chrome/browser/ui/punku/glance:glances",
+       "//chrome/browser/ui/punku/spaces:tab_spaces",
+       "//chrome/browser/ui/send_tab_to_self",
+@@ -557,6 +561,7 @@ if (!is_android) {
+     }
+ 
+     deps = [
++      "//chrome/browser/ui/punku/folders",
+       ":tab_group",
+       ":tab_model",
+       ":tab_strip",
+--- a/chrome/browser/ui/tabs/existing_tab_group_sub_menu_model.cc
++++ b/chrome/browser/ui/tabs/existing_tab_group_sub_menu_model.cc
+@@ -98,7 +98,7 @@ ExistingTabGroupSubMenuModel::ExistingTa
+     }
+   }
+ 
+-  Build(IDS_TAB_CXMENU_SUBMENU_NEW_GROUP, menu_item_infos);
++  Build(IDS_PUNKU_FOLDERS_NEW, menu_item_infos);
+ }
+ 
+ ExistingTabGroupSubMenuModel::ExistingTabGroupSubMenuModel(
+--- a/chrome/browser/ui/tabs/tab_menu_model.cc
++++ b/chrome/browser/ui/tabs/tab_menu_model.cc
+@@ -445,10 +445,10 @@ void TabMenuModel::Build(tabs::TabHandle
+     add_to_existing_group_submenu_ =
+         std::make_unique<ExistingTabGroupSubMenuModel>(
+             delegate(), tab_menu_model_delegate_, tab_strip_, context_tab);
+-    AddSubMenu(TabStripModel::CommandAddToExistingGroup,
+-               l10n_util::GetPluralStringFUTF16(IDS_TAB_CXMENU_ADD_TAB_TO_GROUP,
+-                                                num_tabs),
+-               add_to_existing_group_submenu_.get());
++    AddSubMenu(
++        TabStripModel::CommandAddToExistingGroup,
++        l10n_util::GetPluralStringFUTF16(IDS_PUNKU_FOLDERS_ADD_TAB, num_tabs),
++        add_to_existing_group_submenu_.get());
+     if (features::IsMenuSimplificationEnabled()) {
+       SetIconForCommandId(
+           TabStripModel::CommandAddToExistingGroup,
+@@ -460,8 +460,8 @@ void TabMenuModel::Build(tabs::TabHandle
+     }
+   } else {
+     AddItem(TabStripModel::CommandAddToNewGroup,
+-            l10n_util::GetPluralStringFUTF16(
+-                IDS_TAB_CXMENU_ADD_TAB_TO_NEW_GROUP, num_tabs));
++            l10n_util::GetPluralStringFUTF16(IDS_PUNKU_FOLDERS_ADD_TAB_TO_NEW,
++                                             num_tabs));
+     SetElementIdentifierAt(GetItemCount() - 1, kAddToNewGroupItemIdentifier);
+     if (features::IsMenuSimplificationEnabled()) {
+       SetIconForCommandId(
+@@ -480,8 +480,9 @@ void TabMenuModel::Build(tabs::TabHandle
+       std::optional<tab_groups::TabGroupId> group = t->GetGroup();
+       if (group.has_value() &&
+           !tab_strip_->IsEphemeralTabGroup(group.value())) {
+-        AddItemWithStringId(TabStripModel::CommandRemoveFromGroup,
+-                            IDS_TAB_CXMENU_REMOVE_TAB_FROM_GROUP);
++        AddItem(TabStripModel::CommandRemoveFromGroup,
++                l10n_util::GetPluralStringFUTF16(IDS_PUNKU_FOLDERS_TAKE_TAB_OUT,
++                                                 num_tabs));
+         break;
+       }
+     }
+--- a/chrome/browser/ui/tabs/tab_strip_model.cc
++++ b/chrome/browser/ui/tabs/tab_strip_model.cc
+@@ -62,6 +62,7 @@
+ #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+ #include "chrome/browser/ui/browser_window/public/global_browser_collection.h"
+ #include "chrome/browser/ui/punku/archive/tab_archive.h"
++#include "chrome/browser/ui/punku/folders/folders.h"
+ #include "chrome/browser/ui/punku/glance/glances.h"
+ #include "chrome/browser/ui/punku/spaces/tab_spaces.h"
+ #include "chrome/browser/ui/send_tab_to_self/send_tab_to_self_bubble.h"
+@@ -1652,7 +1653,9 @@ bool TabStripModel::IsTabCollapsed(int i
+     return true;
+   }
+   std::optional<tab_groups::TabGroupId> group = GetTabGroupForTab(index);
+-  return group.has_value() && IsGroupCollapsed(group.value());
++  return group.has_value() &&
++         (IsGroupCollapsed(group.value()) ||
++          punku::Folders::GetLook(group.value()).is_in_closed);
+ }
+ 
+ bool TabStripModel::IsGroupCollapsed(
+--- a/chrome/browser/extensions/api/settings_private/prefs_util.cc
++++ b/chrome/browser/extensions/api/settings_private/prefs_util.cc
+@@ -37,6 +37,7 @@
+ #include "chrome/browser/ui/punku/archive/archive_prefs.h"
+ #include "chrome/browser/ui/punku/bookmarks/bookmark_place.h"
+ #include "chrome/browser/ui/punku/corners/corners_prefs.h"
++#include "chrome/browser/ui/punku/folders/folder_prefs.h"
+ #include "chrome/browser/ui/punku/glance/glance_prefs.h"
+ #include "chrome/browser/ui/punku/layout/layout_prefs.h"
+ #include "chrome/browser/ui/punku/links/outside_links.h"
+@@ -249,6 +250,8 @@ const PrefsUtil::TypedPrefMap& PrefsUtil
+   (*s_allowlist)[punku::kAiPref] = settings_api::PrefType::kBoolean;
+   (*s_allowlist)[punku::kArchiveAfterPref] = settings_api::PrefType::kNumber;
+   (*s_allowlist)[punku::kAskForSpacePref] = settings_api::PrefType::kBoolean;
++  (*s_allowlist)[punku::kSleepFolderTabsPref] =
++      settings_api::PrefType::kBoolean;
+   (*s_allowlist)[punku::kGlancePref] = settings_api::PrefType::kBoolean;
+   (*s_allowlist)[punku::kGlanceForPinsPref] = settings_api::PrefType::kBoolean;
+   (*s_allowlist)[punku::kBookmarksColumnPref] =
+--- a/chrome/browser/ui/views/frame/BUILD.gn
++++ b/chrome/browser/ui/views/frame/BUILD.gn
+@@ -804,6 +804,7 @@ source_set("browser_view") {
+     "//chrome/app/theme:theme_resources",
+     "//chrome/browser/ui/punku/ai:views",
+     "//chrome/browser/ui/punku/bookmarks:column",
++    "//chrome/browser/ui/punku/folders:window_folders",
+     "//chrome/browser/ui/punku/links:impl",
+     "//chrome/browser/ui/punku/search:impl",
+     "//chrome/browser:browser_process",
+--- a/chrome/browser/ui/views/frame/browser_view.cc
++++ b/chrome/browser/ui/views/frame/browser_view.cc
+@@ -123,6 +123,7 @@
+ #include "chrome/browser/ui/performance_controls/tab_resource_usage_tab_helper.h"
+ #include "chrome/browser/ui/punku/ai/ai_column.h"
+ #include "chrome/browser/ui/punku/bookmarks/bookmarks_column.h"
++#include "chrome/browser/ui/punku/folders/window_folders.h"
+ #include "chrome/browser/ui/punku/spaces/spaces_drop_target.h"
+ #include "chrome/browser/ui/recently_audible_helper.h"
+ #include "chrome/browser/ui/sad_tab_helper.h"
+@@ -1104,6 +1105,7 @@ BrowserView::BrowserView(BrowserWindowIn
+ 
+   punku::BookmarksColumn::AddTo(this, browser_.get());
+   punku::AiColumn::AddTo(this, browser_.get());
++  punku::WindowFolders::AddTo(this, browser_.get());
+ 
+   // Tabstrip comes basically last because it should be before toolbar in the
+   // focus order but also needs to paint on top of everything.
+--- a/chrome/browser/ui/views/tabs/BUILD.gn
++++ b/chrome/browser/ui/views/tabs/BUILD.gn
+@@ -90,6 +90,8 @@ source_set("tab_group_impl") {
+   ]
+ 
+   deps = [
++    "//chrome/browser/ui/punku/folders",
++    "//chrome/browser/ui/punku/spaces:space_icons",
+     ":base",
+     ":tab",
+     ":tab_group",
+--- a/chrome/browser/ui/views/tabs/tab_group_header.cc
++++ b/chrome/browser/ui/views/tabs/tab_group_header.cc
+@@ -25,6 +25,8 @@
+ #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+ #include "chrome/browser/ui/color/chrome_color_id.h"
+ #include "chrome/browser/ui/layout_constants.h"
++#include "chrome/browser/ui/punku/folders/folders.h"
++#include "chrome/browser/ui/punku/spaces/space_icons.h"
+ #include "chrome/browser/ui/tabs/saved_tab_groups/saved_tab_group_utils.h"
+ #include "chrome/browser/ui/tabs/tab_group_attention_indicator.h"
+ #include "chrome/browser/ui/tabs/tab_group_data.h"
+@@ -207,6 +209,10 @@ TabGroupHeader::TabGroupHeader(TabSlotCo
+               .Then(base::BindRepeating(&TabGroupHeader::VisualsChanged,
+                                         base::Unretained(this))));
+ 
++  folder_changed_subscription_ = punku::Folders::RegisterChanged(
++      group, base::BindRepeating(&TabGroupHeader::VisualsChanged,
++                                 base::Unretained(this)));
++
+   TabGroup* const tab_group = tab_slot_controller_->GetTabGroup(group);
+   if (tab_group) {
+     tab_group_data_observer_ =
+@@ -581,7 +587,8 @@ void TabGroupHeader::VisualsChanged() {
+     color_ = tab_slot_controller_->GetPaintedGroupColor(
+         tab_slot_controller_->GetGroupColorId(tab_group_id));
+   }
+-  should_show_header_icon_ = ShouldShowHeaderIcon();
++  should_show_header_icon_ =
++      ShouldShowHeaderIcon() || !punku::Folders::GetIcon(tab_group_id).empty();
+ 
+   // Update collapsed state before changing any UI.
+   SetCollapsedState();
+@@ -728,7 +735,13 @@ void TabGroupHeader::UpdateTitleView() {
+ 
+ void TabGroupHeader::UpdateSyncIconView() {
+   sync_icon_->SetVisible(should_show_header_icon_);
+-  if (should_show_header_icon_) {
++  if (const std::string icon = punku::Folders::GetIcon(group().value());
++      !icon.empty()) {
++    sync_icon_->SetImage(ui::ImageModel::FromVectorIcon(
++        *punku::GetSpaceIcon(icon).icon,
++        color_utils::GetColorWithMaxContrast(color_),
++        group_style_->GetSyncIconWidth()));
++  } else if (should_show_header_icon_) {
+     bool use_share_icon = SupportsDataSharing();
+     sync_icon_->SetImage(ui::ImageModel::FromVectorIcon(
+         use_share_icon ? features::IsRoundedIconsEnabled() ? kGroupCustomIcon
+--- a/chrome/browser/ui/views/tabs/tab_group_header.h
++++ b/chrome/browser/ui/views/tabs/tab_group_header.h
+@@ -208,6 +208,7 @@ class TabGroupHeader : public TabSlotVie
+   TabGroupEditorBubbleTracker editor_bubble_tracker_;
+   base::CallbackListSubscription editor_bubble_opened_subscription_;
+   base::CallbackListSubscription editor_bubble_closed_subscription_;
++  base::CallbackListSubscription folder_changed_subscription_;
+   std::unique_ptr<tabs::TabGroupDataObserver> tab_group_data_observer_;
+   base::CallbackListSubscription tab_group_data_observer_subscription_;
+   base::ScopedObservation<views::View, views::ViewObserver>
+--- a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
++++ b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
+@@ -615,6 +615,9 @@ void AddAppearanceStrings(content::WebUI
+       {"themeEditorDescription", IDS_PUNKU_THEMES_SETTING_DESCRIPTION},
+       {"askForSpace", IDS_PUNKU_LINKS_SETTING},
+       {"askForSpaceDescription", IDS_PUNKU_LINKS_SETTING_DESCRIPTION},
++      {"sleepFolderTabs", IDS_PUNKU_FOLDERS_SLEEP_SETTING},
++      {"sleepFolderTabsDescription",
++       IDS_PUNKU_FOLDERS_SLEEP_SETTING_DESCRIPTION},
+       {"glance", IDS_PUNKU_GLANCE_SETTING},
+       {"glanceDescription", IDS_PUNKU_GLANCE_SETTING_DESCRIPTION},
+       {"glanceForPins", IDS_PUNKU_GLANCE_PINS_SETTING},
+--- a/chrome/browser/ui/views/tabs/common/BUILD.gn
++++ b/chrome/browser/ui/views/tabs/common/BUILD.gn
+@@ -125,6 +125,8 @@ source_set("impl") {
+     "//chrome/browser/ui/browser_window",
+     "//chrome/browser/ui/color:color_headers",
+     "//chrome/browser/ui/punku/spaces:space_header",
++    "//chrome/browser/ui/punku/folders",
++    "//chrome/browser/ui/punku/folders:folder_header",
+     "//chrome/browser/ui/punku/glance:glances",
+     "//chrome/browser/ui/punku/spaces:tab_spaces",
+     "//chrome/browser/ui/startup",
+@@ -157,6 +159,7 @@ source_set("impl") {
+     "//chrome/browser/ui/window_metadata",
+     "//components/contextual_tasks/public:feature_list",
+     "//components/performance_manager",
++    "//components/strings",
+     "//components/tab_groups",
+     "//components/tabs:impl",
+     "//content/public/browser",
+--- a/chrome/browser/ui/views/tabs/common/tab_drag_handler.cc
++++ b/chrome/browser/ui/views/tabs/common/tab_drag_handler.cc
+@@ -12,6 +12,7 @@
+ #include "base/functional/bind.h"
+ #include "base/notreached.h"
+ #include "base/types/to_address.h"
++#include "chrome/browser/ui/punku/folders/folders.h"
+ #include "chrome/browser/ui/tabs/tab_group_model.h"
+ #include "chrome/browser/ui/tabs/tab_strip_model.h"
+ #include "chrome/browser/ui/tabs/tab_style.h"
+@@ -328,6 +329,18 @@ bool TabDragHandler::ContinueDrag(views:
+     ResetDragState();
+     return false;
+   }
++  if (IsDragging()) {
++    for (const TabDragData& drag_data :
++         drag_controller_->GetSessionData().tab_drag_data_) {
++      if (drag_data.contents) {
++        punku::Folders::OnDragged(
++            GetDraggingGroupHeaderId(),
++            tabs::TabInterface::MaybeGetFromContents(drag_data.contents),
++            screen_location);
++        break;
++      }
++    }
++  }
+   return true;
+ }
+ 
+@@ -372,6 +385,15 @@ void TabDragHandler::HandleDraggedTabsIn
+     return;
+   }
+ 
++  // The tabs of a folder that's being dragged aren't the selected ones, and
++  // it's moved as a whole.
++  if (GetDraggingGroupHeaderId() &&
++      punku::Folders::IsShownIn(
++          tabs::TabInterface::GetFromContents(source_contents)
++              ->GetBrowserWindowInterface())) {
++    return;
++  }
++
+   int target_index;
+   std::optional<tab_groups::TabGroupId> target_group_id;
+   if (node.type() == TabCollectionNode::Type::GROUP) {
+@@ -915,6 +937,14 @@ void TabDragHandler::StoppedDragging() {
+     }
+   }
+ 
++  // Moving a folder doesn't show or wake its tabs.
++  if (const tabs::TabInterface* const active_tab =
++          tab_strip_model_->GetActiveTab();
++      active_tab &&
++      punku::Folders::IsShownIn(active_tab->GetBrowserWindowInterface())) {
++    return;
++  }
++
+   // Offset by 1 to account for the group header.
+   const int drag_data_index =
+       1 + drag_data.group_header_drag_data_->active_tab_index_within_group;
+--- a/chrome/browser/ui/views/tabs/common/tab_group_header_view.cc
++++ b/chrome/browser/ui/views/tabs/common/tab_group_header_view.cc
+@@ -12,6 +12,7 @@
+ #include "chrome/browser/ui/browser_element_identifiers.h"
+ #include "chrome/browser/ui/color/chrome_color_id.h"
+ #include "chrome/browser/ui/layout_constants.h"
++#include "chrome/browser/ui/punku/folders/folder_header.h"
+ #include "chrome/browser/ui/tabs/tab_group_data.h"
+ #include "chrome/browser/ui/tabs/tab_group_theme.h"
+ #include "chrome/browser/ui/tabs/tab_style.h"
+@@ -231,6 +232,11 @@ TabGroupHeaderView::TabGroupHeaderView(
+   }
+   SetNotifyEnterExitOnChild(true);
+ 
++  if (orientation_ == TabStripOrientation::kVertical) {
++    folder_header_ = std::make_unique<punku::FolderHeader>(
++        delegate_->GetFolderBrowser(), this, group_header_label_);
++  }
++
+   if (editor_bubble_button_) {
+     ConfigureEditorBubbleButton(editor_bubble_button_);
+     UpdateEditorBubbleButtonVisibility(/*hovered=*/false);
+@@ -402,6 +408,9 @@ bool TabGroupHeaderView::OnMousePressed(
+ 
+   // Hide the group hovercard if it is currently showing.
+   delegate_->HideHoverCard(HoverCardUpdateType::kEvent);
++  if (folder_header_) {
++    folder_header_->HideList();
++  }
+ 
+   // Potentially start the drag for the mouse press.
+   // Follow-up mouse-movement events will update the drag controller and
+@@ -483,6 +492,9 @@ void TabGroupHeaderView::OnMouseMoved(co
+ void TabGroupHeaderView::OnMouseEntered(const ui::MouseEvent& event) {
+   delegate_->UpdateHoverCard(HoverCardUpdateType::kHover);
+   UpdateEditorBubbleButtonVisibility();
++  if (folder_header_ && IsFolder() && !editor_bubble_tracker_.is_open()) {
++    folder_header_->OnMouseEntered();
++  }
+ }
+ 
+ void TabGroupHeaderView::OnMouseExited(const ui::MouseEvent& event) {
+@@ -499,6 +511,9 @@ void TabGroupHeaderView::OnMouseExited(c
+   if (delegate_->IsGroupFocused()) {
+     delegate_->HideHoverCard(HoverCardUpdateType::kHover);
+   }
++  if (folder_header_) {
++    folder_header_->OnMouseExited();
++  }
+ }
+ 
+ void TabGroupHeaderView::OnFocus() {
+@@ -758,6 +773,9 @@ SkColor TabGroupHeaderView::GetForegroun
+         frame_active ? kColorTabGroupEphemeralHeaderForegroundFrameActive
+                      : kColorTabGroupEphemeralHeaderForegroundFrameInactive);
+   }
++  if (IsFolder()) {
++    return punku::GetFolderTextColor(this);
++  }
+   return color_utils::GetColorWithMaxContrast(GetBackgroundColor());
+ }
+ 
+@@ -811,7 +829,9 @@ void TabGroupHeaderView::UpdateColors()
+ 
+   // Update collapse icon.
+   if (collapse_icon_) {
+-    collapse_icon_->SetVisible(!delegate_->ShouldUseFocusedHeaderStyle());
++    // The icon of a folder already tells whether it's closed.
++    collapse_icon_->SetVisible(!delegate_->ShouldUseFocusedHeaderStyle() &&
++                               !IsFolder());
+     collapse_icon_->SetImage(ui::ImageModel::FromVectorIcon(
+         tab_group_visual_data_.is_collapsed()
+             ? features::IsRoundedIconsEnabled()
+@@ -823,13 +843,28 @@ void TabGroupHeaderView::UpdateColors()
+         content_color, kIconSize));
+   }
+ 
++  UpdateFolder();
+   UpdateBackground();
+ }
+ 
++void TabGroupHeaderView::UpdateFolder() {
++  if (folder_header_ && IsFolder() && delegate_->IsValid()) {
++    folder_header_->Update(group(), tab_group_visual_data_.color(),
++                           tab_group_visual_data_.is_collapsed(),
++                           editor_bubble_button_->GetVisible(),
++                           GetForegroundColor());
++  }
++}
++
+ void TabGroupHeaderView::UpdateBackground() {
+   if (!GetColorProvider()) {
+     return;
+   }
++  if (IsFolder()) {
++    punku::SetFolderBackground(
++        this, IsMouseHovered() || editor_bubble_tracker_.is_open());
++    return;
++  }
+   SetBackground(views::CreateRoundedRectBackground(
+       GetBackgroundColor(),
+       TabGroupStyle::GetHeaderCornerRadii(
+@@ -867,6 +902,10 @@ void TabGroupHeaderView::UpdateEditorBub
+       is_focused ||
+       (delegate_->CanShowEditorBubbleButton() &&
+        (editor_bubble_tracker_.is_open() || is_hovered_or_focused)));
++  if (IsFolder()) {
++    UpdateFolder();
++    UpdateBackground();
++  }
+ }
+ 
+ void TabGroupHeaderView::OnBubbleOpened() {
+@@ -967,6 +1006,10 @@ gfx::Insets TabGroupHeaderView::GetHeade
+   return insets;
+ }
+ 
++bool TabGroupHeaderView::IsFolder() const {
++  return folder_header_ && delegate_->IsFolder();
++}
++
+ bool TabGroupHeaderView::IsEphemeralGroup() const {
+   return delegate_->IsValid() && delegate_->GetTabGroup().is_ephemeral();
+ }
+--- a/chrome/browser/ui/views/tabs/common/tab_group_header_view.h
++++ b/chrome/browser/ui/views/tabs/common/tab_group_header_view.h
+@@ -28,6 +28,10 @@
+ class HorizontalTabClosingHelper;
+ class TabGroup;
+ 
++namespace punku {
++class FolderHeader;
++}  // namespace punku
++
+ namespace tabs {
+ struct TabGroupData;
+ class VerticalTabStripStateController;
+@@ -81,6 +85,8 @@ class TabGroupHeaderView : public views:
+     virtual bool ShouldUseFocusedHeaderStyle() const = 0;
+     virtual bool IsUnfocusButtonFocused() const = 0;
+     virtual bool CanShowEditorBubbleButton() const = 0;
++    virtual bool IsFolder() const = 0;
++    virtual BrowserWindowInterface* GetFolderBrowser() const = 0;
+     virtual HorizontalTabClosingHelper* GetTabClosingHelper() const = 0;
+   };
+ 
+@@ -162,6 +168,9 @@ class TabGroupHeaderView : public views:
+   gfx::Insets GetHeaderInsets() const;
+   // Whether the delegate's group is an ephemeral (non-group focus) group.
+   bool IsEphemeralGroup() const;
++  // Whether it looks like a tab with the icon of a folder.
++  bool IsFolder() const;
++  void UpdateFolder();
+   void UpdateBackground();
+ 
+   SkColor GetBackgroundColor() const;
+@@ -185,6 +194,7 @@ class TabGroupHeaderView : public views:
+   const raw_ptr<views::ImageView> attention_indicator_ = nullptr;
+   const raw_ptr<views::LabelButton> editor_bubble_button_ = nullptr;
+   const raw_ptr<views::ImageView> collapse_icon_ = nullptr;
++  std::unique_ptr<punku::FolderHeader> folder_header_;
+ 
+   std::unique_ptr<ExpandOnHoverLock> expand_on_hover_lock_;
+   std::unique_ptr<TabHoverCardController::ScopedHideHoverCardLock>
+--- a/chrome/browser/ui/views/tabs/common/tab_group_view.cc
++++ b/chrome/browser/ui/views/tabs/common/tab_group_view.cc
+@@ -10,6 +10,7 @@
+ #include "chrome/browser/ui/browser_window/public/browser_window_features.h"
+ #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+ #include "chrome/browser/ui/layout_constants.h"
++#include "chrome/browser/ui/punku/folders/folders.h"
+ #include "chrome/browser/ui/tabs/tab_enums.h"
+ #include "chrome/browser/ui/tabs/tab_group_data.h"
+ #include "chrome/browser/ui/tabs/tab_style.h"
+@@ -160,6 +161,11 @@ TabGroupView::TabGroupView(TabCollection
+       tab_group_data_observer_->RegisterTabGroupDataChangedCallback(
+           base::BindRepeating(&TabGroupView::OnDataChanged,
+                               base::Unretained(this)));
++  if (orientation_ == TabStripOrientation::kVertical) {
++    folder_changed_subscription_ = punku::Folders::RegisterChanged(
++        tab_group->id(), base::BindRepeating(&TabGroupView::OnDataChanged,
++                                             base::Unretained(this)));
++  }
+   OnDataChanged();
+ }
+ 
+@@ -366,6 +372,7 @@ void TabGroupView::ResetCollectionNode()
+   focus_animation_subscription_ = {};
+   node_destroyed_subscription_ = {};
+   collapsed_state_changed_subscription_ = {};
++  folder_changed_subscription_ = {};
+   tab_group_data_changed_subscription_ = {};
+   tab_group_data_observer_.reset();
+   collection_node_ = nullptr;
+@@ -508,8 +515,9 @@ void TabGroupView::UpdateChildVisibility
+     return;
+   }
+   SetIsCollapsed(collapsed);
++  const bool shows_all = !collapsed && !IsInClosedFolder();
+   for (auto* child : collection_node_->GetDirectChildren()) {
+-    child->SetVisible(!collapsed);
++    child->SetVisible(shows_all || IsChildViewed(child));
+   }
+ }
+ 
+@@ -517,6 +525,33 @@ bool TabGroupView::IsCollapsed() const {
+   return tab_group_visual_data_.is_collapsed();
+ }
+ 
++bool TabGroupView::IsFolder() const {
++  return orientation_ == TabStripOrientation::kVertical &&
++         !ShouldUseFocusedHeaderStyle() && GetFocusProgress() == 0.0f;
++}
++
++BrowserWindowInterface* TabGroupView::GetFolderBrowser() const {
++  return collection_node_->GetController()->GetBrowserView()->browser();
++}
++
++bool TabGroupView::IsInClosedFolder() const {
++  return IsFolder() && collection_node_ &&
++         punku::Folders::GetLook(GetTabGroup().id()).is_in_closed;
++}
++
++bool TabGroupView::IsChildViewed(const views::View* child) const {
++  if (orientation_ != TabStripOrientation::kVertical) {
++    return false;
++  }
++  const TabCollectionNode* node = GetCollectionNodeFromView(*child);
++  if (node && node->type() == TabCollectionNode::Type::SPLIT) {
++    node = node->children().empty() ? nullptr : node->children().front().get();
++  }
++  return node && punku::Folders::IsTabViewed(
++                     std::get<tabs::ConstDanglingUntriagedTabInterface>(
++                         node->GetNodeData()));
++}
++
+ views::ScrollView* TabGroupView::GetScrollViewForContainer() const {
+   if (!collection_node_) {
+     return nullptr;
+@@ -640,6 +675,11 @@ void TabGroupView::UpdateHoverCard(Hover
+     return;
+   }
+ 
++  // Closed folders show the list of their tabs instead.
++  if (IsFolder() && IsCollapsed()) {
++    return;
++  }
++
+   if (TabHoverCardController* hover_card_controller =
+           collection_node_->GetController()->GetHoverCardController()) {
+     hover_card_controller->UpdateHoverCard(group_header_, update_type);
+@@ -738,7 +778,8 @@ float TabGroupView::GetFocusProgress() c
+ }
+ 
+ bool TabGroupView::ShouldShowGroupLine() const {
+-  return !is_ephemeral_ && !is_collapsed_ && GetFocusProgress() < 1.0f;
++  return !is_ephemeral_ && !is_collapsed_ && !IsInClosedFolder() &&
++         GetFocusProgress() < 1.0f;
+ }
+ 
+ bool TabGroupView::ShouldShowUnfocusButton() const {
+--- a/chrome/browser/ui/views/tabs/common/tab_group_view.h
++++ b/chrome/browser/ui/views/tabs/common/tab_group_view.h
+@@ -95,6 +95,8 @@ class TabGroupView : public TabCollectio
+   bool ShouldUseFocusedHeaderStyle() const override;
+   bool IsUnfocusButtonFocused() const override;
+   bool CanShowEditorBubbleButton() const override;
++  bool IsFolder() const override;
++  BrowserWindowInterface* GetFolderBrowser() const override;
+   HorizontalTabClosingHelper* GetTabClosingHelper() const override;
+ 
+   // TabCollectionAnimatingLayoutManager::Delegate:
+@@ -108,6 +110,12 @@ class TabGroupView : public TabCollectio
+ 
+   bool IsCollapsed() const;
+ 
++  // Whether it's inside a closed folder, so it only shows the tab that's being
++  // viewed.
++  bool IsInClosedFolder() const;
++  // Whether `child` has the tab that's being viewed, which closed folders show.
++  bool IsChildViewed(const views::View* child) const;
++
+   // Progress of this group's focus mode layout, from 0.0 (unfocused) to 1.0
+   // (focused).
+   float GetFocusProgress() const;
+@@ -195,6 +203,8 @@ class TabGroupView : public TabCollectio
+   bool was_focused_ = false;
+   bool is_focus_animating_ = false;
+ 
++  base::CallbackListSubscription folder_changed_subscription_;
++
+   const raw_ptr<TabGroupUnfocusButton> unfocus_header_ = nullptr;
+   const raw_ptr<TabGroupHeaderView> group_header_ = nullptr;
+   const raw_ptr<TabGroupLineView> group_line_ = nullptr;
+--- a/chrome/browser/ui/views/tabs/common/tab_group_view_vertical_layout.cc
++++ b/chrome/browser/ui/views/tabs/common/tab_group_view_vertical_layout.cc
+@@ -5,8 +5,11 @@
+ #include "chrome/browser/ui/views/tabs/common/tab_group_view_vertical_layout.h"
+ 
+ #include <algorithm>
++#include <iterator>
++#include <vector>
+ 
+ #include "chrome/browser/ui/layout_constants.h"
++#include "chrome/browser/ui/punku/folders/folders.h"
+ #include "chrome/browser/ui/views/tabs/common/tab_collection_node.h"
+ #include "chrome/browser/ui/views/tabs/common/tab_group_header_view.h"
+ #include "chrome/browser/ui/views/tabs/common/tab_group_line_view.h"
+@@ -25,6 +28,8 @@ constexpr int kGroupLineCollapsedLeading
+ constexpr int kGroupHeaderHeight = 26;
+ constexpr int kGroupHeaderVerticalMargin = 3;
+ constexpr int kFocusedHeadersGap = 2;
++// The group line of a folder goes down from the middle of its dot.
++constexpr int kFolderLineLeadingPadding = 9;
+ 
+ int GetGroupHeaderHeight() {
+   return IsSpaciousUiDensity() ? kGroupHeaderHeight + 4 : kGroupHeaderHeight;
+@@ -45,8 +50,15 @@ views::ProposedLayout TabGroupViewVertic
+                ? gfx::Tween::LinearIntValueBetween(focus_progress, 0, value)
+                : value;
+   };
++  // Folders look like tabs, with their children under the icon.
++  const bool is_folder = TabGroupView().IsFolder();
++  const bool is_in_closed_folder = TabGroupView().IsInClosedFolder();
++  const int header_margin = is_folder ? 0 : kGroupHeaderVerticalMargin;
++  const int header_height =
++      is_folder ? GetLayoutConstant(LayoutConstant::kVerticalTabHeight)
++                : GetGroupHeaderHeight();
+   int width = 0;
+-  int height = scale_for_ephemeral(kGroupHeaderVerticalMargin);
++  int height = scale_for_ephemeral(header_margin);
+   auto tab_strip_collapse_state = TabGroupView().GetTabStripCollapseState();
+ 
+   gfx::Rect header_bounds;
+@@ -88,7 +100,8 @@ views::ProposedLayout TabGroupViewVertic
+   }
+ 
+   header_bounds.set_y(height);
+-  header_bounds.set_height(scale_for_ephemeral(GetGroupHeaderHeight()));
++  header_bounds.set_height(
++      is_in_closed_folder ? 0 : scale_for_ephemeral(header_height));
+   // If width is bounded, the group header should respect the width constraints
+   // and take up the available width excluding trailing horizontal padding.
+   if (size_bounds.width().is_bounded()) {
+@@ -101,9 +114,8 @@ views::ProposedLayout TabGroupViewVertic
+       header_visible ? header_bounds : gfx::Rect());
+ 
+   if (header_visible) {
+-    height +=
+-        header_bounds.height() +
+-        scale_for_ephemeral(kGroupHeaderVerticalMargin + kTabVerticalPadding);
++    height += header_bounds.height() +
++              scale_for_ephemeral(header_margin + kTabVerticalPadding);
+     width = std::max(width, header_bounds.width() + header_bounds.x());
+   }
+ 
+@@ -115,6 +127,8 @@ views::ProposedLayout TabGroupViewVertic
+       tab_strip_collapse_state != tabs::VerticalTabStripCollapseState::kExpanded
+           ? GetLayoutConstant(
+                 LayoutConstant::kVerticalTabStripHorizontalPadding)
++      : is_folder
++          ? punku::Folders::kIndent
+           : (TabGroupView().is_ephemeral()
+                  ? 0
+                  : gfx::Tween::LinearIntValueBetween(
+@@ -123,14 +137,28 @@ views::ProposedLayout TabGroupViewVertic
+ 
+   if (tab_strip_collapse_state ==
+       tabs::VerticalTabStripCollapseState::kExpanded) {
+-    group_line_bounds.set_x(base_child_x - TabGroupView::kTabLeadingPadding);
++    group_line_bounds.set_x(is_folder ? kFolderLineLeadingPadding
++                                      : base_child_x -
++                                            TabGroupView::kTabLeadingPadding);
+     group_line_bounds.set_y(height);
+   }
+ 
+-  const auto children =
+-      TabGroupView().collection_node_
+-          ? TabGroupView().collection_node_->GetDirectChildren()
+-          : TabCollectionNode::ChildViews();
++  std::vector<views::View*> children;
++  if (TabGroupView().collection_node_) {
++    std::ranges::copy(TabGroupView().collection_node_->GetDirectChildren(),
++                      std::back_inserter(children));
++  }
++
++  // Closed folders only show the tab that's being viewed, right under them.
++  const bool is_group_collapsed = TabGroupView().IsCollapsed();
++  const bool is_closed_folder =
++      is_folder && (is_group_collapsed || is_in_closed_folder);
++  int closed_folder_height = header_bounds.height();
++  if (is_closed_folder) {
++    std::ranges::stable_partition(children, [this](const views::View* child) {
++      return TabGroupView().IsChildViewed(child);
++    });
++  }
+ 
+   // Layout children in order. Children will have their preferred height and
+   // fill available width.
+@@ -149,6 +177,9 @@ views::ProposedLayout TabGroupViewVertic
+     layouts.child_layouts.emplace_back(child, child->GetVisible(), bounds);
+     height += bounds.height() + kTabVerticalPadding;
+     width = std::max(width, bounds.width() + base_child_x);
++    if (is_closed_folder && TabGroupView().IsChildViewed(child)) {
++      closed_folder_height = height - kTabVerticalPadding;
++    }
+   }
+   // Remove excess padding.
+   height -= kTabVerticalPadding;
+@@ -163,8 +194,7 @@ views::ProposedLayout TabGroupViewVertic
+   }
+ 
+   // Add extra padding below the group if not collapsed.
+-  const bool is_group_collapsed = TabGroupView().IsCollapsed();
+-  if (!is_group_collapsed) {
++  if (!is_group_collapsed && !is_folder) {
+     height += scale_for_ephemeral(kTabVerticalPadding);
+   }
+ 
+@@ -180,7 +210,8 @@ views::ProposedLayout TabGroupViewVertic
+   }
+ 
+   layouts.host_size = gfx::Size(
+-      width, is_group_collapsed
++      width, is_closed_folder ? closed_folder_height
++             : is_group_collapsed
+                  ? header_bounds.height() + (2 * kGroupHeaderVerticalMargin)
+                  : std::max(height, dragged_view_bottom));
+   return layouts;
+--- a/chrome/browser/ui/views/tabs/common/tab_strip_collection_controller.cc
++++ b/chrome/browser/ui/views/tabs/common/tab_strip_collection_controller.cc
+@@ -25,6 +25,7 @@
+ #include "chrome/browser/ui/browser_element_identifiers.h"
+ #include "chrome/browser/ui/browser_window/public/browser_window_features.h"
+ #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
++#include "chrome/browser/ui/punku/folders/folders.h"
+ #include "chrome/browser/ui/punku/spaces/tab_spaces.h"
+ #include "chrome/browser/ui/startup/startup_browser_creator.h"
+ #include "chrome/browser/ui/tabs/saved_tab_groups/saved_tab_group_utils.h"
+@@ -370,6 +371,9 @@ void TabStripCollectionController::Selec
+ void TabStripCollectionController::CloseTab(
+     const tabs::TabInterface* tab_interface,
+     CloseTabSource source) {
++  if (punku::Folders::PutToSleep({tab_interface->GetHandle()})) {
++    return;
++  }
+   base::OnceCallback<void(CloseTabSource)> on_approved =
+       tab_closing_helper_
+           ? base::BindOnce(
+@@ -437,7 +441,9 @@ void TabStripCollectionController::Toggl
+ 
+   tabs::TabInterface* active_tab = model_->GetActiveTab();
+   if (!is_currently_collapsed && active_tab) {
+-    if (active_tab->GetGroup() == group->id()) {
++    // Closed folders keep showing the active tab.
++    if (active_tab->GetGroup() == group->id() &&
++        !punku::Folders::IsShownIn(active_tab->GetBrowserWindowInterface())) {
+       // If the active tab is in the group that is toggling to collapse, the
+       // active tab should switch to the next available tab. If there are no
+       // available tabs for the active tab to switch to, a new tab will
+--- a/chrome/browser/ui/views/tabs/common/tab_strip_view.cc
++++ b/chrome/browser/ui/views/tabs/common/tab_strip_view.cc
+@@ -18,6 +18,7 @@
+ #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+ #include "chrome/browser/ui/color/chrome_color_id.h"
+ #include "chrome/browser/ui/layout_constants.h"
++#include "chrome/browser/ui/punku/folders/folders.h"
+ #include "chrome/browser/ui/tabs/features.h"
+ #include "chrome/browser/ui/tabs/horizontal_tab_strip_metrics.h"
+ #include "chrome/browser/ui/tabs/tab_group_model.h"
+@@ -521,7 +522,9 @@ void TabStripView::OnActiveTabChanged(co
+             ->GetTabStripModel()
+             ->group_model()
+             ->GetTabGroup(active_tab->GetGroup().value());
+-    if (tab_group && tab_group->visual_data()->is_collapsed()) {
++    // Folders show it without opening.
++    if (tab_group && tab_group->visual_data()->is_collapsed() &&
++        !punku::Folders::IsShownIn(active_tab->GetBrowserWindowInterface())) {
+       collection_node_->GetController()->ToggleTabGroupCollapsedState(
+           tab_group, ToggleTabGroupCollapsedStateOrigin::kTabsSelected);
+     }
+--- a/chrome/browser/ui/views/tabs/common/tab_view.cc
++++ b/chrome/browser/ui/views/tabs/common/tab_view.cc
+@@ -13,6 +13,7 @@
+ #include "base/metrics/user_metrics.h"
+ #include "base/metrics/user_metrics_action.h"
+ #include "base/time/time.h"
++#include "chrome/app/vector_icons/vector_icons.h"
+ #include "chrome/browser/dictation/dictation_keyed_service.h"
+ #include "chrome/browser/glic/browser_ui/tab_underline_controller.h"
+ #include "chrome/browser/glic/browser_ui/tab_underline_view.h"
+@@ -21,6 +22,7 @@
+ #include "chrome/browser/ui/browser_element_identifiers.h"
+ #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+ #include "chrome/browser/ui/layout_constants.h"
++#include "chrome/browser/ui/punku/folders/folders.h"
+ #include "chrome/browser/ui/tab_contents/core_tab_helper.h"
+ #include "chrome/browser/ui/tabs/alert/tab_alert_controller.h"
+ #include "chrome/browser/ui/tabs/tab_change_type.h"
+@@ -62,6 +64,7 @@
+ #include "chrome/grit/generated_resources.h"
+ #include "chrome/grit/theme_resources.h"
+ #include "components/contextual_tasks/public/features.h"
++#include "components/strings/grit/components_strings.h"
+ #include "components/tab_groups/tab_group_id.h"
+ #include "components/tabs/public/tab_alert.h"
+ #include "components/tabs/public/tab_collection_types.h"
+@@ -102,6 +105,7 @@
+ 
+ namespace {
+ constexpr int kFocusRingInset = 0.0f;
++constexpr SkAlpha kAsleepTitleAlpha = 0x8C;
+ 
+ class TabHighlightPathGenerator : public views::HighlightPathGenerator {
+  public:
+@@ -1309,8 +1313,11 @@ void TabView::UpdateTabData(const tabs::
+     UpdateAccessibleName();
+   }
+ 
++  UpdateSleep();
++  tabs::TabData icon_data = tab_data_;
++  icon_data.should_dim_favicon |= is_asleep_;
+   icon_->SetData(
+-      tab_data_,
++      icon_data,
+       collection_node_ &&
+           collection_node_->GetController()->CanPaintThrobberToLayer());
+   icon_->SetActiveState(tab->IsActivated());
+@@ -1379,7 +1386,9 @@ void TabView::UpdateColors() {
+     should_fill_background_tab_color_ = false;
+   }
+   TabStyle::TabColors colors = tab_styling()->CalculateTargetColors();
+-  title_->SetEnabledColor(colors.foreground_color);
++  title_->SetEnabledColor(
++      is_asleep_ ? SkColorSetA(colors.foreground_color, kAsleepTitleAlpha)
++                 : colors.foreground_color);
+   close_button_->SetColors(colors);
+   alert_indicator_->OnParentTabButtonColorChanged();
+ 
+@@ -1389,6 +1398,29 @@ void TabView::UpdateColors() {
+   SchedulePaint();
+ }
+ 
++void TabView::UpdateSleep() {
++  if (!collection_node_ || orientation_ == TabStripOrientation::kHorizontal) {
++    return;
++  }
++  const tabs::TabInterface* const tab = GetTabInterface();
++  const bool is_asleep = punku::Folders::IsAsleep(tab);
++  close_button_->SetIcon(is_asleep ? &kRemoveIcon : nullptr);
++  const std::u16string action =
++      punku::Folders::CanSleep(tab)
++          ? l10n_util::GetStringUTF16(is_asleep ? IDS_PUNKU_FOLDERS_REMOVE_TAB
++                                                : IDS_PUNKU_FOLDERS_SLEEP_TAB)
++          : std::u16string();
++  close_button_->SetTooltipText(action);
++  close_button_->GetViewAccessibility().SetName(
++      action.empty() ? l10n_util::GetStringUTF16(IDS_ACCNAME_CLOSE) : action);
++  if (is_asleep_ != is_asleep) {
++    is_asleep_ = is_asleep;
++    if (GetWidget()) {
++      UpdateColors();
++    }
++  }
++}
++
+ void TabView::UpdateContrastRatioValues() {
+   auto [hover_opacity_min, hover_opacity_max, radial_highlight_opacity, _] =
+       tab_styling()->tab_style()->GetContrastRatioValues(IsFrameActive(),
+@@ -1421,6 +1453,10 @@ void TabView::CloseButtonPressed(const u
+                                                    : "CloseTab_EndTabInSplit"));
+   }
+ 
++  if (punku::Folders::PutToSleep({GetTabInterface()->GetHandle()})) {
++    return;
++  }
++
+   // Hide the interactive close button while the tab is animating out.
+   if (close_button_) {
+     close_button_->SetVisible(false);
+--- a/chrome/browser/ui/views/tabs/common/tab_view.h
++++ b/chrome/browser/ui/views/tabs/common/tab_view.h
+@@ -191,6 +191,8 @@ class TabView : public views::View,
+   void UpdateTitle(std::u16string title, bool should_render_loading_title);
+   void UpdateBorder();
+   void UpdateColors();
++  // Shows whether the tab is asleep, and what its button does.
++  void UpdateSleep();
+   void UpdateContrastRatioValues();
+ 
+   void CloseButtonPressed(const ui::Event& event);
+@@ -249,6 +251,7 @@ class TabView : public views::View,
+   bool hovered_ = false;
+   bool split_ = false;
+   bool collapsed_ = false;
++  bool is_asleep_ = false;
+   bool pinned_ = false;
+   bool shift_pressed_on_mouse_down_ = false;
+   bool should_fill_background_tab_color_ = false;
+--- a/chrome/browser/ui/views/tabs/common/unpinned_tab_container_view_vertical_layout.cc
++++ b/chrome/browser/ui/views/tabs/common/unpinned_tab_container_view_vertical_layout.cc
+@@ -9,10 +9,13 @@
+ 
+ #include "base/numerics/safe_conversions.h"
+ #include "chrome/browser/ui/layout_constants.h"
++#include "chrome/browser/ui/punku/folders/folders.h"
+ #include "chrome/browser/ui/views/tabs/common/tab_collection_node.h"
+ #include "chrome/browser/ui/views/tabs/common/tab_group_view.h"
++#include "chrome/browser/ui/views/tabs/common/tab_view.h"
+ #include "chrome/browser/ui/views/tabs/common/unpinned_tab_container_view.h"
+ #include "components/tab_groups/tab_group_id.h"
++#include "components/tabs/public/tab_group.h"
+ #include "ui/gfx/geometry/rect.h"
+ #include "ui/gfx/geometry/size.h"
+ #include "ui/views/controls/scroll_view.h"
+@@ -22,6 +25,20 @@
+ 
+ namespace {
+ constexpr int kTabVerticalPadding = 2;
++
++// Returns how far `child` is because of the folders that it's in.
++int GetFolderIndent(const views::View* child) {
++  if (const auto* group = views::AsViewClass<TabGroupView>(child)) {
++    return group->collection_node()
++               ? punku::Folders::GetLook(group->GetTabGroup().id()).level *
++                     punku::Folders::kIndent
++               : 0;
++  }
++  const auto* const tab = views::AsViewClass<TabView>(child);
++  return tab && tab->collection_node()
++             ? punku::Folders::GetTabIndent(tab->GetTabInterface())
++             : 0;
++}
+ }  // namespace
+ 
+ UnpinnedTabContainerViewVerticalLayout::
+@@ -87,6 +104,9 @@ UnpinnedTabContainerViewVerticalLayout::
+                 collapse_state != tabs::VerticalTabStripCollapseState::kExpanded
+             ? 0
+             : horizontal_padding;
++    if (collapse_state == tabs::VerticalTabStripCollapseState::kExpanded) {
++      x += GetFolderIndent(child);
++    }
+     views::SizeBound child_height_bound = size_bounds.height();
+     // In focused mode, pass the scroll viewport height constraint to the child
+     // focused group if the incoming size bounds height is unbounded, so that
+--- a/chrome/browser/ui/views/tabs/dragging/BUILD.gn
++++ b/chrome/browser/ui/views/tabs/dragging/BUILD.gn
+@@ -72,6 +72,7 @@ source_set("impl") {
+     "//chrome/browser/ui/browser_window",
+     "//chrome/browser/ui/browser_window:create_browser_window",
+     "//chrome/browser/ui/omnibox",
++    "//chrome/browser/ui/punku/folders",
+     "//chrome/browser/ui/punku/glance:glances",
+     "//chrome/browser/ui/punku/spaces:tab_spaces",
+     "//chrome/browser/ui/tabs",
+--- a/chrome/browser/ui/views/tabs/dragging/tab_drag_controller.cc
++++ b/chrome/browser/ui/views/tabs/dragging/tab_drag_controller.cc
+@@ -34,6 +34,7 @@
+ #include "chrome/browser/ui/browser_window/public/browser_window_interface_iterator.h"
+ #include "chrome/browser/ui/browser_window/public/create_browser_window.h"
+ #include "chrome/browser/ui/omnibox/omnibox_next_features.h"
++#include "chrome/browser/ui/punku/folders/folders.h"
+ #include "chrome/browser/ui/punku/glance/glances.h"
+ #include "chrome/browser/ui/sad_tab_helper.h"
+ #include "chrome/browser/ui/tabs/split_tab_util.h"
+@@ -2238,6 +2239,8 @@ void TabDragController::EndDragImpl(EndD
+     return;
+   }
+ 
++  punku::Folders::OnDragEnded(/*is_canceled=*/type != EndDragType::kNormal);
++
+   // Clear out drag data so we don't attempt to do anything with it.
+   drag_data_.tab_drag_data_.clear();
+   if (current_drag_target_) {
+@@ -2376,6 +2379,12 @@ void TabDragController::ResetSelection(T
+       model->IsGroupCollapsed(drag_data_.group_header_drag_data_->group)) {
+     return;
+   }
++  // Moving a folder doesn't show or wake its tabs.
++  if (drag_data_.group_header_drag_data_.has_value() && !model->empty() &&
++      punku::Folders::IsShownIn(
++          model->GetTabAtIndex(0)->GetBrowserWindowInterface())) {
++    return;
++  }
+   ui::ListSelectionModel selection_model;
+   bool has_one_valid_tab = false;
+   for (size_t i = 0; i < drag_data_.tab_drag_data_.size(); ++i) {
+--- a/chrome/browser/ui/views/tabs/groups/BUILD.gn
++++ b/chrome/browser/ui/views/tabs/groups/BUILD.gn
+@@ -76,6 +76,7 @@ source_set("impl") {
+     "//chrome/browser/ui:ui_features",
+     "//chrome/browser/ui/bookmarks",
+     "//chrome/browser/ui/color:color_headers",
++    "//chrome/browser/ui/punku/folders:window_folders",
+     "//chrome/browser/ui/tabs:features",
+     "//chrome/browser/ui/tabs:tab_group",
+     "//chrome/browser/ui/tabs:tab_strip",
+--- a/chrome/browser/ui/views/tabs/groups/tab_group_editor_bubble_view.cc
++++ b/chrome/browser/ui/views/tabs/groups/tab_group_editor_bubble_view.cc
+@@ -5,6 +5,8 @@
+ #include "chrome/browser/ui/views/tabs/groups/tab_group_editor_bubble_view.h"
+ 
+ #include <memory>
++#include <algorithm>
++#include <iterator>
+ #include <optional>
+ #include <string>
+ #include <utility>
+@@ -39,6 +41,7 @@
+ #include "chrome/browser/ui/browser_window/public/browser_window_features.h"
+ #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+ #include "chrome/browser/ui/chrome_pages.h"
++#include "chrome/browser/ui/punku/folders/folder_menu.h"
+ #include "chrome/browser/ui/tabs/features.h"
+ #include "chrome/browser/ui/tabs/saved_tab_groups/saved_tab_group_metrics.h"
+ #include "chrome/browser/ui/tabs/saved_tab_groups/saved_tab_group_pref_names.h"
+@@ -454,12 +457,12 @@ std::u16string TabGroupEditorBubbleView:
+           browser_->GetProfile());
+ 
+   if (!tab_group_service) {
+-    return l10n_util::GetStringUTF16(IDS_TAB_GROUP_HEADER_CXMENU_DELETE_GROUP);
++    return l10n_util::GetStringUTF16(IDS_PUNKU_FOLDERS_DELETE);
+   }
+ 
+   // The UI updates now just name this "Close group" instead of "Delete Group"
+   // Since delete group is separate if the group is saved.
+-  return l10n_util::GetStringUTF16(IDS_TAB_GROUP_HEADER_CXMENU_CLOSE_GROUP);
++  return l10n_util::GetStringUTF16(IDS_PUNKU_FOLDERS_CLOSE);
+ }
+ 
+ bool TabGroupEditorBubbleView::CanSaveGroups() const {
+@@ -594,6 +597,11 @@ void TabGroupEditorBubbleView::RebuildMe
+ 
+   if (!CanSaveGroups()) {
+     simple_menu_items_.push_back(AddChildView(BuildNewTabInGroupButton()));
++    std::ranges::copy(
++        punku::AddFolderMenuItems(browser_, group_, this,
++                                  base::BindRepeating(&CreateMenuItem),
++                                  BuildSeparator()),
++        std::back_inserter(simple_menu_items_));
+     if (base::FeatureList::IsEnabled(tabs::kTabGroupHome)) {
+       simple_menu_items_.push_back(AddChildView(BuildHomeButton()));
+     }
+@@ -615,6 +623,11 @@ void TabGroupEditorBubbleView::RebuildMe
+     simple_menu_items_.push_back(AddChildView(BuildCloseGroupButton()));
+   } else {
+     simple_menu_items_.push_back(AddChildView(BuildNewTabInGroupButton()));
++    std::ranges::copy(
++        punku::AddFolderMenuItems(browser_, group_, this,
++                                  base::BindRepeating(&CreateMenuItem),
++                                  BuildSeparator()),
++        std::back_inserter(simple_menu_items_));
+     if (base::FeatureList::IsEnabled(tabs::kTabGroupHome)) {
+       simple_menu_items_.push_back(AddChildView(BuildHomeButton()));
+     }
+@@ -776,7 +789,7 @@ std::unique_ptr<views::LabelButton>
+ TabGroupEditorBubbleView::BuildNewTabInGroupButton() {
+   std::unique_ptr<views::LabelButton> menu_item = CreateMenuItem(
+       TAB_GROUP_HEADER_CXMENU_NEW_TAB_IN_GROUP,
+-      l10n_util::GetStringUTF16(IDS_TAB_GROUP_HEADER_CXMENU_NEW_TAB_IN_GROUP),
++      l10n_util::GetStringUTF16(IDS_PUNKU_FOLDERS_NEW_TAB),
+       base::BindRepeating(&TabGroupEditorBubbleView::NewTabInGroupPressed,
+                           base::Unretained(this)),
+       ui::ImageModel::FromVectorIcon(features::IsRoundedIconsEnabled()
+@@ -806,7 +819,7 @@ std::unique_ptr<views::LabelButton>
+ TabGroupEditorBubbleView::BuildUngroupButton() {
+   return CreateMenuItem(
+       TAB_GROUP_HEADER_CXMENU_UNGROUP,
+-      l10n_util::GetStringUTF16(IDS_TAB_GROUP_HEADER_CXMENU_UNGROUP),
++      l10n_util::GetStringUTF16(IDS_PUNKU_FOLDERS_UNGROUP),
+       base::BindRepeating(&TabGroupEditorBubbleView::UngroupPressed,
+                           base::Unretained(this)),
+       ui::ImageModel::FromVectorIcon(features::IsRoundedIconsEnabled()
+@@ -836,7 +849,7 @@ std::unique_ptr<views::LabelButton>
+ TabGroupEditorBubbleView::BuildDeleteGroupButton() {
+   std::unique_ptr<views::LabelButton> delete_group_menu_item = CreateMenuItem(
+       TAB_GROUP_HEADER_CXMENU_DELETE_GROUP,
+-      l10n_util::GetStringUTF16(IDS_TAB_GROUP_HEADER_CXMENU_DELETE_GROUP),
++      l10n_util::GetStringUTF16(IDS_PUNKU_FOLDERS_DELETE),
+       base::BindRepeating(&TabGroupEditorBubbleView::DeleteGroupPressed,
+                           base::Unretained(this)),
+       ui::ImageModel::FromVectorIcon(features::IsRoundedIconsEnabled()
+@@ -880,8 +893,7 @@ std::unique_ptr<views::LabelButton>
+ TabGroupEditorBubbleView::BuildMoveGroupToNewWindowButton() {
+   std::unique_ptr<views::LabelButton> menu_item = CreateMenuItem(
+       TAB_GROUP_HEADER_CXMENU_MOVE_GROUP_TO_NEW_WINDOW,
+-      l10n_util::GetStringUTF16(
+-          IDS_TAB_GROUP_HEADER_CXMENU_MOVE_GROUP_TO_NEW_WINDOW),
++      l10n_util::GetStringUTF16(IDS_PUNKU_FOLDERS_MOVE_TO_NEW_WINDOW),
+       base::BindRepeating(
+           &TabGroupEditorBubbleView::MoveGroupToNewWindowPressed,
+           base::Unretained(this)),
+@@ -1384,10 +1396,10 @@ TabGroupEditorBubbleView::BuildTitleFiel
+   std::unique_ptr<TitleField> title_field =
+       std::make_unique<TitleField>(*this, stop_context_menu_propagation_);
+   title_field->SetText(title);
+-  title_field->GetViewAccessibility().SetName(l10n_util::GetStringUTF16(
+-      IDS_TAB_GROUP_HEADER_CXMENU_TAB_GROUP_TITLE_ACCESSIBLE_NAME));
++  title_field->GetViewAccessibility().SetName(
++      l10n_util::GetStringUTF16(IDS_PUNKU_FOLDERS_NAME_PLACEHOLDER));
+   title_field->SetPlaceholderText(
+-      l10n_util::GetStringUTF16(IDS_TAB_GROUP_HEADER_BUBBLE_TITLE_PLACEHOLDER));
++      l10n_util::GetStringUTF16(IDS_PUNKU_FOLDERS_NAME_PLACEHOLDER));
+   title_field->set_controller(&title_field_controller_);
+   title_field->SetProperty(views::kElementIdentifierKey,
+                            kTabGroupEditorBubbleId);
+--- a/chrome/browser/ui/views/tabs/tab/tab_close_button.cc
++++ b/chrome/browser/ui/views/tabs/tab/tab_close_button.cc
+@@ -125,6 +125,13 @@ void TabCloseButton::SetColors(TabStyle:
+   OnPropertyChanged(&colors_, views::PropertyEffects::kPaint);
+ }
+ 
++void TabCloseButton::SetIcon(const gfx::VectorIcon* icon) {
++  if (icon_ != icon) {
++    icon_ = icon;
++    UpdateIcon();
++  }
++}
++
+ views::View* TabCloseButton::GetTooltipHandlerForPoint(
+     const gfx::Point& point) {
+   // Tab close button has no children, so tooltip handler should be the same
+@@ -222,7 +229,8 @@ bool TabCloseButton::GetHitTestMask(SkPa
+   return true;
+ }
+ void TabCloseButton::UpdateIcon() {
+-  const auto& icon = features::IsRoundedIconsEnabled()
++  const auto& icon = icon_ ? *icon_
++                     : features::IsRoundedIconsEnabled()
+                          ? kCloseWeight500CustomIcon
+                          : kCloseTabChromeRefreshOldIcon;
+ 
+--- a/chrome/browser/ui/views/tabs/tab/tab_close_button.h
++++ b/chrome/browser/ui/views/tabs/tab/tab_close_button.h
+@@ -6,11 +6,16 @@
+ #define CHROME_BROWSER_UI_VIEWS_TABS_TAB_TAB_CLOSE_BUTTON_H_
+ 
+ #include "base/functional/callback_forward.h"
++#include "base/memory/raw_ptr.h"
+ #include "chrome/browser/ui/tabs/tab_style.h"
+ #include "ui/base/metadata/metadata_header_macros.h"
+ #include "ui/views/controls/button/label_button.h"
+ #include "ui/views/masked_targeter_delegate.h"
+ 
++namespace gfx {
++struct VectorIcon;
++}  // namespace gfx
++
+ // This is a Button subclass that shows the tab closed icon.
+ //
+ // In addition to setup for the icon, it forwards middle clicks to the parent
+@@ -40,6 +45,9 @@ class TabCloseButton : public views::Lab
+   // theme changes.
+   void SetColors(TabStyle::TabColors colors);
+ 
++  // Shows `icon` instead of the usual one, or the usual one if it's null.
++  void SetIcon(const gfx::VectorIcon* icon);
++
+   // views::LabelButton:
+   View* GetTooltipHandlerForPoint(const gfx::Point& point) override;
+   bool OnMousePressed(const ui::MouseEvent& event) override;
+@@ -66,6 +74,7 @@ class TabCloseButton : public views::Lab
+   MouseEventCallback mouse_event_callback_;
+ 
+   TabStyle::TabColors colors_;
++  raw_ptr<const gfx::VectorIcon> icon_ = nullptr;
+ };
+ 
+ #endif  // CHROME_BROWSER_UI_VIEWS_TABS_TAB_TAB_CLOSE_BUTTON_H_
+--- a/chrome/browser/ui/tabs/tab_group_deletion_dialog_controller.cc
++++ b/chrome/browser/ui/tabs/tab_group_deletion_dialog_controller.cc
+@@ -40,28 +40,28 @@ constexpr int kDontAskId = IDS_TAB_GROUP
+ // Body text for all delete actions.
+ constexpr int kDeleteBodySyncedId =
+     IDS_TAB_GROUP_DELETION_DIALOG_BODY_SYNCED_DELETE;
+-constexpr int kDeleteBodyNotSyncedId =
+-    IDS_TAB_GROUP_DELETION_DIALOG_BODY_NOT_SYNCED_DELETE;
++constexpr int kDeleteBodyNotSyncedId = IDS_PUNKU_FOLDERS_DELETE_BODY;
++constexpr int kDeleteLastTabBodyNotSyncedId =
++    IDS_PUNKU_FOLDERS_DELETE_LAST_TAB_BODY;
+ 
+ // For deletion, the text that shows on the dialog.
+-constexpr int kDeleteTitleId = IDS_TAB_GROUP_DELETION_DIALOG_TITLE_DELETE;
+-constexpr int kDeleteOkTextId = IDS_TAB_GROUP_DELETION_DIALOG_OK_TEXT_DELETE;
++constexpr int kDeleteTitleId = IDS_PUNKU_FOLDERS_DELETE_TITLE;
++constexpr int kDeleteOkTextId = IDS_PUNKU_FOLDERS_DELETE;
+ 
+ // For ungrouping, the text that shows on the dialog.
+-constexpr int kUngroupTitleId = IDS_TAB_GROUP_DELETION_DIALOG_TITLE_UNGROUP;
++constexpr int kUngroupTitleId = IDS_PUNKU_FOLDERS_UNGROUP_TITLE;
+ constexpr int kUngroupBodySyncedId =
+     IDS_TAB_GROUP_DELETION_DIALOG_BODY_SYNCED_UNGROUP;
+-constexpr int kUngroupBodyNotSyncedId =
+-    IDS_TAB_GROUP_DELETION_DIALOG_BODY_NOT_SYNCED_UNGROUP;
+-constexpr int kUngroupOkTextId = IDS_TAB_GROUP_DELETION_DIALOG_OK_TEXT_UNGROUP;
++constexpr int kUngroupBodyNotSyncedId = IDS_PUNKU_FOLDERS_UNGROUP_BODY;
++constexpr int kUngroupOkTextId = IDS_PUNKU_FOLDERS_UNGROUP;
+ 
+ // For closing the last tab, the text that shows on the dialog.
+ constexpr int kCloseTabAndDeleteTitleId =
+-    IDS_TAB_GROUP_DELETION_DIALOG_TITLE_CLOSE_TAB_AND_DELETE;
++    IDS_PUNKU_FOLDERS_DELETE_CLOSE_TAB_TITLE;
+ 
+ // For removing the last tab, the text that shows on the dialog.
+ constexpr int kRemoveTabAndDeleteTitleId =
+-    IDS_TAB_GROUP_DELETION_DIALOG_TITLE_REMOVE_TAB_AND_DELETE;
++    IDS_PUNKU_FOLDERS_DELETE_TAKE_TAB_OUT_TITLE;
+ 
+ struct DialogText {
+   const std::u16string title;
+@@ -129,7 +129,7 @@ DialogText GetDialogText(
+           base::i18n::MessageFormatter::FormatWithNumberedArgs(
+               is_sync_enabled
+                   ? l10n_util::GetStringFUTF16(kDeleteBodySyncedId, email)
+-                  : l10n_util::GetStringUTF16(kDeleteBodyNotSyncedId),
++                  : l10n_util::GetStringUTF16(kDeleteLastTabBodyNotSyncedId),
+               closing_group_count),
+           base::i18n::MessageFormatter::FormatWithNumberedArgs(
+               l10n_util::GetStringUTF16(kDeleteOkTextId), closing_group_count)};
+@@ -142,7 +142,7 @@ DialogText GetDialogText(
+           base::i18n::MessageFormatter::FormatWithNumberedArgs(
+               is_sync_enabled
+                   ? l10n_util::GetStringFUTF16(kDeleteBodySyncedId, email)
+-                  : l10n_util::GetStringUTF16(kDeleteBodyNotSyncedId),
++                  : l10n_util::GetStringUTF16(kDeleteLastTabBodyNotSyncedId),
+               closing_group_count),
+           base::i18n::MessageFormatter::FormatWithNumberedArgs(
+               l10n_util::GetStringUTF16(kDeleteOkTextId), closing_group_count)};

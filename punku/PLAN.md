@@ -272,6 +272,28 @@ de arriba solo enseña la dirección completa.
 - **Por dentro** es una pestaña de verdad que la lista no enseña. Por eso funcionan en ella las
   extensiones, el historial y los permisos.
 
+### Carpetas
+
+- **Qué son:** los grupos de pestañas de Chromium, mejorados. No hay dos cosas parecidas: agrupar pestañas es
+  hacer una carpeta. Están en cualquier sitio de la lista, con su icono y su color, y vuelven al reabrir
+  Punku y en las sesiones guardadas. Cada espacio tiene las suyas.
+- **Unas dentro de otras**, hasta cinco niveles. Se arrastra una carpeta hacia la derecha para meterla en la
+  de arriba y hacia la izquierda para sacarla. Van siempre después de las pestañas sueltas de la que las
+  contiene.
+- **Se hacen arrastrando:** una pestaña suelta, llevada hacia la derecha, forma carpeta con la de arriba.
+- **La X duerme** una pestaña de una carpeta: se queda en su sitio, atenuada y sin gastar memoria, y un clic
+  la despierta. Dormida, la X es un «−» que la quita. Igual con el botón central y Ctrl+W. Se apaga en
+  Ajustes, Apariencia.
+- **Cerrada**, sigue a la vista la pestaña que se está viendo. Al dejar el ratón encima sale una lista
+  flotante con sus pestañas y un buscador.
+- **En su menú:** nombre, color, icono, subcarpeta, dormir sus pestañas, mover a otro espacio, convertir en
+  espacio, deshacerla (deja las pestañas sueltas) y borrarla (las cierra, y pregunta antes).
+- **Con pestañas horizontales** solo cambian el icono y el menú: ni niveles ni pestañas dormidas.
+- **Una carpeta sin pestañas desaparece**, como los grupos de Chromium.
+- **Por dentro**, el nivel y el icono van con cada pestaña en los datos de la sesión. Lo único que dice qué
+  hay dentro de qué es el orden y el nivel, así que nada se rompe si algo de Chromium mueve un grupo.
+- **Después:** carpetas que se llenan solas, con un canal RSS o con lo de GitHub, como en Zen.
+
 ### IA con la suscripción de cada quien
 
 Punku no tiene IA propia ni servidores: usa el programa que cada quien ya tiene instalado y con su
@@ -428,7 +450,7 @@ Cada fase termina con un navegador usable. No se pasa a la siguiente hasta cumpl
 - [x] Archivo de pestañas
 - ~~Espacios con candado~~ (descartado el 2026-12-27, tras ver el diseño)
 - [x] Vistazo (el Glance de Zen)
-- [ ] Carpetas
+- [x] Carpetas
 - [ ] Boosts, a mano o descritos a la IA
 - [ ] Split de 3 y 4
 

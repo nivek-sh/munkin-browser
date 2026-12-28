@@ -29,6 +29,22 @@ source_set("site_rules") {
   ]
 }
 
+source_set("space_icons") {
+  sources = [
+    "space_icons.cc",
+    "space_icons.h",
+  ]
+  public_deps = [
+    "//base",
+    "//ui/gfx",
+  ]
+  deps = [
+    "//chrome/app:generated_resources",
+    "//chrome/app/vector_icons",
+    "//components/vector_icons",
+  ]
+}
+
 # What Chromium's code uses, apart from the views. It depends on little, so that
 # the tab strip model can depend on it.
 source_set("tab_spaces") {
@@ -48,6 +64,7 @@ source_set("tab_spaces") {
     "//chrome/app:generated_resources",
     "//chrome/browser/ui/browser_window",
     "//chrome/browser/ui/navigator",
+    "//chrome/browser/ui/punku/folders",
     "//chrome/browser/ui/punku/glance:glances",
     "//chrome/browser/ui/tabs:tab_strip",
     "//content/public/browser",
@@ -73,6 +90,8 @@ source_set("space_header") {
 
 source_set("spaces") {
   sources = [
+    "icon_picker.cc",
+    "icon_picker.h",
     "listed_tabs.cc",
     "listed_tabs.h",
     "move_to_space_menu.cc",
@@ -85,8 +104,6 @@ source_set("spaces") {
     "space_container.h",
     "space_editor.cc",
     "space_editor.h",
-    "space_icons.cc",
-    "space_icons.h",
     "space_slider.cc",
     "space_slider.h",
     "spaces_bar.cc",
@@ -108,6 +125,7 @@ source_set("spaces") {
     ":site_rules",
     ":space_commands",
     ":space_header",
+    ":space_icons",
     ":tab_spaces",
     "//base",
     "//chrome/browser/profiles:profile",
@@ -138,6 +156,7 @@ source_set("spaces") {
     "//chrome/browser/ui/color:color_headers",
     "//chrome/browser/ui/navigator",
     "//chrome/browser/ui/punku/archive:tab_archive",
+    "//chrome/browser/ui/punku/folders",
     "//chrome/browser/ui/punku/glance:glances",
     "//chrome/browser/ui/punku/themes:commands",
     "//chrome/browser/ui/punku/themes:window_theme",

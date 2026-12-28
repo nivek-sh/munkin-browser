@@ -1255,6 +1255,171 @@
     "message": "<ph name=\"ADDRESS\">$1<ex>example.com</ex></ph> · Archivada"
   },
   {
+    "name": "IDS_PUNKU_FOLDERS_ADD_TAB",
+    "source": "{NUM_TABS, plural, =1 {Add tab to folder} other {Add tabs to folder}}",
+    "message": "{NUM_TABS, plural, =1 {Añadir pestaña a carpeta} other {Añadir pestañas a carpeta}}"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_ADD_TAB_TO_NEW",
+    "source": "{NUM_TABS, plural, =1 {Add tab to new folder} other {Add tabs to new folder}}",
+    "message": "{NUM_TABS, plural, =1 {Añadir pestaña a carpeta nueva} other {Añadir pestañas a carpeta nueva}}"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_CHANGE_ICON",
+    "source": "Change the icon",
+    "message": "Cambiar el icono"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_CLOSE",
+    "source": "Save and close the folder",
+    "message": "Guardar y cerrar la carpeta"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_DELETE",
+    "source": "Delete the folder",
+    "message": "Borrar la carpeta"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_DELETE_BODY",
+    "source": "{NUM_FOLDERS, plural, =1 {Its tabs will be closed, and the folder will be deleted from this device.} other {Their tabs will be closed, and the folders will be deleted from this device.}}",
+    "message": "{NUM_FOLDERS, plural, =1 {Sus pestañas se cerrarán y la carpeta se borrará de este equipo.} other {Sus pestañas se cerrarán y las carpetas se borrarán de este equipo.}}"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_DELETE_CLOSE_TAB_TITLE",
+    "source": "{MULTI, plural, =0 {Close the tab and delete the folder?} =1 {Close the tabs and delete the folder?} other {Close the tabs and delete the folders?}}",
+    "message": "{MULTI, plural, =0 {¿Cerrar la pestaña y borrar la carpeta?} =1 {¿Cerrar las pestañas y borrar la carpeta?} other {¿Cerrar las pestañas y borrar las carpetas?}}"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_DELETE_LAST_TAB_BODY",
+    "source": "{NUM_FOLDERS, plural, =1 {A folder without tabs is deleted from this device.} other {Folders without tabs are deleted from this device.}}",
+    "message": "{NUM_FOLDERS, plural, =1 {Una carpeta sin pestañas se borra de este equipo.} other {Las carpetas sin pestañas se borran de este equipo.}}"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_DELETE_TAKE_TAB_OUT_TITLE",
+    "source": "{MULTI, plural, =0 {Take the tab out and delete the folder?} =1 {Take the tabs out and delete the folder?} other {Take the tabs out and delete the folders?}}",
+    "message": "{MULTI, plural, =0 {¿Sacar la pestaña y borrar la carpeta?} =1 {¿Sacar las pestañas y borrar la carpeta?} other {¿Sacar las pestañas y borrar las carpetas?}}"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_DELETE_TITLE",
+    "source": "{NUM_FOLDERS, plural, =1 {Delete the folder?} other {Delete the folders?}}",
+    "message": "{NUM_FOLDERS, plural, =1 {¿Borrar la carpeta?} other {¿Borrar las carpetas?}}"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_ICON_FOLDER",
+    "source": "Folder",
+    "message": "Carpeta"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_MOVE_TO_NEW_WINDOW",
+    "source": "Move the folder to a new window",
+    "message": "Mover la carpeta a una ventana nueva"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_MOVE_TO_SPACE",
+    "source": "Move to another space…",
+    "message": "Mover a otro espacio…"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_NAME_PLACEHOLDER",
+    "source": "Name this folder",
+    "message": "Ponle nombre a esta carpeta"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_NEW",
+    "source": "New folder",
+    "message": "Carpeta nueva"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_NEW_SUBFOLDER",
+    "source": "New subfolder",
+    "message": "Nueva subcarpeta"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_NEW_TAB",
+    "source": "New tab in the folder",
+    "message": "Pestaña nueva en la carpeta"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_NOTHING_FOUND",
+    "source": "No tabs found",
+    "message": "No hay ninguna pestaña así"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_REMOVE_TAB",
+    "source": "Remove from the folder",
+    "message": "Quitar de la carpeta"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_SEARCH",
+    "source": "Search in <ph name=\"FOLDER\">$1<ex>Recipes</ex></ph>",
+    "message": "Buscar en <ph name=\"FOLDER\">$1<ex>Recipes</ex></ph>"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_SEARCH_UNNAMED",
+    "source": "Search in the folder",
+    "message": "Buscar en la carpeta"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_SLEEP_SETTING",
+    "source": "Closing a tab in a folder puts it to sleep",
+    "message": "Cerrar una pestaña de una carpeta la duerme"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_SLEEP_SETTING_DESCRIPTION",
+    "source": "It stays in its place without using memory, and closing it again removes it. Only with vertical tabs",
+    "message": "Se queda en su sitio sin gastar memoria, y al cerrarla otra vez se quita. Solo con pestañas verticales"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_SLEEP_TAB",
+    "source": "Put to sleep",
+    "message": "Dormir"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_SLEEP_TABS",
+    "source": "Put its tabs to sleep",
+    "message": "Dormir sus pestañas"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_TAB_ASLEEP",
+    "source": "Asleep",
+    "message": "Dormida"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_TAB_OPEN",
+    "source": "Awake",
+    "message": "Abierta"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_TAKE_TAB_OUT",
+    "source": "{NUM_TABS, plural, =1 {Remove tab from folder} other {Remove tabs from folder}}",
+    "message": "{NUM_TABS, plural, =1 {Sacar pestaña de la carpeta} other {Sacar pestañas de la carpeta}}"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_TURN_INTO_SPACE",
+    "source": "Turn into a space",
+    "message": "Convertir en espacio"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_UNGROUP",
+    "source": "Undo the folder and keep its tabs",
+    "message": "Deshacer la carpeta"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_UNGROUP_BODY",
+    "source": "{NUM_FOLDERS, plural, =1 {The folder will disappear, but its tabs will stay open.} other {The folders will disappear, but their tabs will stay open.}}",
+    "message": "{NUM_FOLDERS, plural, =1 {La carpeta desaparecerá, pero sus pestañas seguirán abiertas.} other {Las carpetas desaparecerán, pero sus pestañas seguirán abiertas.}}"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_UNGROUP_TITLE",
+    "source": "{NUM_FOLDERS, plural, =1 {Undo the folder?} other {Undo the folders?}}",
+    "message": "{NUM_FOLDERS, plural, =1 {¿Deshacer la carpeta?} other {¿Deshacer las carpetas?}}"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_UNNAMED",
+    "source": "Folder",
+    "message": "Carpeta"
+  },
+  {
     "name": "IDS_PUNKU_GLANCE_CLOSE",
     "source": "Close",
     "message": "Cerrar"

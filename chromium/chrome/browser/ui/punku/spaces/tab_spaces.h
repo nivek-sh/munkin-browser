@@ -121,9 +121,9 @@ class TabSpaces {
                                const SessionData& extra_data);
   static SessionData TakeSessionData(content::WebContents* contents);
 
-  // Takes `group`, which `browser` has just reopened, to the space that the
-  // session remembered for one of its tabs. Saved groups reopen from a copy
-  // that doesn't know about spaces.
+  // Gives `group`, which `browser` has just reopened, the space, the icon and
+  // the level that the session remembered for one of its tabs. Saved groups
+  // reopen from a copy that doesn't know about them.
   static void RestoreGroup(BrowserWindowInterface* browser,
                            const std::optional<tab_groups::TabGroupId>& group,
                            const SessionData& extra_data);

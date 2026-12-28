@@ -7,6 +7,10 @@
 
 class BrowserWindowInterface;
 
+namespace tabs {
+class TabInterface;
+}  // namespace tabs
+
 namespace punku {
 
 // Shows in the vertical tab strip of `browser` the tabs that it lists, and
@@ -16,6 +20,9 @@ void UpdateListedTabs(BrowserWindowInterface* browser);
 // Lays out the tabs of the horizontal tab strip, which leaves no room for the
 // ones that it doesn't list.
 void LayOutListedTabs(BrowserWindowInterface* browser);
+
+// Lays out `tab` again in the vertical tab strip, after changing its indent.
+void LayOutTab(BrowserWindowInterface* browser, const tabs::TabInterface* tab);
 
 }  // namespace punku
 

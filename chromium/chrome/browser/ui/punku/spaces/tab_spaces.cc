@@ -10,6 +10,7 @@
 #include "base/values.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/navigator/browser_navigator_params.h"
+#include "chrome/browser/ui/punku/folders/folders.h"
 #include "chrome/browser/ui/punku/glance/glances.h"
 #include "chrome/browser/ui/punku/spaces/site_rules.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
@@ -165,7 +166,9 @@ TabSpaces::SessionData TabSpaces::GetSessionData(
   const tabs::TabInterface* const tab =
       tabs::TabInterface::MaybeGetFromContents(contents);
   const TabSpaces* const spaces = From(tab);
-  return spaces ? spaces->GetData(tab) : SessionData();
+  SessionData data = spaces ? spaces->GetData(tab) : SessionData();
+  data.merge(Folders::GetSessionData(contents));
+  return data;
 }
 
 // static
@@ -192,7 +195,11 @@ void TabSpaces::RestoreGroup(BrowserWindowInterface* browser,
   TabSpaces* const spaces = Get(browser->GetUnownedUserDataHost());
   const std::string* const id =
       base::FindOrNull(extra_data, std::string(kSpaceKey));
-  if (!spaces || !group || !id) {
+  if (!group) {
+    return;
+  }
+  Folders::RestoreFolder(browser, *group, extra_data);
+  if (!spaces || !id) {
     return;
   }
   std::vector<tabs::TabHandle> tabs;

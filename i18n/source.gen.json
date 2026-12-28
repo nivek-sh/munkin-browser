@@ -3517,6 +3517,204 @@
     "message": "<ph name=\"ADDRESS\">$1<ex>example.com</ex></ph> · Archived"
   },
   {
+    "name": "IDS_PUNKU_FOLDERS_ADD_TAB",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Menu item of a tab that adds it, along with the other selected ones, to a folder of tabs.",
+    "message": "{NUM_TABS, plural, =1 {Add tab to folder} other {Add tabs to folder}}"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_ADD_TAB_TO_NEW",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Menu item of a tab that puts it, along with the other selected ones, in a new folder of tabs.",
+    "message": "{NUM_TABS, plural, =1 {Add tab to new folder} other {Add tabs to new folder}}"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_CHANGE_ICON",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Menu item of a folder of tabs to choose its icon.",
+    "message": "Change the icon"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_CLOSE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Menu item of a folder of tabs that closes it and its tabs, but keeps it among the saved ones to open it again.",
+    "message": "Save and close the folder"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_DELETE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Menu item of a folder of tabs that closes its tabs and deletes it.",
+    "message": "Delete the folder"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_DELETE_BODY",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Text of the dialog that asks before deleting folders of tabs and closing their tabs.",
+    "message": "{NUM_FOLDERS, plural, =1 {Its tabs will be closed, and the folder will be deleted from this device.} other {Their tabs will be closed, and the folders will be deleted from this device.}}"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_DELETE_CLOSE_TAB_TITLE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Title of the dialog that asks before closing the last tabs of folders, which deletes them. MULTI is 0 for a tab, 1 for several tabs of one folder, and 2 for several tabs of several folders.",
+    "message": "{MULTI, plural, =0 {Close the tab and delete the folder?} =1 {Close the tabs and delete the folder?} other {Close the tabs and delete the folders?}}"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_DELETE_LAST_TAB_BODY",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Text of the dialog that asks before closing or taking out the last tabs of folders, which deletes them.",
+    "message": "{NUM_FOLDERS, plural, =1 {A folder without tabs is deleted from this device.} other {Folders without tabs are deleted from this device.}}"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_DELETE_TAKE_TAB_OUT_TITLE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Title of the dialog that asks before taking the last tabs out of folders, which deletes them. MULTI is 0 for a tab, 1 for several tabs of one folder, and 2 for several tabs of several folders.",
+    "message": "{MULTI, plural, =0 {Take the tab out and delete the folder?} =1 {Take the tabs out and delete the folder?} other {Take the tabs out and delete the folders?}}"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_DELETE_TITLE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Title of the dialog that asks before deleting folders of tabs.",
+    "message": "{NUM_FOLDERS, plural, =1 {Delete the folder?} other {Delete the folders?}}"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_ICON_FOLDER",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of the icon of a folder of tabs that has none of its own.",
+    "message": "Folder"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_MOVE_TO_NEW_WINDOW",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Menu item of a folder of tabs that moves it to a window of its own.",
+    "message": "Move the folder to a new window"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_MOVE_TO_SPACE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Menu item of a folder of tabs that opens a submenu with the other spaces that it can go to.",
+    "message": "Move to another space…"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_NAME_PLACEHOLDER",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Placeholder of the text field with the name of a folder of tabs.",
+    "message": "Name this folder"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_NEW",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Item of the menu that lists the folders of tabs to add one to, which creates a new one.",
+    "message": "New folder"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_NEW_SUBFOLDER",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Menu item of a folder of tabs that creates another one inside it.",
+    "message": "New subfolder"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_NEW_TAB",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Menu item of a folder of tabs that opens a new tab in it.",
+    "message": "New tab in the folder"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_NOTHING_FOUND",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Shown when none of the tabs of a folder match a search.",
+    "message": "No tabs found"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_REMOVE_TAB",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Tooltip of the button of a tab in a folder, whose page isn’t in memory, that closes it.",
+    "message": "Remove from the folder"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_SEARCH",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Placeholder of the text field that looks for a tab in a folder.",
+    "message": "Search in <ph name=\"FOLDER\">$1<ex>Recipes</ex></ph>"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_SEARCH_UNNAMED",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Placeholder of the text field that looks for a tab in a folder without a name.",
+    "message": "Search in the folder"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_SLEEP_SETTING",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Setting that makes closing a tab in a folder only free its memory.",
+    "message": "Closing a tab in a folder puts it to sleep"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_SLEEP_SETTING_DESCRIPTION",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Description of the setting that makes closing a tab in a folder only free its memory.",
+    "message": "It stays in its place without using memory, and closing it again removes it. Only with vertical tabs"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_SLEEP_TAB",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Tooltip of the button of a tab in a folder that frees its memory and leaves it there.",
+    "message": "Put to sleep"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_SLEEP_TABS",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Menu item of a folder of tabs that frees the memory of all of them and leaves them there.",
+    "message": "Put its tabs to sleep"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_TAB_ASLEEP",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "State of a tab whose page isn’t in memory, in a list of tabs.",
+    "message": "Asleep"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_TAB_OPEN",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "State of a tab whose page is in memory, in a list of tabs.",
+    "message": "Awake"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_TAKE_TAB_OUT",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Menu item of a tab that takes it, along with the other selected ones, out of its folder.",
+    "message": "{NUM_TABS, plural, =1 {Remove tab from folder} other {Remove tabs from folder}}"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_TURN_INTO_SPACE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Menu item of a folder of tabs that replaces it with a new space with its name, its icon and its tabs.",
+    "message": "Turn into a space"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_UNGROUP",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Menu item of a folder of tabs that removes it and leaves its tabs where they are.",
+    "message": "Undo the folder and keep its tabs"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_UNGROUP_BODY",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Text of the dialog that asks before undoing folders of tabs.",
+    "message": "{NUM_FOLDERS, plural, =1 {The folder will disappear, but its tabs will stay open.} other {The folders will disappear, but their tabs will stay open.}}"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_UNGROUP_TITLE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Title of the dialog that asks before undoing folders of tabs.",
+    "message": "{NUM_FOLDERS, plural, =1 {Undo the folder?} other {Undo the folders?}}"
+  },
+  {
+    "name": "IDS_PUNKU_FOLDERS_UNNAMED",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Shown instead of the name of a folder of tabs that doesn’t have one.",
+    "message": "Folder"
+  },
+  {
     "name": "IDS_PUNKU_GLANCE_CLOSE",
     "source": "chrome/app/punku_strings.grdp",
     "context": "Tooltip of the button that closes a glance, which is a page that floats over another one.",

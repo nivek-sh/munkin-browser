@@ -21,6 +21,7 @@
 #include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/browser_tabstrip.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/punku/folders/folders.h"
 #include "chrome/browser/ui/tabs/helium_pins_service.h"
 #include "chrome/browser/ui/tabs/helium_pins_tab_controller.h"
 #include "chrome/browser/ui/tabs/pinned_tab_service_factory.h"
@@ -291,7 +292,9 @@ bool WouldShowHibernatedPin(const TabStripModel& model, int index) {
   }
 
   return std::ranges::any_of(shown, [](tabs::TabInterface* shown_tab) {
-    return IsPersistentPin(shown_tab) && IsHibernated(shown_tab->GetContents());
+    return (IsPersistentPin(shown_tab) ||
+            punku::Folders::CanSleep(shown_tab)) &&
+           IsHibernated(shown_tab->GetContents());
   });
 }
 

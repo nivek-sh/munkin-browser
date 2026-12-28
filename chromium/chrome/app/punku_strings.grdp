@@ -754,6 +754,105 @@
   <message name="IDS_PUNKU_SEARCH_ARCHIVED" desc="Suggestion of the search that opens an archived tab.">
     <ph name="ADDRESS">$1<ex>example.com</ex></ph> · Archived
   </message>
+  <message name="IDS_PUNKU_FOLDERS_ADD_TAB" desc="Menu item of a tab that adds it, along with the other selected ones, to a folder of tabs.">
+    {NUM_TABS, plural, =1 {Add tab to folder} other {Add tabs to folder}}
+  </message>
+  <message name="IDS_PUNKU_FOLDERS_ADD_TAB_TO_NEW" desc="Menu item of a tab that puts it, along with the other selected ones, in a new folder of tabs.">
+    {NUM_TABS, plural, =1 {Add tab to new folder} other {Add tabs to new folder}}
+  </message>
+  <message name="IDS_PUNKU_FOLDERS_CHANGE_ICON" desc="Menu item of a folder of tabs to choose its icon.">
+    Change the icon
+  </message>
+  <message name="IDS_PUNKU_FOLDERS_CLOSE" desc="Menu item of a folder of tabs that closes it and its tabs, but keeps it among the saved ones to open it again.">
+    Save and close the folder
+  </message>
+  <message name="IDS_PUNKU_FOLDERS_DELETE" desc="Menu item of a folder of tabs that closes its tabs and deletes it.">
+    Delete the folder
+  </message>
+  <message name="IDS_PUNKU_FOLDERS_DELETE_BODY" desc="Text of the dialog that asks before deleting folders of tabs and closing their tabs.">
+    {NUM_FOLDERS, plural, =1 {Its tabs will be closed, and the folder will be deleted from this device.} other {Their tabs will be closed, and the folders will be deleted from this device.}}
+  </message>
+  <message name="IDS_PUNKU_FOLDERS_DELETE_CLOSE_TAB_TITLE" desc="Title of the dialog that asks before closing the last tabs of folders, which deletes them. MULTI is 0 for a tab, 1 for several tabs of one folder, and 2 for several tabs of several folders.">
+    {MULTI, plural, =0 {Close the tab and delete the folder?} =1 {Close the tabs and delete the folder?} other {Close the tabs and delete the folders?}}
+  </message>
+  <message name="IDS_PUNKU_FOLDERS_DELETE_LAST_TAB_BODY" desc="Text of the dialog that asks before closing or taking out the last tabs of folders, which deletes them.">
+    {NUM_FOLDERS, plural, =1 {A folder without tabs is deleted from this device.} other {Folders without tabs are deleted from this device.}}
+  </message>
+  <message name="IDS_PUNKU_FOLDERS_DELETE_TAKE_TAB_OUT_TITLE" desc="Title of the dialog that asks before taking the last tabs out of folders, which deletes them. MULTI is 0 for a tab, 1 for several tabs of one folder, and 2 for several tabs of several folders.">
+    {MULTI, plural, =0 {Take the tab out and delete the folder?} =1 {Take the tabs out and delete the folder?} other {Take the tabs out and delete the folders?}}
+  </message>
+  <message name="IDS_PUNKU_FOLDERS_DELETE_TITLE" desc="Title of the dialog that asks before deleting folders of tabs.">
+    {NUM_FOLDERS, plural, =1 {Delete the folder?} other {Delete the folders?}}
+  </message>
+  <message name="IDS_PUNKU_FOLDERS_ICON_FOLDER" desc="Name of the icon of a folder of tabs that has none of its own.">
+    Folder
+  </message>
+  <message name="IDS_PUNKU_FOLDERS_MOVE_TO_NEW_WINDOW" desc="Menu item of a folder of tabs that moves it to a window of its own.">
+    Move the folder to a new window
+  </message>
+  <message name="IDS_PUNKU_FOLDERS_MOVE_TO_SPACE" desc="Menu item of a folder of tabs that opens a submenu with the other spaces that it can go to.">
+    Move to another space…
+  </message>
+  <message name="IDS_PUNKU_FOLDERS_NAME_PLACEHOLDER" desc="Placeholder of the text field with the name of a folder of tabs.">
+    Name this folder
+  </message>
+  <message name="IDS_PUNKU_FOLDERS_NEW" desc="Item of the menu that lists the folders of tabs to add one to, which creates a new one.">
+    New folder
+  </message>
+  <message name="IDS_PUNKU_FOLDERS_NEW_SUBFOLDER" desc="Menu item of a folder of tabs that creates another one inside it.">
+    New subfolder
+  </message>
+  <message name="IDS_PUNKU_FOLDERS_NEW_TAB" desc="Menu item of a folder of tabs that opens a new tab in it.">
+    New tab in the folder
+  </message>
+  <message name="IDS_PUNKU_FOLDERS_NOTHING_FOUND" desc="Shown when none of the tabs of a folder match a search.">
+    No tabs found
+  </message>
+  <message name="IDS_PUNKU_FOLDERS_REMOVE_TAB" desc="Tooltip of the button of a tab in a folder, whose page isn’t in memory, that closes it.">
+    Remove from the folder
+  </message>
+  <message name="IDS_PUNKU_FOLDERS_SEARCH" desc="Placeholder of the text field that looks for a tab in a folder.">
+    Search in <ph name="FOLDER">$1<ex>Recipes</ex></ph>
+  </message>
+  <message name="IDS_PUNKU_FOLDERS_SEARCH_UNNAMED" desc="Placeholder of the text field that looks for a tab in a folder without a name.">
+    Search in the folder
+  </message>
+  <message name="IDS_PUNKU_FOLDERS_SLEEP_SETTING" desc="Setting that makes closing a tab in a folder only free its memory.">
+    Closing a tab in a folder puts it to sleep
+  </message>
+  <message name="IDS_PUNKU_FOLDERS_SLEEP_SETTING_DESCRIPTION" desc="Description of the setting that makes closing a tab in a folder only free its memory.">
+    It stays in its place without using memory, and closing it again removes it. Only with vertical tabs
+  </message>
+  <message name="IDS_PUNKU_FOLDERS_SLEEP_TAB" desc="Tooltip of the button of a tab in a folder that frees its memory and leaves it there.">
+    Put to sleep
+  </message>
+  <message name="IDS_PUNKU_FOLDERS_SLEEP_TABS" desc="Menu item of a folder of tabs that frees the memory of all of them and leaves them there.">
+    Put its tabs to sleep
+  </message>
+  <message name="IDS_PUNKU_FOLDERS_TAB_ASLEEP" desc="State of a tab whose page isn’t in memory, in a list of tabs.">
+    Asleep
+  </message>
+  <message name="IDS_PUNKU_FOLDERS_TAB_OPEN" desc="State of a tab whose page is in memory, in a list of tabs.">
+    Awake
+  </message>
+  <message name="IDS_PUNKU_FOLDERS_TAKE_TAB_OUT" desc="Menu item of a tab that takes it, along with the other selected ones, out of its folder.">
+    {NUM_TABS, plural, =1 {Remove tab from folder} other {Remove tabs from folder}}
+  </message>
+  <message name="IDS_PUNKU_FOLDERS_TURN_INTO_SPACE" desc="Menu item of a folder of tabs that replaces it with a new space with its name, its icon and its tabs.">
+    Turn into a space
+  </message>
+  <message name="IDS_PUNKU_FOLDERS_UNGROUP" desc="Menu item of a folder of tabs that removes it and leaves its tabs where they are.">
+    Undo the folder and keep its tabs
+  </message>
+  <message name="IDS_PUNKU_FOLDERS_UNGROUP_BODY" desc="Text of the dialog that asks before undoing folders of tabs.">
+    {NUM_FOLDERS, plural, =1 {The folder will disappear, but its tabs will stay open.} other {The folders will disappear, but their tabs will stay open.}}
+  </message>
+  <message name="IDS_PUNKU_FOLDERS_UNGROUP_TITLE" desc="Title of the dialog that asks before undoing folders of tabs.">
+    {NUM_FOLDERS, plural, =1 {Undo the folder?} other {Undo the folders?}}
+  </message>
+  <message name="IDS_PUNKU_FOLDERS_UNNAMED" desc="Shown instead of the name of a folder of tabs that doesn’t have one.">
+    Folder
+  </message>
   <message name="IDS_PUNKU_GLANCE_CLOSE" desc="Tooltip of the button that closes a glance, which is a page that floats over another one.">
     Close
   </message>

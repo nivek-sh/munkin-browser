@@ -398,7 +398,8 @@ bool ArchiveService::IsUnused(tabs::TabInterface* tab,
                               base::TimeDelta limit) const {
   const TabStripModel* const model =
       tab->GetBrowserWindowInterface()->GetTabStripModel();
-  return !tab->IsPinned() && !Glances::GetBase(tab) &&
+  // The ones in folders are kept there on purpose.
+  return !tab->IsPinned() && !tab->GetGroup() && !Glances::GetBase(tab) &&
          !Glances::GetGlance(tab) &&
          !model->IsTabInForeground(model->GetIndexOfTab(tab)) && HasPage(tab) &&
          GetUnusedTime(ReadGaps(*profile_->GetPrefs()), GetLastUsed(tab),

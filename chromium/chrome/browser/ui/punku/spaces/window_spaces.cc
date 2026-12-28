@@ -23,6 +23,7 @@
 #include "chrome/browser/ui/color/chrome_color_id.h"
 #include "chrome/browser/ui/navigator/browser_navigator.h"
 #include "chrome/browser/ui/navigator/browser_navigator_params.h"
+#include "chrome/browser/ui/punku/folders/folders.h"
 #include "chrome/browser/ui/punku/glance/glances.h"
 #include "chrome/browser/ui/punku/spaces/move_to_space_menu.h"
 #include "chrome/browser/ui/punku/spaces/site_menu.h"
@@ -36,6 +37,7 @@
 #include "chrome/browser/ui/tabs/helium_pins_tab_controller.h"
 #include "chrome/browser/ui/tabs/helium_pins_util.h"
 #include "chrome/browser/ui/tabs/tab_enums.h"
+#include "chrome/browser/ui/tabs/tab_group_model.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/tabs/tab_strip_model_delegate.h"
 #include "chrome/browser/ui/toasts/api/toast_id.h"
@@ -46,6 +48,7 @@
 #include "components/sessions/content/session_tab_helper.h"
 #include "components/sessions/core/session_id.h"
 #include "components/tabs/public/split_tab_data.h"
+#include "components/tabs/public/tab_group.h"
 #include "content/public/browser/navigation_controller.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/storage_partition.h"
@@ -136,7 +139,8 @@ void WindowSpaces::MoveTabsTo(const std::string& space,
     return;
   }
 
-  std::vector<tabs::TabHandle> with_bases = tabs;
+  std::vector<tabs::TabHandle> with_bases =
+      Folders::WithSubfolders(&browser_.get(), tabs);
   for (const tabs::TabHandle handle : tabs) {
     if (const tabs::TabInterface* const base = Glances::GetBase(handle.Get())) {
       with_bases.push_back(base->GetHandle());
@@ -189,6 +193,20 @@ void WindowSpaces::MoveTabsTo(const std::string& space,
                                  model()->count() - 1,
                                  /*select_after_move=*/false, std::nullopt);
     }
+  }
+
+  // Whole folders go after the ones that are already there.
+  std::vector<tab_groups::TabGroupId> groups;
+  for (const tabs::TabInterface* tab : moving) {
+    if (tab->GetGroup() && !std::ranges::contains(groups, *tab->GetGroup())) {
+      groups.push_back(*tab->GetGroup());
+    }
+  }
+  groups = Folders::MoveToTop(&browser_.get(), groups);
+  for (const tab_groups::TabGroupId& group : groups) {
+    model()->MoveGroupTo(
+        group, model()->count() -
+                   model()->group_model()->GetTabGroup(group)->tab_count());
   }
 
   if (follows_active) {
@@ -654,6 +672,7 @@ void WindowSpaces::OnTabStripModelChanged(
   if (change.type() == TabStripModelChange::kInserted) {
     for (const auto& inserted : change.GetInsert()->contents) {
       const SessionData data = TabSpaces::TakeSessionData(inserted.contents);
+      Folders::RestoreTab(inserted.tab, data);
       const std::string* const restored =
           base::FindOrNull(data, std::string(kSpaceKey));
       const bool is_restored =

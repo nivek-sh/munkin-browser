@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/punku/folders/folders.h"
 #include "chrome/browser/ui/punku/spaces/tab_spaces.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
@@ -59,20 +60,37 @@ void UpdateListedTabs(BrowserWindowInterface* browser) {
     if (!view) {
       continue;
     }
-    children[view] |= !TabSpaces::IsTabHidden(tab);
+    // What's inside a closed folder is hidden too, except for what's viewed.
+    const Folders::Look folder =
+        tab->GetGroup() ? Folders::GetLook(*tab->GetGroup()) : Folders::Look();
+    const bool is_listed = !folder.is_in_closed || Folders::IsTabViewed(tab);
+    children[view] |=
+        is_listed && !folder.is_hidden && !TabSpaces::IsTabHidden(tab);
 
     // A tab that was hidden on its own, before entering a split or a group, is
     // only hidden with it from then on. Collapsed groups hide their tabs too.
     const bool is_collapsed =
         tab->GetGroup() && model->IsGroupCollapsed(*tab->GetGroup());
     for (views::View* inner : nested) {
-      if (!is_collapsed || views::IsViewClass<SplitTabView>(inner->parent())) {
+      if (views::IsViewClass<SplitTabView>(inner->parent())) {
         inner->SetVisible(true);
+      } else if (!is_collapsed) {
+        inner->SetVisible(is_listed);
       }
     }
   }
   for (const auto& [child, visible] : children) {
     child->SetVisible(visible);
+  }
+}
+
+void LayOutTab(BrowserWindowInterface* browser, const tabs::TabInterface* tab) {
+  TabStripRegionView* const tab_strip = GetTabStrip(browser);
+  if (tab_strip && IsVertical(tab_strip)) {
+    if (views::View* const view =
+            tab_strip->GetTabAnchorView(tab->GetHandle())) {
+      view->InvalidateLayout();
+    }
   }
 }
 
