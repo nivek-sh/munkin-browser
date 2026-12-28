@@ -54,6 +54,10 @@ class TabSpaces {
   // other than the one its window shows or because it's a glance.
   static bool IsTabHidden(const tabs::TabInterface* tab);
 
+  // Returns the id of the space of `tab`, which can be null. It's an empty
+  // string if there are no spaces or if it's pinned in all of them.
+  static std::string GetSpace(const tabs::TabInterface* tab);
+
   // Returns the first index from `index`, going forward or backward by `step`,
   // that isn't the one of a hidden tab. It can be past the ends of `model`.
   static int SkipHiddenTabs(const TabStripModel* model, int index, int step);

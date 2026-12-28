@@ -294,6 +294,29 @@ de arriba solo enseña la dirección completa.
   hay dentro de qué es el orden y el nivel, así que nada se rompe si algo de Chromium mueve un grupo.
 - **Después:** carpetas que se llenan solas, con un canal RSS o con lo de GitHub, como en Zen.
 
+### Boosts
+
+- **Qué son:** el aspecto de una web, a gusto de cada quien, y se recuerda. Un color que la tiñe, con su
+  intensidad, modo oscuro, tipo de letra, tamaño del texto, partes que no se quieren ver y CSS propio.
+- **Se hacen en un panel** que flota sobre la página y se arrastra. Lo abre el pincel de la barra de
+  direcciones, que se enciende si la web tiene un Boost. Todo se ve y se guarda al momento.
+- **Ocultar partes:** se señalan con el ratón o con el teclado, y se pueden ocultar de golpe las parecidas.
+  También con «Ocultar esto» en el clic derecho, sin abrir el panel. No bloquea nada: eso es cosa de uBlock.
+- **Uno por web**, y si se quiere otro distinto para un espacio, como los temas.
+- **La IA propone** los cambios a partir de una frase. Se ven puestos, y la persona se los queda o no. Solo al
+  pedírselo recibe la dirección y una lista de las partes de la página, con cómo empieza su texto.
+- **La lista de todos** está en Ajustes, Apariencia: apagar, borrar, guardar en un archivo y traer de uno.
+- **Solo cambian el aspecto.** No ejecutan nada en la página. Lo que propone la IA o viene en un archivo no
+  puede cargar cosas de internet, porque la dirección pedida contaría lo que hay en la página.
+- **No hay Boosts** en las páginas internas ni en la tienda de extensiones.
+- **Por dentro**, el CSS se pone como si fuera de la persona, no de la web, así que funciona aunque la web
+  prohíba estilos de fuera. El color es un filtro sobre toda la página, con el contrario en las fotos y los
+  vídeos, que se carga nada más empezar la página porque después su política puede impedirlo. A las webs sin
+  fondo se les pone el de por defecto, porque el que pinta Chromium queda fuera del filtro. El modo oscuro y
+  el tamaño del texto son los de Chromium. El motor no se toca.
+- **Límites:** el color y el modo oscuro quedan mejor en unas webs que en otras (los logos negros casi no se
+  ven en oscuro, como los de Wikipedia y la BBC), y una parte oculta puede volver si la web cambia por dentro.
+
 ### IA con la suscripción de cada quien
 
 Punku no tiene IA propia ni servidores: usa el programa que cada quien ya tiene instalado y con su
@@ -451,7 +474,7 @@ Cada fase termina con un navegador usable. No se pasa a la siguiente hasta cumpl
 - ~~Espacios con candado~~ (descartado el 2026-12-27, tras ver el diseño)
 - [x] Vistazo (el Glance de Zen)
 - [x] Carpetas
-- [ ] Boosts, a mano o descritos a la IA
+- [x] Boosts, a mano o descritos a la IA
 - [ ] Split de 3 y 4
 
 Ideas de Zen, por decidir: una barra propia en cada mitad de la vista dividida, y carpetas que se llenan

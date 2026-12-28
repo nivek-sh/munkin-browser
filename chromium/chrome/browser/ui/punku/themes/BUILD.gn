@@ -87,6 +87,19 @@ source_set("file") {
   deps = [ "//base" ]
 }
 
+source_set("slider") {
+  sources = [
+    "theme_slider.cc",
+    "theme_slider.h",
+  ]
+  public_deps = [
+    "//base",
+    "//ui/base",
+    "//ui/views",
+  ]
+  deps = [ "//ui/color" ]
+}
+
 source_set("editor") {
   sources = [
     "color_field.cc",
@@ -101,6 +114,7 @@ source_set("editor") {
   deps = [
     ":file",
     ":painter",
+    ":slider",
     ":theme",
     ":window_theme",
     "//base",

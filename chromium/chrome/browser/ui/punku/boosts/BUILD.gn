@@ -1,0 +1,160 @@
+# Copyright 2026 The Punku Authors
+# You can use, redistribute, and/or modify this source code under
+# the terms of the GPL-3.0 license that can be found in the LICENSE file.
+
+import("//testing/test.gni")
+
+assert(!is_android)
+
+source_set("commands") {
+  sources = [ "boost_commands.h" ]
+}
+
+# What a boost is, where it's saved and what it does, without any page.
+source_set("boost") {
+  sources = [
+    "boost.cc",
+    "boost.h",
+    "boost_css.cc",
+    "boost_css.h",
+    "boost_file.cc",
+    "boost_file.h",
+    "boost_prompt.cc",
+    "boost_prompt.h",
+    "boost_store.cc",
+    "boost_store.h",
+  ]
+  public_deps = [
+    "//base",
+    "//skia",
+  ]
+  deps = [
+    "//chrome/browser/ui/punku/ai:protocol",
+    "//chrome/browser/ui/punku/spaces:site_rules",
+    "//chrome/browser/ui/punku/themes:theme",
+    "//components/prefs",
+  ]
+}
+
+# What Chromium's code uses, apart from the views.
+source_set("tab_boosts") {
+  sources = [
+    "page_scripts.cc",
+    "page_scripts.h",
+    "tab_boosts.cc",
+    "tab_boosts.h",
+  ]
+  public_deps = [
+    ":boost",
+    "//base",
+    "//components/prefs",
+    "//content/public/browser",
+    "//url",
+  ]
+  deps = [
+    "//chrome/app:generated_resources",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/ui/punku/spaces:site_rules",
+    "//chrome/browser/ui/punku/spaces:tab_spaces",
+    "//chrome/common/punku:mojo_bindings",
+    "//components/tabs:public",
+    "//content/public/common",
+    "//mojo/public/cpp/bindings",
+    "//third_party/blink/public/common",
+    "//ui/base",
+    "//ui/gfx/geometry",
+  ]
+}
+
+source_set("hide_part") {
+  sources = [
+    "hide_part.cc",
+    "hide_part.h",
+  ]
+  deps = [
+    ":boost",
+    ":tab_boosts",
+    "//base",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/toasts",
+    "//chrome/browser/ui/toasts/api:toasts",
+    "//components/prefs",
+    "//components/tabs:public",
+    "//content/public/browser",
+    "//ui/gfx/geometry",
+  ]
+}
+
+# The button that opens the panel, the panel, and the list of all of them.
+source_set("views") {
+  sources = [
+    "boost_button.cc",
+    "boost_button.h",
+    "boost_choices.cc",
+    "boost_choices.h",
+    "boost_panel.cc",
+    "boost_panel.h",
+    "boost_request.cc",
+    "boost_request.h",
+    "boosts_dialog.cc",
+    "boosts_dialog.h",
+  ]
+  public_deps = [
+    ":boost",
+    "//base",
+    "//chrome/browser/ui/punku/ai:protocol",
+    "//skia",
+    "//ui/base",
+    "//ui/views",
+  ]
+  deps = [
+    ":tab_boosts",
+    "//base:i18n",
+    "//cc/paint",
+    "//chrome/app:generated_resources",
+    "//chrome/app/vector_icons",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/ui:layout_constants",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/color:color_headers",
+    "//chrome/browser/ui/punku/ai",
+    "//chrome/browser/ui/punku/dialogs",
+    "//chrome/browser/ui/punku/icons",
+    "//chrome/browser/ui/punku/spaces",
+    "//chrome/browser/ui/punku/spaces:site_rules",
+    "//chrome/browser/ui/punku/themes:slider",
+    "//chrome/browser/ui/punku/themes:theme",
+    "//components/constrained_window",
+    "//components/prefs",
+    "//components/tabs:public",
+    "//components/vector_icons",
+    "//content/public/browser",
+    "//ui/accessibility:ax_base",
+    "//ui/color",
+    "//ui/events",
+    "//ui/gfx",
+    "//ui/gfx/geometry",
+    "//ui/menus",
+    "//ui/shell_dialogs",
+  ]
+}
+
+test("punku_boosts_unittests") {
+  sources = [
+    "boost_css_unittest.cc",
+    "boost_file_unittest.cc",
+    "boost_prompt_unittest.cc",
+    "boost_store_unittest.cc",
+    "boost_unittest.cc",
+  ]
+  deps = [
+    ":boost",
+    "//base",
+    "//base/test:run_all_unittests",
+    "//base/test:test_support",
+    "//components/prefs:test_support",
+    "//testing/gmock",
+    "//testing/gtest",
+  ]
+}

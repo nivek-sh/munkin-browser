@@ -34,6 +34,7 @@
 #include "chrome/browser/ui/punku/themes/color_field.h"
 #include "chrome/browser/ui/punku/themes/theme.h"
 #include "chrome/browser/ui/punku/themes/theme_file.h"
+#include "chrome/browser/ui/punku/themes/theme_slider.h"
 #include "chrome/browser/ui/punku/themes/theme_swatches.h"
 #include "chrome/browser/ui/punku/themes/window_theme.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
@@ -84,35 +85,6 @@ constexpr int kMaxAngle = 359;
 // In the order of the list.
 constexpr auto kModes = std::to_array(
     {Theme::Mode::kAuto, Theme::Mode::kLight, Theme::Mode::kDark});
-
-// Chromium's is hard to see on a bubble, and looks the same when disabled.
-class ThemeSlider : public views::Slider {
-  METADATA_HEADER(ThemeSlider, views::Slider)
-
- public:
-  explicit ThemeSlider(views::SliderListener* listener)
-      : views::Slider(listener) {
-    // Slider doesn't paint again by itself.
-    enabled_subscription_ = AddEnabledChangedCallback(base::BindRepeating(
-        &ThemeSlider::SchedulePaint, base::Unretained(this)));
-  }
-
- private:
-  // views::Slider:
-  SkColor GetThumbColor() const override {
-    return GetEnabled() ? GetColorProvider()->GetColor(ui::kColorSliderThumb)
-                        : GetTroughColor();
-  }
-  SkColor GetTroughColor() const override {
-    return SkColorSetA(GetColorProvider()->GetColor(ui::kColorLabelForeground),
-                       GetEnabled() ? 0x50 : 0x28);
-  }
-
-  base::CallbackListSubscription enabled_subscription_;
-};
-
-BEGIN_METADATA(ThemeSlider)
-END_METADATA
 
 class ThemeEditorView : public views::BoxLayoutView,
                         public ColorField::Delegate,

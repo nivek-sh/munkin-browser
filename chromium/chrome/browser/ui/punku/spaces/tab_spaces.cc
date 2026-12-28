@@ -62,6 +62,20 @@ bool TabSpaces::IsTabHidden(const tabs::TabInterface* tab) {
 }
 
 // static
+std::string TabSpaces::GetSpace(const tabs::TabInterface* tab) {
+  const TabSpaces* const spaces = From(tab);
+  if (!spaces) {
+    return std::string();
+  }
+  const SessionData data = spaces->GetData(tab);
+  const std::string* const space =
+      base::FindOrNull(data, std::string(kSpaceKey));
+  return space && (!tab->IsPinned() || data.contains(kPinnedInSpaceKey))
+             ? *space
+             : std::string();
+}
+
+// static
 int TabSpaces::SkipHiddenTabs(const TabStripModel* model, int index, int step) {
   while (model->ContainsIndex(index) &&
          IsTabHidden(model->GetTabAtIndex(index))) {

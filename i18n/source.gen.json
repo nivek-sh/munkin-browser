@@ -3769,6 +3769,348 @@
     "message": "Glance"
   },
   {
+    "name": "IDS_PUNKU_BOOSTS_ALL_TITLE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Title of the dialog that lists the boosts, which are the changes that someone makes in how sites look.",
+    "message": "Boosts"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_ASK",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Button that asks the AI to change how the page looks.",
+    "message": "Ask <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> for it"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_ASK_PLACEHOLDER",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Text field to ask the AI for changes in how the page looks.",
+    "message": "Say what you’d like to change"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_BUTTON",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Tooltip of the button that opens the panel to change how a site looks.",
+    "message": "Change how this site looks"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_BUTTON_ACTIVE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Tooltip of the button that opens the panel to change how a site looks, if someone has already changed it. A boost is a set of those changes.",
+    "message": "This site has a boost"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_COLOR",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of the controls to choose the color that tints a site.",
+    "message": "Color"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_COLOR_BLUE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of a color that tints a site.",
+    "message": "Blue"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_COLOR_GREEN",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of a color that tints a site.",
+    "message": "Green"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_COLOR_NONE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of the choice to leave the colors of a site as they are.",
+    "message": "No color"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_COLOR_ORANGE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of a color that tints a site.",
+    "message": "Orange"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_COLOR_PINK",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of a color that tints a site.",
+    "message": "Pink"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_COLOR_TEAL",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of a color that tints a site.",
+    "message": "Teal"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_COLOR_VIOLET",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of a color that tints a site.",
+    "message": "Violet"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_DARK",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Switch that makes a site dark.",
+    "message": "Dark mode"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_DELETE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Deletes a boost, which is a set of changes in how a site looks.",
+    "message": "Delete the boost"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_DELETED_SPACE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Shown below a site in the list of boosts, if the boost was for a space that has been deleted.",
+    "message": "Only in a space that’s been deleted"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_DISCARD",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Button that takes back the changes that the AI proposes, that are being shown in the page.",
+    "message": "Discard"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_DONE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Button that closes the list of boosts.",
+    "message": "Done"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_EVERY_SPACE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Shown below a site in the list of boosts, if the boost is for all the spaces.",
+    "message": "In every space"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_EXPORT",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Saves a boost, which is a set of changes in how a site looks, to a file. Also the title of the dialog to choose the file.",
+    "message": "Export the boost"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_EXPORT_ERROR",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Shown when saving a boost to a file fails.",
+    "message": "The boost couldn’t be exported"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_FONT",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of the controls to choose the kind of font of a site.",
+    "message": "Font"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_FONT_MONO",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "A kind of font, in which every letter has the same width.",
+    "message": "Typewriter"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_FONT_ORIGINAL",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "The choice to leave the fonts of a site as they are.",
+    "message": "The site’s own"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_FONT_ROUND",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "A kind of font.",
+    "message": "Rounded"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_FONT_SERIF",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "A kind of font.",
+    "message": "Serif"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_HIDDEN_COUNT",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "How many parts of a site are hidden.",
+    "message": "{NUM_PARTS, plural, =1 {1 hidden part} other {# hidden parts}}"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_HIDDEN_TOAST",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Shown after hiding a part of a page from its context menu.",
+    "message": "Hidden on this site from now on"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_HIDDEN_TOOLTIP",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Tooltip of the button that opens a menu with the hidden parts of a site.",
+    "message": "See the hidden parts"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_HIDE_PART",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Button that lets people click the parts of a page that they don’t want to see.",
+    "message": "Hide parts of the page"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_HIDE_SIMILAR",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Button that hides all the parts of a page that look like the one that has just been hidden.",
+    "message": "Hide the <ph name=\"COUNT\">$1<ex>3</ex></ph> that look like it"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_HIDE_THIS",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Item of the context menu of a page that hides the part that has been clicked.",
+    "message": "Hide this on this site"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_HIDING_PARTS",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "The button to hide parts of a page, while people are clicking them. It ends it.",
+    "message": "Done hiding"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_IMPORT",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Title of the dialog to choose the file to take a boost from.",
+    "message": "Import a boost"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_IMPORT_BUTTON",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Button that takes a boost from a file.",
+    "message": "Import…"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_IMPORT_CUT",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Shown after taking a boost from a file, if its CSS has been left out.",
+    "message": "The boost has been added without its CSS, because it could load things from the Internet"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_IMPORT_ERROR",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Shown when the file chosen to take a boost from does not have one.",
+    "message": "This file doesn’t have a boost"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_INTENSITY",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of the slider with how much a color tints a site, for screen readers.",
+    "message": "Color intensity"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_KEEP",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Button that keeps the changes that the AI proposes, that are being shown in the page.",
+    "message": "Keep it"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_MORE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Tooltip of the button that opens a menu with more to do with a boost.",
+    "message": "More options"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_NONE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Shown instead of the list of boosts if there are none.",
+    "message": "There are no boosts yet. To make one, click the brush in the address bar of any site."
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_ONE_SPACE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Shown below a site in the list of boosts, if the boost is for only one space.",
+    "message": "Only in <ph name=\"SPACE\">$1<ex>Work</ex></ph>"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_ONLY_THIS_SPACE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Switch that gives a site a look of its own in the current space.",
+    "message": "Only in this space"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_PICK_HELP",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Shown over a page while people choose which parts to hide.",
+    "message": "Click what you don’t want to see. Esc to finish"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_REPLACE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Button that replaces the boost of a site with the one of a file.",
+    "message": "Replace"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_REPLACE_BODY",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Text of the dialog that asks before replacing the boost of a site with the one of a file.",
+    "message": "The one it has now will be lost."
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_REPLACE_TITLE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Title of the dialog that asks before replacing the boost of a site with the one of a file.",
+    "message": "Replace the boost of <ph name=\"SITE\">$1<ex>example.com</ex></ph>?"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_SETTING",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of the row of the settings that opens the list of boosts.",
+    "message": "Boosts"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_SETTING_DESCRIPTION",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Description of the row of the settings that opens the list of boosts.",
+    "message": "The sites whose look you’ve changed"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_SHOW_AGAIN",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Title of the menu with the hidden parts of a site. Choosing one shows it again.",
+    "message": "Show again"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_SHOW_ALL",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Menu item that opens the list of boosts.",
+    "message": "All boosts…"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_TEXT_BIGGER",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Tooltip of the button that makes the text of a site bigger.",
+    "message": "Bigger"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_TEXT_SIZE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of the controls to change the size of the text of a site.",
+    "message": "Text size"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_TEXT_SMALLER",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Tooltip of the button that makes the text of a site smaller.",
+    "message": "Smaller"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_TITLE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Title of the panel to change how a site looks.",
+    "message": "Boost for <ph name=\"SITE\">$1<ex>example.com</ex></ph>"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_UNDO",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Button that shows the last hidden part of a site again.",
+    "message": "Undo"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_USE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Switch that turns a boost, which is a set of changes in how a site looks, on and off.",
+    "message": "Use this boost"
+  },
+  {
     "name": "IDS_HELIUM_ONBOARDING_PAGE_TITLE",
     "source": "components/helium_onboarding/helium_onboarding_strings.grdp",
     "context": "The title of the Helium setup onboarding page.",

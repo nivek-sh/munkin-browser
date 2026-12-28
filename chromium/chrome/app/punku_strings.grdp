@@ -880,4 +880,175 @@
   <message name="IDS_PUNKU_GLANCE_TITLE" desc="Name of a page that floats over another one, for screen readers.">
     Glance
   </message>
+  <message name="IDS_PUNKU_BOOSTS_ALL_TITLE" desc="Title of the dialog that lists the boosts, which are the changes that someone makes in how sites look.">
+    Boosts
+  </message>
+  <message name="IDS_PUNKU_BOOSTS_ASK" desc="Button that asks the AI to change how the page looks.">
+    Ask <ph name="PROGRAM">$1<ex>Claude</ex></ph> for it
+  </message>
+  <message name="IDS_PUNKU_BOOSTS_ASK_PLACEHOLDER" desc="Text field to ask the AI for changes in how the page looks.">
+    Say what you’d like to change
+  </message>
+  <message name="IDS_PUNKU_BOOSTS_BUTTON" desc="Tooltip of the button that opens the panel to change how a site looks.">
+    Change how this site looks
+  </message>
+  <message name="IDS_PUNKU_BOOSTS_BUTTON_ACTIVE" desc="Tooltip of the button that opens the panel to change how a site looks, if someone has already changed it. A boost is a set of those changes.">
+    This site has a boost
+  </message>
+  <message name="IDS_PUNKU_BOOSTS_COLOR" desc="Name of the controls to choose the color that tints a site.">
+    Color
+  </message>
+  <message name="IDS_PUNKU_BOOSTS_COLOR_BLUE" desc="Name of a color that tints a site.">
+    Blue
+  </message>
+  <message name="IDS_PUNKU_BOOSTS_COLOR_GREEN" desc="Name of a color that tints a site.">
+    Green
+  </message>
+  <message name="IDS_PUNKU_BOOSTS_COLOR_NONE" desc="Name of the choice to leave the colors of a site as they are.">
+    No color
+  </message>
+  <message name="IDS_PUNKU_BOOSTS_COLOR_ORANGE" desc="Name of a color that tints a site.">
+    Orange
+  </message>
+  <message name="IDS_PUNKU_BOOSTS_COLOR_PINK" desc="Name of a color that tints a site.">
+    Pink
+  </message>
+  <message name="IDS_PUNKU_BOOSTS_COLOR_TEAL" desc="Name of a color that tints a site.">
+    Teal
+  </message>
+  <message name="IDS_PUNKU_BOOSTS_COLOR_VIOLET" desc="Name of a color that tints a site.">
+    Violet
+  </message>
+  <message name="IDS_PUNKU_BOOSTS_DARK" desc="Switch that makes a site dark.">
+    Dark mode
+  </message>
+  <message name="IDS_PUNKU_BOOSTS_DELETE" desc="Deletes a boost, which is a set of changes in how a site looks.">
+    Delete the boost
+  </message>
+  <message name="IDS_PUNKU_BOOSTS_DELETED_SPACE" desc="Shown below a site in the list of boosts, if the boost was for a space that has been deleted.">
+    Only in a space that’s been deleted
+  </message>
+  <message name="IDS_PUNKU_BOOSTS_DISCARD" desc="Button that takes back the changes that the AI proposes, that are being shown in the page.">
+    Discard
+  </message>
+  <message name="IDS_PUNKU_BOOSTS_DONE" desc="Button that closes the list of boosts.">
+    Done
+  </message>
+  <message name="IDS_PUNKU_BOOSTS_EVERY_SPACE" desc="Shown below a site in the list of boosts, if the boost is for all the spaces.">
+    In every space
+  </message>
+  <message name="IDS_PUNKU_BOOSTS_EXPORT" desc="Saves a boost, which is a set of changes in how a site looks, to a file. Also the title of the dialog to choose the file.">
+    Export the boost
+  </message>
+  <message name="IDS_PUNKU_BOOSTS_EXPORT_ERROR" desc="Shown when saving a boost to a file fails.">
+    The boost couldn’t be exported
+  </message>
+  <message name="IDS_PUNKU_BOOSTS_FONT" desc="Name of the controls to choose the kind of font of a site.">
+    Font
+  </message>
+  <message name="IDS_PUNKU_BOOSTS_FONT_MONO" desc="A kind of font, in which every letter has the same width.">
+    Typewriter
+  </message>
+  <message name="IDS_PUNKU_BOOSTS_FONT_ORIGINAL" desc="The choice to leave the fonts of a site as they are.">
+    The site’s own
+  </message>
+  <message name="IDS_PUNKU_BOOSTS_FONT_ROUND" desc="A kind of font.">
+    Rounded
+  </message>
+  <message name="IDS_PUNKU_BOOSTS_FONT_SERIF" desc="A kind of font.">
+    Serif
+  </message>
+  <message name="IDS_PUNKU_BOOSTS_HIDDEN_COUNT" desc="How many parts of a site are hidden.">
+    {NUM_PARTS, plural, =1 {1 hidden part} other {# hidden parts}}
+  </message>
+  <message name="IDS_PUNKU_BOOSTS_HIDDEN_TOAST" desc="Shown after hiding a part of a page from its context menu.">
+    Hidden on this site from now on
+  </message>
+  <message name="IDS_PUNKU_BOOSTS_HIDDEN_TOOLTIP" desc="Tooltip of the button that opens a menu with the hidden parts of a site.">
+    See the hidden parts
+  </message>
+  <message name="IDS_PUNKU_BOOSTS_HIDE_PART" desc="Button that lets people click the parts of a page that they don’t want to see.">
+    Hide parts of the page
+  </message>
+  <message name="IDS_PUNKU_BOOSTS_HIDE_SIMILAR" desc="Button that hides all the parts of a page that look like the one that has just been hidden.">
+    Hide the <ph name="COUNT">$1<ex>3</ex></ph> that look like it
+  </message>
+  <message name="IDS_PUNKU_BOOSTS_HIDE_THIS" desc="Item of the context menu of a page that hides the part that has been clicked.">
+    Hide this on this site
+  </message>
+  <message name="IDS_PUNKU_BOOSTS_HIDING_PARTS" desc="The button to hide parts of a page, while people are clicking them. It ends it.">
+    Done hiding
+  </message>
+  <message name="IDS_PUNKU_BOOSTS_IMPORT" desc="Title of the dialog to choose the file to take a boost from.">
+    Import a boost
+  </message>
+  <message name="IDS_PUNKU_BOOSTS_IMPORT_BUTTON" desc="Button that takes a boost from a file.">
+    Import…
+  </message>
+  <message name="IDS_PUNKU_BOOSTS_IMPORT_CUT" desc="Shown after taking a boost from a file, if its CSS has been left out.">
+    The boost has been added without its CSS, because it could load things from the Internet
+  </message>
+  <message name="IDS_PUNKU_BOOSTS_IMPORT_ERROR" desc="Shown when the file chosen to take a boost from does not have one.">
+    This file doesn’t have a boost
+  </message>
+  <message name="IDS_PUNKU_BOOSTS_INTENSITY" desc="Name of the slider with how much a color tints a site, for screen readers.">
+    Color intensity
+  </message>
+  <message name="IDS_PUNKU_BOOSTS_KEEP" desc="Button that keeps the changes that the AI proposes, that are being shown in the page.">
+    Keep it
+  </message>
+  <message name="IDS_PUNKU_BOOSTS_MORE" desc="Tooltip of the button that opens a menu with more to do with a boost.">
+    More options
+  </message>
+  <message name="IDS_PUNKU_BOOSTS_NONE" desc="Shown instead of the list of boosts if there are none.">
+    There are no boosts yet. To make one, click the brush in the address bar of any site.
+  </message>
+  <message name="IDS_PUNKU_BOOSTS_ONE_SPACE" desc="Shown below a site in the list of boosts, if the boost is for only one space.">
+    Only in <ph name="SPACE">$1<ex>Work</ex></ph>
+  </message>
+  <message name="IDS_PUNKU_BOOSTS_ONLY_THIS_SPACE" desc="Switch that gives a site a look of its own in the current space.">
+    Only in this space
+  </message>
+  <message name="IDS_PUNKU_BOOSTS_PICK_HELP" desc="Shown over a page while people choose which parts to hide.">
+    Click what you don’t want to see. Esc to finish
+  </message>
+  <message name="IDS_PUNKU_BOOSTS_REPLACE" desc="Button that replaces the boost of a site with the one of a file.">
+    Replace
+  </message>
+  <message name="IDS_PUNKU_BOOSTS_REPLACE_BODY" desc="Text of the dialog that asks before replacing the boost of a site with the one of a file.">
+    The one it has now will be lost.
+  </message>
+  <message name="IDS_PUNKU_BOOSTS_REPLACE_TITLE" desc="Title of the dialog that asks before replacing the boost of a site with the one of a file.">
+    Replace the boost of <ph name="SITE">$1<ex>example.com</ex></ph>?
+  </message>
+  <message name="IDS_PUNKU_BOOSTS_SETTING" desc="Name of the row of the settings that opens the list of boosts.">
+    Boosts
+  </message>
+  <message name="IDS_PUNKU_BOOSTS_SETTING_DESCRIPTION" desc="Description of the row of the settings that opens the list of boosts.">
+    The sites whose look you’ve changed
+  </message>
+  <message name="IDS_PUNKU_BOOSTS_SHOW_AGAIN" desc="Title of the menu with the hidden parts of a site. Choosing one shows it again.">
+    Show again
+  </message>
+  <message name="IDS_PUNKU_BOOSTS_SHOW_ALL" desc="Menu item that opens the list of boosts.">
+    All boosts…
+  </message>
+  <message name="IDS_PUNKU_BOOSTS_TEXT_BIGGER" desc="Tooltip of the button that makes the text of a site bigger.">
+    Bigger
+  </message>
+  <message name="IDS_PUNKU_BOOSTS_TEXT_SIZE" desc="Name of the controls to change the size of the text of a site.">
+    Text size
+  </message>
+  <message name="IDS_PUNKU_BOOSTS_TEXT_SMALLER" desc="Tooltip of the button that makes the text of a site smaller.">
+    Smaller
+  </message>
+  <message name="IDS_PUNKU_BOOSTS_TITLE" desc="Title of the panel to change how a site looks.">
+    Boost for <ph name="SITE">$1<ex>example.com</ex></ph>
+  </message>
+  <message name="IDS_PUNKU_BOOSTS_UNDO" desc="Button that shows the last hidden part of a site again.">
+    Undo
+  </message>
+  <message name="IDS_PUNKU_BOOSTS_USE" desc="Switch that turns a boost, which is a set of changes in how a site looks, on and off.">
+    Use this boost
+  </message>
 </grit-part>

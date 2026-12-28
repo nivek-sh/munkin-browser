@@ -31,6 +31,10 @@ export function getHtml(this: SettingsAppearanceLayoutPageElement) {
       sub-label="$i18n{themeEditorDescription}"
       @click="${this.onThemeEditorClick_}" external>
   </cr-link-row>
+  <cr-link-row class="hr" id="boosts" label="$i18n{boosts}"
+      sub-label="$i18n{boostsDescription}"
+      @click="${this.onBoostsClick_}" external>
+  </cr-link-row>
   <div class="cr-row">
     <div class="flex cr-padded-text" aria-hidden="true">
       $i18n{corners}

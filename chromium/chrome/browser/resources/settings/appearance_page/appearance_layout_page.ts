@@ -125,6 +125,10 @@ export class SettingsAppearanceLayoutPageElement extends
     chrome.send('openThemeEditor');
   }
 
+  protected onBoostsClick_() {
+    chrome.send('openBoosts');
+  }
+
   protected showVerticalSettings_(): boolean {
     return this.browserLayoutPref_?.value === BrowserLayout.VERTICAL;
   }

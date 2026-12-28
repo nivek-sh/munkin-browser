@@ -1,0 +1,28 @@
+// Copyright 2026 The Punku Authors
+// You can use, redistribute, and/or modify this source code under
+// the terms of the GPL-3.0 license that can be found in the LICENSE file.
+
+module punku.mojom;
+
+import "mojo/public/mojom/base/big_string.mojom";
+import "mojo/public/mojom/base/string16.mojom";
+import "mojo/public/mojom/base/values.mojom";
+
+// What the browser asks a page to do for a boost. There's one in the renderer
+// process for each frame, although only main frames are used.
+interface BoostAgent {
+  // Puts `css` in the document instead of the last one, and shows its text
+  // `text_zoom` times bigger. If `is_for_next_document`, it's for the one that
+  // is about to be committed, from its beginning. If `needs_background`, the
+  // page gets the default background when it doesn't have one, because what the
+  // browser paints there can't be changed with a style.
+  SetStyle(mojo_base.mojom.BigString css,
+           float text_zoom,
+           bool needs_background,
+           bool is_for_next_document);
+
+  // Runs `script` where the page can't see it, waits for its promise, and
+  // returns the result. It's null if the page goes away before.
+  RunScript(mojo_base.mojom.BigString16 script)
+      => (mojo_base.mojom.Value result);
+};

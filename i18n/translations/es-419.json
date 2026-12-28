@@ -1,5 +1,290 @@
 [
   {
+    "name": "IDS_PUNKU_BOOSTS_ALL_TITLE",
+    "source": "Boosts",
+    "message": "Boosts"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_ASK",
+    "source": "Ask <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> for it",
+    "message": "Pedir a <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph>"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_ASK_PLACEHOLDER",
+    "source": "Say what you’d like to change",
+    "message": "Di qué te gustaría cambiar"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_BUTTON",
+    "source": "Change how this site looks",
+    "message": "Cambiar el aspecto de esta web"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_BUTTON_ACTIVE",
+    "source": "This site has a boost",
+    "message": "Esta web tiene un Boost"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_COLOR",
+    "source": "Color",
+    "message": "Color"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_COLOR_BLUE",
+    "source": "Blue",
+    "message": "Azul"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_COLOR_GREEN",
+    "source": "Green",
+    "message": "Verde"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_COLOR_NONE",
+    "source": "No color",
+    "message": "Sin color"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_COLOR_ORANGE",
+    "source": "Orange",
+    "message": "Naranja"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_COLOR_PINK",
+    "source": "Pink",
+    "message": "Rosa"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_COLOR_TEAL",
+    "source": "Teal",
+    "message": "Turquesa"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_COLOR_VIOLET",
+    "source": "Violet",
+    "message": "Violeta"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_DARK",
+    "source": "Dark mode",
+    "message": "Modo oscuro"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_DELETE",
+    "source": "Delete the boost",
+    "message": "Borrar el Boost"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_DELETED_SPACE",
+    "source": "Only in a space that’s been deleted",
+    "message": "Solo en un espacio que ya no existe"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_DISCARD",
+    "source": "Discard",
+    "message": "Descartar"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_DONE",
+    "source": "Done",
+    "message": "Listo"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_EVERY_SPACE",
+    "source": "In every space",
+    "message": "En todos los espacios"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_EXPORT",
+    "source": "Export the boost",
+    "message": "Exportar el Boost"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_EXPORT_ERROR",
+    "source": "The boost couldn’t be exported",
+    "message": "No se ha podido exportar el Boost"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_FONT",
+    "source": "Font",
+    "message": "Letra"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_FONT_MONO",
+    "source": "Typewriter",
+    "message": "Máquina de escribir"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_FONT_ORIGINAL",
+    "source": "The site’s own",
+    "message": "La de la web"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_FONT_ROUND",
+    "source": "Rounded",
+    "message": "Redondeada"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_FONT_SERIF",
+    "source": "Serif",
+    "message": "Con serifa"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_HIDDEN_COUNT",
+    "source": "{NUM_PARTS, plural, =1 {1 hidden part} other {# hidden parts}}",
+    "message": "{NUM_PARTS, plural, =1 {1 parte oculta} other {# partes ocultas}}"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_HIDDEN_TOAST",
+    "source": "Hidden on this site from now on",
+    "message": "Ya no aparecerá en esta web"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_HIDDEN_TOOLTIP",
+    "source": "See the hidden parts",
+    "message": "Ver las partes ocultas"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_HIDE_PART",
+    "source": "Hide parts of the page",
+    "message": "Ocultar partes de la página"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_HIDE_SIMILAR",
+    "source": "Hide the <ph name=\"COUNT\">$1<ex>3</ex></ph> that look like it",
+    "message": "Ocultar las <ph name=\"COUNT\">$1<ex>3</ex></ph> parecidas"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_HIDE_THIS",
+    "source": "Hide this on this site",
+    "message": "Ocultar esto en esta web"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_HIDING_PARTS",
+    "source": "Done hiding",
+    "message": "Dejar de ocultar"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_IMPORT",
+    "source": "Import a boost",
+    "message": "Importar un Boost"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_IMPORT_BUTTON",
+    "source": "Import…",
+    "message": "Importar…"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_IMPORT_CUT",
+    "source": "The boost has been added without its CSS, because it could load things from the Internet",
+    "message": "El Boost se ha añadido sin su CSS, porque podía cargar cosas de internet"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_IMPORT_ERROR",
+    "source": "This file doesn’t have a boost",
+    "message": "Este archivo no tiene un Boost"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_INTENSITY",
+    "source": "Color intensity",
+    "message": "Intensidad del color"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_KEEP",
+    "source": "Keep it",
+    "message": "Quedármelo"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_MORE",
+    "source": "More options",
+    "message": "Más opciones"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_NONE",
+    "source": "There are no boosts yet. To make one, click the brush in the address bar of any site.",
+    "message": "Todavía no hay ninguno. Para crear uno, pulsa el pincel de la barra de direcciones en cualquier web."
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_ONE_SPACE",
+    "source": "Only in <ph name=\"SPACE\">$1<ex>Work</ex></ph>",
+    "message": "Solo en <ph name=\"SPACE\">$1<ex>Work</ex></ph>"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_ONLY_THIS_SPACE",
+    "source": "Only in this space",
+    "message": "Solo en este espacio"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_PICK_HELP",
+    "source": "Click what you don’t want to see. Esc to finish",
+    "message": "Pulsa lo que no quieras ver. Esc para terminar"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_REPLACE",
+    "source": "Replace",
+    "message": "Reemplazar"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_REPLACE_BODY",
+    "source": "The one it has now will be lost.",
+    "message": "El que tiene ahora se perderá."
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_REPLACE_TITLE",
+    "source": "Replace the boost of <ph name=\"SITE\">$1<ex>example.com</ex></ph>?",
+    "message": "¿Reemplazar el Boost de <ph name=\"SITE\">$1<ex>example.com</ex></ph>?"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_SETTING",
+    "source": "Boosts",
+    "message": "Boosts"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_SETTING_DESCRIPTION",
+    "source": "The sites whose look you’ve changed",
+    "message": "Las webs a las que les has cambiado el aspecto"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_SHOW_AGAIN",
+    "source": "Show again",
+    "message": "Volver a mostrar"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_SHOW_ALL",
+    "source": "All boosts…",
+    "message": "Todos los Boosts…"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_TEXT_BIGGER",
+    "source": "Bigger",
+    "message": "Más grande"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_TEXT_SIZE",
+    "source": "Text size",
+    "message": "Tamaño del texto"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_TEXT_SMALLER",
+    "source": "Smaller",
+    "message": "Más pequeño"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_TITLE",
+    "source": "Boost for <ph name=\"SITE\">$1<ex>example.com</ex></ph>",
+    "message": "Boost de <ph name=\"SITE\">$1<ex>example.com</ex></ph>"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_UNDO",
+    "source": "Undo",
+    "message": "Deshacer"
+  },
+  {
+    "name": "IDS_PUNKU_BOOSTS_USE",
+    "source": "Use this boost",
+    "message": "Usar este Boost"
+  },
+  {
     "name": "IDS_PUNKU_SPACES_UNNAMED",
     "source": "Space <ph name=\"NUMBER\">$1<ex>2</ex></ph>",
     "message": "Espacio <ph name=\"NUMBER\">$1<ex>2</ex></ph>"
