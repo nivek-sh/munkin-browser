@@ -3043,6 +3043,378 @@
     "message": "If their site doesn’t have one. Otherwise, they open in the current space"
   },
   {
+    "name": "IDS_PUNKU_AI_ADD",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Tooltip of the button that opens the menu with what can be shared with the AI in the next question.",
+    "message": "Add something"
+  },
+  {
+    "name": "IDS_PUNKU_AI_ADD_PAGE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Item of the menu that adds the page that is showing to the question for the AI.",
+    "message": "This page"
+  },
+  {
+    "name": "IDS_PUNKU_AI_ADD_SELECTION",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Item of the menu that adds the text selected in the page to the question for the AI.",
+    "message": "Selected text"
+  },
+  {
+    "name": "IDS_PUNKU_AI_ADD_TAB_LIST",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Item of the menu that adds the titles and the addresses of the tabs of the space to the question for the AI.",
+    "message": "List of open tabs"
+  },
+  {
+    "name": "IDS_PUNKU_AI_APPLIED",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Shown below the changes that the AI proposed, after making them.",
+    "message": "Done"
+  },
+  {
+    "name": "IDS_PUNKU_AI_APPLY",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Button that makes the ticked changes that the AI proposes.",
+    "message": "Apply <ph name=\"COUNT\">$1<ex>2</ex></ph>"
+  },
+  {
+    "name": "IDS_PUNKU_AI_ASK",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Suggestion of the search that asks the AI what has been typed.",
+    "message": "Ask <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph>"
+  },
+  {
+    "name": "IDS_PUNKU_AI_ASK_ABOUT_PAGE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Suggestion of the search that asks the AI what has been typed, about the page that is showing.",
+    "message": "Ask <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> about this page"
+  },
+  {
+    "name": "IDS_PUNKU_AI_ASK_KEY",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "The keys that ask the AI from the search.",
+    "message": "Ctrl+Enter"
+  },
+  {
+    "name": "IDS_PUNKU_AI_BOOKMARK",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Change that the AI proposes: to bookmark some tabs.",
+    "message": "Bookmark"
+  },
+  {
+    "name": "IDS_PUNKU_AI_BOOKMARK_IN",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Change that the AI proposes: to bookmark some tabs in a folder.",
+    "message": "Bookmark in “<ph name=\"FOLDER\">$1<ex>Recipes</ex></ph>”"
+  },
+  {
+    "name": "IDS_PUNKU_AI_BY_DEFAULT",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Next to the program that answers by default.",
+    "message": "Default"
+  },
+  {
+    "name": "IDS_PUNKU_AI_CLEAR",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Tooltip of the button that deletes the conversation with the AI.",
+    "message": "Delete the conversation"
+  },
+  {
+    "name": "IDS_PUNKU_AI_CLOSE_TABS",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Change that the AI proposes: to close some tabs.",
+    "message": "Close"
+  },
+  {
+    "name": "IDS_PUNKU_AI_COPY",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Tooltip of the button that copies an answer of the AI.",
+    "message": "Copy the answer"
+  },
+  {
+    "name": "IDS_PUNKU_AI_DEFAULT_MODEL",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "The model that a program uses if none is chosen.",
+    "message": "The program’s own"
+  },
+  {
+    "name": "IDS_PUNKU_AI_DISMISSED",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Shown below the changes that the AI proposed, if none was made.",
+    "message": "Nothing has changed"
+  },
+  {
+    "name": "IDS_PUNKU_AI_EFFORT",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Label of the list to choose how much the AI thinks before answering.",
+    "message": "Reasoning"
+  },
+  {
+    "name": "IDS_PUNKU_AI_EFFORT_DEFAULT",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "The amount of reasoning that a program uses if none is chosen.",
+    "message": "The model’s own"
+  },
+  {
+    "name": "IDS_PUNKU_AI_EFFORT_NONE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Amount of reasoning of the AI.",
+    "message": "None"
+  },
+  {
+    "name": "IDS_PUNKU_AI_EFFORT_MINIMAL",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Amount of reasoning of the AI.",
+    "message": "Minimal"
+  },
+  {
+    "name": "IDS_PUNKU_AI_EFFORT_LOW",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Amount of reasoning of the AI.",
+    "message": "Low"
+  },
+  {
+    "name": "IDS_PUNKU_AI_EFFORT_MEDIUM",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Amount of reasoning of the AI.",
+    "message": "Medium"
+  },
+  {
+    "name": "IDS_PUNKU_AI_EFFORT_HIGH",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Amount of reasoning of the AI.",
+    "message": "High"
+  },
+  {
+    "name": "IDS_PUNKU_AI_EFFORT_XHIGH",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Amount of reasoning of the AI, between high and maximum.",
+    "message": "Very high"
+  },
+  {
+    "name": "IDS_PUNKU_AI_EFFORT_MAX",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Amount of reasoning of the AI.",
+    "message": "Maximum"
+  },
+  {
+    "name": "IDS_PUNKU_AI_ERROR_CLOSED",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Error of the AI.",
+    "message": "<ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> closed before finishing. Try again."
+  },
+  {
+    "name": "IDS_PUNKU_AI_ERROR_EMPTY",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Error of the AI.",
+    "message": "<ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> didn’t answer anything."
+  },
+  {
+    "name": "IDS_PUNKU_AI_ERROR_FAILED",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Error of the AI. What the program said goes below.",
+    "message": "<ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> couldn’t answer. If you haven’t signed in, do it in the program first."
+  },
+  {
+    "name": "IDS_PUNKU_AI_ERROR_MISSING",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Error of the AI.",
+    "message": "<ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> isn’t installed anymore."
+  },
+  {
+    "name": "IDS_PUNKU_AI_ERROR_NOT_ISOLATED",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Error of the AI. Punku only lets the program read what is shared, and stops it if it can do more than that.",
+    "message": "This version of <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> can do more than answer, so Punku has stopped it. Update it or choose another one."
+  },
+  {
+    "name": "IDS_PUNKU_AI_ERROR_PROPOSAL",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Error of the AI.",
+    "message": "Punku couldn’t understand the changes that <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> proposes."
+  },
+  {
+    "name": "IDS_PUNKU_AI_GROUP",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Change that the AI proposes: to put some tabs in a new group.",
+    "message": "Group “<ph name=\"NAME\">$1<ex>Trip to Lima</ex></ph>”"
+  },
+  {
+    "name": "IDS_PUNKU_AI_GROUP_UNNAMED",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Change that the AI proposes: to put some tabs in a new group without a name.",
+    "message": "New group"
+  },
+  {
+    "name": "IDS_PUNKU_AI_IS_DEFAULT",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Shown below the program, the model and the reasoning if they are the default ones.",
+    "message": "This is the default choice"
+  },
+  {
+    "name": "IDS_PUNKU_AI_LOADING_MODELS",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Shown in the list of models until the program tells them.",
+    "message": "Loading…"
+  },
+  {
+    "name": "IDS_PUNKU_AI_MODEL",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Label of the list to choose the AI model.",
+    "message": "Model"
+  },
+  {
+    "name": "IDS_PUNKU_AI_MOVE_TO",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Change that the AI proposes: to move some tabs to another space.",
+    "message": "Move to <ph name=\"SPACE\">$1<ex>Work</ex></ph>"
+  },
+  {
+    "name": "IDS_PUNKU_AI_ONE_TAB",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "How many tabs there are.",
+    "message": "1 tab"
+  },
+  {
+    "name": "IDS_PUNKU_AI_OPEN_PAGES",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Change that the AI proposes: to open some pages.",
+    "message": "Open"
+  },
+  {
+    "name": "IDS_PUNKU_AI_OPTIONS",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Tooltip of the button to choose which AI answers.",
+    "message": "Choose who answers"
+  },
+  {
+    "name": "IDS_PUNKU_AI_OTHER_TABS",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Title of the list of tabs that can be shared with the AI.",
+    "message": "Tabs"
+  },
+  {
+    "name": "IDS_PUNKU_AI_PLACEHOLDER",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Text field to ask the AI. Typing @ shows the list of tabs.",
+    "message": "Ask something, or type @ for a tab"
+  },
+  {
+    "name": "IDS_PUNKU_AI_PROGRAM",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of the list to choose the program that answers, for screen readers.",
+    "message": "Program"
+  },
+  {
+    "name": "IDS_PUNKU_AI_REMOVE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Tooltip of the button that removes something from the question for the AI.",
+    "message": "Don’t share"
+  },
+  {
+    "name": "IDS_PUNKU_AI_REMOVE_NAME",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of the button that removes something from the question for the AI, for screen readers.",
+    "message": "Don’t share <ph name=\"NAME\">$1<ex>Flights to Lima</ex></ph>"
+  },
+  {
+    "name": "IDS_PUNKU_AI_RESIZE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of the handle that changes the width of the column with the AI, for screen readers.",
+    "message": "Width of the AI column"
+  },
+  {
+    "name": "IDS_PUNKU_AI_SELECTION",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Something that is shared with the AI.",
+    "message": "Selected text"
+  },
+  {
+    "name": "IDS_PUNKU_AI_SEND",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Tooltip of the button that asks the AI.",
+    "message": "Ask"
+  },
+  {
+    "name": "IDS_PUNKU_AI_SETTING",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Label of the setting that turns on the AI.",
+    "message": "AI with your own subscription"
+  },
+  {
+    "name": "IDS_PUNKU_AI_SETTING_DESCRIPTION",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Description of the setting that turns on the AI.",
+    "message": "A button opens it next to the page. It uses Claude, Codex, Antigravity or OpenCode, if you have installed one of them"
+  },
+  {
+    "name": "IDS_PUNKU_AI_SHARE_TABS",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Button that shares the list of open tabs with the AI.",
+    "message": "Share"
+  },
+  {
+    "name": "IDS_PUNKU_AI_SHARE_TABS_QUESTION",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Shown when the AI needs to know which tabs are open.",
+    "message": "To answer, it needs the titles and the addresses of the open tabs of this space."
+  },
+  {
+    "name": "IDS_PUNKU_AI_STOP",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Tooltip of the button that stops the answer of the AI.",
+    "message": "Stop"
+  },
+  {
+    "name": "IDS_PUNKU_AI_SUGGEST_SUMMARY",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "A question for the AI, that can be asked with one click.",
+    "message": "Summarize this page"
+  },
+  {
+    "name": "IDS_PUNKU_AI_SUGGEST_TABS",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "A question for the AI, that can be asked with one click.",
+    "message": "Tidy my tabs"
+  },
+  {
+    "name": "IDS_PUNKU_AI_TAB_COUNT",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "How many tabs there are. It is never one.",
+    "message": "<ph name=\"COUNT\">$1<ex>4</ex></ph> tabs"
+  },
+  {
+    "name": "IDS_PUNKU_AI_TAB_LIST",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Something that is shared with the AI.",
+    "message": "List of open tabs"
+  },
+  {
+    "name": "IDS_PUNKU_AI_THINKING",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Shown until the AI starts answering.",
+    "message": "Thinking…"
+  },
+  {
+    "name": "IDS_PUNKU_AI_TITLE",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Name of the column with the AI, and of the button that opens it.",
+    "message": "Ask the AI"
+  },
+  {
+    "name": "IDS_PUNKU_AI_USE_ALWAYS",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Button that makes the program, the model and the reasoning the default ones.",
+    "message": "Use by default"
+  },
+  {
+    "name": "IDS_PUNKU_AI_WARNING",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Shown before the first question to the AI.",
+    "message": "What you ask and share goes to <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> with your own account. Punku only keeps the conversation on this computer."
+  },
+  {
     "name": "IDS_HELIUM_ONBOARDING_PAGE_TITLE",
     "source": "components/helium_onboarding/helium_onboarding_strings.grdp",
     "context": "The title of the Helium setup onboarding page.",

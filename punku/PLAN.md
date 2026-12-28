@@ -251,18 +251,56 @@ de arriba solo enseña la dirección completa.
 ### IA con la suscripción de cada quien
 
 Punku no tiene IA propia ni servidores: usa el programa que cada quien ya tiene instalado y con su
-sesión iniciada (`claude`, `codex`), como T3 Code. Sin él, no aparece nada.
+sesión iniciada (Claude, Codex, Antigravity u OpenCode), como T3 Code. Sin ninguno, no aparece nada.
 
+- **Dónde se pregunta:** en la búsqueda del centro, con Ctrl+Intro. La respuesta va a una columna al otro
+  lado de las pestañas, que también se abre con un botón. Hay una conversación por espacio, guardada solo
+  en el equipo, y se puede borrar.
+- **Qué ve:** la página que está a la vista, que se puede quitar. Con «+» o con @ se añaden otras
+  pestañas, el texto seleccionado o la lista de pestañas del espacio. Solo se envía al preguntar, y nunca
+  desde incógnito ni desde espacios con candado.
+- **Qué hace:** agrupar, mover y cerrar pestañas, abrir páginas y guardar favoritos. La IA solo lo
+  propone: Punku comprueba cada cosa, la enseña con sus propios datos y no la hace hasta que se acepta.
+  Hace falta porque una página puede llevar órdenes escondidas para la IA.
+- **Programa, modelo y razonamiento** se eligen en la columna, y uno de ellos es el de por defecto.
 - **Punku nunca toca la sesión.** Se inicia en el programa de cada empresa, sin modificarlo.
-- **Sin acceso al ordenador:** se lanza sin sus herramientas de archivos ni comandos. Solo tiene las de
-  Punku: leer la página o las pestañas que se le den, y proponer acciones.
-- **Una página puede llevar órdenes escondidas para la IA.** Por eso, todo lo que cambie algo se confirma.
-- **Solo se envía algo cuando se pide.** Nunca desde incógnito ni desde espacios con candado.
-- **Condiciones, vistas el 2026-12-26:** Anthropic deja usar Claude Code sin modificar con la propia
-  suscripción, pero no que otra aplicación ofrezca iniciar sesión en Claude ni pase peticiones por la
-  suscripción de sus usuarios. No aclara si lanzarlo desde otra aplicación cuenta como eso: hay que
-  preguntárselo antes de publicar. OpenAI admite `codex app-server` en aplicaciones locales o de código
-  abierto, y recomienda «Sign in with ChatGPT».
+- **Sin acceso al equipo:** cada programa se lanza sin ninguna herramienta, en una carpeta propia, y solo
+  recibe y devuelve texto. Comprobado el 2026-12-27 pidiendo a los cuatro que leyeran un archivo señuelo:
+
+  | Programa | Cómo se lanza | Cómo se le quitan las herramientas |
+  | --- | --- | --- |
+  | Claude | `claude -p` con `stream-json` | `--tools ""`, sin configuración ni servidores MCP del usuario |
+  | Codex | `codex app-server` | hilo con `isolatedDynamicTools` y sin entornos |
+  | Antigravity | `agy -p` con `stream-json` | agente propio sin herramientas, y todas las acciones denegadas |
+  | OpenCode | `opencode acp` | agente propio, con todos los permisos denegados |
+
+- **Condiciones, vistas el 2026-12-27:** Anthropic deja usar Claude Code sin modificar con la propia
+  suscripción, y `claude -p` gasta de sus límites. Lo que no deja es que otra aplicación ofrezca iniciar
+  sesión en Claude. No aclara si lanzarlo desde un navegador cuenta como eso: hay que preguntárselo antes
+  de publicar. OpenAI ofrece `codex app-server` para integrarlo en otras aplicaciones. Faltan por mirar
+  las de Antigravity y OpenCode.
+
+### Agentes en segundo plano
+
+Mientras alguien navega, un agente trabaja en el mismo Punku con sus propias ventanas, que no se ven. Un
+icono junto al reloj dice qué agentes hay, y desde él se levanta su ventana para mirar o tomar el control.
+
+- **Servidor MCP dentro del navegador.** Se conecta cualquier programa de IA (Claude Code, Codex…) por
+  un canal local del usuario de Windows, sin abrir ningún puerto. Cada programa se autoriza una vez.
+- **Los mismos espacios.** El agente ve qué espacios hay, qué pestañas y qué sesiones iniciadas tiene cada
+  uno, y trabaja con ellas. Al autorizarlo se elige en qué espacios puede entrar; los demás no existen
+  para él, y los que tienen candado nunca.
+- **Por qué dentro y no un navegador aparte:** Chromium no deja que dos procesos usen el mismo perfil, y
+  copiarlo dejaría las sesiones a medias. Una ventana oculta del mismo Punku ya comparte todo.
+- **No es un Playwright metido dentro.** Playwright maneja el navegador desde fuera con el protocolo de
+  depuración, que es justo lo que las webs notan. Chromium ya trae las piezas para hacerlo desde dentro
+  (`chrome/browser/actor`: clic, escribir, desplazarse, esperar a que la página termine), y mandan los
+  mismos eventos que el ratón y el teclado. De Playwright se copia lo que mejor hace: describir la página
+  como un árbol de accesibilidad con una referencia por elemento, y esperar solo a que se pueda pulsar.
+- **Las webs ven un navegador normal porque lo es.** No se falsean huellas ni se resuelven CAPTCHAs: si
+  una web pide comprobar que hay una persona, el agente se para y avisa.
+- **Lo delicado se pregunta:** comprar, enviar, publicar, borrar, escribir contraseñas y descargar. Hay
+  un botón para parar a todos y un registro de lo que ha hecho cada uno.
 
 ### Temas
 
@@ -362,7 +400,7 @@ Cada fase termina con un navegador usable. No se pasa a la siguiente hasta cumpl
 
 ### Fase 5: extras, por orden de valor
 - [x] Reglas por sitio, y preguntar el espacio de los enlaces de otros programas
-- [ ] IA con la suscripción propia: preguntar sobre la página, ordenar pestañas y pedir acciones
+- [x] IA con la suscripción propia: preguntar sobre la página, ordenar pestañas y pedir acciones
 - [ ] Archivo de pestañas
 - [ ] Espacios con candado
 - [ ] Glance
@@ -394,7 +432,20 @@ Tareas:
 
 **Hecho:** se instala una extensión de la tienda pasando solo por nuestros servidores.
 
-### Fase 7: publicar
+### Fase 7: agentes
+No depende de la fase 6, así que puede ir antes.
+- [ ] Prototipo desechable: una ventana oculta que carga una página, la describe y pulsa un botón, y ver
+      si Chromium la frena por no estar a la vista
+- [ ] Servidor MCP: ver los espacios y sus pestañas, abrir, leer, pulsar, escribir y hacer capturas
+- [ ] Permisos por programa y por espacio, y preguntar lo delicado
+- [ ] Icono junto al reloj, levantar la ventana, tomar el control y parar
+- [ ] Registro de lo que hace cada agente
+- [ ] Lanzar un agente desde la columna de la IA
+
+**Hecho:** un agente rellena un formulario en un espacio permitido mientras se navega en otro, y no puede
+ver los que no tiene permitidos.
+
+### Fase 8: publicar
 - [ ] Instalar Punku de verdad junto a Helium. Hasta entonces se usa sin instalar
 - [ ] Firma de código, actualizaciones propias e instalador. El de helium-windows
       (`installer/helium.nsi`) lleva el nombre y el identificador de Helium: no sirve tal cual

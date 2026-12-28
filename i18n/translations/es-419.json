@@ -860,6 +860,316 @@
     "message": "Si su sitio no tiene uno. Sin esto, se abren en el espacio actual"
   },
   {
+    "name": "IDS_PUNKU_AI_ADD",
+    "source": "Add something",
+    "message": "Añadir algo"
+  },
+  {
+    "name": "IDS_PUNKU_AI_ADD_PAGE",
+    "source": "This page",
+    "message": "Esta página"
+  },
+  {
+    "name": "IDS_PUNKU_AI_ADD_SELECTION",
+    "source": "Selected text",
+    "message": "Texto seleccionado"
+  },
+  {
+    "name": "IDS_PUNKU_AI_ADD_TAB_LIST",
+    "source": "List of open tabs",
+    "message": "Lista de pestañas abiertas"
+  },
+  {
+    "name": "IDS_PUNKU_AI_APPLIED",
+    "source": "Done",
+    "message": "Hecho"
+  },
+  {
+    "name": "IDS_PUNKU_AI_APPLY",
+    "source": "Apply <ph name=\"COUNT\">$1<ex>2</ex></ph>",
+    "message": "Aplicar <ph name=\"COUNT\">$1<ex>2</ex></ph>"
+  },
+  {
+    "name": "IDS_PUNKU_AI_ASK",
+    "source": "Ask <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph>",
+    "message": "Preguntar a <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph>"
+  },
+  {
+    "name": "IDS_PUNKU_AI_ASK_ABOUT_PAGE",
+    "source": "Ask <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> about this page",
+    "message": "Preguntar a <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> sobre esta página"
+  },
+  {
+    "name": "IDS_PUNKU_AI_ASK_KEY",
+    "source": "Ctrl+Enter",
+    "message": "Ctrl+Intro"
+  },
+  {
+    "name": "IDS_PUNKU_AI_BOOKMARK",
+    "source": "Bookmark",
+    "message": "Guardar en favoritos"
+  },
+  {
+    "name": "IDS_PUNKU_AI_BOOKMARK_IN",
+    "source": "Bookmark in “<ph name=\"FOLDER\">$1<ex>Recipes</ex></ph>”",
+    "message": "Guardar en favoritos, en «<ph name=\"FOLDER\">$1<ex>Recipes</ex></ph>»"
+  },
+  {
+    "name": "IDS_PUNKU_AI_BY_DEFAULT",
+    "source": "Default",
+    "message": "Por defecto"
+  },
+  {
+    "name": "IDS_PUNKU_AI_CLEAR",
+    "source": "Delete the conversation",
+    "message": "Borrar la conversación"
+  },
+  {
+    "name": "IDS_PUNKU_AI_CLOSE_TABS",
+    "source": "Close",
+    "message": "Cerrar"
+  },
+  {
+    "name": "IDS_PUNKU_AI_COPY",
+    "source": "Copy the answer",
+    "message": "Copiar la respuesta"
+  },
+  {
+    "name": "IDS_PUNKU_AI_DEFAULT_MODEL",
+    "source": "The program’s own",
+    "message": "El del programa"
+  },
+  {
+    "name": "IDS_PUNKU_AI_DISMISSED",
+    "source": "Nothing has changed",
+    "message": "No se ha cambiado nada"
+  },
+  {
+    "name": "IDS_PUNKU_AI_EFFORT",
+    "source": "Reasoning",
+    "message": "Razonamiento"
+  },
+  {
+    "name": "IDS_PUNKU_AI_EFFORT_DEFAULT",
+    "source": "The model’s own",
+    "message": "El del modelo"
+  },
+  {
+    "name": "IDS_PUNKU_AI_EFFORT_NONE",
+    "source": "None",
+    "message": "Ninguno"
+  },
+  {
+    "name": "IDS_PUNKU_AI_EFFORT_MINIMAL",
+    "source": "Minimal",
+    "message": "Mínimo"
+  },
+  {
+    "name": "IDS_PUNKU_AI_EFFORT_LOW",
+    "source": "Low",
+    "message": "Bajo"
+  },
+  {
+    "name": "IDS_PUNKU_AI_EFFORT_MEDIUM",
+    "source": "Medium",
+    "message": "Medio"
+  },
+  {
+    "name": "IDS_PUNKU_AI_EFFORT_HIGH",
+    "source": "High",
+    "message": "Alto"
+  },
+  {
+    "name": "IDS_PUNKU_AI_EFFORT_XHIGH",
+    "source": "Very high",
+    "message": "Muy alto"
+  },
+  {
+    "name": "IDS_PUNKU_AI_EFFORT_MAX",
+    "source": "Maximum",
+    "message": "Máximo"
+  },
+  {
+    "name": "IDS_PUNKU_AI_ERROR_CLOSED",
+    "source": "<ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> closed before finishing. Try again.",
+    "message": "<ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> se cerró antes de terminar. Prueba otra vez."
+  },
+  {
+    "name": "IDS_PUNKU_AI_ERROR_EMPTY",
+    "source": "<ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> didn’t answer anything.",
+    "message": "<ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> no respondió nada."
+  },
+  {
+    "name": "IDS_PUNKU_AI_ERROR_FAILED",
+    "source": "<ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> couldn’t answer. If you haven’t signed in, do it in the program first.",
+    "message": "<ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> no pudo responder. Si no has iniciado sesión, hazlo antes en el programa."
+  },
+  {
+    "name": "IDS_PUNKU_AI_ERROR_MISSING",
+    "source": "<ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> isn’t installed anymore.",
+    "message": "<ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> ya no está instalado."
+  },
+  {
+    "name": "IDS_PUNKU_AI_ERROR_NOT_ISOLATED",
+    "source": "This version of <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> can do more than answer, so Punku has stopped it. Update it or choose another one.",
+    "message": "Esta versión de <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> puede hacer más que responder, así que Punku la ha parado. Actualízala o elige otro programa."
+  },
+  {
+    "name": "IDS_PUNKU_AI_ERROR_PROPOSAL",
+    "source": "Punku couldn’t understand the changes that <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> proposes.",
+    "message": "Punku no entendió los cambios que propone <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph>."
+  },
+  {
+    "name": "IDS_PUNKU_AI_GROUP",
+    "source": "Group “<ph name=\"NAME\">$1<ex>Trip to Lima</ex></ph>”",
+    "message": "Grupo «<ph name=\"NAME\">$1<ex>Trip to Lima</ex></ph>»"
+  },
+  {
+    "name": "IDS_PUNKU_AI_GROUP_UNNAMED",
+    "source": "New group",
+    "message": "Grupo nuevo"
+  },
+  {
+    "name": "IDS_PUNKU_AI_IS_DEFAULT",
+    "source": "This is the default choice",
+    "message": "Esta es la elección por defecto"
+  },
+  {
+    "name": "IDS_PUNKU_AI_LOADING_MODELS",
+    "source": "Loading…",
+    "message": "Cargando…"
+  },
+  {
+    "name": "IDS_PUNKU_AI_MODEL",
+    "source": "Model",
+    "message": "Modelo"
+  },
+  {
+    "name": "IDS_PUNKU_AI_MOVE_TO",
+    "source": "Move to <ph name=\"SPACE\">$1<ex>Work</ex></ph>",
+    "message": "Mover a <ph name=\"SPACE\">$1<ex>Work</ex></ph>"
+  },
+  {
+    "name": "IDS_PUNKU_AI_ONE_TAB",
+    "source": "1 tab",
+    "message": "1 pestaña"
+  },
+  {
+    "name": "IDS_PUNKU_AI_OPEN_PAGES",
+    "source": "Open",
+    "message": "Abrir"
+  },
+  {
+    "name": "IDS_PUNKU_AI_OPTIONS",
+    "source": "Choose who answers",
+    "message": "Elegir quién responde"
+  },
+  {
+    "name": "IDS_PUNKU_AI_OTHER_TABS",
+    "source": "Tabs",
+    "message": "Pestañas"
+  },
+  {
+    "name": "IDS_PUNKU_AI_PLACEHOLDER",
+    "source": "Ask something, or type @ for a tab",
+    "message": "Pregunta algo o usa @ para una pestaña"
+  },
+  {
+    "name": "IDS_PUNKU_AI_PROGRAM",
+    "source": "Program",
+    "message": "Programa"
+  },
+  {
+    "name": "IDS_PUNKU_AI_REMOVE",
+    "source": "Don’t share",
+    "message": "No compartir"
+  },
+  {
+    "name": "IDS_PUNKU_AI_REMOVE_NAME",
+    "source": "Don’t share <ph name=\"NAME\">$1<ex>Flights to Lima</ex></ph>",
+    "message": "No compartir <ph name=\"NAME\">$1<ex>Flights to Lima</ex></ph>"
+  },
+  {
+    "name": "IDS_PUNKU_AI_RESIZE",
+    "source": "Width of the AI column",
+    "message": "Ancho de la columna de la IA"
+  },
+  {
+    "name": "IDS_PUNKU_AI_SELECTION",
+    "source": "Selected text",
+    "message": "Texto seleccionado"
+  },
+  {
+    "name": "IDS_PUNKU_AI_SEND",
+    "source": "Ask",
+    "message": "Preguntar"
+  },
+  {
+    "name": "IDS_PUNKU_AI_SETTING",
+    "source": "AI with your own subscription",
+    "message": "IA con tu suscripción"
+  },
+  {
+    "name": "IDS_PUNKU_AI_SETTING_DESCRIPTION",
+    "source": "A button opens it next to the page. It uses Claude, Codex, Antigravity or OpenCode, if you have installed one of them",
+    "message": "Un botón la abre junto a la página. Usa Claude, Codex, Antigravity u OpenCode, si tienes alguno instalado"
+  },
+  {
+    "name": "IDS_PUNKU_AI_SHARE_TABS",
+    "source": "Share",
+    "message": "Compartir"
+  },
+  {
+    "name": "IDS_PUNKU_AI_SHARE_TABS_QUESTION",
+    "source": "To answer, it needs the titles and the addresses of the open tabs of this space.",
+    "message": "Para responder necesita los títulos y las direcciones de las pestañas abiertas de este espacio."
+  },
+  {
+    "name": "IDS_PUNKU_AI_STOP",
+    "source": "Stop",
+    "message": "Parar"
+  },
+  {
+    "name": "IDS_PUNKU_AI_SUGGEST_SUMMARY",
+    "source": "Summarize this page",
+    "message": "Resume esta página"
+  },
+  {
+    "name": "IDS_PUNKU_AI_SUGGEST_TABS",
+    "source": "Tidy my tabs",
+    "message": "Ordena mis pestañas"
+  },
+  {
+    "name": "IDS_PUNKU_AI_TAB_COUNT",
+    "source": "<ph name=\"COUNT\">$1<ex>4</ex></ph> tabs",
+    "message": "<ph name=\"COUNT\">$1<ex>4</ex></ph> pestañas"
+  },
+  {
+    "name": "IDS_PUNKU_AI_TAB_LIST",
+    "source": "List of open tabs",
+    "message": "Lista de pestañas abiertas"
+  },
+  {
+    "name": "IDS_PUNKU_AI_THINKING",
+    "source": "Thinking…",
+    "message": "Pensando…"
+  },
+  {
+    "name": "IDS_PUNKU_AI_TITLE",
+    "source": "Ask the AI",
+    "message": "Preguntar a la IA"
+  },
+  {
+    "name": "IDS_PUNKU_AI_USE_ALWAYS",
+    "source": "Use by default",
+    "message": "Usar por defecto"
+  },
+  {
+    "name": "IDS_PUNKU_AI_WARNING",
+    "source": "What you ask and share goes to <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> with your own account. Punku only keeps the conversation on this computer.",
+    "message": "Lo que preguntes y compartas va a <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> con tu propia cuenta. Punku solo guarda la conversación en este equipo."
+  },
+  {
     "name": "IDS_SETTINGS_PERFORMANCE_MEMORY_SAVER_MODE_SETTING_DESCRIPTION",
     "source": "Helium frees up memory from inactive tabs. This gives active tabs and other apps more computer resources and keeps Helium fast. Your inactive tabs automatically become active again when you go back to them.",
     "message": "Helium libera memoria de las pestañas que se encuentren inactivas. Brindando mas recursos a otras pestañas y aplicaciones, manteniendo Helium rápido. Las pestañas inactivas se resumen automáticamente al regresar a ellas."

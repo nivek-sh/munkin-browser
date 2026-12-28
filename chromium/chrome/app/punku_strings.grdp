@@ -517,4 +517,190 @@
   <message name="IDS_PUNKU_LINKS_SETTING_DESCRIPTION" desc="Description of the setting that asks for the space of the links that other programs open.">
     If their site doesn’t have one. Otherwise, they open in the current space
   </message>
+  <message name="IDS_PUNKU_AI_ADD" desc="Tooltip of the button that opens the menu with what can be shared with the AI in the next question.">
+    Add something
+  </message>
+  <message name="IDS_PUNKU_AI_ADD_PAGE" desc="Item of the menu that adds the page that is showing to the question for the AI.">
+    This page
+  </message>
+  <message name="IDS_PUNKU_AI_ADD_SELECTION" desc="Item of the menu that adds the text selected in the page to the question for the AI.">
+    Selected text
+  </message>
+  <message name="IDS_PUNKU_AI_ADD_TAB_LIST" desc="Item of the menu that adds the titles and the addresses of the tabs of the space to the question for the AI.">
+    List of open tabs
+  </message>
+  <message name="IDS_PUNKU_AI_APPLIED" desc="Shown below the changes that the AI proposed, after making them.">
+    Done
+  </message>
+  <message name="IDS_PUNKU_AI_APPLY" desc="Button that makes the ticked changes that the AI proposes.">
+    Apply <ph name="COUNT">$1<ex>2</ex></ph>
+  </message>
+  <message name="IDS_PUNKU_AI_ASK" desc="Suggestion of the search that asks the AI what has been typed.">
+    Ask <ph name="PROGRAM">$1<ex>Claude</ex></ph>
+  </message>
+  <message name="IDS_PUNKU_AI_ASK_ABOUT_PAGE" desc="Suggestion of the search that asks the AI what has been typed, about the page that is showing.">
+    Ask <ph name="PROGRAM">$1<ex>Claude</ex></ph> about this page
+  </message>
+  <message name="IDS_PUNKU_AI_ASK_KEY" desc="The keys that ask the AI from the search.">
+    Ctrl+Enter
+  </message>
+  <message name="IDS_PUNKU_AI_BOOKMARK" desc="Change that the AI proposes: to bookmark some tabs.">
+    Bookmark
+  </message>
+  <message name="IDS_PUNKU_AI_BOOKMARK_IN" desc="Change that the AI proposes: to bookmark some tabs in a folder.">
+    Bookmark in “<ph name="FOLDER">$1<ex>Recipes</ex></ph>”
+  </message>
+  <message name="IDS_PUNKU_AI_BY_DEFAULT" desc="Next to the program that answers by default.">
+    Default
+  </message>
+  <message name="IDS_PUNKU_AI_CLEAR" desc="Tooltip of the button that deletes the conversation with the AI.">
+    Delete the conversation
+  </message>
+  <message name="IDS_PUNKU_AI_CLOSE_TABS" desc="Change that the AI proposes: to close some tabs.">
+    Close
+  </message>
+  <message name="IDS_PUNKU_AI_COPY" desc="Tooltip of the button that copies an answer of the AI.">
+    Copy the answer
+  </message>
+  <message name="IDS_PUNKU_AI_DEFAULT_MODEL" desc="The model that a program uses if none is chosen.">
+    The program’s own
+  </message>
+  <message name="IDS_PUNKU_AI_DISMISSED" desc="Shown below the changes that the AI proposed, if none was made.">
+    Nothing has changed
+  </message>
+  <message name="IDS_PUNKU_AI_EFFORT" desc="Label of the list to choose how much the AI thinks before answering.">
+    Reasoning
+  </message>
+  <message name="IDS_PUNKU_AI_EFFORT_DEFAULT" desc="The amount of reasoning that a program uses if none is chosen.">
+    The model’s own
+  </message>
+  <message name="IDS_PUNKU_AI_EFFORT_NONE" desc="Amount of reasoning of the AI.">
+    None
+  </message>
+  <message name="IDS_PUNKU_AI_EFFORT_MINIMAL" desc="Amount of reasoning of the AI.">
+    Minimal
+  </message>
+  <message name="IDS_PUNKU_AI_EFFORT_LOW" desc="Amount of reasoning of the AI.">
+    Low
+  </message>
+  <message name="IDS_PUNKU_AI_EFFORT_MEDIUM" desc="Amount of reasoning of the AI.">
+    Medium
+  </message>
+  <message name="IDS_PUNKU_AI_EFFORT_HIGH" desc="Amount of reasoning of the AI.">
+    High
+  </message>
+  <message name="IDS_PUNKU_AI_EFFORT_XHIGH" desc="Amount of reasoning of the AI, between high and maximum.">
+    Very high
+  </message>
+  <message name="IDS_PUNKU_AI_EFFORT_MAX" desc="Amount of reasoning of the AI.">
+    Maximum
+  </message>
+  <message name="IDS_PUNKU_AI_ERROR_CLOSED" desc="Error of the AI.">
+    <ph name="PROGRAM">$1<ex>Claude</ex></ph> closed before finishing. Try again.
+  </message>
+  <message name="IDS_PUNKU_AI_ERROR_EMPTY" desc="Error of the AI.">
+    <ph name="PROGRAM">$1<ex>Claude</ex></ph> didn’t answer anything.
+  </message>
+  <message name="IDS_PUNKU_AI_ERROR_FAILED" desc="Error of the AI. What the program said goes below.">
+    <ph name="PROGRAM">$1<ex>Claude</ex></ph> couldn’t answer. If you haven’t signed in, do it in the program first.
+  </message>
+  <message name="IDS_PUNKU_AI_ERROR_MISSING" desc="Error of the AI.">
+    <ph name="PROGRAM">$1<ex>Claude</ex></ph> isn’t installed anymore.
+  </message>
+  <message name="IDS_PUNKU_AI_ERROR_NOT_ISOLATED" desc="Error of the AI. Punku only lets the program read what is shared, and stops it if it can do more than that.">
+    This version of <ph name="PROGRAM">$1<ex>Claude</ex></ph> can do more than answer, so Punku has stopped it. Update it or choose another one.
+  </message>
+  <message name="IDS_PUNKU_AI_ERROR_PROPOSAL" desc="Error of the AI.">
+    Punku couldn’t understand the changes that <ph name="PROGRAM">$1<ex>Claude</ex></ph> proposes.
+  </message>
+  <message name="IDS_PUNKU_AI_GROUP" desc="Change that the AI proposes: to put some tabs in a new group.">
+    Group “<ph name="NAME">$1<ex>Trip to Lima</ex></ph>”
+  </message>
+  <message name="IDS_PUNKU_AI_GROUP_UNNAMED" desc="Change that the AI proposes: to put some tabs in a new group without a name.">
+    New group
+  </message>
+  <message name="IDS_PUNKU_AI_IS_DEFAULT" desc="Shown below the program, the model and the reasoning if they are the default ones.">
+    This is the default choice
+  </message>
+  <message name="IDS_PUNKU_AI_LOADING_MODELS" desc="Shown in the list of models until the program tells them.">
+    Loading…
+  </message>
+  <message name="IDS_PUNKU_AI_MODEL" desc="Label of the list to choose the AI model.">
+    Model
+  </message>
+  <message name="IDS_PUNKU_AI_MOVE_TO" desc="Change that the AI proposes: to move some tabs to another space.">
+    Move to <ph name="SPACE">$1<ex>Work</ex></ph>
+  </message>
+  <message name="IDS_PUNKU_AI_ONE_TAB" desc="How many tabs there are.">
+    1 tab
+  </message>
+  <message name="IDS_PUNKU_AI_OPEN_PAGES" desc="Change that the AI proposes: to open some pages.">
+    Open
+  </message>
+  <message name="IDS_PUNKU_AI_OPTIONS" desc="Tooltip of the button to choose which AI answers.">
+    Choose who answers
+  </message>
+  <message name="IDS_PUNKU_AI_OTHER_TABS" desc="Title of the list of tabs that can be shared with the AI.">
+    Tabs
+  </message>
+  <message name="IDS_PUNKU_AI_PLACEHOLDER" desc="Text field to ask the AI. Typing @ shows the list of tabs.">
+    Ask something, or type @ for a tab
+  </message>
+  <message name="IDS_PUNKU_AI_PROGRAM" desc="Name of the list to choose the program that answers, for screen readers.">
+    Program
+  </message>
+  <message name="IDS_PUNKU_AI_REMOVE" desc="Tooltip of the button that removes something from the question for the AI.">
+    Don’t share
+  </message>
+  <message name="IDS_PUNKU_AI_REMOVE_NAME" desc="Name of the button that removes something from the question for the AI, for screen readers.">
+    Don’t share <ph name="NAME">$1<ex>Flights to Lima</ex></ph>
+  </message>
+  <message name="IDS_PUNKU_AI_RESIZE" desc="Name of the handle that changes the width of the column with the AI, for screen readers.">
+    Width of the AI column
+  </message>
+  <message name="IDS_PUNKU_AI_SELECTION" desc="Something that is shared with the AI.">
+    Selected text
+  </message>
+  <message name="IDS_PUNKU_AI_SEND" desc="Tooltip of the button that asks the AI.">
+    Ask
+  </message>
+  <message name="IDS_PUNKU_AI_SETTING" desc="Label of the setting that turns on the AI.">
+    AI with your own subscription
+  </message>
+  <message name="IDS_PUNKU_AI_SETTING_DESCRIPTION" desc="Description of the setting that turns on the AI.">
+    A button opens it next to the page. It uses Claude, Codex, Antigravity or OpenCode, if you have installed one of them
+  </message>
+  <message name="IDS_PUNKU_AI_SHARE_TABS" desc="Button that shares the list of open tabs with the AI.">
+    Share
+  </message>
+  <message name="IDS_PUNKU_AI_SHARE_TABS_QUESTION" desc="Shown when the AI needs to know which tabs are open.">
+    To answer, it needs the titles and the addresses of the open tabs of this space.
+  </message>
+  <message name="IDS_PUNKU_AI_STOP" desc="Tooltip of the button that stops the answer of the AI.">
+    Stop
+  </message>
+  <message name="IDS_PUNKU_AI_SUGGEST_SUMMARY" desc="A question for the AI, that can be asked with one click.">
+    Summarize this page
+  </message>
+  <message name="IDS_PUNKU_AI_SUGGEST_TABS" desc="A question for the AI, that can be asked with one click.">
+    Tidy my tabs
+  </message>
+  <message name="IDS_PUNKU_AI_TAB_COUNT" desc="How many tabs there are. It is never one.">
+    <ph name="COUNT">$1<ex>4</ex></ph> tabs
+  </message>
+  <message name="IDS_PUNKU_AI_TAB_LIST" desc="Something that is shared with the AI.">
+    List of open tabs
+  </message>
+  <message name="IDS_PUNKU_AI_THINKING" desc="Shown until the AI starts answering.">
+    Thinking…
+  </message>
+  <message name="IDS_PUNKU_AI_TITLE" desc="Name of the column with the AI, and of the button that opens it.">
+    Ask the AI
+  </message>
+  <message name="IDS_PUNKU_AI_USE_ALWAYS" desc="Button that makes the program, the model and the reasoning the default ones.">
+    Use by default
+  </message>
+  <message name="IDS_PUNKU_AI_WARNING" desc="Shown before the first question to the AI.">
+    What you ask and share goes to <ph name="PROGRAM">$1<ex>Claude</ex></ph> with your own account. Punku only keeps the conversation on this computer.
+  </message>
 </grit-part>

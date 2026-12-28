@@ -91,6 +91,11 @@ export function getHtml(this: SettingsAppearanceLayoutPageElement) {
       label="$i18n{minimalLocationBar}">
   </settings-toggle-button>
   <settings-toggle-button class="hr"
+      pref-key="punku.ai.enabled"
+      label="$i18n{ai}"
+      sub-label="$i18n{aiDescription}">
+  </settings-toggle-button>
+  <settings-toggle-button class="hr"
       pref-key="punku.spaces.ask_for_links"
       label="$i18n{askForSpace}"
       sub-label="$i18n{askForSpaceDescription}">

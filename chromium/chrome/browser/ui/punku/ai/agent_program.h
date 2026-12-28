@@ -1,0 +1,90 @@
+// Copyright 2026 The Punku Authors
+// You can use, redistribute, and/or modify this source code under
+// the terms of the GPL-3.0 license that can be found in the LICENSE file.
+
+#ifndef CHROME_BROWSER_UI_PUNKU_AI_AGENT_PROGRAM_H_
+#define CHROME_BROWSER_UI_PUNKU_AI_AGENT_PROGRAM_H_
+
+#include <array>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
+
+#include "base/files/file_path.h"
+
+namespace punku {
+
+// The programs that can answer. People install them and sign in to them on
+// their own, and Punku only runs them.
+enum class AgentProgram { kClaude, kCodex, kAntigravity, kOpenCode };
+
+inline constexpr std::array kAgentPrograms = {
+    AgentProgram::kClaude, AgentProgram::kCodex, AgentProgram::kAntigravity,
+    AgentProgram::kOpenCode};
+
+struct AgentChoice {
+  friend bool operator==(const AgentChoice&, const AgentChoice&) = default;
+
+  AgentProgram program = AgentProgram::kClaude;
+  // Empty for the ones that the program uses on its own.
+  std::string model;
+  std::string effort;
+};
+
+// What it takes to run a program.
+struct AgentLaunch {
+  AgentLaunch();
+  AgentLaunch(const AgentLaunch&);
+  AgentLaunch(AgentLaunch&&);
+  AgentLaunch& operator=(const AgentLaunch&);
+  AgentLaunch& operator=(AgentLaunch&&);
+  ~AgentLaunch();
+
+  base::FilePath program;
+  std::vector<std::string> args;
+  // Where it runs. It only has `files`, whose paths are relative to it.
+  base::FilePath directory;
+  std::vector<std::pair<base::FilePath, std::string>> files;
+  // Whether the processes that it starts have to outlive it, because other
+  // programs use them too.
+  bool leaves_children = false;
+};
+
+// The one for the preferences and the page.
+std::string_view GetProgramId(AgentProgram program);
+std::optional<AgentProgram> GetProgramFromId(std::string_view id);
+// The one to show. It's a brand, so it isn't translated.
+std::string_view GetProgramName(AgentProgram program);
+
+// Returns where `program` is installed, or an empty path. It reads the disk.
+base::FilePath FindProgram(AgentProgram program);
+
+// Whether `value` can be the id of a model or an effort. It goes in a command
+// line, and may come from a program or from the preferences.
+bool IsSafeId(std::string_view value);
+
+// Returns how to have a conversation using the program at `path`, without any
+// tool: it can't read files, run commands or use the network on its own. It
+// runs in a folder of its own inside `directory`.
+AgentLaunch GetConversationLaunch(const AgentChoice& choice,
+                                  const base::FilePath& path,
+                                  const base::FilePath& directory,
+                                  const std::string& instructions);
+
+// Returns how to ask for the models, if a conversation doesn't tell them.
+std::optional<AgentLaunch> GetModelsLaunch(AgentProgram program,
+                                           const base::FilePath& path,
+                                           const base::FilePath& directory);
+
+// Returns how to delete the copy of the conversation that the program keeps, if
+// it can't be told not to have one.
+std::optional<AgentLaunch> GetCleanUpLaunch(AgentProgram program,
+                                            const std::string& conversation,
+                                            const base::FilePath& path,
+                                            const base::FilePath& directory);
+
+}  // namespace punku
+
+#endif  // CHROME_BROWSER_UI_PUNKU_AI_AGENT_PROGRAM_H_

@@ -11,6 +11,8 @@ source_set("search") {
 
 source_set("impl") {
   sources = [
+    "ask_row.cc",
+    "ask_row.h",
     "centered_search.cc",
     "search_client.cc",
     "search_client.h",
@@ -40,6 +42,8 @@ source_set("impl") {
     "//chrome/browser/ui/location_bar",
     "//chrome/browser/ui/navigator",
     "//chrome/browser/ui/omnibox",
+    "//chrome/browser/ui/punku/ai",
+    "//chrome/browser/ui/punku/ai:views",
     "//chrome/browser/ui/punku/center",
     "//chrome/browser/ui/punku/spaces",
     "//chrome/browser/ui/tabs:tab_strip",

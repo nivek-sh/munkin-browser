@@ -6,12 +6,16 @@
 
 #include <memory>
 #include <optional>
+#include <string>
 #include <utility>
 
 #include "base/callback_list.h"
 #include "base/functional/bind.h"
+#include "base/functional/callback_helpers.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/scoped_refptr.h"
+#include "base/strings/string_util.h"
+#include "base/strings/utf_string_conversions.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_commands.h"
@@ -21,7 +25,9 @@
 #include "chrome/browser/ui/color/chrome_color_id.h"
 #include "chrome/browser/ui/omnibox/omnibox_controller.h"
 #include "chrome/browser/ui/omnibox/omnibox_edit_model.h"
+#include "chrome/browser/ui/punku/ai/ai_column.h"
 #include "chrome/browser/ui/punku/center/center_bubble.h"
+#include "chrome/browser/ui/punku/search/ask_row.h"
 #include "chrome/browser/ui/punku/search/search_client.h"
 #include "chrome/browser/ui/punku/search/search_results.h"
 #include "chrome/browser/ui/punku/search/window_provider.h"
@@ -99,25 +105,34 @@ class SearchField : public OmniboxViewViews {
 BEGIN_METADATA(SearchField)
 END_METADATA
 
-// Closes the search with Escape, for which the address bar's text field needs
-// to have it pressed several times.
-class EscapeHandler : public ui::EventHandler {
+// Takes the keys for which the address bar's text field does something else:
+// Escape, that it needs to have pressed several times, and the ones that ask
+// the AI.
+class KeyHandler : public ui::EventHandler {
  public:
-  explicit EscapeHandler(base::RepeatingClosure callback)
-      : callback_(std::move(callback)) {}
+  // `ask` returns whether there's something to ask.
+  KeyHandler(base::RepeatingClosure close, base::RepeatingCallback<bool()> ask)
+      : close_(std::move(close)), ask_(std::move(ask)) {}
 
   // ui::EventHandler:
   void OnKeyEvent(ui::KeyEvent* event) override {
-    if (event->type() == ui::EventType::kKeyPressed &&
-        event->key_code() == ui::VKEY_ESCAPE) {
+    if (event->type() != ui::EventType::kKeyPressed) {
+      return;
+    }
+    if (event->key_code() == ui::VKEY_ESCAPE) {
       event->SetHandled();
       event->StopPropagation();
-      callback_.Run();
+      close_.Run();
+    } else if (event->key_code() == ui::VKEY_RETURN && event->IsControlDown() &&
+               !event->IsShiftDown() && !event->IsAltDown() && ask_.Run()) {
+      event->SetHandled();
+      event->StopPropagation();
     }
   }
 
  private:
-  const base::RepeatingClosure callback_;
+  const base::RepeatingClosure close_;
+  const base::RepeatingCallback<bool()> ask_;
 };
 
 class SearchView : public CenterBubbleView {
@@ -168,7 +183,13 @@ class SearchView : public CenterBubbleView {
         controller_.get(),
         base::BindRepeating(&SearchView::PreferredSizeChanged,
                             base::Unretained(this))));
-    field_->AddPreTargetHandler(&escape_handler_);
+    if (AskRow::IsAvailable(browser)) {
+      ask_row_ = AddChildView(std::make_unique<AskRow>(
+          browser, base::BindRepeating(base::IgnoreResult(&SearchView::Ask),
+                                       base::Unretained(this))));
+      ask_row_->SetVisible(false);
+    }
+    field_->AddPreTargetHandler(&key_handler_);
 
     // The address is the one of the page that was showing.
     active_tab_subscription_ =
@@ -179,9 +200,10 @@ class SearchView : public CenterBubbleView {
   ~SearchView() override {
     ResetBubble();
     // They use the controller.
-    field_->RemovePreTargetHandler(&escape_handler_);
+    field_->RemovePreTargetHandler(&key_handler_);
     field_ = nullptr;
     results_ = nullptr;
+    ask_row_ = nullptr;
     keyword_ = nullptr;
     RemoveAllChildViews();
   }
@@ -216,17 +238,46 @@ class SearchView : public CenterBubbleView {
               .full_name);
     }
     keyword_->SetVisible(has_keyword);
+    if (ask_row_ && ask_row_->GetVisible() != !GetQuestion().empty()) {
+      ask_row_->SetVisible(!ask_row_->GetVisible());
+      PreferredSizeChanged();
+    }
+  }
+
+  // What has been typed, or nothing if it can't be asked.
+  std::u16string GetQuestion() const {
+    const OmniboxEditModel* const model = controller_->edit_model();
+    return ask_row_ && model->user_input_in_progress() &&
+                   !model->is_keyword_selected()
+               ? std::u16string(
+                     base::TrimWhitespace(field_->GetText(), base::TRIM_ALL))
+               : std::u16string();
+  }
+
+  bool Ask() {
+    const std::string question = base::UTF16ToUTF8(GetQuestion());
+    if (question.empty()) {
+      return false;
+    }
+    AiColumn* const column = AiColumn::From(&browser());
+    // The focus goes back to the page first, and then to the column.
+    Discard();
+    column->Ask(question);
+    return true;
   }
 
   const SearchTarget target_;
   // Only to compare it, because it may be gone.
   const raw_ptr<tabs::TabInterface, DisableDanglingPtrDetection> tab_;
   std::unique_ptr<OmniboxController> controller_;
-  EscapeHandler escape_handler_{
-      base::BindRepeating(&SearchView::Close, base::Unretained(this))};
+  KeyHandler key_handler_{
+      base::BindRepeating(&SearchView::Close, base::Unretained(this)),
+      base::BindRepeating(&SearchView::Ask, base::Unretained(this))};
   raw_ptr<views::Label> keyword_ = nullptr;
   raw_ptr<OmniboxViewViews> field_ = nullptr;
   raw_ptr<SearchResults> results_ = nullptr;
+  // Null if there's no AI to ask.
+  raw_ptr<AskRow> ask_row_ = nullptr;
   base::CallbackListSubscription active_tab_subscription_;
 };
 
