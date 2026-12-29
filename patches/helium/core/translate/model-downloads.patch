@@ -23,7 +23,7 @@
  #endif
  
  #if BUILDFLAG(IS_LINUX)
-@@ -117,11 +116,13 @@ void ChromeBrowserMainPartsLinux::PrePro
+@@ -137,11 +136,13 @@ void ChromeBrowserMainPartsLinux::PrePro
  #endif
  
  #if BUILDFLAG(ENABLE_ON_DEVICE_TRANSLATION)
@@ -40,16 +40,6 @@
    }
  #endif
  
---- a/components/component_updater/BUILD.gn
-+++ b/components/component_updater/BUILD.gn
-@@ -54,6 +54,7 @@ static_library("component_updater") {
-     "//base",
-     "//build:branding_buildflags",
-     "//components/crx_file",
-+    "//components/helium_services",
-     "//components/prefs",
-     "//components/update_client",
-     "//components/version_info",
 --- a/components/component_updater/component_installer.cc
 +++ b/components/component_updater/component_installer.cc
 @@ -31,6 +31,7 @@
@@ -72,7 +62,7 @@
  
 --- a/components/component_updater/component_updater_service.h
 +++ b/components/component_updater/component_updater_service.h
-@@ -238,6 +238,7 @@ class OnDemandUpdater {
+@@ -246,6 +246,7 @@ class OnDemandUpdater {
    friend class SodaLanguagePackComponentInstallerPolicy;
    friend class TranslateKitComponentInstallerPolicy;
    friend class TranslateKitLanguagePackComponentInstallerPolicy;
@@ -80,25 +70,6 @@
    friend class ::extensions::AutotestPrivateLoadSmartDimComponentFunction;
  #if BUILDFLAG(IS_CHROMEOS)
    friend class ash::SmartDimComponentIntegrationTest;
---- a/components/helium_services/BUILD.gn
-+++ b/components/helium_services/BUILD.gn
-@@ -9,13 +9,15 @@ component("helium_services") {
-     "pref_names.h",
-     "schema.cc",
-     "schema.h",
-+    "translation_packs.cc",
-+    "translation_packs.h",
-   ]
- 
-   public_deps = [
-     "//base",
-     "//components/prefs",
--    "//url",
-     "//net",
-+    "//url",
-   ]
- 
-   defines = [ "IS_HELIUM_IMPL" ]
 --- /dev/null
 +++ b/components/helium_services/translation_packs.cc
 @@ -0,0 +1,46 @@
@@ -913,27 +884,24 @@
  };
 --- a/components/component_updater/component_updater_service.cc
 +++ b/components/component_updater/component_updater_service.cc
-@@ -33,6 +33,7 @@
- #include "components/component_updater/component_updater_utils.h"
+@@ -34,6 +34,7 @@
  #include "components/component_updater/pref_names.h"
  #include "components/component_updater/required_components_controller.h"
+ #include "components/helium_services/component_keys.h"
 +#include "components/helium_services/translation_packs.h"
  #include "components/prefs/pref_registry_simple.h"
  #include "components/prefs/pref_service.h"
  #include "components/update_client/configurator.h"
-@@ -339,8 +340,11 @@ update_client::CrxComponent CrxUpdateSer
-       component.allow_updates_on_metered_connection;
- 
+@@ -343,7 +344,8 @@ update_client::CrxComponent CrxUpdateSer
    crx.brand = brand_;
-+  // Helium signs translation packs itself, without Google's publisher proof.
+   // Helium signs its own components, which carry no Google publisher proof.
    crx.crx_format_requirement =
--      crx_file::VerifierFormat::CRX3_WITH_PUBLISHER_PROOF;
-+      helium::IsTranslationPack(component.public_key_hash)
-+          ? crx_file::VerifierFormat::CRX3
-+          : crx_file::VerifierFormat::CRX3_WITH_PUBLISHER_PROOF;
+-      helium::IsSignedByHelium(component.public_key_hash)
++      helium::IsSignedByHelium(component.public_key_hash) ||
++              helium::IsTranslationPack(component.public_key_hash)
+           ? crx_file::VerifierFormat::CRX3
+           : crx_file::VerifierFormat::CRX3_WITH_PUBLISHER_PROOF;
  
-   bool component_updates_enabled =
-       config_->GetPrefService()->GetBoolean(prefs::kComponentUpdatesEnabled);
 --- a/components/on_device_translation/public/pref_names.cc
 +++ b/components/on_device_translation/public/pref_names.cc
 @@ -19,6 +19,9 @@ const char kTranslateKitPreviouslyRegist
@@ -966,57 +934,3 @@
  }  // namespace prefs
  
  namespace on_device_translation {
---- a/components/translate/core/browser/translation_provider.cc
-+++ b/components/translate/core/browser/translation_provider.cc
-@@ -121,6 +121,17 @@ TranslationBatchLimits TranslationProvid
-   return {};
- }
- 
-+void TranslationProvider::GetDownloadedModels(
-+    base::OnceCallback<void(std::vector<DownloadedModel>)> callback) {
-+  std::move(callback).Run({});
-+}
-+
-+void TranslationProvider::RemoveDownloadedModel(const std::string& source_lang,
-+                                                const std::string& target_lang,
-+                                                base::OnceClosure callback) {
-+  std::move(callback).Run();
-+}
-+
- void RegisterTranslationProvider(
-     std::unique_ptr<TranslationProvider> provider) {
-   GetProviders().push_back(std::move(provider));
---- a/components/translate/core/browser/translation_provider.h
-+++ b/components/translate/core/browser/translation_provider.h
-@@ -12,6 +12,7 @@
- 
- #include "base/byte_size.h"
- #include "base/functional/callback.h"
-+#include "base/time/time.h"
- #include "components/translate/core/common/translate_errors.h"
- 
- class GURL;
-@@ -194,6 +195,23 @@ class TranslationProvider {
-   virtual TranslationBatchLimits GetBatchLimits() const;
- 
-   virtual std::unique_ptr<TranslationSession> StartSession(const GURL& url) = 0;
-+
-+  // A model that the provider downloaded to translate on the device.
-+  struct DownloadedModel {
-+    std::string source_lang;
-+    std::string target_lang;
-+    base::ByteSize size;
-+    base::Time last_used;
-+  };
-+
-+  // Lists the models that the provider downloaded, if it downloads any.
-+  virtual void GetDownloadedModels(
-+      base::OnceCallback<void(std::vector<DownloadedModel>)> callback);
-+
-+  // Deletes a downloaded model, which is downloaded again if it's needed.
-+  virtual void RemoveDownloadedModel(const std::string& source_lang,
-+                                     const std::string& target_lang,
-+                                     base::OnceClosure callback);
- };
- 
- // Adds |provider| after the ones registered before it. Must be called before

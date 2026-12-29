@@ -11,11 +11,10 @@
      <div class="li">Upstream:</div>
 --- a/third_party/ublock/assets/assets.json
 +++ b/third_party/ublock/assets/assets.json
-@@ -24,6 +24,15 @@
- 			"https://ublockorigin.pages.dev/filters/badlists.txt",
+@@ -25,6 +25,15 @@
  			"https://cdn.jsdelivr.net/gh/uBlockOrigin/uAssetsCDN@main/filters/badlists.txt"
  		]
-+	},
+ 	},
 +	"munkin-filters": {
 +		"content": "filters",
 +		"group": "default",
@@ -24,12 +23,13 @@
 +			"assets/munkin/munkin.txt"
 +		],
 +		"supportURL": "https://github.com/nivek-sh/munkin-filters"
- 	},
++	},
  	"helium-annoyances": {
  		"content": "filters",
+ 		"group": "default",
 --- a/components/component_updater/component_installer.cc
 +++ b/components/component_updater/component_installer.cc
-@@ -110,7 +110,7 @@
+@@ -111,7 +111,7 @@ void ComponentInstaller::Register(Compon
  
    static constexpr auto kAllowedComponents =
        base::MakeFixedFlatSet<std::string_view>({
@@ -40,7 +40,7 @@
            "oimompecagnajdejgnnjijobebaeigek",  // WidevineCdm
 --- a/components/crash/core/browser/resources/crashes.ts
 +++ b/components/crash/core/browser/resources/crashes.ts
-@@ -223,7 +223,7 @@
+@@ -223,7 +223,7 @@ function fileBug(crashId: string, os: st
      os,
      additional: commentLines.join('\n'),
    };
@@ -76,7 +76,7 @@
              <!-- TODO: wire instance settings on android -->
 --- a/chrome/app/settings_strings.grdp
 +++ b/chrome/app/settings_strings.grdp
-@@ -1794,10 +1794,10 @@
+@@ -1797,10 +1797,10 @@
        When enabled, Helium will be able to connect to anonymous web services to provide additional functionality. When disabled, additional features will not work.
      </message>
      <message name="IDS_SETTINGS_HELIUM_SERVICES_EXT_PROXY_TOGGLE" desc="Toggle for enabling/disabling of downloading and proxying extensions">
@@ -89,7 +89,7 @@
      </message>
      <message name="IDS_SETTINGS_HELIUM_SERVICES_BANGS_TOGGLE" desc="Toggle for enabling/disabling of downloading bangs">
        Allow downloading the !bangs list
-@@ -1813,10 +1813,10 @@
+@@ -1816,10 +1816,10 @@
      </message>
      <if expr="not is_linux">
        <message name="IDS_SETTINGS_HELIUM_SERVICES_UPDATE" desc="Toggle for automatic update downloads">
@@ -102,7 +102,7 @@
        </message>
      </if>
      <if expr="is_linux">
-@@ -1831,7 +1831,7 @@
+@@ -1834,7 +1834,7 @@
        Allow downloading filter lists for uBlock Origin
      </message>
      <message name="IDS_SETTINGS_HELIUM_SERVICES_UBO_DESCRIPTION" desc="Description of the toggle for automatic update downloads">
@@ -152,7 +152,7 @@
    Allow automatic component updates
 --- a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
 +++ b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
-@@ -2828,6 +2828,8 @@
+@@ -2847,6 +2847,8 @@ void AddPrivacyStrings(content::WebUIDat
        {"heliumPushServerInvalid",
         IDS_SETTINGS_HELIUM_SERVICES_PUSH_SERVER_INVALID},
        {"heliumOriginOverride", IDS_SETTINGS_HELIUM_SERVICES_OVERRIDE},

@@ -24,10 +24,10 @@
 +#endif
 +
  #if BUILDFLAG(IS_LINUX)
- #include "ui/ozone/public/ozone_platform.h"
- #if BUILDFLAG(USE_DBUS)
-@@ -108,6 +116,15 @@ void ChromeBrowserMainPartsLinux::PrePro
-       base::BindOnce(base::IgnoreResult(&base::GetLinuxDistro)));
+ #include "base/containers/to_vector.h"
+ #include "chrome/browser/profiles/profile_attributes_entry.h"
+@@ -128,6 +136,15 @@ void ChromeBrowserMainPartsLinux::PrePro
+   }
  #endif
  
 +#if BUILDFLAG(ENABLE_ON_DEVICE_TRANSLATION)
@@ -1594,7 +1594,7 @@
 +}  // namespace ug::ssplit
 --- /dev/null
 +++ b/third_party/bergamot/shims/ssplit/ssplit.h
-@@ -0,0 +1,51 @@
+@@ -0,0 +1,54 @@
 +// Copyright 2026 The Helium Authors
 +// You can use, redistribute, and/or modify this source code under
 +// the terms of the GPL-3.0 license that can be found in the LICENSE file.
@@ -1602,7 +1602,8 @@
 +// Replaces ssplit-cpp, which needs pcre2, with ICU's sentence breaking. This
 +// is also what Firefox does, through Intl.Segmenter.
 +
-+#pragma once
++#ifndef THIRD_PARTY_BERGAMOT_SHIMS_SSPLIT_SSPLIT_H_
++#define THIRD_PARTY_BERGAMOT_SHIMS_SSPLIT_SSPLIT_H_
 +
 +#include <memory>
 +#include <string>
@@ -1646,37 +1647,45 @@
 +};
 +
 +}  // namespace ug::ssplit
++
++#endif  // THIRD_PARTY_BERGAMOT_SHIMS_SSPLIT_SSPLIT_H_
 --- /dev/null
 +++ b/third_party/bergamot/shims/include/common/git_revision.h
-@@ -0,0 +1,9 @@
+@@ -0,0 +1,12 @@
 +// Copyright 2026 The Helium Authors
 +// You can use, redistribute, and/or modify this source code under
 +// the terms of the GPL-3.0 license that can be found in the LICENSE file.
 +
 +// Stands in for the file that marian generates with cmake.
 +
-+#pragma once
++#ifndef THIRD_PARTY_BERGAMOT_SHIMS_INCLUDE_COMMON_GIT_REVISION_H_
++#define THIRD_PARTY_BERGAMOT_SHIMS_INCLUDE_COMMON_GIT_REVISION_H_
 +
 +#define GIT_REVISION "bergamot"
++
++#endif  // THIRD_PARTY_BERGAMOT_SHIMS_INCLUDE_COMMON_GIT_REVISION_H_
 --- /dev/null
 +++ b/third_party/bergamot/shims/include/common/project_version.h
-@@ -0,0 +1,13 @@
+@@ -0,0 +1,16 @@
 +// Copyright 2026 The Helium Authors
 +// You can use, redistribute, and/or modify this source code under
 +// the terms of the GPL-3.0 license that can be found in the LICENSE file.
 +
 +// Stands in for the file that marian generates with cmake.
 +
-+#pragma once
++#ifndef THIRD_PARTY_BERGAMOT_SHIMS_INCLUDE_COMMON_PROJECT_VERSION_H_
++#define THIRD_PARTY_BERGAMOT_SHIMS_INCLUDE_COMMON_PROJECT_VERSION_H_
 +
 +#define PROJECT_VERSION_FULL "v1.12.14-helium"
 +#define PROJECT_VERSION "v1.12.14"
 +#define PROJECT_VERSION_MAJOR 1
 +#define PROJECT_VERSION_MINOR 12
 +#define PROJECT_VERSION_PATCH 14
++
++#endif  // THIRD_PARTY_BERGAMOT_SHIMS_INCLUDE_COMMON_PROJECT_VERSION_H_
 --- /dev/null
 +++ b/third_party/bergamot/shims/include/intgemm/intgemm_config.h
-@@ -0,0 +1,12 @@
+@@ -0,0 +1,15 @@
 +// Copyright 2026 The Helium Authors
 +// You can use, redistribute, and/or modify this source code under
 +// the terms of the GPL-3.0 license that can be found in the LICENSE file.
@@ -1684,26 +1693,32 @@
 +// Stands in for the file that intgemm generates with cmake. clang supports
 +// all of these, and intgemm picks a kernel based on the cpu at runtime.
 +
-+#pragma once
++#ifndef THIRD_PARTY_BERGAMOT_SHIMS_INCLUDE_INTGEMM_INTGEMM_CONFIG_H_
++#define THIRD_PARTY_BERGAMOT_SHIMS_INCLUDE_INTGEMM_INTGEMM_CONFIG_H_
 +
 +#define INTGEMM_COMPILER_SUPPORTS_AVX2
 +#define INTGEMM_COMPILER_SUPPORTS_AVX512BW
 +#define INTGEMM_COMPILER_SUPPORTS_AVX512VNNI
++
++#endif  // THIRD_PARTY_BERGAMOT_SHIMS_INCLUDE_INTGEMM_INTGEMM_CONFIG_H_
 --- /dev/null
 +++ b/third_party/bergamot/shims/include/sentencepiece/src/sentencepiece_processor.h
-@@ -0,0 +1,9 @@
+@@ -0,0 +1,12 @@
 +// Copyright 2026 The Helium Authors
 +// You can use, redistribute, and/or modify this source code under
 +// the terms of the GPL-3.0 license that can be found in the LICENSE file.
 +
 +// Marian expects its own copy of sentencepiece, use chromium's instead.
 +
-+#pragma once
++#ifndef THIRD_PARTY_BERGAMOT_SHIMS_INCLUDE_SENTENCEPIECE_SRC_SENTENCEPIECE_PROCESSOR_H_
++#define THIRD_PARTY_BERGAMOT_SHIMS_INCLUDE_SENTENCEPIECE_SRC_SENTENCEPIECE_PROCESSOR_H_
 +
 +#include "src/sentencepiece_processor.h"
++
++#endif  // THIRD_PARTY_BERGAMOT_SHIMS_INCLUDE_SENTENCEPIECE_SRC_SENTENCEPIECE_PROCESSOR_H_
 --- /dev/null
 +++ b/third_party/bergamot/shims/include/sentencepiece/src/sentencepiece_trainer.h
-@@ -0,0 +1,23 @@
+@@ -0,0 +1,26 @@
 +// Copyright 2026 The Helium Authors
 +// You can use, redistribute, and/or modify this source code under
 +// the terms of the GPL-3.0 license that can be found in the LICENSE file.
@@ -1711,7 +1726,8 @@
 +// Chromium's sentencepiece doesn't include the trainer, which marian only
 +// uses to create new vocabularies.
 +
-+#pragma once
++#ifndef THIRD_PARTY_BERGAMOT_SHIMS_INCLUDE_SENTENCEPIECE_SRC_SENTENCEPIECE_TRAINER_H_
++#define THIRD_PARTY_BERGAMOT_SHIMS_INCLUDE_SENTENCEPIECE_SRC_SENTENCEPIECE_TRAINER_H_
 +
 +#include <string_view>
 +
@@ -1727,26 +1743,34 @@
 +};
 +
 +}  // namespace sentencepiece
++
++#endif  // THIRD_PARTY_BERGAMOT_SHIMS_INCLUDE_SENTENCEPIECE_SRC_SENTENCEPIECE_TRAINER_H_
 --- /dev/null
 +++ b/third_party/bergamot/shims/include/sentencepiece/src/builtin_pb/sentencepiece.pb.h
-@@ -0,0 +1,7 @@
+@@ -0,0 +1,10 @@
 +// Copyright 2026 The Helium Authors
 +// You can use, redistribute, and/or modify this source code under
 +// the terms of the GPL-3.0 license that can be found in the LICENSE file.
 +
-+#pragma once
++#ifndef THIRD_PARTY_BERGAMOT_SHIMS_INCLUDE_SENTENCEPIECE_SRC_BUILTIN_PB_SENTENCEPIECE_PB_H_
++#define THIRD_PARTY_BERGAMOT_SHIMS_INCLUDE_SENTENCEPIECE_SRC_BUILTIN_PB_SENTENCEPIECE_PB_H_
 +
 +#include "src/sentencepiece.pb.h"
++
++#endif  // THIRD_PARTY_BERGAMOT_SHIMS_INCLUDE_SENTENCEPIECE_SRC_BUILTIN_PB_SENTENCEPIECE_PB_H_
 --- /dev/null
 +++ b/third_party/bergamot/shims/include/sentencepiece/third_party/absl/strings/string_view.h
-@@ -0,0 +1,7 @@
+@@ -0,0 +1,10 @@
 +// Copyright 2026 The Helium Authors
 +// You can use, redistribute, and/or modify this source code under
 +// the terms of the GPL-3.0 license that can be found in the LICENSE file.
 +
-+#pragma once
++#ifndef THIRD_PARTY_BERGAMOT_SHIMS_INCLUDE_SENTENCEPIECE_THIRD_PARTY_ABSL_STRINGS_STRING_VIEW_H_
++#define THIRD_PARTY_BERGAMOT_SHIMS_INCLUDE_SENTENCEPIECE_THIRD_PARTY_ABSL_STRINGS_STRING_VIEW_H_
 +
 +#include "third_party/abseil-cpp/absl/strings/string_view.h"
++
++#endif  // THIRD_PARTY_BERGAMOT_SHIMS_INCLUDE_SENTENCEPIECE_THIRD_PARTY_ABSL_STRINGS_STRING_VIEW_H_
 --- a/third_party/bergamot/src/translator/html.cpp
 +++ b/third_party/bergamot/src/translator/html.cpp
 @@ -62,10 +62,10 @@ std::string toLowerCase(std::string_view

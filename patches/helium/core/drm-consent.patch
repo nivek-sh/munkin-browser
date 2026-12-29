@@ -117,7 +117,7 @@
      "audio_process_ml_model_forwarder.cc",
 --- a/components/component_updater/component_updater_service.h
 +++ b/components/component_updater/component_updater_service.h
-@@ -253,6 +253,7 @@ class OnDemandUpdater {
+@@ -254,6 +254,7 @@ class OnDemandUpdater {
  #endif  // BUILDFLAG(IS_CHROMEOS)
    friend class IwaKeyDistributionComponentInstallerPolicy;
    friend class PlatformRuntimeComponentInstallerPolicy;

@@ -76,42 +76,42 @@
 --- a/chrome/browser/resources/settings/languages_page/translate_page.html.ts
 +++ b/chrome/browser/resources/settings/languages_page/translate_page.html.ts
 @@ -105,6 +105,36 @@ ${this.translationProviders_.length > 1
-       $i18n{noLanguagesAdded}
+         $i18n{noLanguagesAdded}
+       </div>
      </div>
-   </div>
-+  <div class="cr-row continuation">
-+    <div class="flex cr-padded-text">
-+      <h2>$i18n{translationModels}</h2>
-+      <div class="secondary">$i18n{translationModelsDescription}</div>
++    <div class="cr-row continuation">
++      <div class="flex cr-padded-text">
++        <h2>$i18n{translationModels}</h2>
++        <div class="secondary">$i18n{translationModelsDescription}</div>
++      </div>
 +    </div>
-+  </div>
-+  <div class="list-frame">
-+    <div id="translationModelList" class="vertical-list" role="list">
-+      ${this.translationModels_.map(item => html`
-+        <div class="list-item" role="listitem">
-+          <div class="start cr-padded-text">
-+            <div>${item.name}</div>
-+            <div class="secondary">${item.details}</div>
++    <div class="list-frame">
++      <div id="translationModelList" class="vertical-list" role="list">
++        ${this.translationModels_.map(item => html`
++          <div class="list-item" role="listitem">
++            <div class="start cr-padded-text">
++              <div>${item.name}</div>
++              <div class="secondary">${item.details}</div>
++            </div>
++            <cr-icon-button class="icon-delete-gray"
++                aria-label="${this.i18n('removeTranslationModelAriaLabel',
++                              item.name)}"
++                data-source-language="${item.sourceLanguage}"
++                data-target-language="${item.targetLanguage}"
++                @click="${this.onRemoveTranslationModelClick_}"
++                title="$i18n{delete}">
++            </cr-icon-button>
 +          </div>
-+          <cr-icon-button class="icon-delete-gray"
-+              aria-label="${this.i18n('removeTranslationModelAriaLabel',
-+                            item.name)}"
-+              data-source-language="${item.sourceLanguage}"
-+              data-target-language="${item.targetLanguage}"
-+              @click="${this.onRemoveTranslationModelClick_}"
-+              title="$i18n{delete}">
-+          </cr-icon-button>
-+        </div>
-+      `)}
++        `)}
++      </div>
++      <div id="noTranslationModelsLabel" class="list-item" role="listitem"
++          ?hidden="${this.hasSome_(this.translationModels_)}">
++        $i18n{noTranslationModels}
++      </div>
 +    </div>
-+    <div id="noTranslationModelsLabel" class="list-item" role="listitem"
-+        ?hidden="${this.hasSome_(this.translationModels_)}">
-+      $i18n{noTranslationModels}
-+    </div>
-+  </div>
- </cr-collapse>
- ${this.showAddAlwaysTranslateDialog_ ? html`
-   <settings-add-languages-dialog id="alwaysTranslateDialog"
+   </cr-collapse>
+   ${this.showAddAlwaysTranslateDialog_ ? html`
+     <settings-add-languages-dialog id="alwaysTranslateDialog"
 --- a/chrome/browser/resources/settings/languages_page/translate_page.ts
 +++ b/chrome/browser/resources/settings/languages_page/translate_page.ts
 @@ -32,6 +32,8 @@ import {loadTimeData} from '../i18n_setu
@@ -329,7 +329,7 @@
  }  // namespace settings
 --- a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
 +++ b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
-@@ -1545,6 +1545,14 @@ void AddLanguagesStrings(content::WebUID
+@@ -1583,6 +1583,14 @@ void AddLanguagesStrings(content::WebUID
  
    html_source->AddString("translationProviders",
                           base::WriteJson(translation_providers).value_or("[]"));
@@ -346,7 +346,7 @@
    html_source->AddString("osSettingsLanguagesPageUrl",
 --- a/chrome/browser/ui/webui/settings/settings_ui.cc
 +++ b/chrome/browser/ui/webui/settings/settings_ui.cc
-@@ -173,9 +173,7 @@
+@@ -182,9 +182,7 @@
  #include "chrome/grit/settings_shared_resources_map.h"
  #endif
  
@@ -356,7 +356,7 @@
  
  #if BUILDFLAG(IS_CHROMEOS)
  #include "ash/webui/eche_app_ui/eche_app_manager.h"
-@@ -277,9 +275,10 @@ SettingsUI::SettingsUI(content::WebUI* w
+@@ -300,9 +298,10 @@ SettingsUI::SettingsUI(content::WebUI* w
    AddSettingsPageUIHandler(std::make_unique<BraveImportDataHandler>());
    AddSettingsPageUIHandler(std::make_unique<HatsHandler>());
  
