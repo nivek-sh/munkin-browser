@@ -151,6 +151,12 @@
   <message name="IDS_PUNKU_SPACES_ICON_ROCKET" desc="Name of an icon for a space.">
     Rocket
   </message>
+  <message name="IDS_PUNKU_SERVICES_PRIVACY" desc="Link of the settings that opens the page with the browser's privacy policy.">
+    Privacy policy
+  </message>
+  <message name="IDS_PUNKU_SERVICES_TERMS" desc="Link of the settings that opens the page with the browser's terms of use.">
+    Terms of use
+  </message>
   <message name="IDS_PUNKU_SESSIONS_MENU" desc="Item of the app menu that opens the menu to save the windows and tabs that are open and to open them again.">
     Sessions
   </message>

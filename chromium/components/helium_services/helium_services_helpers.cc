@@ -28,6 +28,7 @@ namespace helium {
 #endif
 
 #if defined(UPDATES_SUPPORTED)
+// Punku has no updates of its own yet.
 constexpr std::string_view kUpdateBaseUrl = "https://helium-services-are-disabled.qjz9zk/updates/";
 constexpr const char kUpdatePath[] =
 #if BUILDFLAG(IS_MAC)
@@ -35,12 +36,17 @@ constexpr const char kUpdatePath[] =
 #elif BUILDFLAG(IS_WIN)
     "win/appcast.xml";
 #endif
+#endif
 
 // Duplicated from helium_flag_choices.h to avoid importing it.
 constexpr const char kUpdateServerUrlCommandLine[] = "custom-update-server-url";
-#endif
 
-// Until Punku has a proxy of its own, extensions come from Google's servers.
+// Whether extensions come through Punku's server, which hides from Google the
+// address of who asks for them. Its docs/operations.md tells what has to be
+// ready before turning it on, like the privacy policy.
+constexpr bool kProxyExtensions = false;
+
+// Where they come from otherwise.
 constexpr char kWebstoreUpdateURL[] =
     "https://clients2.google.com/service/update2/crx";
 constexpr char kWebstoreSnippetURL[] =
@@ -92,9 +98,10 @@ bool ShouldAccessExtensionService(const PrefService& prefs) {
     return prefs.GetBoolean(prefs::kHeliumExtProxyEnabled);
 }
 
-// Whether the user has set up a server that extensions are proxied through.
+// Whether extensions are proxied, through Punku's server or the user's own.
 bool HasExtensionProxy(const PrefService& prefs) {
-    return ShouldAccessServices(prefs) && GetValidUserOverridenURL(prefs);
+    return ShouldAccessServices(prefs) &&
+           (kProxyExtensions || GetValidUserOverridenURL(prefs));
 }
 
 bool ShouldAccessDictionaryService(const PrefService& prefs) {
@@ -108,7 +115,10 @@ bool ShouldFetchBangs(const PrefService& prefs) {
 }
 
 bool ShouldAccessUpdateService(const PrefService& prefs) {
-  return ShouldAccessServices(prefs) &&
+  // Until there's a server for them, only ask if one has been given.
+  return base::CommandLine::ForCurrentProcess()->HasSwitch(
+             kUpdateServerUrlCommandLine) &&
+         ShouldAccessServices(prefs) &&
          prefs.GetBoolean(prefs::kHeliumUpdateFetchingEnabled);
 }
 
@@ -188,7 +198,7 @@ GURL GetBrowserUpdateURL(const PrefService& prefs) {
 #endif
 }
 
-constexpr char kComponentServerUrl[] = "https://helium-services-are-disabled.qjz9zk/components/";
+constexpr char kComponentServerUrl[] = "https://punku.nivek.sh/components/";
 
 // Duplicated from helium_flag_choices.h to avoid importing it.
 constexpr char kComponentServerUrlCommandLine[] = "custom-component-server-url";
@@ -220,12 +230,28 @@ bool IsHeliumComponentServerURL(const GURL& url) {
     return url == GURL(kComponentServerUrl);
 }
 
+GURL GetBangsURL(const PrefService& prefs) {
+    if (!ShouldFetchBangs(prefs)) {
+        return GetDummyURL();
+    }
+
+    if (std::optional<GURL> user_url = GetValidUserOverridenURL(prefs)) {
+        return user_url->Resolve("/bangs.json");
+    }
+
+    return GURL(kPunkuListsURL).Resolve("bangs.json");
+}
+
 GURL GetUBlockAssetsURL(const PrefService& prefs) {
     if (!ShouldAccessUBlockAssets(prefs)) {
         return GetDummyURL();
     }
 
-    return GetServicesBaseURL(prefs).Resolve("/ubo/assets.json");
+    if (std::optional<GURL> user_url = GetValidUserOverridenURL(prefs)) {
+        return user_url->Resolve("/ubo/assets.json");
+    }
+
+    return GURL(kPunkuListsURL).Resolve("assets.json");
 }
 
 GURL GetPushServiceURL(const PrefService& prefs) {

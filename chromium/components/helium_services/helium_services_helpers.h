@@ -12,16 +12,19 @@
 
 namespace helium {
 
-const char kHeliumDefaultOrigin[] =
-    "https://helium-services-are-disabled.qjz9zk";
+const char kHeliumDefaultOrigin[] = "https://punku.nivek.sh";
+
+// Where Punku's catalogue of filter lists and its bangs are published. Their
+// source is https://github.com/nivek-sh/punku-filters.
+const char kPunkuListsURL[] = "https://nivek-sh.github.io/punku-filters/";
 
 const char kHeliumDummyOrigin[] =
     "https://helium-services-are-disabled.qjz9zk";
 
-const char kHeliumDefaultPushServer[] = "wss://helium-services-are-disabled.qjz9zk/";
+const char kHeliumDefaultPushServer[] = "wss://punku.nivek.sh/push/";
 
 const char kHeliumConnectivityCheckURL[] =
-    "http://helium-services-are-disabled.qjz9zk/connectivitycheck";
+    "http://punku.nivek.sh/connectivitycheck";
 
 bool ShouldAccessServices(const PrefService& prefs);
 
@@ -42,6 +45,7 @@ COMPONENT_EXPORT(HELIUM) GURL GetSpellcheckURL(const PrefService& prefs);
 COMPONENT_EXPORT(HELIUM) GURL GetBrowserUpdateURL(const PrefService& prefs);
 COMPONENT_EXPORT(HELIUM) bool IsHeliumComponentServerURL(const GURL& url);
 COMPONENT_EXPORT(HELIUM) GURL GetComponentUpdateURL(const PrefService* prefs);
+COMPONENT_EXPORT(HELIUM) GURL GetBangsURL(const PrefService& prefs);
 COMPONENT_EXPORT(HELIUM) GURL GetUBlockAssetsURL(const PrefService& prefs);
 COMPONENT_EXPORT(HELIUM) GURL GetPushServiceURL(const PrefService& prefs);
 COMPONENT_EXPORT(HELIUM) GURL GetConnectivityCheckURL(const PrefService& prefs);

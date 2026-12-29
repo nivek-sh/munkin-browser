@@ -88,11 +88,6 @@
     </settings-toggle-button>
     <div class="cr-col">
         <cr-collapse id="servicesCollapse" opened="[[servicesEnabledPref_.value]]">
-            <settings-toggle-button id="extProxyToggleButton"
-                pref-key="helium.services.ext_proxy"
-                label="$i18n{heliumExtProxyToggle}"
-                sub-label="$i18n{heliumExtProxyToggleDescription}">
-            </settings-toggle-button>
             <settings-toggle-button id="bangToggleButton"
                 pref-key="helium.services.bangs"
                 label="$i18n{heliumBangsToggle}"
@@ -157,21 +152,18 @@
         </cr-collapse>
     </div>
     </template>
-    <div class="cr-row hr">
-      <div class="flex label-wrapper" aria-hidden="true">
-        <div class="label">$i18n{heliumCrashReportingTitle}</div>
-        <div class="cr-secondary-text label">
-          $i18n{heliumCrashReportingDescription}
-        </div>
-      </div>
-      <settings-dropdown-menu id="crashReportingControl"
-        label="$i18n{heliumCrashReportingTitle}"
-        pref-key="synthetic.settings.helium.crash_reporting_mode"
-        menu-options="[[crashReportingOptions_]]"
-        no-set-pref
-        on-settings-control-change="onCrashReportingChange_">
-      </settings-dropdown-menu>
-    </div>
+    <!-- Extensions come from the Chrome Web Store, not from a service. -->
+    <settings-toggle-button id="extProxyToggleButton" class="hr"
+        pref-key="helium.services.ext_proxy"
+        label="$i18n{heliumExtProxyToggle}"
+        sub-label="$i18n{heliumExtProxyToggleDescription}">
+    </settings-toggle-button>
+    <cr-link-row class="hr" label="$i18n{punkuServicesPrivacy}" external
+        on-click="onPrivacyClick_">
+    </cr-link-row>
+    <cr-link-row class="hr" label="$i18n{punkuServicesTerms}" external
+        on-click="onTermsClick_">
+    </cr-link-row>
 </div>
 
 
@@ -187,7 +179,7 @@
     </div>
     <cr-input
         id="heliumOriginOverride"
-        placeholder="https://services.helium.imput.net"
+        placeholder="https://"
         value="[[originOverridePref_.value]]"
         pattern="https://.*"
         on-keydown="onOriginOverrideKeydown_"

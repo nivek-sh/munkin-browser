@@ -10,6 +10,7 @@ import 'chrome://resources/cr_elements/cr_checkbox/cr_checkbox.js';
 import 'chrome://resources/cr_elements/cr_collapse/cr_collapse.js';
 import 'chrome://resources/cr_elements/cr_icon/cr_icon.js';
 import 'chrome://resources/cr_elements/cr_input/cr_input.js';
+import 'chrome://resources/cr_elements/cr_link_row/cr_link_row.js';
 import 'chrome://resources/cr_elements/cr_radio_button/cr_radio_button.js';
 import 'chrome://resources/cr_elements/cr_radio_group/cr_radio_group.js';
 
@@ -228,6 +229,14 @@ export class SettingsHeliumServicesPageElement extends
       PrefService.getInstance().setPrefValue(
           'helium.services.push_server', target.value);
     }
+  }
+
+  private onPrivacyClick_() {
+    window.open('https://punku.nivek.sh/privacy', '_blank');
+  }
+
+  private onTermsClick_() {
+    window.open('https://punku.nivek.sh/terms', '_blank');
   }
 
   private onServicesPendingButtonClick_() {

@@ -17,10 +17,9 @@ NAME = 'Punku'
 _LATIN = r'A-Za-z0-9_\u00C0-\u024F'
 _PRODUCT = rf'(?<![{_LATIN}])(?:(?:Google )?Chrome|Chromium|Helium)(?![{_LATIN}])'
 
-# What isn't about this browser: the servers that Helium runs and what it earns from
-# its partners, services of Google, and the credit due to the projects Punku is made from
-_HELIUM_ITSELF = (r"Helium(?:'s)? (?:services|servers|push server|Partner)\b"
-                  r'|development of Helium\b')
+# What isn't about this browser: what Helium earns from its partners, services of
+# Google, and the credit due to the projects Punku is made from
+_HELIUM_ITSELF = r'Helium Partner\b|development of Helium\b'
 _OTHERS = (r'(?:Google )?Chrom(?:e|ium) (?:Root Program|Web [Ss]tore|Remote Desktop|OS)\b'
            r'|Chromium(?=</a>)|Chromium open source project'
            r'|(?:Chromium|Helium) Authors')
@@ -54,7 +53,7 @@ def replace(text, lang, get_source):
   if not lang.lower().startswith('en'):
     # The words around a name can't be recognized in every language, but the original
     # text tells what it is about. If only a part of it is about Helium itself, a
-    # translation keeps the name everywhere rather than putting Punku's on its servers.
+    # translation keeps the name everywhere rather than putting Punku's on it.
     source = get_source()
     if _KEPT_HELIUM.search(source) or (
       _KEPT.search(source) and _replace_names(source) == source

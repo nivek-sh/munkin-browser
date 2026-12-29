@@ -499,7 +499,7 @@ punku/identity.patch
 punku/scheme.patch
 punku/product-name.patch
 punku/welcome-page.patch
-punku/no-services.patch
+punku/services.patch
 punku/webstore.patch
 punku/spaces.patch
 punku/sessions.patch

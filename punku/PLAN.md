@@ -66,8 +66,9 @@ punku  ── release de Helium + nuestros commits encima. Es la rama de trabajo
 2. **Un parche solo engancha.** Lo ideal es una llamada de una línea a nuestro código.
 3. **Un parche por función**, en `patches/punku/`, siempre al final de `series`.
 4. **Nunca editar un parche de Helium.** Si hay que cambiar lo que hace, otro parche encima. Sus
-   archivos de `chromium/` no se pueden parchear, así que ahí sí editamos, y solo en cuatro sitios:
-   las direcciones de `helium_services_helpers.*`, el nombre en `extstore_fixups/chrome-webstore.js`,
+   archivos de `chromium/` no se pueden parchear, así que ahí sí editamos, y solo en estos sitios:
+   las direcciones de `helium_services_helpers.*`, las claves de `component_keys.h`, la página
+   `services_page.*` de Ajustes, la descarga de `template_url_bang_manager.cc`, el nombre en `extstore_fixups/chrome-webstore.js`,
    los nombres de nuestros atajos en `browser_shortcuts/` y, para no dejar huecos por los pins de
    otro espacio, `helium_pinned_tab_container_view_vertical_layout.cc`.
    Las plantillas de `.github/ISSUE_TEMPLATE` también son nuestras: ante un conflicto, se queda la
@@ -499,25 +500,28 @@ Cada fase termina con un navegador usable. No se pasa a la siguiente hasta cumpl
 Idea de Zen, por decidir: carpetas que se llenan solas con RSS o GitHub.
 
 ### Fase 6: servicios propios
-Mientras no existan:
-- uBlock bloquea menos. De las 22 listas activas, 14 se quedan en la copia que trae Punku y 8 están
-  vacías (AdGuard, avisos de cookies y molestias), porque solo llegan por el servidor de Helium.
-  Las de cada idioma no pasan por él: en español, uBlock descarga dos directamente de Adblock Plus y
-  AdGuard.
-- No hay `!bangs`, notificaciones push, lista de certificados revocados al día ni aviso de redes con
-  página de acceso.
+Decidida el 2026-12-28. Punku deja de depender de los servidores de Helium:
 
-Tareas:
-- [ ] Alojar los servicios de Helium (son libres, AGPL-3.0): extensiones, `!bangs`, listas de uBlock
-      y diccionarios
-- [ ] Servidores de componentes, de notificaciones y de detección de redes, con nuestra propia clave
-      de firma
-- [ ] Poner nuestras direcciones en `helium_services_helpers.*` y quitar
-      `patches/punku/no-services.patch`, que devuelve la página de Ajustes y la de la bienvenida.
-      Las extensiones pasan de Google a nuestro servidor, y sobra `patches/punku/webstore.patch`
-- [ ] Condiciones de uso y política de privacidad propias, enlazadas en la bienvenida
+| Dónde | Qué |
+|---|---|
+| Sus autores | Las listas de uBlock, como el uBlock normal. Las 2 propias de Helium, de su GitHub |
+| [`punku-filters`](https://github.com/nivek-sh/punku-filters) (público, GitHub Pages) | El catálogo de listas, los «Filtros de Punku» y los `!bangs`, que salen de los de Kagi (MIT) |
+| `punku-services` (privado, en nk-cloud, `https://punku.nivek.sh`) | Certificados revocados y demás componentes, notificaciones push, diccionarios, detección de redes con página de acceso, y las páginas `/privacy`, `/terms` y `/contact`, en inglés y español |
+| Google, sin pasar por nosotros | Las extensiones (sin decirle la cuenta) y Widevine, si se acepta |
 
-**Hecho:** se instala una extensión de la tienda pasando solo por nuestros servidores.
+- [x] Listas, filtros propios y `!bangs`
+- [x] Claves de firma propias. La parte pública está en `component_keys.h`; la privada, fuera de Git
+- [x] Nuestras direcciones en `helium_services_helpers.*` y `patches/punku/services.patch`, que
+      devuelve la página de Ajustes y la de la bienvenida con nuestros textos y enlaces
+- [x] `punku-services`, probado en local
+- [ ] Activarlo en nk-cloud, con la excepción de Cloudflare para `/connectivitycheck`
+- [ ] Probar Punku contra la dirección real
+
+Lo único que sigue viniendo de Helium es la lista de certificados revocados, y la descarga nuestro
+servidor, no el navegador. Los modelos de traducción se quedan apagados: esta versión de Helium no
+trae el motor para Windows.
+
+**Hecho:** todo funciona sin que el navegador hable con los servidores de Helium.
 
 ### Fase 7: agentes
 No depende de la fase 6, así que puede ir antes.
@@ -537,19 +541,23 @@ ver los que no tiene permitidos.
 - [ ] Firma de código, actualizaciones propias e instalador. El de helium-windows
       (`installer/helium.nsi`) lleva el nombre y el identificador de Helium: no sirve tal cual
 - [ ] Compilación en la nube
+- [ ] Revisión legal de la privacidad y los términos, y una forma privada de contacto. Ahora solo hay
+      GitHub Issues, que son públicos
+- [ ] La lista de Peter Lowe solo permite uso no comercial: quitarla o pedir permiso si algún día hay
+      ingresos. Revisar también las licencias de las listas de cada idioma
+- [ ] Decidir si las extensiones pasan por nuestro servidor. Para una sola persona no aporta casi nada;
+      con más gente, Google deja de ver la IP de cada quien
 - [ ] Linux y macOS, que reutilizan todo salvo el empaquetado
 
 ## 7. Decisiones pendientes
 
-1. **Listas de uBlock hasta la fase 6.** Se podrían pedir a los servidores públicos de uBlock, como
-   hace el uBlock normal. Bloquearía igual que él, pero esos servidores verían la IP de cada quien.
-   Con las extensiones ya se decidió así: se piden directamente a Google.
-2. **Vídeo con DRM** (Netflix, Spotify). Helium firma sus compilaciones para Widevine. Las nuestras
-   no estarán firmadas, así que algunos servicios fallarán hasta tener firma propia.
-3. **Firma de Windows.** Sin certificado, SmartScreen avisará al instalar. Solo importa al publicar.
-4. **Marca y dominio.** Antes de publicar, comprobar que ni el nombre ni el logo se parecen demasiado
+1. **Vídeo con DRM** (Netflix, Spotify). Punku ya puede instalar Widevine, pero Helium firma sus
+   compilaciones para él y las nuestras no lo están, así que algunos servicios fallarán hasta tener
+   firma propia.
+2. **Firma de Windows.** Sin certificado, SmartScreen avisará al instalar. Solo importa al publicar.
+3. **Marca y dominio.** Antes de publicar, comprobar que ni el nombre ni el logo se parecen demasiado
    a otros, y registrar un dominio: `punku.link` y `browser.link` estaban sin registrar el 2026-12-25.
-5. **Dónde compilar las releases.** Los runners gratuitos cortan a las 6 horas; Helium usa unos
+4. **Dónde compilar las releases.** Los runners gratuitos cortan a las 6 horas; Helium usa unos
    patrocinados y divide la compilación en etapas. Al principio, en local.
 
 ## 8. Licencia

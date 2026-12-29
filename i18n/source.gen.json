@@ -1921,6 +1921,72 @@
     "message": "Helium cannot be set as default, because no <ph name=\"DESKTOP_FILENAME\">$1<ex>helium.desktop</ex></ph> file was found in any of: ~/.local/share/applications, /usr/share/applications, /usr/local/share/applications."
   },
   {
+    "name": "IDS_SETTINGS_HELIUM_SERVICES_EXT_PROXY_TOGGLE",
+    "source": "chrome/app/settings_strings.grdp",
+    "context": "Toggle for enabling/disabling of downloading and proxying extensions",
+    "message": "Allow downloading and updating extensions"
+  },
+  {
+    "name": "IDS_SETTINGS_HELIUM_SERVICES_EXT_PROXY_TOGGLE_DESCRIPTION",
+    "source": "chrome/app/settings_strings.grdp",
+    "context": "Description of the toggle for enabling/disabling of downloading and proxying extensions",
+    "message": "Helium gets extensions from the Chrome Web Store without telling it your Google account. Google sees your IP address and which extensions you have. When disabled, downloading and updating extensions will not work."
+  },
+  {
+    "name": "IDS_SETTINGS_HELIUM_SERVICES_UPDATE",
+    "source": "chrome/app/settings_strings.grdp",
+    "context": "Toggle for automatic update downloads",
+    "message": "Allow automatic component updates"
+  },
+  {
+    "name": "IDS_SETTINGS_HELIUM_SERVICES_UPDATE_DESCRIPTION",
+    "source": "chrome/app/settings_strings.grdp",
+    "context": "Description of the toggle for automatic update downloads",
+    "message": "Helium will automatically update the list of revoked certificates, which protects you from fake websites, and other components. We recommend keeping this setting enabled. New versions of Helium aren't installed automatically yet."
+  },
+  {
+    "name": "IDS_SETTINGS_HELIUM_SERVICES_UBO_DESCRIPTION",
+    "source": "chrome/app/settings_strings.grdp",
+    "context": "Description of the toggle for automatic update downloads",
+    "message": "Helium will fetch fresh filter lists for uBlock Origin from GitHub and from the authors of each list, who can see your IP address. When disabled, most lists are the ones that come with Helium, which are only updated along with it."
+  },
+  {
+    "name": "IDS_HELIUM_ONBOARDING_SERVICES_CONNECTION_DESC",
+    "source": "components/helium_onboarding/helium_onboarding_strings.grdp",
+    "context": "Description of the global Helium services toggle.",
+    "message": "Helium services provide additional functionality, such as: native !bangs, filter list updates, the list of revoked certificates, and push notifications. When disabled, none of these features will work."
+  },
+  {
+    "name": "IDS_HELIUM_ONBOARDING_SERVICES_EXTENSIONS_TITLE",
+    "source": "components/helium_onboarding/helium_onboarding_strings.grdp",
+    "context": "Title of the toggle for proxying extension downloads and updates.",
+    "message": "Allow downloading and updating extensions"
+  },
+  {
+    "name": "IDS_HELIUM_ONBOARDING_SERVICES_EXTENSIONS_DESC",
+    "source": "components/helium_onboarding/helium_onboarding_strings.grdp",
+    "context": "Description of the toggle for proxying extension downloads and updates.",
+    "message": "Helium gets extensions from the Chrome Web Store without telling it your Google account. Google sees your IP address and which extensions you have. When disabled, downloading and updating extensions will not work."
+  },
+  {
+    "name": "IDS_HELIUM_ONBOARDING_SERVICES_UBLOCK_DESC",
+    "source": "components/helium_onboarding/helium_onboarding_strings.grdp",
+    "context": "Description of the toggle for downloading uBlock Origin filter lists.",
+    "message": "Helium will fetch fresh filter lists for uBlock Origin from GitHub and from the authors of each list, who can see your IP address. When disabled, most lists are the ones that come with Helium, which are only updated along with it."
+  },
+  {
+    "name": "IDS_HELIUM_ONBOARDING_SERVICES_AUTOUPDATES_TITLE",
+    "source": "components/helium_onboarding/helium_onboarding_strings.grdp",
+    "context": "Title of the toggle for automatic browser updates on platforms where Helium updates the browser.",
+    "message": "Allow automatic component updates"
+  },
+  {
+    "name": "IDS_HELIUM_ONBOARDING_SERVICES_AUTOUPDATES_DESC",
+    "source": "components/helium_onboarding/helium_onboarding_strings.grdp",
+    "context": "Description of the toggle for automatic browser updates on platforms where Helium updates the browser.",
+    "message": "Helium will automatically update the list of revoked certificates, which protects you from fake websites, and other components. We recommend keeping this setting enabled. New versions of Helium aren't installed automatically yet."
+  },
+  {
     "name": "IDS_CXMENU_NO_CONTAINER",
     "source": "brave/app/containers_strings.grdp",
     "context": "The label of the 'No container' context menu item, indicating that the tab is not in any container",
@@ -2309,6 +2375,18 @@
     "source": "chrome/app/punku_strings.grdp",
     "context": "Name of an icon for a space.",
     "message": "Rocket"
+  },
+  {
+    "name": "IDS_PUNKU_SERVICES_PRIVACY",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Link of the settings that opens the page with the browser's privacy policy.",
+    "message": "Privacy policy"
+  },
+  {
+    "name": "IDS_PUNKU_SERVICES_TERMS",
+    "source": "chrome/app/punku_strings.grdp",
+    "context": "Link of the settings that opens the page with the browser's terms of use.",
+    "message": "Terms of use"
   },
   {
     "name": "IDS_PUNKU_SESSIONS_MENU",

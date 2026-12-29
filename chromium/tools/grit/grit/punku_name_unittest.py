@@ -26,7 +26,7 @@ class PunkuNameUnittest(unittest.TestCase):
   def testOthersKeepTheirName(self):
     for text in (
       'Chrome Web Store', 'Chrome Root Program', 'ChromeOS', 'Chrome OS', 'Chromebook',
-      'Helium services', 'Copyright 2026 The Chromium Authors.', 'Helium Partner',
+      'development of Helium', 'Copyright 2026 The Chromium Authors.', 'Helium Partner',
       'Paying for this service will support the development of Helium.',
     ):
       self.check(text, text)
@@ -35,15 +35,15 @@ class PunkuNameUnittest(unittest.TestCase):
       'Punku is made possible by the <a href="$1">Chromium</a> open source project',
     )
     self.check(
-      'Helium services are optional, and Helium works without them.',
-      'Helium services are optional, and Punku works without them.',
+      'Helium services support the development of Helium.',
+      'Punku services support the development of Helium.',
     )
 
   def testTranslations(self):
     self.check('Acerca de Chromium', 'Acerca de Punku', 'es', 'About Chromium')
     self.check('Chromiumについて', 'Punkuについて', 'ja', 'About Chromium')
     self.check('Tietoja Chromiumista', 'Tietoja Chromiumista', 'fi', 'About Chromium')
-    self.check('Servicios de Helium', 'Servicios de Helium', 'es', 'Helium services')
+    self.check('Servicios de Helium', 'Servicios de Punku', 'es', 'Helium services')
     self.check('Tienda web de Chrome', 'Tienda web de Chrome', 'es', 'Chrome Web Store')
     self.check(
       'Añade a Chromium algo de Chrome Web Store',

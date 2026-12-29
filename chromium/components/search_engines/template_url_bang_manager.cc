@@ -12,6 +12,7 @@
 #include "base/no_destructor.h"
 #include "base/task/thread_pool.h"
 #include "components/helium_services/helium_services_helpers.h"
+#include "net/base/load_flags.h"
 #include "net/http/http_status_code.h"
 #include "services/network/public/cpp/resource_request.h"
 #include "services/network/public/cpp/simple_url_loader.h"
@@ -109,18 +110,7 @@ class BangCache {
     if (entry.loader) {
       return;
     }
-
-    auto request = std::make_unique<network::ResourceRequest>();
-    request->url = url;
-    request->credentials_mode = network::mojom::CredentialsMode::kOmit;
-    request->headers.SetHeader("Accept", "application/json");
-    entry.loader = network::SimpleURLLoader::Create(
-        std::move(request), kCustomizationDocumentNetworkTag);
-    entry.loader->SetTimeoutDuration(base::Seconds(30));
-    entry.loader->DownloadToString(
-        factory,
-        base::BindOnce(&BangCache::OnComplete, base::Unretained(this), url),
-        5'000'000 /* 5 MB */);
+    StartLoad(url, base::WrapRefCounted(factory), /*only_from_cache=*/false);
   }
 
  private:
@@ -130,7 +120,32 @@ class BangCache {
     std::vector<Completion> callbacks;
   };
 
-  void OnComplete(const GURL& url, std::optional<std::string> response_body) {
+  void StartLoad(const GURL& url,
+                 scoped_refptr<network::SharedURLLoaderFactory> factory,
+                 bool only_from_cache) {
+    auto& entry = entries_.at(url);
+    auto request = std::make_unique<network::ResourceRequest>();
+    request->url = url;
+    request->credentials_mode = network::mojom::CredentialsMode::kOmit;
+    request->headers.SetHeader("Accept", "application/json");
+    if (only_from_cache) {
+      request->load_flags =
+          net::LOAD_ONLY_FROM_CACHE | net::LOAD_SKIP_CACHE_VALIDATION;
+    }
+    entry.loader = network::SimpleURLLoader::Create(
+        std::move(request), kCustomizationDocumentNetworkTag);
+    entry.loader->SetTimeoutDuration(base::Seconds(30));
+    entry.loader->DownloadToString(
+        factory.get(),
+        base::BindOnce(&BangCache::OnComplete, base::Unretained(this), url,
+                       factory, only_from_cache),
+        5'000'000 /* 5 MB */);
+  }
+
+  void OnComplete(const GURL& url,
+                  scoped_refptr<network::SharedURLLoaderFactory> factory,
+                  bool only_from_cache,
+                  std::optional<std::string> response_body) {
     auto& entry = entries_.at(url);
     int response_code = -1;
     std::string mime_type;
@@ -145,8 +160,13 @@ class BangCache {
           base::BindOnce(&ParseManifest, std::move(*response_body)),
           base::BindOnce(&BangCache::OnParsed, base::Unretained(this), url));
       return;
-    } else {
+    }
+
+    if (!only_from_cache) {
       LOG(ERROR) << "Fetching bangs failed: response code = " << response_code;
+      // The last ones that were downloaded are better than none.
+      StartLoad(url, std::move(factory), /*only_from_cache=*/true);
+      return;
     }
 
     OnParsed(url, nullptr);
@@ -195,7 +215,7 @@ void BangManager::LoadBangs(Callback callback) {
 
 void BangManager::StartFetch() {
   BangCache::GetInstance().Load(
-      helium::GetServicesBaseURL(*prefs_).Resolve("/bangs.json"),
+      helium::GetBangsURL(*prefs_),
       url_loader_factory_.get(),
       base::BindOnce(&BangManager::OnBangsLoaded,
                      weak_ptr_factory_.GetWeakPtr()));
