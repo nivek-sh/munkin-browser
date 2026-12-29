@@ -217,6 +217,25 @@ def status():
     print(f'newest:   helium-windows {latest_release()}')
 
 
+def borrowed(base, release):
+    """
+    Finds the commits after base that were cherry-picked from Helium (git cherry-pick -x).
+    Returns the ones that the release has, by hash or by subject, and the ones it doesn't.
+    """
+    titles = {re.sub(r' \(#\d+\)$', '', title)
+              for title in git('log', '--format=%s', f'{base}..{release}').splitlines()}
+    landed, missing = [], []
+    for item in git('log', '--reverse', '-z', '--format=%H%n%s%n%b', f'{base}..HEAD').split('\0'):
+        commit, title, body = (item.lstrip('\n') + '\n\n').split('\n', 2)
+        origin = re.search(r'\(cherry picked from commit ([0-9a-f]{40})\)', body)
+        if not origin:
+            continue
+        found = (re.sub(r' \(#\d+\)$', '', title) in titles or
+                 git('merge-base', '--is-ancestor', origin[1], release, check=False) == 0)
+        (landed if found else missing).append((commit, title))
+    return landed, missing
+
+
 def sync(*args):
     """[release] - rebases Munkin onto a helium-windows release, by default the newest"""
     if len(args) > 1:
@@ -245,8 +264,17 @@ def sync(*args):
         backup = f'munkin-before-{release}'
         git('tag', '--force', backup, 'HEAD')
         print(f'rebasing onto {release} ({commit[:8]}); the previous state is tagged {backup}')
-        if subprocess.run(['git', '-C', str(ROOT), 'rebase', '--onto', commit,
-                           pins['helium_commit']]).returncode != 0:
+        landed, missing = borrowed(pins['helium_commit'], commit)
+        for _, title in landed:
+            print(f'dropping, the release has it: {title}')
+        for _, title in missing:
+            print(f'still ahead of the release: {title}')
+        edit = 'true'
+        if landed:
+            edit = f"sed -i -E '/^pick ({'|'.join(item for item, _ in landed)})/d'"
+        if subprocess.run(['git', '-C', str(ROOT), '-c', 'core.abbrev=40', '-c',
+                           f'sequence.editor={edit}', 'rebase', '--interactive', '--onto',
+                           commit, pins['helium_commit']]).returncode != 0:
             raise MunkinError("resolve the conflicts, run 'git rebase --continue', "
                            f"and then 'munkin sync {release}' again\n"
                            "or go back with 'git rebase --abort'")

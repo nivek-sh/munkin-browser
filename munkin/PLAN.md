@@ -385,9 +385,9 @@ Dos traductores para el mismo botón. Decidido el 2026-12-28.
 traductores (`TranslationProvider`), todo apagado porque su versión publicada no incluye ninguno. El motor
 está en su rama pública `translate`.
 
-- **Se traen los commits de Helium tal cual**, con su autoría, justo encima de la release y debajo de los
-  nuestros. Es la única excepción a la regla 4: tocan parches de Helium, pero son suyos.
-  `munkin/upstream.json` los apunta, y `sync` avisa cuando la release ya los traiga, para quitarlos.
+- **Se traen los commits de Helium tal cual**, con su autoría, con `git cherry-pick -x`. Es la única
+  excepción a la regla 4: tocan parches de Helium, pero son suyos. Por la marca que deja `-x`, `sync` los
+  reconoce, quita los que la release ya trae y nombra los que aún no.
 - **Lo que haya que arreglar para Windows** va en un parche nuestro aparte, para que siga valiendo después.
 - **Los modelos** son de Mozilla (MPL-2.0, 59 idiomas) y los sirve `munkin-services`, que ya sabe hacerlo:
   hay que encenderlo (`BERGAMOT_CHANGESET` y `BERGAMOT_ATTACHMENTS`). Entre dos idiomas que no son el
