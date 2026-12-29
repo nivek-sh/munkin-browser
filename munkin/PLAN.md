@@ -581,8 +581,7 @@ Decidida el 2026-12-28. Munkin deja de depender de los servidores de Helium:
 - [x] Probar la detección de redes con página de acceso: en una red normal no abre nada, y en una
       simulada abre su página
 - [x] Subir `munkin-services` a GitHub
-- [ ] Activar su despliegue automático: la identidad está creada y probada, y el runner espera aprobación en
-      `nk-cloud`
+- [x] Activar su despliegue automático: cada push a `munkin-services` valida, despliega y comprueba
 - [x] Probar que Widevine se instala y reproduce, con un vídeo de demostración público de Shaka Player.
       Netflix y los demás servicios de pago quedan sin probar: no hay cuentas
 - [x] Probar que Widevine se quita: al apagar el contenido protegido en Ajustes se borran sus archivos
