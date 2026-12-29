@@ -1,0 +1,122 @@
+// Copyright 2026 The Munkin Authors
+// You can use, redistribute, and/or modify this source code under
+// the terms of the GPL-3.0 license that can be found in the LICENSE file.
+
+#ifndef CHROME_BROWSER_UI_MUNKIN_AI_AGENT_PROTOCOL_H_
+#define CHROME_BROWSER_UI_MUNKIN_AI_AGENT_PROTOCOL_H_
+
+#include <memory>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "base/values.h"
+#include "chrome/browser/ui/munkin/ai/agent_program.h"
+
+namespace munkin {
+
+struct AgentModel {
+  AgentModel();
+  AgentModel(const AgentModel&);
+  AgentModel(AgentModel&&);
+  AgentModel& operator=(const AgentModel&);
+  AgentModel& operator=(AgentModel&&);
+  ~AgentModel();
+
+  // Empty for the one that the program uses on its own.
+  std::string id;
+  std::string name;
+  std::vector<std::string> efforts;
+  // Empty if the model can go without one.
+  std::string default_effort;
+};
+
+struct AgentEvent {
+  enum class Type {
+    // More text of the answer.
+    kText,
+    // The answer is complete.
+    kDone,
+    // There won't be more answer. The text is what the program says about it,
+    // and may be empty.
+    kError,
+    // The program doesn't confirm that it has no tools, so it can't be used.
+    kNotIsolated,
+  };
+
+  Type type;
+  std::string text;
+};
+
+// Translates between a conversation and the lines that a program reads and
+// writes, each of them with some JSON. It doesn't run anything.
+class AgentProtocol {
+ public:
+  // `directory` is where the program runs.
+  static std::unique_ptr<AgentProtocol> Create(const AgentChoice& choice,
+                                               const base::FilePath& directory,
+                                               const std::string& instructions);
+
+  AgentProtocol(const AgentProtocol&) = delete;
+  AgentProtocol& operator=(const AgentProtocol&) = delete;
+  virtual ~AgentProtocol();
+
+  // Starts the conversation. If it's only to know the models, there won't be
+  // anything else.
+  virtual void Start(bool only_models) = 0;
+  // Asks something, that may have to wait until the program is ready.
+  void Ask(const std::string& text);
+  // Reads what the program has written.
+  void Read(std::string_view line);
+
+  // Return what there is since the last time.
+  std::vector<std::string> TakeLines();
+  std::vector<AgentEvent> TakeEvents();
+
+  // Empty if the program hasn't told anything new about them. Some of them only
+  // tell the efforts of the model in use.
+  std::vector<AgentModel> TakeModels();
+  // Whether it can answer.
+  bool is_ready() const { return is_ready_; }
+  // The id that the program has given to the conversation, or an empty string.
+  const std::string& conversation() const { return conversation_; }
+
+ protected:
+  AgentProtocol();
+
+  virtual void Send(const std::string& text) = 0;
+  virtual void OnMessage(const base::DictValue& message) = 0;
+
+  // Sends the questions that were waiting, and the next ones right away.
+  void SetReady();
+  void Write(base::DictValue message);
+  void AddText(std::string_view text);
+  // Leaves an empty line before the next text, if there's already some.
+  void StartParagraph();
+  void AddDone();
+  void AddError(std::string_view text,
+                AgentEvent::Type type = AgentEvent::Type::kError);
+
+  std::vector<AgentModel> models_;
+  std::string conversation_;
+
+ private:
+  bool is_ready_ = false;
+  bool has_text_ = false;
+  bool needs_break_ = false;
+  std::vector<std::string> waiting_;
+  std::vector<std::string> lines_;
+  std::vector<AgentEvent> events_;
+};
+
+// Puts `models` in the place of `known`, that keeps what they don't tell.
+void MergeModels(std::vector<AgentModel>& known,
+                 std::vector<AgentModel> models);
+
+// Reads the models of a program that writes one in each line, with its id and
+// its name. The ids that only change in the effort are the same model.
+std::vector<AgentModel> ParseModelList(const std::vector<std::string>& lines);
+
+}  // namespace munkin
+
+#endif  // CHROME_BROWSER_UI_MUNKIN_AI_AGENT_PROTOCOL_H_

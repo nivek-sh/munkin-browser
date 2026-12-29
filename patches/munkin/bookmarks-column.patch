@@ -1,0 +1,521 @@
+--- a/chrome/browser/extensions/BUILD.gn
++++ b/chrome/browser/extensions/BUILD.gn
+@@ -973,6 +973,7 @@ source_set("extensions") {
+       "//chrome/browser/ui/tabs",
+       "//chrome/browser/ui/tabs:tab_group",
+       "//chrome/browser/ui/tabs:tab_model",
++      "//chrome/browser/ui/munkin/bookmarks:place",
+       "//chrome/browser/ui/munkin/layout:prefs",
+       "//chrome/browser/ui/munkin/search",
+       "//chrome/browser/ui/toolbar",
+--- a/chrome/browser/ui/BUILD.gn
++++ b/chrome/browser/ui/BUILD.gn
+@@ -730,6 +730,8 @@ if (!is_android) {
+       "//chrome/browser/ui/page_info",
+       "//chrome/browser/ui/passwords",
+       "//chrome/browser/ui/profiles",
++      "//chrome/browser/ui/munkin/bookmarks:commands",
++      "//chrome/browser/ui/munkin/bookmarks:place",
+       "//chrome/browser/ui/munkin/layout:commands",
+       "//chrome/browser/ui/munkin/layout:hidden_bars",
+       "//chrome/browser/ui/munkin/spaces:space_commands",
+@@ -1068,6 +1070,7 @@ source_set("browser_ui_prefs") {
+     "//chrome/browser/ui/munkin/themes:window_theme",
+     "//chrome/browser/ui:layout_constants",
+     "//chrome/browser/ui:ui_features",
++    "//chrome/browser/ui/munkin/bookmarks:place",
+     "//chrome/browser/ui/munkin/corners:prefs",
+     "//chrome/browser/ui/munkin/layout:prefs",
+     "//chrome/browser/upgrade_detector",
+--- a/chrome/browser/ui/browser_command_controller.cc
++++ b/chrome/browser/ui/browser_command_controller.cc
+@@ -82,6 +82,8 @@
+ #include "chrome/browser/ui/passwords/ui_utils.h"
+ #include "chrome/browser/ui/profiles/profile_picker.h"
+ #include "chrome/browser/ui/profiles/profile_view_utils.h"
++#include "chrome/browser/ui/munkin/bookmarks/bookmark_commands.h"
++#include "chrome/browser/ui/munkin/bookmarks/bookmark_place.h"
+ #include "chrome/browser/ui/munkin/layout/hidden_bars.h"
+ #include "chrome/browser/ui/munkin/layout/layout_commands.h"
+ #include "chrome/browser/ui/munkin/search/centered_search.h"
+@@ -1772,6 +1774,9 @@ void BrowserCommandController::HandleCom
+       }
+       break;
+     }
++    case munkin::kToggleBookmarksColumnCommand:
++      munkin::ToggleBookmarksColumn(*profile()->GetPrefs());
++      break;
+     case munkin::kEditThemeCommand:
+       munkin::ShowThemeEditor(browser_);
+       break;
+@@ -2192,6 +2197,8 @@ void BrowserCommandController::InitComma
+                                          normal_window);
+   command_updater_->UpdateCommandEnabled(munkin::kToggleTabsBarCommand,
+                                          normal_window);
++  command_updater_->UpdateCommandEnabled(munkin::kToggleBookmarksColumnCommand,
++                                         normal_window);
+   command_updater_->UpdateCommandEnabled(IDC_TOGGLE_ZEN_MODE, normal_window);
+   command_updater_->UpdateCommandEnabled(
+       munkin::kEditThemeCommand, normal_window && !profile()->IsOffTheRecord());
+--- a/chrome/browser/ui/browser_ui_prefs.cc
++++ b/chrome/browser/ui/browser_ui_prefs.cc
+@@ -13,6 +13,7 @@
+ #include "build/build_config.h"
+ #include "chrome/browser/profiles/profile.h"
+ #include "chrome/browser/ui/layout_constants.h"
++#include "chrome/browser/ui/munkin/bookmarks/bookmark_place.h"
+ #include "chrome/browser/ui/munkin/corners/corners_prefs.h"
+ #include "chrome/browser/ui/munkin/layout/layout_prefs.h"
+ #include "chrome/browser/ui/munkin/search/centered_search.h"
+@@ -152,6 +153,7 @@ void RegisterBrowserUserPrefs(user_prefs
+   registry->RegisterBooleanPref(munkin::kFullHeightTabsPref, true);
+   registry->RegisterBooleanPref(munkin::kCenteredSearchPref, true);
+   registry->RegisterDictionaryPref(munkin::kThemePref);
++  munkin::RegisterBookmarksColumnPrefs(registry);
+ 
+   registry->RegisterBooleanPref(prefs::kHeliumMinimalLocationBar, false);
+ 
+--- a/chrome/browser/ui/bookmarks/BUILD.gn
++++ b/chrome/browser/ui/bookmarks/BUILD.gn
+@@ -88,6 +88,9 @@ source_set("impl") {
+     "//chrome/browser/ui/dialogs",
+     "//chrome/browser/ui/fullscreen",
+     "//chrome/browser/ui/navigator",
++    "//chrome/browser/ui/munkin/bookmarks:bookmarks_bar",
++    "//chrome/browser/ui/munkin/bookmarks:commands",
++    "//chrome/browser/ui/munkin/bookmarks:place",
+     "//chrome/browser/ui/tabs:tab_group",
+     "//chrome/browser/ui/tabs:tab_strip",
+     "//chrome/browser/ui/tabs/saved_tab_groups",
+--- a/chrome/browser/ui/bookmarks/bookmark_bar_controller.cc
++++ b/chrome/browser/ui/bookmarks/bookmark_bar_controller.cc
+@@ -17,6 +17,7 @@
+ #include "chrome/browser/ui/browser_window.h"
+ #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+ #include "chrome/browser/ui/fullscreen/browser_window_fullscreen_controller.h"
++#include "chrome/browser/ui/munkin/bookmarks/bookmarks_bar.h"
+ #include "chrome/browser/ui/sad_tab.h"
+ #include "chrome/browser/ui/tabs/saved_tab_groups/saved_tab_group_utils.h"
+ #include "chrome/browser/ui/tabs/tab_strip_model.h"
+@@ -227,6 +228,11 @@ bool BookmarkBarController::ShouldShowBo
+     return false;
+   }
+ 
++  if (force_show_bookmark_bar_flags_ == ForceShowFlag::kNone &&
++      munkin::IsBookmarksBarLeftEmpty(profile)) {
++    return false;
++  }
++
+   PrefService* prefs = profile->GetPrefs();
+   bool should_show_bar =
+       base::FeatureList::IsEnabled(ntp_features::kNtpSimplificationBookmarkBar)
+--- a/chrome/browser/ui/bookmarks/bookmark_context_menu_controller.cc
++++ b/chrome/browser/ui/bookmarks/bookmark_context_menu_controller.cc
+@@ -31,6 +31,8 @@
+ #include "chrome/browser/ui/bookmarks/bookmark_utils_desktop.h"
+ #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+ #include "chrome/browser/ui/chrome_pages.h"
++#include "chrome/browser/ui/munkin/bookmarks/bookmark_commands.h"
++#include "chrome/browser/ui/munkin/bookmarks/bookmark_place.h"
+ #include "chrome/browser/ui/tabs/saved_tab_groups/saved_tab_group_utils.h"
+ #include "chrome/browser/ui/tabs/tab_strip_model.h"
+ #include "chrome/browser/ui/ui_features.h"
+@@ -311,6 +313,19 @@ void BookmarkContextMenuController::Buil
+   } else {
+     AddItem(IDC_BOOKMARK_BAR_EDIT, IDS_BOOKMARK_BAR_EDIT);
+   }
++  if (munkin::IsBookmarksColumnOn(*profile_->GetPrefs()) &&
++      std::ranges::all_of(selection_, [](const BookmarkNode* node) {
++        return munkin::HasBookmarkPlace(*node);
++      })) {
++    if (munkin::GetBookmarkPlace(*selection_[0]) ==
++        munkin::BookmarkPlace::kBar) {
++      AddItem(munkin::kMoveBookmarkToColumnCommand,
++              IDS_MUNKIN_BOOKMARKS_MOVE_TO_COLUMN);
++    } else {
++      AddItem(munkin::kMoveBookmarkToBarCommand,
++              IDS_MUNKIN_BOOKMARKS_MOVE_TO_BAR);
++    }
++  }
+ 
+   AddSeparator();
+   AddItem(IDC_CUT, IDS_CUT);
+@@ -353,6 +368,8 @@ void BookmarkContextMenuController::Buil
+                     IDS_BOOKMARK_BAR_SHOW_MANAGED_BOOKMARKS_DEFAULT_NAME);
+     AddCheckboxItem(IDC_BOOKMARK_BAR_ALWAYS_SHOW, IDS_SHOW_BOOKMARK_BAR);
+   }
++  AddCheckboxItem(munkin::kToggleBookmarksColumnCommand,
++                  IDS_MUNKIN_BOOKMARKS_SHOW_COLUMN);
+ }
+ 
+ void BookmarkContextMenuController::AddItem(int id, const std::u16string str) {
+@@ -621,6 +638,20 @@ void BookmarkContextMenuController::Exec
+       break;
+     }
+ 
++    case munkin::kToggleBookmarksColumnCommand:
++      munkin::ToggleBookmarksColumn(*prefs);
++      break;
++
++    case munkin::kMoveBookmarkToColumnCommand:
++    case munkin::kMoveBookmarkToBarCommand:
++      for (const bookmarks::BookmarkNode* node : selection_) {
++        munkin::SetBookmarkPlace(*bookmark_service_->bookmark_model(), *node,
++                                id == munkin::kMoveBookmarkToBarCommand
++                                    ? munkin::BookmarkPlace::kBar
++                                    : munkin::BookmarkPlace::kColumn);
++      }
++      break;
++
+     default:
+       NOTREACHED();
+   }
+@@ -689,6 +720,9 @@ bool BookmarkContextMenuController::IsCo
+            static_cast<int>(
+                bookmarks::BookmarkBarVisibilityState::kOnlyShowOnNtp);
+   }
++  if (command_id == munkin::kToggleBookmarksColumnCommand) {
++    return munkin::IsBookmarksColumnOn(*prefs);
++  }
+ 
+   CHECK_EQ(IDC_BOOKMARK_BAR_SHOW_APPS_SHORTCUT, command_id,
+            base::NotFatalUntil::M162);
+@@ -778,6 +812,8 @@ bool BookmarkContextMenuController::IsCo
+ 
+     case IDC_BOOKMARK_BAR_NEW_FOLDER:
+     case IDC_BOOKMARK_BAR_ADD_NEW_BOOKMARK:
++    case munkin::kMoveBookmarkToColumnCommand:
++    case munkin::kMoveBookmarkToBarCommand:
+       return can_edit;
+ 
+     case IDC_BOOKMARK_BAR_ALWAYS_SHOW:
+--- a/chrome/browser/extensions/api/settings_private/prefs_util.cc
++++ b/chrome/browser/extensions/api/settings_private/prefs_util.cc
+@@ -33,6 +33,7 @@
+ #include "chrome/browser/safe_browsing/settings/generated_safe_browsing_pref.h"
+ #include "chrome/browser/ssl/generated_https_first_mode_pref.h"
+ #include "chrome/browser/ui/omnibox/omnibox_everywhere/omnibox_everywhere_prefs.h"
++#include "chrome/browser/ui/munkin/bookmarks/bookmark_place.h"
+ #include "chrome/browser/ui/munkin/corners/corners_prefs.h"
+ #include "chrome/browser/ui/munkin/layout/layout_prefs.h"
+ #include "chrome/browser/ui/munkin/search/centered_search.h"
+@@ -241,6 +242,8 @@ const PrefsUtil::TypedPrefMap& PrefsUtil
+       settings_api::PrefType::kBoolean;
+   (*s_allowlist)[::prefs::kHeliumZenModeTopChromePinned] =
+       settings_api::PrefType::kBoolean;
++  (*s_allowlist)[munkin::kBookmarksColumnPref] =
++      settings_api::PrefType::kBoolean;
+   (*s_allowlist)[munkin::kCornersPref] = settings_api::PrefType::kNumber;
+   (*s_allowlist)[munkin::kFullHeightTabsPref] =
+       settings_api::PrefType::kBoolean;
+--- a/chrome/browser/ui/views/bookmarks/BUILD.gn
++++ b/chrome/browser/ui/views/bookmarks/BUILD.gn
+@@ -118,6 +118,8 @@ source_set("impl") {
+     "//chrome/browser/ui/desktop_to_mobile_promos:controller",
+     "//chrome/browser/ui/desktop_to_mobile_promos:service",
+     "//chrome/browser/ui/dialogs",
++    "//chrome/browser/ui/munkin/bookmarks:drop",
++    "//chrome/browser/ui/munkin/bookmarks:place",
+     "//chrome/browser/ui/signin",
+     "//chrome/browser/ui/tabs:tab_strip",
+     "//chrome/browser/ui/tabs:tabs_public",
+--- a/chrome/browser/ui/views/bookmarks/bookmark_bar_view.cc
++++ b/chrome/browser/ui/views/bookmarks/bookmark_bar_view.cc
+@@ -54,6 +54,8 @@
+ #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+ #include "chrome/browser/ui/color/chrome_color_id.h"
+ #include "chrome/browser/ui/layout_constants.h"
++#include "chrome/browser/ui/munkin/bookmarks/bookmark_drop.h"
++#include "chrome/browser/ui/munkin/bookmarks/bookmark_place.h"
+ #include "chrome/browser/ui/tabs/saved_tab_groups/saved_tab_group_utils.h"
+ #include "chrome/browser/ui/tabs/tab_strip_model.h"
+ #include "chrome/browser/ui/ui_features.h"
+@@ -799,7 +801,10 @@ void BookmarkBarView::Layout(PassKey) {
+     // all the bookmarks have button created.
+     int estimate_bookmark_buttons_width = std::accumulate(
+         bookmark_buttons_.begin(), bookmark_buttons_.end(), 0,
+-        [](size_t total, const auto& bookmark_button_and_node) {
++        [this](size_t total, const auto& bookmark_button_and_node) {
++          if (!IsShownInBar(bookmark_button_and_node.second)) {
++            return total;
++          }
+           return total +
+                  bookmark_button_and_node.first->GetPreferredSize().width();
+         });
+@@ -871,11 +876,17 @@ void BookmarkBarView::Layout(PassKey) {
+         button_count = bookmark_buttons_.size();
+       }
+       views::View* child = bookmark_buttons_[i].first;
++      // The ones in the column of bookmarks are still here, but without width,
++      // so that the indexes are the ones of the model.
++      const bool shown_in_bar = IsShownInBar(bookmark_buttons_[i].second);
++      child->SetEnabled(shown_in_bar);
++      child->GetViewAccessibility().SetIsIgnored(!shown_in_bar);
+ 
+       // If the child view can fit in the bookmarks comfortably, make it visible
+       // and set its bounds.
+-      gfx::Size pref = child->GetPreferredSize();
+-      int next_x = x + pref.width() + bookmark_bar_button_padding;
++      gfx::Size pref = shown_in_bar ? child->GetPreferredSize() : gfx::Size();
++      int next_x =
++          x + pref.width() + (shown_in_bar ? bookmark_bar_button_padding : 0);
+       can_render_button_bounds = next_x < max_x;
+       child->SetVisible(can_render_button_bounds);
+       // Only need to set bounds if the view is actually visible.
+@@ -888,16 +899,15 @@ void BookmarkBarView::Layout(PassKey) {
+ 
+   const bool show_bookmarks_overflow =
+       bookmark_service_->loaded() &&
+-      (bookmark_bar_children_count > bookmark_buttons_.size() ||
+-       (!bookmark_buttons_.empty() &&
+-        !bookmark_buttons_.back().first->GetVisible()));
++      IsAnyShownInBarFrom(GetFirstHiddenNodeIndex());
+ 
+   // Set the visibility of the tab group separator if there are groups and
+   // bookmarks.
+   if (saved_tab_groups_separator_view_) {
+     const bool bookmarks_button_visible =
+-        !bookmark_buttons_.empty() &&
+-        bookmark_buttons_.front().first->GetVisible();
++        std::ranges::any_of(bookmark_buttons_, [this](const auto& pair) {
++          return pair.first->GetVisible() && IsShownInBar(pair.second);
++        });
+     saved_tab_groups_separator_view_->SetVisible(
+         saved_tab_group_bar_width > 0 &&
+         (bookmarks_button_visible || show_bookmarks_overflow));
+@@ -1617,6 +1627,30 @@ void BookmarkBarView::Init() {
+   }
+ }
+ 
++void BookmarkBarView::UpdateBookmarkPlaces() {
++  if (!bookmark_service_ || !bookmark_service_->loaded()) {
++    return;
++  }
++  UpdateOtherAndManagedButtonsVisibility();
++  LayoutAndPaint();
++}
++
++bool BookmarkBarView::IsShownInBar(const BookmarkNode* node) const {
++  return munkin::IsShownInBookmarksBar(*browser_->GetProfile()->GetPrefs(),
++                                      *node);
++}
++
++bool BookmarkBarView::IsAnyShownInBarFrom(size_t index) const {
++  const BookmarkParentFolderChildren children =
++      bookmark_service_->GetChildren(BookmarkParentFolder::BookmarkBarFolder());
++  for (; index < children.size(); ++index) {
++    if (IsShownInBar(children[index])) {
++      return true;
++    }
++  }
++  return false;
++}
++
+ size_t BookmarkBarView::GetFirstHiddenNodeIndex() const {
+   const auto i = std::ranges::find_if_not(
+       bookmark_buttons_, [](const BookmarkButtonAndNode& pair) {
+@@ -2079,9 +2113,9 @@ void BookmarkBarView::CalculateDropLocat
+         profile, event, data, parent_folder,
+         bookmark_service_->GetChildrenCount(parent_folder));
+   } else {
+-    location->operation = GetBookmarkDropOperation(
++    location->operation = munkin::GetBookmarkDropOperation(
+         profile, event, data, BookmarkParentFolder::BookmarkBarFolder(),
+-        location->index.value());
++        location->index.value(), munkin::BookmarkPlace::kBar);
+   }
+ }
+ 
+@@ -2175,8 +2209,11 @@ void BookmarkBarView::UpdateAppearanceFo
+ }
+ 
+ bool BookmarkBarView::UpdateOtherAndManagedButtonsVisibility() {
++  // The column of bookmarks has them too.
+   bool has_other_children =
+-      bookmark_service_->GetChildrenCount(BookmarkParentFolder::OtherFolder());
++      bookmark_service_->GetChildrenCount(
++          BookmarkParentFolder::OtherFolder()) &&
++      !munkin::IsBookmarksColumnOn(*browser_->GetProfile()->GetPrefs());
+   bool update_other = has_other_children != all_bookmarks_button_->GetVisible();
+   if (update_other) {
+     all_bookmarks_button_->SetVisible(has_other_children);
+@@ -2316,12 +2353,8 @@ void BookmarkBarView::PerformDrop(
+ 
+   base::RecordAction(base::UserMetricsAction("BookmarkBar_DragEnd"));
+   chrome::UpdateBookmarkBarVisibilityPrefOnUserAction(browser_->GetProfile());
+-  output_drag_op =
+-      BookmarkUIOperationsHelperMergedSurfaces(bookmark_service_,
+-                                               &parent_folder)
+-          .DropBookmarks(browser_->GetProfile(), data, index, copy,
+-                         chrome::BookmarkReorderDropTarget::kBookmarkBarView,
+-                         browser_);
++  output_drag_op = munkin::DropBookmark(browser_, data, parent_folder, index,
++                                       copy, munkin::BookmarkPlace::kBar);
+ }
+ 
+ int BookmarkBarView::GetDropLocationModelIndexForTesting() const {
+@@ -2427,7 +2460,7 @@ std::vector<views::View*> BookmarkBarVie
+ std::vector<views::View*> BookmarkBarView::GetVisibleBookmarkButtons() const {
+   std::vector<views::View*> buttons;
+   for (const BookmarkButtonAndNode& pair : bookmark_buttons_) {
+-    if (pair.first->GetVisible()) {
++    if (pair.first->GetVisible() && IsShownInBar(pair.second)) {
+       buttons.push_back(pair.first);
+     }
+   }
+--- a/chrome/browser/ui/views/bookmarks/bookmark_bar_view.h
++++ b/chrome/browser/ui/views/bookmarks/bookmark_bar_view.h
+@@ -215,6 +215,9 @@ class BookmarkBarView
+   void OnContextMenuClosed() override;
+   void ShowFolderMenu(const bookmark_bar_api::mojom::NodeId& folder) override;
+ 
++  // Call it when some bookmark goes to the column of bookmarks or comes back.
++  void UpdateBookmarkPlaces();
++
+   // BookmarkMenuControllerObserver:
+   void BookmarkMenuControllerDeleted(
+       BookmarkMenuController* controller) override;
+@@ -316,6 +319,10 @@ class BookmarkBarView
+   // visible, this returns GetBookmarkButtonCount().
+   size_t GetFirstHiddenNodeIndex() const;
+ 
++  // The others are in the column of bookmarks.
++  bool IsShownInBar(const bookmarks::BookmarkNode* node) const;
++  bool IsAnyShownInBarFrom(size_t index) const;
++
+   // Updates `first_hidden_node_idx_` and notifies the controller, if any, to
+   // update the overflow menu.
+   void UpdateFirstHiddenNodeIndex();
+--- a/chrome/browser/ui/views/frame/BUILD.gn
++++ b/chrome/browser/ui/views/frame/BUILD.gn
+@@ -801,6 +801,7 @@ source_set("browser_view") {
+     "//chrome/app:generated_resources",
+     "//chrome/app/theme:chrome_unscaled_resources",
+     "//chrome/app/theme:theme_resources",
++    "//chrome/browser/ui/munkin/bookmarks:column",
+     "//chrome/browser/ui/munkin/search:impl",
+     "//chrome/browser:browser_process",
+     "//chrome/browser:primitives",
+@@ -3089,6 +3090,7 @@ source_set("browser_view_tabbed_layout_i
+     "//chrome/browser/ui/browser_window",
+     "//chrome/browser/ui/color:color_headers",
+     "//chrome/browser/ui/immersive:immersive_mode_controller",
++    "//chrome/browser/ui/munkin/bookmarks:column",
+     "//chrome/browser/ui/munkin/layout",
+     "//chrome/browser/ui/tabs",
+     "//chrome/browser/ui/tabs:tab_strip",
+--- a/chrome/browser/ui/views/frame/browser_view.cc
++++ b/chrome/browser/ui/views/frame/browser_view.cc
+@@ -121,6 +121,7 @@
+ #include "chrome/browser/ui/omnibox/omnibox_view.h"
+ #include "chrome/browser/ui/page_action/page_action_icon_type.h"
+ #include "chrome/browser/ui/performance_controls/tab_resource_usage_tab_helper.h"
++#include "chrome/browser/ui/munkin/bookmarks/bookmarks_column.h"
+ #include "chrome/browser/ui/munkin/spaces/spaces_drop_target.h"
+ #include "chrome/browser/ui/recently_audible_helper.h"
+ #include "chrome/browser/ui/sad_tab_helper.h"
+@@ -1100,6 +1101,8 @@ BrowserView::BrowserView(BrowserWindowIn
+ 
+   side_panel_ = AddChildView(std::make_unique<SidePanel>(this));
+ 
++  munkin::BookmarksColumn::AddTo(this, browser_.get());
++
+   // Tabstrip comes basically last because it should be before toolbar in the
+   // focus order but also needs to paint on top of everything.
+   horizontal_tab_strip_region_view_ =
+--- a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
++++ b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
+@@ -613,6 +613,8 @@ void AddAppearanceStrings(content::WebUI
+       {"tabStripRightAlign", IDS_SETTINGS_TAB_STRIP_RIGHT_ALIGN},
+       {"themeEditor", IDS_MUNKIN_THEMES_SETTING},
+       {"themeEditorDescription", IDS_MUNKIN_THEMES_SETTING_DESCRIPTION},
++      {"bookmarksColumn", IDS_MUNKIN_BOOKMARKS_COLUMN},
++      {"bookmarksColumnDescription", IDS_MUNKIN_BOOKMARKS_COLUMN_DESCRIPTION},
+       {"centeredSearch", IDS_MUNKIN_SEARCH_CENTERED},
+       {"centeredSearchDescription", IDS_MUNKIN_SEARCH_CENTERED_DESCRIPTION},
+       {"corners", IDS_MUNKIN_LAYOUT_CORNERS},
+--- a/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
++++ b/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
+@@ -23,6 +23,7 @@
+ #include "chrome/browser/ui/helium/helium_layout_state_controller.h"
+ #include "chrome/browser/ui/immersive/immersive_mode_controller.h"
+ #include "chrome/browser/ui/layout_constants.h"
++#include "chrome/browser/ui/munkin/bookmarks/bookmarks_column.h"
+ #include "chrome/browser/ui/munkin/layout/full_height_tabs.h"
+ #include "chrome/browser/ui/tabs/organizer/organizer_panel_controller.h"
+ #include "chrome/browser/ui/tabs/organizer/organizer_panel_utils.h"
+@@ -203,6 +204,8 @@ struct BrowserViewTabbedLayoutImpl::Hori
+   VerticalTabStripCollapsedState vertical_tab_strip_collapsed_state =
+       VerticalTabStripCollapsedState::kExpanded;
+   int vertical_tab_strip_width = 0;
++  // Zero if it isn't shown.
++  int bookmarks_column_width = 0;
+   int side_panel_width = 0;
+   int min_content_width = 0;
+ 
+@@ -674,6 +677,21 @@ BrowserViewTabbedLayoutImpl::CalculateHo
+     remaining -= vertical_tab_strip_flex_amount;
+   }
+ 
++  // The column of bookmarks goes with the tabs, so it hides with them too.
++  if (const auto* const column =
++          munkin::BookmarksColumn::FindIn(views().browser_view);
++      column && column->IsOn() &&
++      layout_data_->window_state != WindowState::kFullscreen) {
++    const bool is_vertical =
++        layout_data_->tab_strip_type == TabStripType::kVertical;
++    const ZenModeLayoutState zen =
++        GetZenModeLayoutState(delegate(), is_vertical);
++    if (!zen.enabled || (is_vertical && !zen.floating_vertical_tab_strip)) {
++      layout.bookmarks_column_width = column->GetWidthThatFits(remaining);
++      remaining -= layout.bookmarks_column_width;
++    }
++  }
++
+   // Side panels won't both be fully present at the same time, so allocate the
+   // rest of the remainder to both.
+   if (remaining > 0) {
+@@ -1267,6 +1285,27 @@ BrowserViewTabbedLayoutImpl::CalculatePr
+                     show_dynamic_tab_strip && tabstrip_bounds.height() > 0);
+   }
+ 
++  // Lay out the column of bookmarks below the top container, next to the tabs.
++  const auto lay_out_bookmarks_column = [&] {
++    auto* const column = munkin::BookmarksColumn::FindIn(views().browser_view);
++    if (!column) {
++      return;
++    }
++    const int width = horizontal_layout.bookmarks_column_width;
++    gfx::Rect bounds = params.visual_client_area;
++    if (column->IsRightAligned()) {
++      bounds.set_x(bounds.right() - width);
++    }
++    bounds.set_width(width);
++    layout.AddChild(column, bounds, width > 0);
++    params.InsetHorizontal(width, /*leading=*/!column->IsRightAligned());
++    InsetHorizontal(unclipped_contents_region, width,
++                    /*leading=*/!column->IsRightAligned());
++  };
++  if (horizontal_layout.force_top_container_to_top) {
++    lay_out_bookmarks_column();
++  }
++
+   // Lay out the main area background.
+   ProposedLayout* main_background_layout = nullptr;
+   if (IsParentedTo(views().main_background_region, views().browser_view)) {
+@@ -1396,6 +1435,15 @@ BrowserViewTabbedLayoutImpl::CalculatePr
+     params.SetTop(top_container_layout.bounds.bottom());
+   }
+ 
++  if (!horizontal_layout.force_top_container_to_top) {
++    lay_out_bookmarks_column();
++  }
++  if (horizontal_layout.bookmarks_column_width > 0 &&
++      layout_data_->tab_strip_type != TabStripType::kVertical) {
++    leading_side_chrome_attached = true;
++    leading_vertical_tab_strip_attached = true;
++  }
++
+   if (layout_data_->tab_strip_type == TabStripType::kVertical &&
+       !zen.floating_vertical_tab_strip) {
+     if (delegate().IsVerticalTabStripRightAligned()) {

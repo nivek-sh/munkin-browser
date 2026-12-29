@@ -1,0 +1,27 @@
+# Copyright 2026 The Munkin Authors
+# You can use, redistribute, and/or modify this source code under
+# the terms of the GPL-3.0 license that can be found in the LICENSE file.
+
+assert(!is_android)
+
+source_set("section_header") {
+  sources = [
+    "section_header.cc",
+    "section_header.h",
+  ]
+  public_deps = [
+    "//base",
+    "//ui/base",
+    "//ui/views",
+  ]
+  deps = [
+    "//chrome/browser/ui:layout_constants",
+    "//chrome/browser/ui/color:color_headers",
+    "//chrome/browser/ui/munkin/icons",
+    "//chrome/browser/ui/views/tabs/shared",
+    "//ui/accessibility",
+    "//ui/events",
+    "//ui/gfx",
+    "//ui/gfx/geometry",
+  ]
+}

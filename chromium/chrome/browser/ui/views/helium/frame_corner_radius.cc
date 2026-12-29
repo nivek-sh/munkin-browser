@@ -6,10 +6,10 @@
 
 #include "build/build_config.h"
 #include "chrome/browser/ui/layout_constants.h"
-#include "ui/views/layout/punku_corners.h"
+#include "ui/views/layout/munkin_corners.h"
 
 int GetGenericFrameRadius() {
-  return punku::GetCornerRadius(8);
+  return munkin::GetCornerRadius(8);
 }
 
 #if !BUILDFLAG(IS_MAC)
@@ -19,7 +19,7 @@ int GetSystemWindowRadius() {
 #endif
 
 int GetPaddedFrameRadius() {
-  return punku::GetCornerRadius(
+  return munkin::GetCornerRadius(
       GetSystemWindowRadius() -
       GetLayoutConstant(LayoutConstant::kHeliumBasePadding));
 }

@@ -12,19 +12,19 @@
 
 namespace helium {
 
-const char kHeliumDefaultOrigin[] = "https://punku.nivek.sh";
+const char kHeliumDefaultOrigin[] = "https://munkin.nivek.sh";
 
-// Where Punku's catalogue of filter lists and its bangs are published. Their
-// source is https://github.com/nivek-sh/punku-filters.
-const char kPunkuListsURL[] = "https://nivek-sh.github.io/punku-filters/";
+// Where Munkin's catalogue of filter lists and its bangs are published. Their
+// source is https://github.com/nivek-sh/munkin-filters.
+const char kMunkinListsURL[] = "https://nivek-sh.github.io/munkin-filters/";
 
 const char kHeliumDummyOrigin[] =
     "https://helium-services-are-disabled.qjz9zk";
 
-const char kHeliumDefaultPushServer[] = "wss://punku.nivek.sh/push/";
+const char kHeliumDefaultPushServer[] = "wss://munkin.nivek.sh/push/";
 
 const char kHeliumConnectivityCheckURL[] =
-    "http://punku.nivek.sh/connectivitycheck";
+    "http://munkin.nivek.sh/connectivitycheck";
 
 bool ShouldAccessServices(const PrefService& prefs);
 

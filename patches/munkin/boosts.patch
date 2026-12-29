@@ -1,0 +1,470 @@
+--- a/chrome/browser/BUILD.gn
++++ b/chrome/browser/BUILD.gn
+@@ -1581,6 +1581,7 @@ source_set("core") {
+   } else {
+     public_deps = [
+       "//chrome/browser/ui/omnibox/omnibox_everywhere:impl",
++      "//chrome/browser/ui/munkin/boosts:tab_boosts",
+       "//chrome/browser/ui/munkin/glance:glances",
+       "//chrome/browser/ui/munkin/spaces:tab_spaces",
+       "//chrome/browser/ui/webui/omnibox_everywhere",
+--- a/chrome/browser/chrome_content_browser_client.cc
++++ b/chrome/browser/chrome_content_browser_client.cc
+@@ -219,6 +219,7 @@
+ #include "chrome/browser/ui/navigator/browser_navigator.h"
+ #include "chrome/browser/ui/navigator/browser_navigator_params.h"
+ #include "chrome/browser/ui/prefs/pref_watcher.h"
++#include "chrome/browser/ui/munkin/boosts/tab_boosts.h"
+ #include "chrome/browser/ui/munkin/glance/glances.h"
+ #include "chrome/browser/ui/select_file_policy/chrome_select_file_policy.h"
+ #include "chrome/browser/ui/startup/google_chrome_scheme_util.h"
+@@ -4181,6 +4182,9 @@ GetPreferredColorScheme(const WebPrefere
+           effective_page_colors.preferred_color_scheme);
+     }
+   }
++  if (munkin::TabBoosts::IsPageDark(web_contents)) {
++    preferred_color_scheme = blink::mojom::PreferredColorScheme::kDark;
++  }
+   // Update the preferred root scrollbar color based on the lightness level of
+   // the toolbar's color.
+   preferred_root_scrollbar_color_scheme =
+@@ -5114,6 +5118,10 @@ void ChromeContentBrowserClient::Overrid
+       GetPreferredColorScheme(*web_prefs,
+                               main_frame_site.GetSecurityPrincipal(),
+                               web_contents, *profile);
++#if !BUILDFLAG(IS_ANDROID)
++  web_prefs->force_dark_mode_enabled |=
++      munkin::TabBoosts::IsPageDark(web_contents);
++#endif
+ 
+   web_prefs->root_scrollbar_theme_color =
+       GetRootScrollbarThemeColor(web_contents);
+@@ -5279,6 +5287,12 @@ bool ChromeContentBrowserClient::Overrid
+     web_prefs->shrinks_viewport_contents_to_fit =
+         WebPreferences::kShrinksViewportContentsToFit;
+   }
++#else
++  const bool is_dark =
++      profile->GetPrefs()->GetBoolean(prefs::kWebKitForceDarkModeEnabled) ||
++      munkin::TabBoosts::IsPageDark(web_contents);
++  prefs_changed |= web_prefs->force_dark_mode_enabled != is_dark;
++  web_prefs->force_dark_mode_enabled = is_dark;
+ #endif
+ 
+   return prefs_changed;
+--- a/chrome/common/chrome_isolated_world_ids.h
++++ b/chrome/common/chrome_isolated_world_ids.h
+@@ -25,6 +25,9 @@ enum ChromeIsolatedWorldIDs {
+   // Isolated world ID for Chrome Actor.
+   ISOLATED_WORLD_ID_ACTOR,
+ 
++  // Isolated world ID for the boosts of Munkin.
++  ISOLATED_WORLD_ID_MUNKIN,
++
+ #if BUILDFLAG(IS_MAC)
+   // Isolated world ID for AppleScript.
+   ISOLATED_WORLD_ID_APPLESCRIPT,
+--- a/chrome/renderer/BUILD.gn
++++ b/chrome/renderer/BUILD.gn
+@@ -410,6 +410,7 @@ static_library("renderer") {
+       "indigo/onboarding_agent.cc",
+       "indigo/onboarding_agent.h",
+     ]
++    deps += [ "//chrome/renderer/munkin" ]
+   }
+ 
+   if (enable_webui_ntp) {
+--- a/chrome/renderer/chrome_content_renderer_client.cc
++++ b/chrome/renderer/chrome_content_renderer_client.cc
+@@ -66,6 +66,7 @@
+ #include "chrome/renderer/plugins/non_loadable_plugin_placeholder.h"
+ #include "chrome/renderer/plugins/pdf_plugin_placeholder.h"
+ #include "chrome/renderer/process_state.h"
++#include "chrome/renderer/munkin/boost_agent.h"
+ #include "chrome/renderer/supervised_user/supervised_user_error_page_controller_delegate_impl.h"
+ #include "chrome/renderer/tab_context_decryption_token_extension.h"
+ #include "chrome/renderer/trusted_vault_encryption_keys_extension.h"
+@@ -710,6 +711,12 @@ void ChromeContentRendererClient::Render
+   if (render_frame->IsMainFrame())
+     new webapps::WebPageMetadataAgent(render_frame);
+ 
++#if !BUILDFLAG(IS_ANDROID)
++  if (render_frame->IsMainFrame()) {
++    new munkin::BoostAgent(render_frame);
++  }
++#endif
++
+   const bool search_result_extractor_enabled =
+       render_frame->IsMainFrame() &&
+       page_content_annotations::features::ShouldExtractRelatedSearches();
+@@ -1509,6 +1516,11 @@ ChromeContentRendererClient::CreateSpeec
+ 
+ void ChromeContentRendererClient::RunScriptsAtDocumentStart(
+     content::RenderFrame* render_frame) {
++#if !BUILDFLAG(IS_ANDROID)
++  if (auto* const boosts = munkin::BoostAgent::Get(render_frame)) {
++    boosts->LoadFilters();
++  }
++#endif
+ #if BUILDFLAG(ENABLE_EXTENSIONS_CORE)
+   extensions::ExtensionsRendererClient::Get()->RunScriptsAtDocumentStart(
+       render_frame);
+--- a/chrome/browser/renderer_context_menu/BUILD.gn
++++ b/chrome/browser/renderer_context_menu/BUILD.gn
+@@ -163,6 +163,9 @@ source_set("impl") {
+       "//chrome/browser/ui/containers",
+       "//chrome/browser/ui/lens",
+       "//chrome/browser/ui/profiles",
++      "//chrome/browser/ui/munkin/boosts:commands",
++      "//chrome/browser/ui/munkin/boosts:hide_part",
++      "//chrome/browser/ui/munkin/boosts:tab_boosts",
+       "//chrome/browser/ui/munkin/glance:commands",
+       "//chrome/browser/ui/munkin/glance:glances",
+       "//chrome/browser/ui/qrcode_generator",
+--- a/chrome/browser/renderer_context_menu/render_view_context_menu.cc
++++ b/chrome/browser/renderer_context_menu/render_view_context_menu.cc
+@@ -137,6 +137,9 @@
+ #include "chrome/browser/ui/passwords/ui_utils.h"
+ #include "chrome/browser/ui/profiles/profile_colors_util.h"
+ #include "chrome/browser/ui/profiles/profile_view_utils.h"
++#include "chrome/browser/ui/munkin/boosts/boost_commands.h"
++#include "chrome/browser/ui/munkin/boosts/hide_part.h"
++#include "chrome/browser/ui/munkin/boosts/tab_boosts.h"
+ #include "chrome/browser/ui/munkin/glance/glance_commands.h"
+ #include "chrome/browser/ui/munkin/glance/glances.h"
+ #include "chrome/browser/ui/qrcode_generator/qrcode_generator_bubble_controller.h"
+@@ -820,6 +823,9 @@ int CollapseCommandsForUMA(int id) {
+   if (id == munkin::kOpenLinkInGlanceCommand) {
+     return IDC_CONTENT_CONTEXT_OPENLINKNEWTAB;
+   }
++  if (id == munkin::kHidePartCommand) {
++    return IDC_CONTENT_CONTEXT_INSPECTELEMENT;
++  }
+ 
+   return id;
+ }
+@@ -1952,6 +1958,10 @@ void RenderViewContextMenu::AppendDevelo
+     }
+   }
+ 
++  if (munkin::TabBoosts::CanChange(source_web_contents_)) {
++    menu_model_.AddItemWithStringId(munkin::kHidePartCommand,
++                                    IDS_MUNKIN_BOOSTS_HIDE_THIS);
++  }
+   menu_model_.AddItemWithStringId(IDC_CONTENT_CONTEXT_INSPECTELEMENT,
+                                   IDS_CONTENT_CONTEXT_INSPECTELEMENT);
+ }
+@@ -3657,6 +3667,9 @@ bool RenderViewContextMenu::IsCommandIdE
+              params_.link_url.IsStandard() &&
+              IsOpenLinkAllowedByDlp(params_.link_url);
+ 
++    case munkin::kHidePartCommand:
++      return true;
++
+     case IDC_CONTENT_CONTEXT_COPYLINKLOCATION:
+       return params_.unfiltered_link_url.is_valid();
+ 
+@@ -4053,6 +4066,10 @@ void RenderViewContextMenu::ExecuteComma
+       OpenLinkInSplitView();
+ #endif  // !BUILDFLAG(IS_ANDROID)
+       break;
++    case munkin::kHidePartCommand:
++      munkin::HidePartAt(source_web_contents_,
++                         gfx::Point(params_.x, params_.y));
++      break;
+     case munkin::kOpenLinkInGlanceCommand:
+       munkin::Glances::Open(
+           source_web_contents_,
+--- a/chrome/browser/ui/BUILD.gn
++++ b/chrome/browser/ui/BUILD.gn
+@@ -734,6 +734,8 @@ if (!is_android) {
+       "//chrome/browser/ui/munkin/archive:commands",
+       "//chrome/browser/ui/munkin/archive:tab_archive",
+       "//chrome/browser/ui/munkin/bookmarks:commands",
++      "//chrome/browser/ui/munkin/boosts:commands",
++      "//chrome/browser/ui/munkin/boosts:views",
+       "//chrome/browser/ui/munkin/bookmarks:place",
+       "//chrome/browser/ui/munkin/layout:commands",
+       "//chrome/browser/ui/munkin/layout:hidden_bars",
+@@ -1075,6 +1077,7 @@ source_set("browser_ui_prefs") {
+     "//chrome/browser/ui:layout_constants",
+     "//chrome/browser/ui:ui_features",
+     "//chrome/browser/ui/munkin/bookmarks:place",
++    "//chrome/browser/ui/munkin/boosts:boost",
+     "//chrome/browser/ui/munkin/corners:prefs",
+     "//chrome/browser/ui/munkin/layout:prefs",
+     "//chrome/browser/ui/munkin/folders:prefs",
+--- a/chrome/browser/ui/browser_command_controller.cc
++++ b/chrome/browser/ui/browser_command_controller.cc
+@@ -86,6 +86,8 @@
+ #include "chrome/browser/ui/munkin/archive/tab_archive.h"
+ #include "chrome/browser/ui/munkin/bookmarks/bookmark_commands.h"
+ #include "chrome/browser/ui/munkin/bookmarks/bookmark_place.h"
++#include "chrome/browser/ui/munkin/boosts/boost_commands.h"
++#include "chrome/browser/ui/munkin/boosts/boosts_dialog.h"
+ #include "chrome/browser/ui/munkin/layout/hidden_bars.h"
+ #include "chrome/browser/ui/munkin/layout/layout_commands.h"
+ #include "chrome/browser/ui/munkin/search/centered_search.h"
+@@ -1789,6 +1791,9 @@ void BrowserCommandController::HandleCom
+       munkin::TabArchive::Archive(tabs);
+       break;
+     }
++    case munkin::kShowBoostsCommand:
++      munkin::ShowBoostsDialog(browser_);
++      break;
+     case munkin::kEditThemeCommand:
+       munkin::ShowThemeEditor(browser_);
+       break;
+@@ -2217,6 +2222,9 @@ void BrowserCommandController::InitComma
+   command_updater_->UpdateCommandEnabled(IDC_TOGGLE_ZEN_MODE, normal_window);
+   command_updater_->UpdateCommandEnabled(
+       munkin::kEditThemeCommand, normal_window && !profile()->IsOffTheRecord());
++  command_updater_->UpdateCommandEnabled(
++      munkin::kShowBoostsCommand,
++      normal_window && !profile()->IsOffTheRecord());
+   for (const int space_command : munkin::kSpaceCommands) {
+     command_updater_->UpdateCommandEnabled(
+         space_command, normal_window && !profile()->IsOffTheRecord());
+--- a/chrome/browser/ui/browser_ui_prefs.cc
++++ b/chrome/browser/ui/browser_ui_prefs.cc
+@@ -14,6 +14,7 @@
+ #include "chrome/browser/profiles/profile.h"
+ #include "chrome/browser/ui/layout_constants.h"
+ #include "chrome/browser/ui/munkin/bookmarks/bookmark_place.h"
++#include "chrome/browser/ui/munkin/boosts/boost_store.h"
+ #include "chrome/browser/ui/munkin/corners/corners_prefs.h"
+ #include "chrome/browser/ui/munkin/folders/folder_prefs.h"
+ #include "chrome/browser/ui/munkin/glance/glance_prefs.h"
+@@ -161,6 +162,7 @@ void RegisterBrowserUserPrefs(user_prefs
+   registry->RegisterBooleanPref(munkin::kGlanceForPinsPref, true);
+   registry->RegisterDictionaryPref(munkin::kThemePref);
+   munkin::RegisterBookmarksColumnPrefs(registry);
++  munkin::RegisterBoostPrefs(registry);
+ 
+   registry->RegisterBooleanPref(prefs::kHeliumMinimalLocationBar, false);
+ 
+--- a/chrome/browser/ui/tabs/BUILD.gn
++++ b/chrome/browser/ui/tabs/BUILD.gn
+@@ -418,6 +418,7 @@ if (!is_android) {
+       "//chrome/browser/ui/commerce",
+       "//chrome/browser/ui/helium:helium_layout_state_controller",
+       "//chrome/browser/ui/munkin/archive:tab_archive",
++      "//chrome/browser/ui/munkin/boosts:tab_boosts",
+       "//chrome/browser/ui/munkin/folders",
+       "//chrome/browser/ui/munkin/glance:glances",
+       "//chrome/browser/ui/munkin/spaces:tab_spaces",
+--- a/chrome/browser/ui/tabs/tab_features.cc
++++ b/chrome/browser/ui/tabs/tab_features.cc
+@@ -2,6 +2,7 @@
+ // Use of this source code is governed by a BSD-style license that can be
+ // found in the LICENSE file.
+ 
++#include "chrome/browser/ui/munkin/boosts/tab_boosts.h"
+ #include "chrome/browser/ui/tabs/public/tab_features.h"
+ 
+ #include <stdint.h>
+@@ -455,6 +456,8 @@ void TabFeatures::Init(TabInterface& tab
+ 
+   ChromeTranslateClient::CreateForWebContents(tab.GetContents());
+ 
++  munkin::TabBoosts::CreateForWebContents(tab.GetContents());
++
+   if (!content_settings::PageSpecificContentSettings::GetDelegateForWebContents(
+           tab.GetContents())) {
+     content_settings::PageSpecificContentSettings::CreateForWebContents(
+@@ -1545,6 +1548,8 @@ void TabFeatures::WillDiscardContents(ta
+ 
+   ChromeTranslateClient::CreateForWebContents(new_contents);
+ 
++  munkin::TabBoosts::CreateForWebContents(new_contents);
++
+   if (!content_settings::PageSpecificContentSettings::GetDelegateForWebContents(
+           new_contents)) {
+     content_settings::PageSpecificContentSettings::CreateForWebContents(
+--- a/chrome/browser/ui/toasts/BUILD.gn
++++ b/chrome/browser/ui/toasts/BUILD.gn
+@@ -65,6 +65,7 @@ source_set("impl") {
+     "//chrome/browser/ui:browser_element_identifiers",
+     "//chrome/browser/ui:chrome_pages",
+     "//chrome/browser/ui/fullscreen",
++    "//chrome/browser/ui/munkin/boosts:hide_part",
+     "//chrome/browser/ui/munkin/spaces:tab_spaces",
+     "//chrome/browser/ui/send_tab_to_self",
+     "//chrome/browser/ui/side_panel",
+--- a/chrome/browser/ui/toasts/toast_service.cc
++++ b/chrome/browser/ui/toasts/toast_service.cc
+@@ -27,6 +27,7 @@
+ #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+ #include "chrome/browser/ui/chrome_pages.h"
+ #include "chrome/browser/ui/commerce/commerce_ui_tab_helper.h"
++#include "chrome/browser/ui/munkin/boosts/hide_part.h"
+ #include "chrome/browser/ui/munkin/spaces/tab_spaces.h"
+ #include "chrome/browser/ui/send_tab_to_self/send_tab_to_self_receiving_ui_handler.h"
+ #include "chrome/browser/ui/side_panel/side_panel_entry_id.h"
+@@ -119,6 +120,15 @@ void ToastService::RegisterToasts() {
+           .Build());
+ 
+   toast_registry_->RegisterToast(
++      ToastId::kMunkinPartHidden,
++      ToastSpecification::Builder(kBrushFilledIcon,
++                                  IDS_MUNKIN_BOOSTS_HIDDEN_TOAST)
++          .AddActionButton(IDS_MUNKIN_BOOSTS_UNDO,
++                           base::BindRepeating(&munkin::ShowPartAgain))
++          .AddCloseButton()
++          .Build());
++
++  toast_registry_->RegisterToast(
+       ToastId::kImageCopied,
+       ToastSpecification::Builder(features::IsRoundedIconsEnabled()
+                                       ? vector_icons::kContentCopyIcon
+--- a/chrome/browser/ui/toasts/api/toast_id.cc
++++ b/chrome/browser/ui/toasts/api/toast_id.cc
+@@ -77,6 +77,8 @@ std::string_view GetToastName(ToastId to
+       return "ZenModeNewTabCreated";
+     case ToastId::kMunkinOpenedInSpace:
+       return "MunkinOpenedInSpace";
++    case ToastId::kMunkinPartHidden:
++      return "MunkinPartHidden";
+     case ToastId::kSendTabToSelfTabOpened:
+       return "SendTabToSelfOpened";
+     case ToastId::kSendTabToSelfTabsOpenedInBackground:
+--- a/chrome/browser/ui/toasts/api/toast_id.h
++++ b/chrome/browser/ui/toasts/api/toast_id.h
+@@ -90,7 +90,8 @@ enum class ToastId {
+   kIndigoWebAndAppActivityOff = 73,
+   kZenModeNewTabCreated = 301,
+   kMunkinOpenedInSpace = 401,
+-  kMaxValue = kMunkinOpenedInSpace,
++  kMunkinPartHidden = 402,
++  kMaxValue = kMunkinPartHidden,
+ };
+ // LINT.ThenChange(/tools/metrics/histograms/metadata/toasts/enums.xml:ToastId)
+ 
+--- a/chrome/browser/ui/views/location_bar/BUILD.gn
++++ b/chrome/browser/ui/views/location_bar/BUILD.gn
+@@ -145,6 +145,7 @@ source_set("impl") {
+       "//chrome/browser/ui/lens",
+       "//chrome/browser/ui/omnibox",
+       "//chrome/browser/ui/passwords",
++      "//chrome/browser/ui/munkin/boosts:views",
+       "//chrome/browser/ui/record_replay",
+       "//chrome/browser/ui/search",
+       "//chrome/browser/ui/tabs:tabs_public",
+--- a/chrome/browser/ui/views/location_bar/location_bar_view.cc
++++ b/chrome/browser/ui/views/location_bar/location_bar_view.cc
+@@ -2,6 +2,7 @@
+ // Use of this source code is governed by a BSD-style license that can be
+ // found in the LICENSE file.
+ 
++#include "chrome/browser/ui/munkin/boosts/boost_button.h"
+ #include "chrome/browser/ui/views/location_bar/location_bar_view.h"
+ 
+ #include <algorithm>
+@@ -573,6 +574,8 @@ void LocationBarView::Init() {
+     }
+   }
+ 
++  boost_button_ = munkin::BoostButton::AddTo(this, browser_);
++
+   auto clear_all_button = views::CreateVectorImageButton(base::BindRepeating(
+       static_cast<void (OmniboxView::*)(const std::u16string&)>(
+           &OmniboxView::SetUserText),
+@@ -987,6 +990,10 @@ void LocationBarView::Layout(PassKey) {
+     }
+   };
+ 
++  if (boost_button_) {
++    add_trailing_decoration(boost_button_, /*intra_item_padding=*/0,
++                            /*edge_padding=*/trailing_decorations_edge_padding);
++  }
+   if (features::IsPageActionsElevatedToolbarEnabled()) {
+     if (page_action_container_ && page_action_container_->GetVisible()) {
+       const bool is_capsule_active = page_action_container_->IsCapsuleActive();
+@@ -1186,6 +1193,9 @@ void LocationBarView::Update(WebContents
+   // So we can determine whether page actions should be hidden or not.
+   RefreshPageActionContainerViewAndIconsVisibility(
+       /*should_hide_page_actions=*/ShouldHidePageActionIcons());
++  if (boost_button_) {
++    boost_button_->Update(GetWebContents(), ShouldHidePageActionIcons());
++  }
+ 
+   OnChangedImpl(/*suppress_animations=*/skip_redundant_updates &&
+                 contents != nullptr);  // NOTE: Triggers layout.
+@@ -1568,6 +1578,9 @@ int LocationBarView::GetMinimumTrailingW
+   for (ContentSettingImageView* content_setting_view : content_setting_views_) {
+     trailing_width += IncrementalMinimumWidth(content_setting_view);
+   }
++  if (boost_button_) {
++    trailing_width += IncrementalMinimumWidth(boost_button_);
++  }
+ 
+   return trailing_width;
+ }
+--- a/chrome/browser/ui/views/location_bar/location_bar_view.h
++++ b/chrome/browser/ui/views/location_bar/location_bar_view.h
+@@ -79,6 +79,10 @@ class PageActionContainerView;
+ class PageActionController;
+ }  // namespace page_actions
+ 
++namespace munkin {
++class BoostButton;
++}  // namespace munkin
++
+ namespace views {
+ class ImageButton;
+ class Label;
+@@ -643,6 +647,9 @@ class LocationBarView
+   // user to clear all text.
+   raw_ptr<views::ImageButton> clear_all_button_ = nullptr;
+ 
++  // Null if the window can't change how sites look.
++  raw_ptr<munkin::BoostButton> boost_button_ = nullptr;
++
+   // A label to show the AI Mode hint text.
+   raw_ptr<views::Label> ai_mode_hint_label_ = nullptr;
+ 
+--- a/chrome/browser/ui/webui/settings/BUILD.gn
++++ b/chrome/browser/ui/webui/settings/BUILD.gn
+@@ -298,6 +298,7 @@ source_set("impl") {
+     "//chrome/browser/sync",
+     "//chrome/browser/themes",
+     "//chrome/browser/ui:browser_commands",
++    "//chrome/browser/ui/munkin/boosts:commands",
+     "//chrome/browser/ui/munkin/themes:commands",
+     "//chrome/browser/ui:browser_window_header",
+     "//chrome/browser/ui:chrome_pages",
+--- a/chrome/browser/ui/webui/settings/appearance_handler.cc
++++ b/chrome/browser/ui/webui/settings/appearance_handler.cc
+@@ -14,6 +14,7 @@
+ #include "chrome/browser/ui/browser_commands.h"
+ #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+ #include "chrome/browser/ui/browser_window/public/global_browser_collection.h"
++#include "chrome/browser/ui/munkin/boosts/boost_commands.h"
+ #include "chrome/browser/ui/munkin/themes/theme_commands.h"
+ #include "chrome/browser/ui/side_panel/side_panel_action_callback.h"
+ #include "chrome/browser/ui/side_panel/side_panel_enums.h"
+@@ -63,6 +64,13 @@ void AppearanceHandler::RegisterMessages
+         }
+       }));
+   web_ui()->RegisterMessageCallback(
++      "openBoosts", base::BindRepeating([](const base::ListValue& args) {
++        if (auto* const browser = GlobalBrowserCollection::GetInstance()
++                                      ->GetLastActiveBrowser()) {
++          chrome::ExecuteCommand(browser, munkin::kShowBoostsCommand);
++        }
++      }));
++  web_ui()->RegisterMessageCallback(
+       "openCustomizeChromeToolbarSection",
+       base::BindRepeating(&AppearanceHandler::OpenCustomizeChromeToolbarSection,
+                           base::Unretained(this)));
+--- a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
++++ b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
+@@ -611,6 +611,8 @@ void AddAppearanceStrings(content::WebUI
+       {"browserLayoutCompact", IDS_SETTINGS_BROWSER_LAYOUT_COMPACT},
+       {"browserLayoutVertical", IDS_SETTINGS_BROWSER_LAYOUT_VERTICAL},
+       {"tabStripRightAlign", IDS_SETTINGS_TAB_STRIP_RIGHT_ALIGN},
++      {"boosts", IDS_MUNKIN_BOOSTS_SETTING},
++      {"boostsDescription", IDS_MUNKIN_BOOSTS_SETTING_DESCRIPTION},
+       {"themeEditor", IDS_MUNKIN_THEMES_SETTING},
+       {"themeEditorDescription", IDS_MUNKIN_THEMES_SETTING_DESCRIPTION},
+       {"askForSpace", IDS_MUNKIN_LINKS_SETTING},

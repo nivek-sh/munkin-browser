@@ -1,0 +1,65 @@
+# Copyright 2026 The Munkin Authors
+# You can use, redistribute, and/or modify this source code under
+# the terms of the GPL-3.0 license that can be found in the LICENSE file.
+
+assert(!is_android)
+
+source_set("sessions") {
+  sources = [
+    "saved_session.cc",
+    "saved_session.h",
+    "session_dialogs.cc",
+    "session_dialogs.h",
+    "session_store.cc",
+    "session_store.h",
+    "sessions_menu.cc",
+    "sessions_menu.h",
+    "sessions_service.cc",
+    "sessions_service.h",
+  ]
+  public_deps = [
+    "//base",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/munkin/spaces",
+    "//chrome/browser/ui/tabs:tab_strip",
+    "//components/history/core/browser",
+    "//components/keyed_service/core",
+    "//components/sessions",
+    "//components/split_tabs",
+    "//components/tab_groups",
+    "//ui/gfx/geometry",
+    "//ui/menus",
+    "//url",
+  ]
+  deps = [
+    "//base:i18n",
+    "//brave/browser/containers",
+    "//brave/components/containers/content/browser",
+    "//brave/components/containers/core/browser",
+    "//brave/components/containers/core/common",
+    "//brave/components/containers/core/mojom",
+    "//chrome/app:generated_resources",
+    "//chrome/browser/history",
+    "//chrome/browser/lifetime",
+    "//chrome/browser/sessions",
+    "//chrome/browser/ui:browser_manager_service",
+    "//chrome/browser/ui/munkin/dialogs",
+    "//chrome/browser/ui/munkin/glance:glances",
+    "//chrome/browser/ui/tabs",
+    "//chrome/browser/ui/views/frame",
+    "//chrome/browser/ui/views/frame:browser_view_header",
+    "//chrome/browser/ui/views/frame:toolbar_button_provider",
+    "//chrome/browser/ui/views/toolbar:app_menu_control",
+    "//chrome/common",
+    "//components/constrained_window",
+    "//components/pref_registry",
+    "//components/prefs",
+    "//components/tabs:public",
+    "//content/public/browser",
+    "//ui/base",
+    "//ui/gfx",
+    "//ui/shell_dialogs",
+    "//ui/views",
+  ]
+}

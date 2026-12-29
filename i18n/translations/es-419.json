@@ -1,1826 +1,1826 @@
 [
   {
-    "name": "IDS_PUNKU_BOOSTS_ALL_TITLE",
+    "name": "IDS_MUNKIN_BOOSTS_ALL_TITLE",
     "source": "Boosts",
     "message": "Boosts"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_ASK",
+    "name": "IDS_MUNKIN_BOOSTS_ASK",
     "source": "Ask <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> for it",
     "message": "Pedir a <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph>"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_ASK_PLACEHOLDER",
+    "name": "IDS_MUNKIN_BOOSTS_ASK_PLACEHOLDER",
     "source": "Say what you’d like to change",
     "message": "Di qué te gustaría cambiar"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_BUTTON",
+    "name": "IDS_MUNKIN_BOOSTS_BUTTON",
     "source": "Change how this site looks",
     "message": "Cambiar el aspecto de esta web"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_BUTTON_ACTIVE",
+    "name": "IDS_MUNKIN_BOOSTS_BUTTON_ACTIVE",
     "source": "This site has a boost",
     "message": "Esta web tiene un Boost"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_COLOR",
+    "name": "IDS_MUNKIN_BOOSTS_COLOR",
     "source": "Color",
     "message": "Color"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_COLOR_BLUE",
+    "name": "IDS_MUNKIN_BOOSTS_COLOR_BLUE",
     "source": "Blue",
     "message": "Azul"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_COLOR_GREEN",
+    "name": "IDS_MUNKIN_BOOSTS_COLOR_GREEN",
     "source": "Green",
     "message": "Verde"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_COLOR_NONE",
+    "name": "IDS_MUNKIN_BOOSTS_COLOR_NONE",
     "source": "No color",
     "message": "Sin color"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_COLOR_ORANGE",
+    "name": "IDS_MUNKIN_BOOSTS_COLOR_ORANGE",
     "source": "Orange",
     "message": "Naranja"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_COLOR_PINK",
+    "name": "IDS_MUNKIN_BOOSTS_COLOR_PINK",
     "source": "Pink",
     "message": "Rosa"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_COLOR_TEAL",
+    "name": "IDS_MUNKIN_BOOSTS_COLOR_TEAL",
     "source": "Teal",
     "message": "Turquesa"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_COLOR_VIOLET",
+    "name": "IDS_MUNKIN_BOOSTS_COLOR_VIOLET",
     "source": "Violet",
     "message": "Violeta"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_DARK",
+    "name": "IDS_MUNKIN_BOOSTS_DARK",
     "source": "Dark mode",
     "message": "Modo oscuro"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_DELETE",
+    "name": "IDS_MUNKIN_BOOSTS_DELETE",
     "source": "Delete the boost",
     "message": "Borrar el Boost"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_DELETED_SPACE",
+    "name": "IDS_MUNKIN_BOOSTS_DELETED_SPACE",
     "source": "Only in a space that’s been deleted",
     "message": "Solo en un espacio que ya no existe"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_DISCARD",
+    "name": "IDS_MUNKIN_BOOSTS_DISCARD",
     "source": "Discard",
     "message": "Descartar"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_DONE",
+    "name": "IDS_MUNKIN_BOOSTS_DONE",
     "source": "Done",
     "message": "Listo"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_EVERY_SPACE",
+    "name": "IDS_MUNKIN_BOOSTS_EVERY_SPACE",
     "source": "In every space",
     "message": "En todos los espacios"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_EXPORT",
+    "name": "IDS_MUNKIN_BOOSTS_EXPORT",
     "source": "Export the boost",
     "message": "Exportar el Boost"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_EXPORT_ERROR",
+    "name": "IDS_MUNKIN_BOOSTS_EXPORT_ERROR",
     "source": "The boost couldn’t be exported",
     "message": "No se ha podido exportar el Boost"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_FONT",
+    "name": "IDS_MUNKIN_BOOSTS_FONT",
     "source": "Font",
     "message": "Letra"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_FONT_MONO",
+    "name": "IDS_MUNKIN_BOOSTS_FONT_MONO",
     "source": "Typewriter",
     "message": "Máquina de escribir"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_FONT_ORIGINAL",
+    "name": "IDS_MUNKIN_BOOSTS_FONT_ORIGINAL",
     "source": "The site’s own",
     "message": "La de la web"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_FONT_ROUND",
+    "name": "IDS_MUNKIN_BOOSTS_FONT_ROUND",
     "source": "Rounded",
     "message": "Redondeada"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_FONT_SERIF",
+    "name": "IDS_MUNKIN_BOOSTS_FONT_SERIF",
     "source": "Serif",
     "message": "Con serifa"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_HIDDEN_COUNT",
+    "name": "IDS_MUNKIN_BOOSTS_HIDDEN_COUNT",
     "source": "{NUM_PARTS, plural, =1 {1 hidden part} other {# hidden parts}}",
     "message": "{NUM_PARTS, plural, =1 {1 parte oculta} other {# partes ocultas}}"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_HIDDEN_TOAST",
+    "name": "IDS_MUNKIN_BOOSTS_HIDDEN_TOAST",
     "source": "Hidden on this site from now on",
     "message": "Ya no aparecerá en esta web"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_HIDDEN_TOOLTIP",
+    "name": "IDS_MUNKIN_BOOSTS_HIDDEN_TOOLTIP",
     "source": "See the hidden parts",
     "message": "Ver las partes ocultas"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_HIDE_PART",
+    "name": "IDS_MUNKIN_BOOSTS_HIDE_PART",
     "source": "Hide parts of the page",
     "message": "Ocultar partes de la página"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_HIDE_SIMILAR",
+    "name": "IDS_MUNKIN_BOOSTS_HIDE_SIMILAR",
     "source": "Hide the <ph name=\"COUNT\">$1<ex>3</ex></ph> that look like it",
     "message": "Ocultar las <ph name=\"COUNT\">$1<ex>3</ex></ph> parecidas"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_HIDE_THIS",
+    "name": "IDS_MUNKIN_BOOSTS_HIDE_THIS",
     "source": "Hide this on this site",
     "message": "Ocultar esto en esta web"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_HIDING_PARTS",
+    "name": "IDS_MUNKIN_BOOSTS_HIDING_PARTS",
     "source": "Done hiding",
     "message": "Dejar de ocultar"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_IMPORT",
+    "name": "IDS_MUNKIN_BOOSTS_IMPORT",
     "source": "Import a boost",
     "message": "Importar un Boost"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_IMPORT_BUTTON",
+    "name": "IDS_MUNKIN_BOOSTS_IMPORT_BUTTON",
     "source": "Import…",
     "message": "Importar…"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_IMPORT_CUT",
+    "name": "IDS_MUNKIN_BOOSTS_IMPORT_CUT",
     "source": "The boost has been added without its CSS, because it could load things from the Internet",
     "message": "El Boost se ha añadido sin su CSS, porque podía cargar cosas de internet"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_IMPORT_ERROR",
+    "name": "IDS_MUNKIN_BOOSTS_IMPORT_ERROR",
     "source": "This file doesn’t have a boost",
     "message": "Este archivo no tiene un Boost"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_INTENSITY",
+    "name": "IDS_MUNKIN_BOOSTS_INTENSITY",
     "source": "Color intensity",
     "message": "Intensidad del color"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_KEEP",
+    "name": "IDS_MUNKIN_BOOSTS_KEEP",
     "source": "Keep it",
     "message": "Quedármelo"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_MORE",
+    "name": "IDS_MUNKIN_BOOSTS_MORE",
     "source": "More options",
     "message": "Más opciones"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_NONE",
+    "name": "IDS_MUNKIN_BOOSTS_NONE",
     "source": "There are no boosts yet. To make one, click the brush in the address bar of any site.",
     "message": "Todavía no hay ninguno. Para crear uno, pulsa el pincel de la barra de direcciones en cualquier web."
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_ONE_SPACE",
+    "name": "IDS_MUNKIN_BOOSTS_ONE_SPACE",
     "source": "Only in <ph name=\"SPACE\">$1<ex>Work</ex></ph>",
     "message": "Solo en <ph name=\"SPACE\">$1<ex>Work</ex></ph>"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_ONLY_THIS_SPACE",
+    "name": "IDS_MUNKIN_BOOSTS_ONLY_THIS_SPACE",
     "source": "Only in this space",
     "message": "Solo en este espacio"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_PICK_HELP",
+    "name": "IDS_MUNKIN_BOOSTS_PICK_HELP",
     "source": "Click what you don’t want to see. Esc to finish",
     "message": "Pulsa lo que no quieras ver. Esc para terminar"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_REPLACE",
+    "name": "IDS_MUNKIN_BOOSTS_REPLACE",
     "source": "Replace",
     "message": "Reemplazar"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_REPLACE_BODY",
+    "name": "IDS_MUNKIN_BOOSTS_REPLACE_BODY",
     "source": "The one it has now will be lost.",
     "message": "El que tiene ahora se perderá."
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_REPLACE_TITLE",
+    "name": "IDS_MUNKIN_BOOSTS_REPLACE_TITLE",
     "source": "Replace the boost of <ph name=\"SITE\">$1<ex>example.com</ex></ph>?",
     "message": "¿Reemplazar el Boost de <ph name=\"SITE\">$1<ex>example.com</ex></ph>?"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_SETTING",
+    "name": "IDS_MUNKIN_BOOSTS_SETTING",
     "source": "Boosts",
     "message": "Boosts"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_SETTING_DESCRIPTION",
+    "name": "IDS_MUNKIN_BOOSTS_SETTING_DESCRIPTION",
     "source": "The sites whose look you’ve changed",
     "message": "Las webs a las que les has cambiado el aspecto"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_SHOW_AGAIN",
+    "name": "IDS_MUNKIN_BOOSTS_SHOW_AGAIN",
     "source": "Show again",
     "message": "Volver a mostrar"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_SHOW_ALL",
+    "name": "IDS_MUNKIN_BOOSTS_SHOW_ALL",
     "source": "All boosts…",
     "message": "Todos los Boosts…"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_TEXT_BIGGER",
+    "name": "IDS_MUNKIN_BOOSTS_TEXT_BIGGER",
     "source": "Bigger",
     "message": "Más grande"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_TEXT_SIZE",
+    "name": "IDS_MUNKIN_BOOSTS_TEXT_SIZE",
     "source": "Text size",
     "message": "Tamaño del texto"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_TEXT_SMALLER",
+    "name": "IDS_MUNKIN_BOOSTS_TEXT_SMALLER",
     "source": "Smaller",
     "message": "Más pequeño"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_TITLE",
+    "name": "IDS_MUNKIN_BOOSTS_TITLE",
     "source": "Boost for <ph name=\"SITE\">$1<ex>example.com</ex></ph>",
     "message": "Boost de <ph name=\"SITE\">$1<ex>example.com</ex></ph>"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_UNDO",
+    "name": "IDS_MUNKIN_BOOSTS_UNDO",
     "source": "Undo",
     "message": "Deshacer"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_USE",
+    "name": "IDS_MUNKIN_BOOSTS_USE",
     "source": "Use this boost",
     "message": "Usar este Boost"
   },
   {
-    "name": "IDS_PUNKU_SPACES_UNNAMED",
+    "name": "IDS_MUNKIN_SPACES_UNNAMED",
     "source": "Space <ph name=\"NUMBER\">$1<ex>2</ex></ph>",
     "message": "Espacio <ph name=\"NUMBER\">$1<ex>2</ex></ph>"
   },
   {
-    "name": "IDS_PUNKU_SPACES_ACCNAME",
+    "name": "IDS_MUNKIN_SPACES_ACCNAME",
     "source": "Spaces",
     "message": "Espacios"
   },
   {
-    "name": "IDS_PUNKU_SPACES_SPACE_ACCNAME",
+    "name": "IDS_MUNKIN_SPACES_SPACE_ACCNAME",
     "source": "Space: <ph name=\"SPACE\">$1<ex>Work</ex></ph>",
     "message": "Espacio: <ph name=\"SPACE\">$1<ex>Work</ex></ph>"
   },
   {
-    "name": "IDS_PUNKU_SPACES_NEW",
+    "name": "IDS_MUNKIN_SPACES_NEW",
     "source": "New space…",
     "message": "Nuevo espacio…"
   },
   {
-    "name": "IDS_PUNKU_SPACES_NEW_TITLE",
+    "name": "IDS_MUNKIN_SPACES_NEW_TITLE",
     "source": "New space",
     "message": "Nuevo espacio"
   },
   {
-    "name": "IDS_PUNKU_SPACES_EDIT",
+    "name": "IDS_MUNKIN_SPACES_EDIT",
     "source": "Edit space…",
     "message": "Editar espacio…"
   },
   {
-    "name": "IDS_PUNKU_SPACES_EDIT_TITLE",
+    "name": "IDS_MUNKIN_SPACES_EDIT_TITLE",
     "source": "Edit space",
     "message": "Editar espacio"
   },
   {
-    "name": "IDS_PUNKU_SPACES_DELETE",
+    "name": "IDS_MUNKIN_SPACES_DELETE",
     "source": "Delete space",
     "message": "Eliminar espacio"
   },
   {
-    "name": "IDS_PUNKU_SPACES_MOVE_LEFT",
+    "name": "IDS_MUNKIN_SPACES_MOVE_LEFT",
     "source": "Move left",
     "message": "Mover a la izquierda"
   },
   {
-    "name": "IDS_PUNKU_SPACES_MOVE_RIGHT",
+    "name": "IDS_MUNKIN_SPACES_MOVE_RIGHT",
     "source": "Move right",
     "message": "Mover a la derecha"
   },
   {
-    "name": "IDS_PUNKU_SPACES_MOVE_UP",
+    "name": "IDS_MUNKIN_SPACES_MOVE_UP",
     "source": "Move up",
     "message": "Mover hacia arriba"
   },
   {
-    "name": "IDS_PUNKU_SPACES_MOVE_DOWN",
+    "name": "IDS_MUNKIN_SPACES_MOVE_DOWN",
     "source": "Move down",
     "message": "Mover hacia abajo"
   },
   {
-    "name": "IDS_PUNKU_SPACES_MOVE_TABS",
+    "name": "IDS_MUNKIN_SPACES_MOVE_TABS",
     "source": "Move to space",
     "message": "Mover al espacio"
   },
   {
-    "name": "IDS_PUNKU_SPACES_PIN_IN_ONE",
+    "name": "IDS_MUNKIN_SPACES_PIN_IN_ONE",
     "source": "Pin only in this space",
     "message": "Fijar solo en este espacio"
   },
   {
-    "name": "IDS_PUNKU_SPACES_PIN_IN_ALL",
+    "name": "IDS_MUNKIN_SPACES_PIN_IN_ALL",
     "source": "Pin in all spaces",
     "message": "Fijar en todos los espacios"
   },
   {
-    "name": "IDS_PUNKU_SPACES_NAME_LABEL",
+    "name": "IDS_MUNKIN_SPACES_NAME_LABEL",
     "source": "Name",
     "message": "Nombre"
   },
   {
-    "name": "IDS_PUNKU_SPACES_ICON_LABEL",
+    "name": "IDS_MUNKIN_SPACES_ICON_LABEL",
     "source": "Icon",
     "message": "Icono"
   },
   {
-    "name": "IDS_PUNKU_SPACES_CONTAINER_LABEL",
+    "name": "IDS_MUNKIN_SPACES_CONTAINER_LABEL",
     "source": "Container",
     "message": "Contenedor"
   },
   {
-    "name": "IDS_PUNKU_SPACES_CONTAINER_DEFAULT",
+    "name": "IDS_MUNKIN_SPACES_CONTAINER_DEFAULT",
     "source": "Same as in Settings",
     "message": "El de Ajustes"
   },
   {
-    "name": "IDS_PUNKU_SPACES_CONTAINER_NONE",
+    "name": "IDS_MUNKIN_SPACES_CONTAINER_NONE",
     "source": "No container",
     "message": "Sin contenedor"
   },
   {
-    "name": "IDS_PUNKU_SPACES_CREATE",
+    "name": "IDS_MUNKIN_SPACES_CREATE",
     "source": "Create",
     "message": "Crear"
   },
   {
-    "name": "IDS_PUNKU_SPACES_SAVE",
+    "name": "IDS_MUNKIN_SPACES_SAVE",
     "source": "Save",
     "message": "Guardar"
   },
   {
-    "name": "IDS_PUNKU_SPACES_COMMAND_SWITCH",
+    "name": "IDS_MUNKIN_SPACES_COMMAND_SWITCH",
     "source": "Switch to space <ph name=\"NUMBER\">$1<ex>2</ex></ph>",
     "message": "Cambiar al espacio <ph name=\"NUMBER\">$1<ex>2</ex></ph>"
   },
   {
-    "name": "IDS_PUNKU_SPACES_COMMAND_MOVE_TAB",
+    "name": "IDS_MUNKIN_SPACES_COMMAND_MOVE_TAB",
     "source": "Move tab to space <ph name=\"NUMBER\">$1<ex>2</ex></ph>",
     "message": "Mover la pestaña al espacio <ph name=\"NUMBER\">$1<ex>2</ex></ph>"
   },
   {
-    "name": "IDS_PUNKU_SPACES_COMMAND_NEXT",
+    "name": "IDS_MUNKIN_SPACES_COMMAND_NEXT",
     "source": "Switch to next space",
     "message": "Cambiar al espacio siguiente"
   },
   {
-    "name": "IDS_PUNKU_SPACES_COMMAND_PREVIOUS",
+    "name": "IDS_MUNKIN_SPACES_COMMAND_PREVIOUS",
     "source": "Switch to previous space",
     "message": "Cambiar al espacio anterior"
   },
   {
-    "name": "IDS_PUNKU_SPACES_ICON_HOME",
+    "name": "IDS_MUNKIN_SPACES_ICON_HOME",
     "source": "Home",
     "message": "Casa"
   },
   {
-    "name": "IDS_PUNKU_SPACES_ICON_WORK",
+    "name": "IDS_MUNKIN_SPACES_ICON_WORK",
     "source": "Work",
     "message": "Trabajo"
   },
   {
-    "name": "IDS_PUNKU_SPACES_ICON_STUDY",
+    "name": "IDS_MUNKIN_SPACES_ICON_STUDY",
     "source": "Study",
     "message": "Estudios"
   },
   {
-    "name": "IDS_PUNKU_SPACES_ICON_PERSON",
+    "name": "IDS_MUNKIN_SPACES_ICON_PERSON",
     "source": "Person",
     "message": "Persona"
   },
   {
-    "name": "IDS_PUNKU_SPACES_ICON_PEOPLE",
+    "name": "IDS_MUNKIN_SPACES_ICON_PEOPLE",
     "source": "People",
     "message": "Gente"
   },
   {
-    "name": "IDS_PUNKU_SPACES_ICON_CODE",
+    "name": "IDS_MUNKIN_SPACES_ICON_CODE",
     "source": "Code",
     "message": "Código"
   },
   {
-    "name": "IDS_PUNKU_SPACES_ICON_SCIENCE",
+    "name": "IDS_MUNKIN_SPACES_ICON_SCIENCE",
     "source": "Science",
     "message": "Ciencia"
   },
   {
-    "name": "IDS_PUNKU_SPACES_ICON_IDEAS",
+    "name": "IDS_MUNKIN_SPACES_ICON_IDEAS",
     "source": "Ideas",
     "message": "Ideas"
   },
   {
-    "name": "IDS_PUNKU_SPACES_ICON_SHOPPING",
+    "name": "IDS_MUNKIN_SPACES_ICON_SHOPPING",
     "source": "Shopping",
     "message": "Compras"
   },
   {
-    "name": "IDS_PUNKU_SPACES_ICON_MONEY",
+    "name": "IDS_MUNKIN_SPACES_ICON_MONEY",
     "source": "Money",
     "message": "Dinero"
   },
   {
-    "name": "IDS_PUNKU_SPACES_ICON_TRAVEL",
+    "name": "IDS_MUNKIN_SPACES_ICON_TRAVEL",
     "source": "Travel",
     "message": "Viajes"
   },
   {
-    "name": "IDS_PUNKU_SPACES_ICON_PLACES",
+    "name": "IDS_MUNKIN_SPACES_ICON_PLACES",
     "source": "Places",
     "message": "Lugares"
   },
   {
-    "name": "IDS_PUNKU_SPACES_ICON_GAMES",
+    "name": "IDS_MUNKIN_SPACES_ICON_GAMES",
     "source": "Games",
     "message": "Juegos"
   },
   {
-    "name": "IDS_PUNKU_SPACES_ICON_MUSIC",
+    "name": "IDS_MUNKIN_SPACES_ICON_MUSIC",
     "source": "Music",
     "message": "Música"
   },
   {
-    "name": "IDS_PUNKU_SPACES_ICON_PHOTOS",
+    "name": "IDS_MUNKIN_SPACES_ICON_PHOTOS",
     "source": "Photos",
     "message": "Fotos"
   },
   {
-    "name": "IDS_PUNKU_SPACES_ICON_VIDEOS",
+    "name": "IDS_MUNKIN_SPACES_ICON_VIDEOS",
     "source": "Videos",
     "message": "Vídeos"
   },
   {
-    "name": "IDS_PUNKU_SPACES_ICON_MAIL",
+    "name": "IDS_MUNKIN_SPACES_ICON_MAIL",
     "source": "Mail",
     "message": "Correo"
   },
   {
-    "name": "IDS_PUNKU_SPACES_ICON_CHAT",
+    "name": "IDS_MUNKIN_SPACES_ICON_CHAT",
     "source": "Chat",
     "message": "Chat"
   },
   {
-    "name": "IDS_PUNKU_SPACES_ICON_CALENDAR",
+    "name": "IDS_MUNKIN_SPACES_ICON_CALENDAR",
     "source": "Calendar",
     "message": "Calendario"
   },
   {
-    "name": "IDS_PUNKU_SPACES_ICON_STAR",
+    "name": "IDS_MUNKIN_SPACES_ICON_STAR",
     "source": "Star",
     "message": "Estrella"
   },
   {
-    "name": "IDS_PUNKU_SPACES_ICON_PARTY",
+    "name": "IDS_MUNKIN_SPACES_ICON_PARTY",
     "source": "Party",
     "message": "Fiesta"
   },
   {
-    "name": "IDS_PUNKU_SPACES_ICON_PETS",
+    "name": "IDS_MUNKIN_SPACES_ICON_PETS",
     "source": "Pets",
     "message": "Mascotas"
   },
   {
-    "name": "IDS_PUNKU_SPACES_ICON_WEB",
+    "name": "IDS_MUNKIN_SPACES_ICON_WEB",
     "source": "Web",
     "message": "Web"
   },
   {
-    "name": "IDS_PUNKU_SPACES_ICON_ROCKET",
+    "name": "IDS_MUNKIN_SPACES_ICON_ROCKET",
     "source": "Rocket",
     "message": "Cohete"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_MENU",
+    "name": "IDS_MUNKIN_SESSIONS_MENU",
     "source": "Sessions",
     "message": "Sesiones"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_SAVE",
+    "name": "IDS_MUNKIN_SESSIONS_SAVE",
     "source": "Save session…",
     "message": "Guardar sesión…"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_SAVE_TITLE",
+    "name": "IDS_MUNKIN_SESSIONS_SAVE_TITLE",
     "source": "Save session",
     "message": "Guardar sesión"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_SAVE_BUTTON",
+    "name": "IDS_MUNKIN_SESSIONS_SAVE_BUTTON",
     "source": "Save",
     "message": "Guardar"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_NAME_LABEL",
+    "name": "IDS_MUNKIN_SESSIONS_NAME_LABEL",
     "source": "Name",
     "message": "Nombre"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_ONLY_THIS_WINDOW",
+    "name": "IDS_MUNKIN_SESSIONS_ONLY_THIS_WINDOW",
     "source": "Only this window",
     "message": "Solo esta ventana"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_OPEN",
+    "name": "IDS_MUNKIN_SESSIONS_OPEN",
     "source": "Open",
     "message": "Abrir"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_REPLACE",
+    "name": "IDS_MUNKIN_SESSIONS_REPLACE",
     "source": "Replace with what’s open…",
     "message": "Reemplazar por lo que hay abierto…"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_REPLACE_TITLE",
+    "name": "IDS_MUNKIN_SESSIONS_REPLACE_TITLE",
     "source": "Replace “<ph name=\"NAME\">$1<ex>Holidays</ex></ph>”?",
     "message": "¿Reemplazar «<ph name=\"NAME\">$1<ex>Holidays</ex></ph>»?"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_REPLACE_BODY",
+    "name": "IDS_MUNKIN_SESSIONS_REPLACE_BODY",
     "source": "Its windows and tabs will be the ones that are open now.",
     "message": "Sus ventanas y pestañas pasarán a ser las que hay abiertas ahora."
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_REPLACE_BUTTON",
+    "name": "IDS_MUNKIN_SESSIONS_REPLACE_BUTTON",
     "source": "Replace",
     "message": "Reemplazar"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_RENAME",
+    "name": "IDS_MUNKIN_SESSIONS_RENAME",
     "source": "Rename…",
     "message": "Cambiar nombre…"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_RENAME_TITLE",
+    "name": "IDS_MUNKIN_SESSIONS_RENAME_TITLE",
     "source": "Rename session",
     "message": "Cambiar nombre de la sesión"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_RENAME_BUTTON",
+    "name": "IDS_MUNKIN_SESSIONS_RENAME_BUTTON",
     "source": "Rename",
     "message": "Cambiar"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_EXPORT",
+    "name": "IDS_MUNKIN_SESSIONS_EXPORT",
     "source": "Export…",
     "message": "Exportar…"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_EXPORT_TITLE",
+    "name": "IDS_MUNKIN_SESSIONS_EXPORT_TITLE",
     "source": "Export session",
     "message": "Exportar sesión"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_IMPORT",
+    "name": "IDS_MUNKIN_SESSIONS_IMPORT",
     "source": "Import session…",
     "message": "Importar sesión…"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_IMPORT_TITLE",
+    "name": "IDS_MUNKIN_SESSIONS_IMPORT_TITLE",
     "source": "Import session",
     "message": "Importar sesión"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_IMPORTED_TITLE",
+    "name": "IDS_MUNKIN_SESSIONS_IMPORTED_TITLE",
     "source": "“<ph name=\"NAME\">$1<ex>Holidays</ex></ph>” is now in your sessions",
     "message": "«<ph name=\"NAME\">$1<ex>Holidays</ex></ph>» ya está en tus sesiones"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_IMPORTED_BODY",
+    "name": "IDS_MUNKIN_SESSIONS_IMPORTED_BODY",
     "source": "It has <ph name=\"CONTENTS\">$1<ex>3 tabs</ex></ph>. Do you want to open it?",
     "message": "Tiene <ph name=\"CONTENTS\">$1<ex>3 tabs</ex></ph>. ¿Quieres abrirla?"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_NOT_NOW",
+    "name": "IDS_MUNKIN_SESSIONS_NOT_NOW",
     "source": "Not now",
     "message": "Ahora no"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_DELETE",
+    "name": "IDS_MUNKIN_SESSIONS_DELETE",
     "source": "Delete…",
     "message": "Borrar…"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_DELETE_TITLE",
+    "name": "IDS_MUNKIN_SESSIONS_DELETE_TITLE",
     "source": "Delete “<ph name=\"NAME\">$1<ex>Holidays</ex></ph>”?",
     "message": "¿Borrar «<ph name=\"NAME\">$1<ex>Holidays</ex></ph>»?"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_DELETE_BODY",
+    "name": "IDS_MUNKIN_SESSIONS_DELETE_BODY",
     "source": "You can’t undo this.",
     "message": "No se puede deshacer."
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_DELETE_BUTTON",
+    "name": "IDS_MUNKIN_SESSIONS_DELETE_BUTTON",
     "source": "Delete",
     "message": "Borrar"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_COPIES",
+    "name": "IDS_MUNKIN_SESSIONS_COPIES",
     "source": "Automatic copies",
     "message": "Copias automáticas"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_MAKE_COPIES",
+    "name": "IDS_MUNKIN_SESSIONS_MAKE_COPIES",
     "source": "Make automatic copies",
     "message": "Hacer copias automáticas"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_DELETE_COPIES",
+    "name": "IDS_MUNKIN_SESSIONS_DELETE_COPIES",
     "source": "Delete all…",
     "message": "Borrar todas…"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_DELETE_COPIES_TITLE",
+    "name": "IDS_MUNKIN_SESSIONS_DELETE_COPIES_TITLE",
     "source": "Delete all the automatic copies?",
     "message": "¿Borrar todas las copias automáticas?"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_DETAILS",
+    "name": "IDS_MUNKIN_SESSIONS_DETAILS",
     "source": "<ph name=\"TIME\">$1<ex>12/26/26, 2:30 PM</ex></ph> · <ph name=\"CONTENTS\">$2<ex>2 windows, 3 tabs</ex></ph>",
     "message": "<ph name=\"TIME\">$1<ex>12/26/26, 2:30 PM</ex></ph> · <ph name=\"CONTENTS\">$2<ex>2 windows, 3 tabs</ex></ph>"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_WINDOWS_AND_TABS",
+    "name": "IDS_MUNKIN_SESSIONS_WINDOWS_AND_TABS",
     "source": "<ph name=\"WINDOWS\">$1<ex>2 windows</ex></ph>, <ph name=\"TABS\">$2<ex>3 tabs</ex></ph>",
     "message": "<ph name=\"WINDOWS\">$1<ex>2 windows</ex></ph>, <ph name=\"TABS\">$2<ex>3 tabs</ex></ph>"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_WINDOWS",
+    "name": "IDS_MUNKIN_SESSIONS_WINDOWS",
     "source": "{COUNT, plural, =1 {1 window} other {# windows}}",
     "message": "{COUNT, plural, =1 {1 ventana} other {# ventanas}}"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_TABS",
+    "name": "IDS_MUNKIN_SESSIONS_TABS",
     "source": "{COUNT, plural, =1 {1 tab} other {# tabs}}",
     "message": "{COUNT, plural, =1 {1 pestaña} other {# pestañas}}"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_RECOVER_TITLE",
+    "name": "IDS_MUNKIN_SESSIONS_RECOVER_TITLE",
     "source": "Recover your tabs?",
     "message": "¿Recuperar tus pestañas?"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_RECOVER_BODY",
+    "name": "IDS_MUNKIN_SESSIONS_RECOVER_BODY",
     "source": "The last session was lost, but there’s a copy from <ph name=\"TIME\">$1<ex>12/26/26, 2:30 PM</ex></ph> with <ph name=\"CONTENTS\">$2<ex>2 windows, 3 tabs</ex></ph>.",
     "message": "La última sesión se perdió, pero hay una copia (<ph name=\"TIME\">$1<ex>12/26/26, 2:30 PM</ex></ph>) con <ph name=\"CONTENTS\">$2<ex>2 windows, 3 tabs</ex></ph>."
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_RECOVER_BUTTON",
+    "name": "IDS_MUNKIN_SESSIONS_RECOVER_BUTTON",
     "source": "Recover",
     "message": "Recuperar"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_SAVE_ERROR",
+    "name": "IDS_MUNKIN_SESSIONS_SAVE_ERROR",
     "source": "The session couldn’t be saved",
     "message": "No se pudo guardar la sesión"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_CHANGE_ERROR",
+    "name": "IDS_MUNKIN_SESSIONS_CHANGE_ERROR",
     "source": "The session couldn’t be changed",
     "message": "No se pudo cambiar la sesión"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_OPEN_ERROR",
+    "name": "IDS_MUNKIN_SESSIONS_OPEN_ERROR",
     "source": "The session couldn’t be opened",
     "message": "No se pudo abrir la sesión"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_EXPORT_ERROR",
+    "name": "IDS_MUNKIN_SESSIONS_EXPORT_ERROR",
     "source": "The session couldn’t be exported",
     "message": "No se pudo exportar la sesión"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_IMPORT_ERROR",
+    "name": "IDS_MUNKIN_SESSIONS_IMPORT_ERROR",
     "source": "This file doesn’t have a session",
     "message": "Este archivo no tiene ninguna sesión"
   },
   {
-    "name": "IDS_PUNKU_LAYOUT_HIDE_TOP_BAR",
+    "name": "IDS_MUNKIN_LAYOUT_HIDE_TOP_BAR",
     "source": "Hide top bar",
     "message": "Ocultar la barra superior"
   },
   {
-    "name": "IDS_PUNKU_LAYOUT_HIDE_TABS_BAR",
+    "name": "IDS_MUNKIN_LAYOUT_HIDE_TABS_BAR",
     "source": "Hide tabs bar",
     "message": "Ocultar la barra de pestañas"
   },
   {
-    "name": "IDS_PUNKU_LAYOUT_COMMAND_TOP_BAR",
+    "name": "IDS_MUNKIN_LAYOUT_COMMAND_TOP_BAR",
     "source": "Hide or show the top bar",
     "message": "Ocultar o mostrar la barra superior"
   },
   {
-    "name": "IDS_PUNKU_LAYOUT_COMMAND_TABS_BAR",
+    "name": "IDS_MUNKIN_LAYOUT_COMMAND_TABS_BAR",
     "source": "Hide or show the tabs bar",
     "message": "Ocultar o mostrar la barra de pestañas"
   },
   {
-    "name": "IDS_PUNKU_LAYOUT_FULL_HEIGHT_TABS",
+    "name": "IDS_MUNKIN_LAYOUT_FULL_HEIGHT_TABS",
     "source": "Full-height tabs bar",
     "message": "Barra de pestañas de altura completa"
   },
   {
-    "name": "IDS_PUNKU_LAYOUT_FULL_HEIGHT_TABS_DESCRIPTION",
+    "name": "IDS_MUNKIN_LAYOUT_FULL_HEIGHT_TABS_DESCRIPTION",
     "source": "The menu and the navigation buttons go above the tabs, and the top bar starts next to them",
     "message": "El menú y los botones de navegación van encima de las pestañas, y la barra superior empieza a su lado"
   },
   {
-    "name": "IDS_PUNKU_SEARCH_ACCNAME",
+    "name": "IDS_MUNKIN_SEARCH_ACCNAME",
     "source": "Search or enter an address",
     "message": "Buscar o escribir una dirección"
   },
   {
-    "name": "IDS_PUNKU_SEARCH_SPACE",
+    "name": "IDS_MUNKIN_SEARCH_SPACE",
     "source": "Go to this space",
     "message": "Ir a este espacio"
   },
   {
-    "name": "IDS_PUNKU_SEARCH_CENTERED",
+    "name": "IDS_MUNKIN_SEARCH_CENTERED",
     "source": "Search in the center of the window",
     "message": "Buscar en el centro de la ventana"
   },
   {
-    "name": "IDS_PUNKU_SEARCH_CENTERED_DESCRIPTION",
+    "name": "IDS_MUNKIN_SEARCH_CENTERED_DESCRIPTION",
     "source": "New tabs and the address open it over the page",
     "message": "Las pestañas nuevas y la dirección la abren sobre la página"
   },
   {
-    "name": "IDS_PUNKU_STRIP_COMMAND_HALF",
+    "name": "IDS_MUNKIN_STRIP_COMMAND_HALF",
     "source": "Give the page half of the window",
     "message": "Dar a la página media ventana"
   },
   {
-    "name": "IDS_PUNKU_STRIP_COMMAND_MOVE_BACK",
+    "name": "IDS_MUNKIN_STRIP_COMMAND_MOVE_BACK",
     "source": "Move the page back in the strip",
     "message": "Mover la página hacia atrás en la tira"
   },
   {
-    "name": "IDS_PUNKU_STRIP_COMMAND_MOVE_FORWARD",
+    "name": "IDS_MUNKIN_STRIP_COMMAND_MOVE_FORWARD",
     "source": "Move the page forward in the strip",
     "message": "Mover la página hacia delante en la tira"
   },
   {
-    "name": "IDS_PUNKU_STRIP_COMMAND_NEXT",
+    "name": "IDS_MUNKIN_STRIP_COMMAND_NEXT",
     "source": "Go to the next page of the strip",
     "message": "Ir a la página siguiente de la tira"
   },
   {
-    "name": "IDS_PUNKU_STRIP_COMMAND_PREVIOUS",
+    "name": "IDS_MUNKIN_STRIP_COMMAND_PREVIOUS",
     "source": "Go to the previous page of the strip",
     "message": "Ir a la página anterior de la tira"
   },
   {
-    "name": "IDS_PUNKU_STRIP_COMMAND_WHOLE",
+    "name": "IDS_MUNKIN_STRIP_COMMAND_WHOLE",
     "source": "Give the page the whole window",
     "message": "Dar a la página toda la ventana"
   },
   {
-    "name": "IDS_PUNKU_STRIP_NEW_TAB_BESIDE",
+    "name": "IDS_MUNKIN_STRIP_NEW_TAB_BESIDE",
     "source": "New tab beside this one",
     "message": "Nueva pestaña al lado de esta"
   },
   {
-    "name": "IDS_PUNKU_STRIP_OPEN_LINK_BESIDE",
+    "name": "IDS_MUNKIN_STRIP_OPEN_LINK_BESIDE",
     "source": "Open link beside",
     "message": "Abrir enlace al lado"
   },
   {
-    "name": "IDS_PUNKU_STRIP_PUT_BESIDE",
+    "name": "IDS_MUNKIN_STRIP_PUT_BESIDE",
     "source": "See beside the current tab",
     "message": "Ver al lado de la pestaña actual"
   },
   {
-    "name": "IDS_PUNKU_STRIP_SETTING",
+    "name": "IDS_MUNKIN_STRIP_SETTING",
     "source": "See folders as strips",
     "message": "Ver carpetas en tira"
   },
   {
-    "name": "IDS_PUNKU_STRIP_SETTING_DESCRIPTION",
+    "name": "IDS_MUNKIN_STRIP_SETTING_DESCRIPTION",
     "source": "The pages of a folder go side by side, each one in half of the window or in all of it. Move along them with Alt and the wheel",
     "message": "Las páginas de una carpeta van una al lado de otra, cada una en media ventana o en toda. Muévete por ellas con Alt y la rueda"
   },
   {
-    "name": "IDS_PUNKU_STRIP_SHOW",
+    "name": "IDS_MUNKIN_STRIP_SHOW",
     "source": "See as a strip",
     "message": "Ver en tira"
   },
   {
-    "name": "IDS_PUNKU_STRIP_STOP",
+    "name": "IDS_MUNKIN_STRIP_STOP",
     "source": "Stop seeing as a strip",
     "message": "Dejar de ver en tira"
   },
   {
-    "name": "IDS_PUNKU_STRIP_TAKE_HALF",
+    "name": "IDS_MUNKIN_STRIP_TAKE_HALF",
     "source": "Take half of the window",
     "message": "Ocupar media ventana"
   },
   {
-    "name": "IDS_PUNKU_STRIP_TAKE_WHOLE",
+    "name": "IDS_MUNKIN_STRIP_TAKE_WHOLE",
     "source": "Take the whole window",
     "message": "Ocupar toda la ventana"
   },
   {
-    "name": "IDS_PUNKU_THEMES_EDIT",
+    "name": "IDS_MUNKIN_THEMES_EDIT",
     "source": "Theme…",
     "message": "Tema…"
   },
   {
-    "name": "IDS_PUNKU_THEMES_TITLE",
+    "name": "IDS_MUNKIN_THEMES_TITLE",
     "source": "Theme",
     "message": "Tema"
   },
   {
-    "name": "IDS_PUNKU_THEMES_COMMAND",
+    "name": "IDS_MUNKIN_THEMES_COMMAND",
     "source": "Change the theme",
     "message": "Cambiar el tema"
   },
   {
-    "name": "IDS_PUNKU_THEMES_SETTING",
+    "name": "IDS_MUNKIN_THEMES_SETTING",
     "source": "Window theme",
     "message": "Tema de la ventana"
   },
   {
-    "name": "IDS_PUNKU_THEMES_SETTING_DESCRIPTION",
+    "name": "IDS_MUNKIN_THEMES_SETTING_DESCRIPTION",
     "source": "Colors, gradient and grain, for the whole browser or for each space",
     "message": "Colores, degradado y grano, para todo el navegador o para cada espacio"
   },
   {
-    "name": "IDS_PUNKU_THEMES_THIS_SPACE",
+    "name": "IDS_MUNKIN_THEMES_THIS_SPACE",
     "source": "This space",
     "message": "Este espacio"
   },
   {
-    "name": "IDS_PUNKU_THEMES_GENERAL",
+    "name": "IDS_MUNKIN_THEMES_GENERAL",
     "source": "General",
     "message": "General"
   },
   {
-    "name": "IDS_PUNKU_THEMES_GENERAL_TOOLTIP",
+    "name": "IDS_MUNKIN_THEMES_GENERAL_TOOLTIP",
     "source": "For the spaces without a theme of their own",
     "message": "Para los espacios sin tema propio"
   },
   {
-    "name": "IDS_PUNKU_THEMES_INCLUDED_ACCNAME",
+    "name": "IDS_MUNKIN_THEMES_INCLUDED_ACCNAME",
     "source": "Included themes",
     "message": "Temas incluidos"
   },
   {
-    "name": "IDS_PUNKU_THEMES_NONE",
+    "name": "IDS_MUNKIN_THEMES_NONE",
     "source": "No theme",
     "message": "Sin tema"
   },
   {
-    "name": "IDS_PUNKU_THEMES_NONE_OF_SPACE",
+    "name": "IDS_MUNKIN_THEMES_NONE_OF_SPACE",
     "source": "The general one",
     "message": "El general"
   },
   {
-    "name": "IDS_PUNKU_THEMES_NIGHT",
+    "name": "IDS_MUNKIN_THEMES_NIGHT",
     "source": "Night",
     "message": "Noche"
   },
   {
-    "name": "IDS_PUNKU_THEMES_OCEAN",
+    "name": "IDS_MUNKIN_THEMES_OCEAN",
     "source": "Ocean",
     "message": "Océano"
   },
   {
-    "name": "IDS_PUNKU_THEMES_FOREST",
+    "name": "IDS_MUNKIN_THEMES_FOREST",
     "source": "Forest",
     "message": "Bosque"
   },
   {
-    "name": "IDS_PUNKU_THEMES_EMBER",
+    "name": "IDS_MUNKIN_THEMES_EMBER",
     "source": "Ember",
     "message": "Brasa"
   },
   {
-    "name": "IDS_PUNKU_THEMES_GRAPHITE",
+    "name": "IDS_MUNKIN_THEMES_GRAPHITE",
     "source": "Graphite",
     "message": "Grafito"
   },
   {
-    "name": "IDS_PUNKU_THEMES_DAWN",
+    "name": "IDS_MUNKIN_THEMES_DAWN",
     "source": "Dawn",
     "message": "Alba"
   },
   {
-    "name": "IDS_PUNKU_THEMES_SKY",
+    "name": "IDS_MUNKIN_THEMES_SKY",
     "source": "Sky",
     "message": "Cielo"
   },
   {
-    "name": "IDS_PUNKU_THEMES_MINT",
+    "name": "IDS_MUNKIN_THEMES_MINT",
     "source": "Mint",
     "message": "Menta"
   },
   {
-    "name": "IDS_PUNKU_THEMES_LAVENDER",
+    "name": "IDS_MUNKIN_THEMES_LAVENDER",
     "source": "Lavender",
     "message": "Lavanda"
   },
   {
-    "name": "IDS_PUNKU_THEMES_ROSE",
+    "name": "IDS_MUNKIN_THEMES_ROSE",
     "source": "Rose",
     "message": "Rosa"
   },
   {
-    "name": "IDS_PUNKU_THEMES_SAND",
+    "name": "IDS_MUNKIN_THEMES_SAND",
     "source": "Sand",
     "message": "Arena"
   },
   {
-    "name": "IDS_PUNKU_THEMES_COLORS_ACCNAME",
+    "name": "IDS_MUNKIN_THEMES_COLORS_ACCNAME",
     "source": "Colors of the theme",
     "message": "Colores del tema"
   },
   {
-    "name": "IDS_PUNKU_THEMES_COLOR_ACCNAME",
+    "name": "IDS_MUNKIN_THEMES_COLOR_ACCNAME",
     "source": "Color <ph name=\"NUMBER\">$1<ex>2</ex></ph>",
     "message": "Color <ph name=\"NUMBER\">$1<ex>2</ex></ph>"
   },
   {
-    "name": "IDS_PUNKU_THEMES_CHOOSE_COLOR",
+    "name": "IDS_MUNKIN_THEMES_CHOOSE_COLOR",
     "source": "Click to choose a color",
     "message": "Haz clic para elegir un color"
   },
   {
-    "name": "IDS_PUNKU_THEMES_COLOR",
+    "name": "IDS_MUNKIN_THEMES_COLOR",
     "source": "Color",
     "message": "Color"
   },
   {
-    "name": "IDS_PUNKU_THEMES_ADD_COLOR",
+    "name": "IDS_MUNKIN_THEMES_ADD_COLOR",
     "source": "Add a color",
     "message": "Añadir un color"
   },
   {
-    "name": "IDS_PUNKU_THEMES_REMOVE_COLOR",
+    "name": "IDS_MUNKIN_THEMES_REMOVE_COLOR",
     "source": "Remove this color",
     "message": "Quitar este color"
   },
   {
-    "name": "IDS_PUNKU_THEMES_BRIGHTNESS",
+    "name": "IDS_MUNKIN_THEMES_BRIGHTNESS",
     "source": "Brightness",
     "message": "Brillo"
   },
   {
-    "name": "IDS_PUNKU_THEMES_DIRECTION",
+    "name": "IDS_MUNKIN_THEMES_DIRECTION",
     "source": "Direction",
     "message": "Dirección"
   },
   {
-    "name": "IDS_PUNKU_THEMES_GRAIN",
+    "name": "IDS_MUNKIN_THEMES_GRAIN",
     "source": "Grain",
     "message": "Grano"
   },
   {
-    "name": "IDS_PUNKU_THEMES_MODE",
+    "name": "IDS_MUNKIN_THEMES_MODE",
     "source": "Mode",
     "message": "Modo"
   },
   {
-    "name": "IDS_PUNKU_THEMES_MODE_AUTO",
+    "name": "IDS_MUNKIN_THEMES_MODE_AUTO",
     "source": "Automatic",
     "message": "Automático"
   },
   {
-    "name": "IDS_PUNKU_THEMES_MODE_LIGHT",
+    "name": "IDS_MUNKIN_THEMES_MODE_LIGHT",
     "source": "Light",
     "message": "Claro"
   },
   {
-    "name": "IDS_PUNKU_THEMES_MODE_DARK",
+    "name": "IDS_MUNKIN_THEMES_MODE_DARK",
     "source": "Dark",
     "message": "Oscuro"
   },
   {
-    "name": "IDS_PUNKU_THEMES_SAVE",
+    "name": "IDS_MUNKIN_THEMES_SAVE",
     "source": "Save",
     "message": "Guardar"
   },
   {
-    "name": "IDS_PUNKU_SPACES_OPTIONS",
+    "name": "IDS_MUNKIN_SPACES_OPTIONS",
     "source": "Space options",
     "message": "Opciones del espacio"
   },
   {
-    "name": "IDS_PUNKU_THEMES_IMPORT",
+    "name": "IDS_MUNKIN_THEMES_IMPORT",
     "source": "Import a theme",
     "message": "Importar un tema"
   },
   {
-    "name": "IDS_PUNKU_THEMES_EXPORT",
+    "name": "IDS_MUNKIN_THEMES_EXPORT",
     "source": "Export the theme",
     "message": "Exportar el tema"
   },
   {
-    "name": "IDS_PUNKU_THEMES_IMPORT_ERROR",
+    "name": "IDS_MUNKIN_THEMES_IMPORT_ERROR",
     "source": "This file doesn’t have a theme",
     "message": "Este archivo no tiene un tema"
   },
   {
-    "name": "IDS_PUNKU_THEMES_EXPORT_ERROR",
+    "name": "IDS_MUNKIN_THEMES_EXPORT_ERROR",
     "source": "The theme couldn’t be exported",
     "message": "No se pudo exportar el tema"
   },
   {
-    "name": "IDS_PUNKU_LAYOUT_CORNERS",
+    "name": "IDS_MUNKIN_LAYOUT_CORNERS",
     "source": "Corners",
     "message": "Esquinas"
   },
   {
-    "name": "IDS_PUNKU_LAYOUT_CORNERS_DESCRIPTION",
+    "name": "IDS_MUNKIN_LAYOUT_CORNERS_DESCRIPTION",
     "source": "Of the tabs, the buttons, the menus and the page",
     "message": "De las pestañas, los botones, los menús y la página"
   },
   {
-    "name": "IDS_PUNKU_LAYOUT_CORNERS_STRAIGHT",
+    "name": "IDS_MUNKIN_LAYOUT_CORNERS_STRAIGHT",
     "source": "Straight",
     "message": "Rectas"
   },
   {
-    "name": "IDS_PUNKU_LAYOUT_CORNERS_SOFT",
+    "name": "IDS_MUNKIN_LAYOUT_CORNERS_SOFT",
     "source": "Soft",
     "message": "Suaves"
   },
   {
-    "name": "IDS_PUNKU_LAYOUT_CORNERS_ROUND",
+    "name": "IDS_MUNKIN_LAYOUT_CORNERS_ROUND",
     "source": "Round",
     "message": "Redondas"
   },
   {
-    "name": "IDS_PUNKU_BOOKMARKS_TITLE",
+    "name": "IDS_MUNKIN_BOOKMARKS_TITLE",
     "source": "Bookmarks",
     "message": "Favoritos"
   },
   {
-    "name": "IDS_PUNKU_BOOKMARKS_OPTIONS",
+    "name": "IDS_MUNKIN_BOOKMARKS_OPTIONS",
     "source": "Bookmark options",
     "message": "Opciones de los favoritos"
   },
   {
-    "name": "IDS_PUNKU_BOOKMARKS_EMPTY",
+    "name": "IDS_MUNKIN_BOOKMARKS_EMPTY",
     "source": "Bookmarks with a name show up here",
     "message": "Aquí salen los favoritos con nombre"
   },
   {
-    "name": "IDS_PUNKU_BOOKMARKS_RESIZE",
+    "name": "IDS_MUNKIN_BOOKMARKS_RESIZE",
     "source": "Width of the bookmarks column",
     "message": "Ancho de la columna de favoritos"
   },
   {
-    "name": "IDS_PUNKU_BOOKMARKS_COLUMN",
+    "name": "IDS_MUNKIN_BOOKMARKS_COLUMN",
     "source": "Bookmarks column",
     "message": "Columna de favoritos"
   },
   {
-    "name": "IDS_PUNKU_BOOKMARKS_COLUMN_DESCRIPTION",
+    "name": "IDS_MUNKIN_BOOKMARKS_COLUMN_DESCRIPTION",
     "source": "Next to the tabs, with the bookmarks that have a name. The bookmarks bar keeps the ones without one",
     "message": "Al lado de las pestañas, con los favoritos que tienen nombre. Los que no tienen se quedan en la barra"
   },
   {
-    "name": "IDS_PUNKU_BOOKMARKS_SHOW_COLUMN",
+    "name": "IDS_MUNKIN_BOOKMARKS_SHOW_COLUMN",
     "source": "Show bookmarks column",
     "message": "Mostrar columna de favoritos"
   },
   {
-    "name": "IDS_PUNKU_BOOKMARKS_COMMAND",
+    "name": "IDS_MUNKIN_BOOKMARKS_COMMAND",
     "source": "Hide or show the bookmarks column",
     "message": "Ocultar o mostrar la columna de favoritos"
   },
   {
-    "name": "IDS_PUNKU_BOOKMARKS_MOVE_TO_COLUMN",
+    "name": "IDS_MUNKIN_BOOKMARKS_MOVE_TO_COLUMN",
     "source": "Move to the column",
     "message": "Pasar a la columna"
   },
   {
-    "name": "IDS_PUNKU_BOOKMARKS_MOVE_TO_BAR",
+    "name": "IDS_MUNKIN_BOOKMARKS_MOVE_TO_BAR",
     "source": "Move to the bar",
     "message": "Pasar a la barra"
   },
   {
-    "name": "IDS_PUNKU_SPACES_ALWAYS_OPEN_IN",
+    "name": "IDS_MUNKIN_SPACES_ALWAYS_OPEN_IN",
     "source": "Always open <ph name=\"SITE\">$1<ex>github.com</ex></ph> in",
     "message": "Abrir siempre <ph name=\"SITE\">$1<ex>github.com</ex></ph> en"
   },
   {
-    "name": "IDS_PUNKU_SPACES_SITES_LABEL",
+    "name": "IDS_MUNKIN_SPACES_SITES_LABEL",
     "source": "Sites that open here",
     "message": "Sitios que se abren aquí"
   },
   {
-    "name": "IDS_PUNKU_SPACES_SITES_PLACEHOLDER",
+    "name": "IDS_MUNKIN_SPACES_SITES_PLACEHOLDER",
     "source": "github.com",
     "message": "github.com"
   },
   {
-    "name": "IDS_PUNKU_SPACES_SITES_ADD",
+    "name": "IDS_MUNKIN_SPACES_SITES_ADD",
     "source": "Add",
     "message": "Añadir"
   },
   {
-    "name": "IDS_PUNKU_SPACES_SITES_ADD_ACCNAME",
+    "name": "IDS_MUNKIN_SPACES_SITES_ADD_ACCNAME",
     "source": "Site to add",
     "message": "Sitio que añadir"
   },
   {
-    "name": "IDS_PUNKU_SPACES_SITES_REMOVE",
+    "name": "IDS_MUNKIN_SPACES_SITES_REMOVE",
     "source": "Remove <ph name=\"SITE\">$1<ex>github.com</ex></ph>",
     "message": "Quitar <ph name=\"SITE\">$1<ex>github.com</ex></ph>"
   },
   {
-    "name": "IDS_PUNKU_SPACES_OPENED_IN",
+    "name": "IDS_MUNKIN_SPACES_OPENED_IN",
     "source": "Opened in <ph name=\"SPACE\">$1<ex>Work</ex></ph>",
     "message": "Se ha abierto en <ph name=\"SPACE\">$1<ex>Work</ex></ph>"
   },
   {
-    "name": "IDS_PUNKU_SPACES_OPENED_IN_GO",
+    "name": "IDS_MUNKIN_SPACES_OPENED_IN_GO",
     "source": "Go",
     "message": "Ir"
   },
   {
-    "name": "IDS_PUNKU_LINKS_TITLE",
+    "name": "IDS_MUNKIN_LINKS_TITLE",
     "source": "In which space?",
     "message": "¿En qué espacio?"
   },
   {
-    "name": "IDS_PUNKU_LINKS_COUNT",
+    "name": "IDS_MUNKIN_LINKS_COUNT",
     "source": "{COUNT, plural, =1 {1 link} other {# links}}",
     "message": "{COUNT, plural, =1 {1 enlace} other {# enlaces}}"
   },
   {
-    "name": "IDS_PUNKU_LINKS_REMEMBER",
+    "name": "IDS_MUNKIN_LINKS_REMEMBER",
     "source": "Always there for <ph name=\"SITE\">$1<ex>github.com</ex></ph>",
     "message": "Siempre ahí para <ph name=\"SITE\">$1<ex>github.com</ex></ph>"
   },
   {
-    "name": "IDS_PUNKU_LINKS_ENTER_KEY",
+    "name": "IDS_MUNKIN_LINKS_ENTER_KEY",
     "source": "Enter",
     "message": "Intro"
   },
   {
-    "name": "IDS_PUNKU_LINKS_CLOSE",
+    "name": "IDS_MUNKIN_LINKS_CLOSE",
     "source": "Close without opening it",
     "message": "Cerrar sin abrirlo"
   },
   {
-    "name": "IDS_PUNKU_LINKS_SETTING",
+    "name": "IDS_MUNKIN_LINKS_SETTING",
     "source": "Ask for the space of links from other programs",
     "message": "Preguntar el espacio de los enlaces de otros programas"
   },
   {
-    "name": "IDS_PUNKU_LINKS_SETTING_DESCRIPTION",
+    "name": "IDS_MUNKIN_LINKS_SETTING_DESCRIPTION",
     "source": "If their site doesn’t have one. Otherwise, they open in the current space",
     "message": "Si su sitio no tiene uno. Sin esto, se abren en el espacio actual"
   },
   {
-    "name": "IDS_PUNKU_AI_ADD",
+    "name": "IDS_MUNKIN_AI_ADD",
     "source": "Add something",
     "message": "Añadir algo"
   },
   {
-    "name": "IDS_PUNKU_AI_ADD_PAGE",
+    "name": "IDS_MUNKIN_AI_ADD_PAGE",
     "source": "This page",
     "message": "Esta página"
   },
   {
-    "name": "IDS_PUNKU_AI_ADD_SELECTION",
+    "name": "IDS_MUNKIN_AI_ADD_SELECTION",
     "source": "Selected text",
     "message": "Texto seleccionado"
   },
   {
-    "name": "IDS_PUNKU_AI_ADD_TAB_LIST",
+    "name": "IDS_MUNKIN_AI_ADD_TAB_LIST",
     "source": "List of open tabs",
     "message": "Lista de pestañas abiertas"
   },
   {
-    "name": "IDS_PUNKU_AI_APPLIED",
+    "name": "IDS_MUNKIN_AI_APPLIED",
     "source": "Done",
     "message": "Hecho"
   },
   {
-    "name": "IDS_PUNKU_AI_APPLY",
+    "name": "IDS_MUNKIN_AI_APPLY",
     "source": "Apply <ph name=\"COUNT\">$1<ex>2</ex></ph>",
     "message": "Aplicar <ph name=\"COUNT\">$1<ex>2</ex></ph>"
   },
   {
-    "name": "IDS_PUNKU_AI_ASK",
+    "name": "IDS_MUNKIN_AI_ASK",
     "source": "Ask <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph>",
     "message": "Preguntar a <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph>"
   },
   {
-    "name": "IDS_PUNKU_AI_ASK_ABOUT_PAGE",
+    "name": "IDS_MUNKIN_AI_ASK_ABOUT_PAGE",
     "source": "Ask <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> about this page",
     "message": "Preguntar a <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> sobre esta página"
   },
   {
-    "name": "IDS_PUNKU_AI_ASK_KEY",
+    "name": "IDS_MUNKIN_AI_ASK_KEY",
     "source": "Ctrl+Enter",
     "message": "Ctrl+Intro"
   },
   {
-    "name": "IDS_PUNKU_AI_BOOKMARK",
+    "name": "IDS_MUNKIN_AI_BOOKMARK",
     "source": "Bookmark",
     "message": "Guardar en favoritos"
   },
   {
-    "name": "IDS_PUNKU_AI_BOOKMARK_IN",
+    "name": "IDS_MUNKIN_AI_BOOKMARK_IN",
     "source": "Bookmark in “<ph name=\"FOLDER\">$1<ex>Recipes</ex></ph>”",
     "message": "Guardar en favoritos, en «<ph name=\"FOLDER\">$1<ex>Recipes</ex></ph>»"
   },
   {
-    "name": "IDS_PUNKU_AI_BY_DEFAULT",
+    "name": "IDS_MUNKIN_AI_BY_DEFAULT",
     "source": "Default",
     "message": "Por defecto"
   },
   {
-    "name": "IDS_PUNKU_AI_CLEAR",
+    "name": "IDS_MUNKIN_AI_CLEAR",
     "source": "Delete the conversation",
     "message": "Borrar la conversación"
   },
   {
-    "name": "IDS_PUNKU_AI_CLOSE_TABS",
+    "name": "IDS_MUNKIN_AI_CLOSE_TABS",
     "source": "Close",
     "message": "Cerrar"
   },
   {
-    "name": "IDS_PUNKU_AI_COPY",
+    "name": "IDS_MUNKIN_AI_COPY",
     "source": "Copy the answer",
     "message": "Copiar la respuesta"
   },
   {
-    "name": "IDS_PUNKU_AI_DEFAULT_MODEL",
+    "name": "IDS_MUNKIN_AI_DEFAULT_MODEL",
     "source": "The program’s own",
     "message": "El del programa"
   },
   {
-    "name": "IDS_PUNKU_AI_DISMISSED",
+    "name": "IDS_MUNKIN_AI_DISMISSED",
     "source": "Nothing has changed",
     "message": "No se ha cambiado nada"
   },
   {
-    "name": "IDS_PUNKU_AI_EFFORT",
+    "name": "IDS_MUNKIN_AI_EFFORT",
     "source": "Reasoning",
     "message": "Razonamiento"
   },
   {
-    "name": "IDS_PUNKU_AI_EFFORT_DEFAULT",
+    "name": "IDS_MUNKIN_AI_EFFORT_DEFAULT",
     "source": "The model’s own",
     "message": "El del modelo"
   },
   {
-    "name": "IDS_PUNKU_AI_EFFORT_NONE",
+    "name": "IDS_MUNKIN_AI_EFFORT_NONE",
     "source": "None",
     "message": "Ninguno"
   },
   {
-    "name": "IDS_PUNKU_AI_EFFORT_MINIMAL",
+    "name": "IDS_MUNKIN_AI_EFFORT_MINIMAL",
     "source": "Minimal",
     "message": "Mínimo"
   },
   {
-    "name": "IDS_PUNKU_AI_EFFORT_LOW",
+    "name": "IDS_MUNKIN_AI_EFFORT_LOW",
     "source": "Low",
     "message": "Bajo"
   },
   {
-    "name": "IDS_PUNKU_AI_EFFORT_MEDIUM",
+    "name": "IDS_MUNKIN_AI_EFFORT_MEDIUM",
     "source": "Medium",
     "message": "Medio"
   },
   {
-    "name": "IDS_PUNKU_AI_EFFORT_HIGH",
+    "name": "IDS_MUNKIN_AI_EFFORT_HIGH",
     "source": "High",
     "message": "Alto"
   },
   {
-    "name": "IDS_PUNKU_AI_EFFORT_XHIGH",
+    "name": "IDS_MUNKIN_AI_EFFORT_XHIGH",
     "source": "Very high",
     "message": "Muy alto"
   },
   {
-    "name": "IDS_PUNKU_AI_EFFORT_MAX",
+    "name": "IDS_MUNKIN_AI_EFFORT_MAX",
     "source": "Maximum",
     "message": "Máximo"
   },
   {
-    "name": "IDS_PUNKU_AI_ERROR_CLOSED",
+    "name": "IDS_MUNKIN_AI_ERROR_CLOSED",
     "source": "<ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> closed before finishing. Try again.",
     "message": "<ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> se cerró antes de terminar. Prueba otra vez."
   },
   {
-    "name": "IDS_PUNKU_AI_ERROR_EMPTY",
+    "name": "IDS_MUNKIN_AI_ERROR_EMPTY",
     "source": "<ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> didn’t answer anything.",
     "message": "<ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> no respondió nada."
   },
   {
-    "name": "IDS_PUNKU_AI_ERROR_FAILED",
+    "name": "IDS_MUNKIN_AI_ERROR_FAILED",
     "source": "<ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> couldn’t answer. If you haven’t signed in, do it in the program first.",
     "message": "<ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> no pudo responder. Si no has iniciado sesión, hazlo antes en el programa."
   },
   {
-    "name": "IDS_PUNKU_AI_ERROR_MISSING",
+    "name": "IDS_MUNKIN_AI_ERROR_MISSING",
     "source": "<ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> isn’t installed anymore.",
     "message": "<ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> ya no está instalado."
   },
   {
-    "name": "IDS_PUNKU_AI_ERROR_NOT_ISOLATED",
-    "source": "This version of <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> can do more than answer, so Punku has stopped it. Update it or choose another one.",
-    "message": "Esta versión de <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> puede hacer más que responder, así que Punku la ha parado. Actualízala o elige otro programa."
+    "name": "IDS_MUNKIN_AI_ERROR_NOT_ISOLATED",
+    "source": "This version of <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> can do more than answer, so Munkin has stopped it. Update it or choose another one.",
+    "message": "Esta versión de <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> puede hacer más que responder, así que Munkin la ha parado. Actualízala o elige otro programa."
   },
   {
-    "name": "IDS_PUNKU_AI_ERROR_PROPOSAL",
-    "source": "Punku couldn’t understand the changes that <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> proposes.",
-    "message": "Punku no entendió los cambios que propone <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph>."
+    "name": "IDS_MUNKIN_AI_ERROR_PROPOSAL",
+    "source": "Munkin couldn’t understand the changes that <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> proposes.",
+    "message": "Munkin no entendió los cambios que propone <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph>."
   },
   {
-    "name": "IDS_PUNKU_AI_GROUP",
+    "name": "IDS_MUNKIN_AI_GROUP",
     "source": "Group “<ph name=\"NAME\">$1<ex>Trip to Lima</ex></ph>”",
     "message": "Grupo «<ph name=\"NAME\">$1<ex>Trip to Lima</ex></ph>»"
   },
   {
-    "name": "IDS_PUNKU_AI_GROUP_UNNAMED",
+    "name": "IDS_MUNKIN_AI_GROUP_UNNAMED",
     "source": "New group",
     "message": "Grupo nuevo"
   },
   {
-    "name": "IDS_PUNKU_AI_IS_DEFAULT",
+    "name": "IDS_MUNKIN_AI_IS_DEFAULT",
     "source": "This is the default choice",
     "message": "Esta es la elección por defecto"
   },
   {
-    "name": "IDS_PUNKU_AI_LOADING_MODELS",
+    "name": "IDS_MUNKIN_AI_LOADING_MODELS",
     "source": "Loading…",
     "message": "Cargando…"
   },
   {
-    "name": "IDS_PUNKU_AI_MODEL",
+    "name": "IDS_MUNKIN_AI_MODEL",
     "source": "Model",
     "message": "Modelo"
   },
   {
-    "name": "IDS_PUNKU_AI_MOVE_TO",
+    "name": "IDS_MUNKIN_AI_MOVE_TO",
     "source": "Move to <ph name=\"SPACE\">$1<ex>Work</ex></ph>",
     "message": "Mover a <ph name=\"SPACE\">$1<ex>Work</ex></ph>"
   },
   {
-    "name": "IDS_PUNKU_AI_ONE_TAB",
+    "name": "IDS_MUNKIN_AI_ONE_TAB",
     "source": "1 tab",
     "message": "1 pestaña"
   },
   {
-    "name": "IDS_PUNKU_AI_OPEN_PAGES",
+    "name": "IDS_MUNKIN_AI_OPEN_PAGES",
     "source": "Open",
     "message": "Abrir"
   },
   {
-    "name": "IDS_PUNKU_AI_OPTIONS",
+    "name": "IDS_MUNKIN_AI_OPTIONS",
     "source": "Choose who answers",
     "message": "Elegir quién responde"
   },
   {
-    "name": "IDS_PUNKU_AI_OTHER_TABS",
+    "name": "IDS_MUNKIN_AI_OTHER_TABS",
     "source": "Tabs",
     "message": "Pestañas"
   },
   {
-    "name": "IDS_PUNKU_AI_PLACEHOLDER",
+    "name": "IDS_MUNKIN_AI_PLACEHOLDER",
     "source": "Ask something, or type @ for a tab",
     "message": "Pregunta algo o usa @ para una pestaña"
   },
   {
-    "name": "IDS_PUNKU_AI_PROGRAM",
+    "name": "IDS_MUNKIN_AI_PROGRAM",
     "source": "Program",
     "message": "Programa"
   },
   {
-    "name": "IDS_PUNKU_AI_REMOVE",
+    "name": "IDS_MUNKIN_AI_REMOVE",
     "source": "Don’t share",
     "message": "No compartir"
   },
   {
-    "name": "IDS_PUNKU_AI_REMOVE_NAME",
+    "name": "IDS_MUNKIN_AI_REMOVE_NAME",
     "source": "Don’t share <ph name=\"NAME\">$1<ex>Flights to Lima</ex></ph>",
     "message": "No compartir <ph name=\"NAME\">$1<ex>Flights to Lima</ex></ph>"
   },
   {
-    "name": "IDS_PUNKU_AI_RESIZE",
+    "name": "IDS_MUNKIN_AI_RESIZE",
     "source": "Width of the AI column",
     "message": "Ancho de la columna de la IA"
   },
   {
-    "name": "IDS_PUNKU_AI_SELECTION",
+    "name": "IDS_MUNKIN_AI_SELECTION",
     "source": "Selected text",
     "message": "Texto seleccionado"
   },
   {
-    "name": "IDS_PUNKU_AI_SEND",
+    "name": "IDS_MUNKIN_AI_SEND",
     "source": "Ask",
     "message": "Preguntar"
   },
   {
-    "name": "IDS_PUNKU_AI_SETTING",
+    "name": "IDS_MUNKIN_AI_SETTING",
     "source": "AI with your own subscription",
     "message": "IA con tu suscripción"
   },
   {
-    "name": "IDS_PUNKU_AI_SETTING_DESCRIPTION",
+    "name": "IDS_MUNKIN_AI_SETTING_DESCRIPTION",
     "source": "A button opens it next to the page. It uses Claude, Codex, Antigravity or OpenCode, if you have installed one of them",
     "message": "Un botón la abre junto a la página. Usa Claude, Codex, Antigravity u OpenCode, si tienes alguno instalado"
   },
   {
-    "name": "IDS_PUNKU_AI_SHARE_TABS",
+    "name": "IDS_MUNKIN_AI_SHARE_TABS",
     "source": "Share",
     "message": "Compartir"
   },
   {
-    "name": "IDS_PUNKU_AI_SHARE_TABS_QUESTION",
+    "name": "IDS_MUNKIN_AI_SHARE_TABS_QUESTION",
     "source": "To answer, it needs the titles and the addresses of the open tabs of this space.",
     "message": "Para responder necesita los títulos y las direcciones de las pestañas abiertas de este espacio."
   },
   {
-    "name": "IDS_PUNKU_AI_STOP",
+    "name": "IDS_MUNKIN_AI_STOP",
     "source": "Stop",
     "message": "Parar"
   },
   {
-    "name": "IDS_PUNKU_AI_SUGGEST_SUMMARY",
+    "name": "IDS_MUNKIN_AI_SUGGEST_SUMMARY",
     "source": "Summarize this page",
     "message": "Resume esta página"
   },
   {
-    "name": "IDS_PUNKU_AI_SUGGEST_TABS",
+    "name": "IDS_MUNKIN_AI_SUGGEST_TABS",
     "source": "Tidy my tabs",
     "message": "Ordena mis pestañas"
   },
   {
-    "name": "IDS_PUNKU_AI_TAB_COUNT",
+    "name": "IDS_MUNKIN_AI_TAB_COUNT",
     "source": "<ph name=\"COUNT\">$1<ex>4</ex></ph> tabs",
     "message": "<ph name=\"COUNT\">$1<ex>4</ex></ph> pestañas"
   },
   {
-    "name": "IDS_PUNKU_AI_TAB_LIST",
+    "name": "IDS_MUNKIN_AI_TAB_LIST",
     "source": "List of open tabs",
     "message": "Lista de pestañas abiertas"
   },
   {
-    "name": "IDS_PUNKU_AI_THINKING",
+    "name": "IDS_MUNKIN_AI_THINKING",
     "source": "Thinking…",
     "message": "Pensando…"
   },
   {
-    "name": "IDS_PUNKU_AI_TITLE",
+    "name": "IDS_MUNKIN_AI_TITLE",
     "source": "Ask the AI",
     "message": "Preguntar a la IA"
   },
   {
-    "name": "IDS_PUNKU_AI_USE_ALWAYS",
+    "name": "IDS_MUNKIN_AI_USE_ALWAYS",
     "source": "Use by default",
     "message": "Usar por defecto"
   },
   {
-    "name": "IDS_PUNKU_AI_WARNING",
-    "source": "What you ask and share goes to <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> with your own account. Punku only keeps the conversation on this computer.",
-    "message": "Lo que preguntes y compartas va a <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> con tu propia cuenta. Punku solo guarda la conversación en este equipo."
+    "name": "IDS_MUNKIN_AI_WARNING",
+    "source": "What you ask and share goes to <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> with your own account. Munkin only keeps the conversation on this computer.",
+    "message": "Lo que preguntes y compartas va a <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> con tu propia cuenta. Munkin solo guarda la conversación en este equipo."
   },
   {
-    "name": "IDS_PUNKU_ARCHIVE_AFTER",
+    "name": "IDS_MUNKIN_ARCHIVE_AFTER",
     "source": "Archive unused tabs",
     "message": "Archivar las pestañas sin usar"
   },
   {
-    "name": "IDS_PUNKU_ARCHIVE_AFTER_DAY",
+    "name": "IDS_MUNKIN_ARCHIVE_AFTER_DAY",
     "source": "After 1 day",
     "message": "Tras 1 día"
   },
   {
-    "name": "IDS_PUNKU_ARCHIVE_AFTER_DESCRIPTION",
+    "name": "IDS_MUNKIN_ARCHIVE_AFTER_DESCRIPTION",
     "source": "They go to “Archived”, below your tabs, and stay there until you open or delete them. Pinned tabs, tabs that are playing something and half-filled forms don’t go",
     "message": "Van a «Archivadas», debajo de tus pestañas, y ahí siguen hasta que las abras o las borres. No van las fijadas, las que reproducen algo ni los formularios a medio rellenar"
   },
   {
-    "name": "IDS_PUNKU_ARCHIVE_AFTER_MONTH",
+    "name": "IDS_MUNKIN_ARCHIVE_AFTER_MONTH",
     "source": "After 30 days",
     "message": "Tras 30 días"
   },
   {
-    "name": "IDS_PUNKU_ARCHIVE_AFTER_NEVER",
+    "name": "IDS_MUNKIN_ARCHIVE_AFTER_NEVER",
     "source": "Never",
     "message": "Nunca"
   },
   {
-    "name": "IDS_PUNKU_ARCHIVE_AFTER_WEEK",
+    "name": "IDS_MUNKIN_ARCHIVE_AFTER_WEEK",
     "source": "After 7 days",
     "message": "Tras 7 días"
   },
   {
-    "name": "IDS_PUNKU_ARCHIVE_COMMAND",
+    "name": "IDS_MUNKIN_ARCHIVE_COMMAND",
     "source": "Archive the tab",
     "message": "Archivar la pestaña"
   },
   {
-    "name": "IDS_PUNKU_ARCHIVE_DELETE",
+    "name": "IDS_MUNKIN_ARCHIVE_DELETE",
     "source": "Delete from the archive",
     "message": "Borrar del archivo"
   },
   {
-    "name": "IDS_PUNKU_ARCHIVE_DELETE_ALL",
+    "name": "IDS_MUNKIN_ARCHIVE_DELETE_ALL",
     "source": "Empty the archive…",
     "message": "Vaciar el archivo…"
   },
   {
-    "name": "IDS_PUNKU_ARCHIVE_DELETE_ALL_TITLE",
+    "name": "IDS_MUNKIN_ARCHIVE_DELETE_ALL_TITLE",
     "source": "{COUNT, plural, =1 {Delete what’s archived in this space?} other {Delete the # items archived in this space?}}",
     "message": "{COUNT, plural, =1 {¿Borrar lo que hay archivado en este espacio?} other {¿Borrar los # elementos archivados en este espacio?}}"
   },
   {
-    "name": "IDS_PUNKU_ARCHIVE_GROUP",
+    "name": "IDS_MUNKIN_ARCHIVE_GROUP",
     "source": "<ph name=\"NAME\">$1<ex>Trip to Lima</ex></ph> · <ph name=\"TABS\">$2<ex>3 tabs</ex></ph>",
     "message": "<ph name=\"NAME\">$1<ex>Trip to Lima</ex></ph> · <ph name=\"TABS\">$2<ex>3 tabs</ex></ph>"
   },
   {
-    "name": "IDS_PUNKU_ARCHIVE_REOPEN",
+    "name": "IDS_MUNKIN_ARCHIVE_REOPEN",
     "source": "Reopen",
     "message": "Volver a abrir"
   },
   {
-    "name": "IDS_PUNKU_ARCHIVE_SHOW_MORE",
+    "name": "IDS_MUNKIN_ARCHIVE_SHOW_MORE",
     "source": "Show <ph name=\"COUNT\">$1<ex>25</ex></ph> more",
     "message": "Mostrar <ph name=\"COUNT\">$1<ex>25</ex></ph> más"
   },
   {
-    "name": "IDS_PUNKU_ARCHIVE_TABS",
+    "name": "IDS_MUNKIN_ARCHIVE_TABS",
     "source": "{COUNT, plural, =1 {Archive tab} other {Archive tabs}}",
     "message": "{COUNT, plural, =1 {Archivar pestaña} other {Archivar pestañas}}"
   },
   {
-    "name": "IDS_PUNKU_ARCHIVE_TITLE",
+    "name": "IDS_MUNKIN_ARCHIVE_TITLE",
     "source": "Archived",
     "message": "Archivadas"
   },
   {
-    "name": "IDS_PUNKU_AI_ARCHIVE_TABS",
+    "name": "IDS_MUNKIN_AI_ARCHIVE_TABS",
     "source": "Archive",
     "message": "Archivar"
   },
   {
-    "name": "IDS_PUNKU_SEARCH_ARCHIVED",
+    "name": "IDS_MUNKIN_SEARCH_ARCHIVED",
     "source": "<ph name=\"ADDRESS\">$1<ex>example.com</ex></ph> · Archived",
     "message": "<ph name=\"ADDRESS\">$1<ex>example.com</ex></ph> · Archivada"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_ADD_TAB",
+    "name": "IDS_MUNKIN_FOLDERS_ADD_TAB",
     "source": "{NUM_TABS, plural, =1 {Add tab to folder} other {Add tabs to folder}}",
     "message": "{NUM_TABS, plural, =1 {Añadir pestaña a carpeta} other {Añadir pestañas a carpeta}}"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_ADD_TAB_TO_NEW",
+    "name": "IDS_MUNKIN_FOLDERS_ADD_TAB_TO_NEW",
     "source": "{NUM_TABS, plural, =1 {Add tab to new folder} other {Add tabs to new folder}}",
     "message": "{NUM_TABS, plural, =1 {Añadir pestaña a carpeta nueva} other {Añadir pestañas a carpeta nueva}}"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_CHANGE_ICON",
+    "name": "IDS_MUNKIN_FOLDERS_CHANGE_ICON",
     "source": "Change the icon",
     "message": "Cambiar el icono"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_CLOSE",
+    "name": "IDS_MUNKIN_FOLDERS_CLOSE",
     "source": "Save and close the folder",
     "message": "Guardar y cerrar la carpeta"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_DELETE",
+    "name": "IDS_MUNKIN_FOLDERS_DELETE",
     "source": "Delete the folder",
     "message": "Borrar la carpeta"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_DELETE_BODY",
+    "name": "IDS_MUNKIN_FOLDERS_DELETE_BODY",
     "source": "{NUM_FOLDERS, plural, =1 {Its tabs will be closed, and the folder will be deleted from this device.} other {Their tabs will be closed, and the folders will be deleted from this device.}}",
     "message": "{NUM_FOLDERS, plural, =1 {Sus pestañas se cerrarán y la carpeta se borrará de este equipo.} other {Sus pestañas se cerrarán y las carpetas se borrarán de este equipo.}}"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_DELETE_CLOSE_TAB_TITLE",
+    "name": "IDS_MUNKIN_FOLDERS_DELETE_CLOSE_TAB_TITLE",
     "source": "{MULTI, plural, =0 {Close the tab and delete the folder?} =1 {Close the tabs and delete the folder?} other {Close the tabs and delete the folders?}}",
     "message": "{MULTI, plural, =0 {¿Cerrar la pestaña y borrar la carpeta?} =1 {¿Cerrar las pestañas y borrar la carpeta?} other {¿Cerrar las pestañas y borrar las carpetas?}}"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_DELETE_LAST_TAB_BODY",
+    "name": "IDS_MUNKIN_FOLDERS_DELETE_LAST_TAB_BODY",
     "source": "{NUM_FOLDERS, plural, =1 {A folder without tabs is deleted from this device.} other {Folders without tabs are deleted from this device.}}",
     "message": "{NUM_FOLDERS, plural, =1 {Una carpeta sin pestañas se borra de este equipo.} other {Las carpetas sin pestañas se borran de este equipo.}}"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_DELETE_TAKE_TAB_OUT_TITLE",
+    "name": "IDS_MUNKIN_FOLDERS_DELETE_TAKE_TAB_OUT_TITLE",
     "source": "{MULTI, plural, =0 {Take the tab out and delete the folder?} =1 {Take the tabs out and delete the folder?} other {Take the tabs out and delete the folders?}}",
     "message": "{MULTI, plural, =0 {¿Sacar la pestaña y borrar la carpeta?} =1 {¿Sacar las pestañas y borrar la carpeta?} other {¿Sacar las pestañas y borrar las carpetas?}}"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_DELETE_TITLE",
+    "name": "IDS_MUNKIN_FOLDERS_DELETE_TITLE",
     "source": "{NUM_FOLDERS, plural, =1 {Delete the folder?} other {Delete the folders?}}",
     "message": "{NUM_FOLDERS, plural, =1 {¿Borrar la carpeta?} other {¿Borrar las carpetas?}}"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_ICON_FOLDER",
+    "name": "IDS_MUNKIN_FOLDERS_ICON_FOLDER",
     "source": "Folder",
     "message": "Carpeta"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_MOVE_TO_NEW_WINDOW",
+    "name": "IDS_MUNKIN_FOLDERS_MOVE_TO_NEW_WINDOW",
     "source": "Move the folder to a new window",
     "message": "Mover la carpeta a una ventana nueva"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_MOVE_TO_SPACE",
+    "name": "IDS_MUNKIN_FOLDERS_MOVE_TO_SPACE",
     "source": "Move to another space…",
     "message": "Mover a otro espacio…"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_NAME_PLACEHOLDER",
+    "name": "IDS_MUNKIN_FOLDERS_NAME_PLACEHOLDER",
     "source": "Name this folder",
     "message": "Ponle nombre a esta carpeta"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_NEW",
+    "name": "IDS_MUNKIN_FOLDERS_NEW",
     "source": "New folder",
     "message": "Carpeta nueva"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_NEW_SUBFOLDER",
+    "name": "IDS_MUNKIN_FOLDERS_NEW_SUBFOLDER",
     "source": "New subfolder",
     "message": "Nueva subcarpeta"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_NEW_TAB",
+    "name": "IDS_MUNKIN_FOLDERS_NEW_TAB",
     "source": "New tab in the folder",
     "message": "Pestaña nueva en la carpeta"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_NOTHING_FOUND",
+    "name": "IDS_MUNKIN_FOLDERS_NOTHING_FOUND",
     "source": "No tabs found",
     "message": "No hay ninguna pestaña así"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_REMOVE_TAB",
+    "name": "IDS_MUNKIN_FOLDERS_REMOVE_TAB",
     "source": "Remove from the folder",
     "message": "Quitar de la carpeta"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_SEARCH",
+    "name": "IDS_MUNKIN_FOLDERS_SEARCH",
     "source": "Search in <ph name=\"FOLDER\">$1<ex>Recipes</ex></ph>",
     "message": "Buscar en <ph name=\"FOLDER\">$1<ex>Recipes</ex></ph>"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_SEARCH_UNNAMED",
+    "name": "IDS_MUNKIN_FOLDERS_SEARCH_UNNAMED",
     "source": "Search in the folder",
     "message": "Buscar en la carpeta"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_SLEEP_SETTING",
+    "name": "IDS_MUNKIN_FOLDERS_SLEEP_SETTING",
     "source": "Closing a tab in a folder puts it to sleep",
     "message": "Cerrar una pestaña de una carpeta la duerme"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_SLEEP_SETTING_DESCRIPTION",
+    "name": "IDS_MUNKIN_FOLDERS_SLEEP_SETTING_DESCRIPTION",
     "source": "It stays in its place without using memory, and closing it again removes it. Only with vertical tabs",
     "message": "Se queda en su sitio sin gastar memoria, y al cerrarla otra vez se quita. Solo con pestañas verticales"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_SLEEP_TAB",
+    "name": "IDS_MUNKIN_FOLDERS_SLEEP_TAB",
     "source": "Put to sleep",
     "message": "Dormir"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_SLEEP_TABS",
+    "name": "IDS_MUNKIN_FOLDERS_SLEEP_TABS",
     "source": "Put its tabs to sleep",
     "message": "Dormir sus pestañas"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_TAB_ASLEEP",
+    "name": "IDS_MUNKIN_FOLDERS_TAB_ASLEEP",
     "source": "Asleep",
     "message": "Dormida"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_TAB_OPEN",
+    "name": "IDS_MUNKIN_FOLDERS_TAB_OPEN",
     "source": "Awake",
     "message": "Abierta"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_TAKE_TAB_OUT",
+    "name": "IDS_MUNKIN_FOLDERS_TAKE_TAB_OUT",
     "source": "{NUM_TABS, plural, =1 {Remove tab from folder} other {Remove tabs from folder}}",
     "message": "{NUM_TABS, plural, =1 {Sacar pestaña de la carpeta} other {Sacar pestañas de la carpeta}}"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_TURN_INTO_SPACE",
+    "name": "IDS_MUNKIN_FOLDERS_TURN_INTO_SPACE",
     "source": "Turn into a space",
     "message": "Convertir en espacio"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_UNGROUP",
+    "name": "IDS_MUNKIN_FOLDERS_UNGROUP",
     "source": "Undo the folder and keep its tabs",
     "message": "Deshacer la carpeta"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_UNGROUP_BODY",
+    "name": "IDS_MUNKIN_FOLDERS_UNGROUP_BODY",
     "source": "{NUM_FOLDERS, plural, =1 {The folder will disappear, but its tabs will stay open.} other {The folders will disappear, but their tabs will stay open.}}",
     "message": "{NUM_FOLDERS, plural, =1 {La carpeta desaparecerá, pero sus pestañas seguirán abiertas.} other {Las carpetas desaparecerán, pero sus pestañas seguirán abiertas.}}"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_UNGROUP_TITLE",
+    "name": "IDS_MUNKIN_FOLDERS_UNGROUP_TITLE",
     "source": "{NUM_FOLDERS, plural, =1 {Undo the folder?} other {Undo the folders?}}",
     "message": "{NUM_FOLDERS, plural, =1 {¿Deshacer la carpeta?} other {¿Deshacer las carpetas?}}"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_UNNAMED",
+    "name": "IDS_MUNKIN_FOLDERS_UNNAMED",
     "source": "Folder",
     "message": "Carpeta"
   },
   {
-    "name": "IDS_PUNKU_GLANCE_CLOSE",
+    "name": "IDS_MUNKIN_GLANCE_CLOSE",
     "source": "Close",
     "message": "Cerrar"
   },
   {
-    "name": "IDS_PUNKU_GLANCE_OPEN_AS_TAB",
+    "name": "IDS_MUNKIN_GLANCE_OPEN_AS_TAB",
     "source": "Open as a tab",
     "message": "Abrir como pestaña"
   },
   {
-    "name": "IDS_PUNKU_GLANCE_OPEN_LINK",
+    "name": "IDS_MUNKIN_GLANCE_OPEN_LINK",
     "source": "Open link in a glance",
     "message": "Abrir enlace en un vistazo"
   },
   {
-    "name": "IDS_PUNKU_GLANCE_PINS_SETTING",
+    "name": "IDS_MUNKIN_GLANCE_PINS_SETTING",
     "source": "Open links from pinned tabs in a glance",
     "message": "Abrir en un vistazo los enlaces de las pestañas fijadas"
   },
   {
-    "name": "IDS_PUNKU_GLANCE_PINS_SETTING_DESCRIPTION",
+    "name": "IDS_MUNKIN_GLANCE_PINS_SETTING_DESCRIPTION",
     "source": "Only the ones that go to another site",
     "message": "Solo los que llevan a otro sitio"
   },
   {
-    "name": "IDS_PUNKU_GLANCE_PUT_BESIDE",
+    "name": "IDS_MUNKIN_GLANCE_PUT_BESIDE",
     "source": "Put it beside the page",
     "message": "Poner al lado"
   },
   {
-    "name": "IDS_PUNKU_GLANCE_SETTING",
+    "name": "IDS_MUNKIN_GLANCE_SETTING",
     "source": "Open links in a glance with Alt+click",
     "message": "Abrir enlaces en un vistazo con Alt + clic"
   },
   {
-    "name": "IDS_PUNKU_GLANCE_SETTING_DESCRIPTION",
+    "name": "IDS_MUNKIN_GLANCE_SETTING_DESCRIPTION",
     "source": "The page floats over the one you’re on, and closes with Esc. If this is off, Alt+click downloads the link",
     "message": "La página flota sobre la que estás viendo y se cierra con Esc. Si lo desactivas, Alt + clic descarga el enlace"
   },
   {
-    "name": "IDS_PUNKU_GLANCE_TITLE",
+    "name": "IDS_MUNKIN_GLANCE_TITLE",
     "source": "Glance",
     "message": "Vistazo"
   },
@@ -3866,12 +3866,12 @@
     "message": "Temporal <ph name=\"TAG\">$1<ex>3F9A</ex></ph>"
   },
   {
-    "name": "IDS_PUNKU_SERVICES_PRIVACY",
+    "name": "IDS_MUNKIN_SERVICES_PRIVACY",
     "source": "Privacy policy",
     "message": "Política de privacidad"
   },
   {
-    "name": "IDS_PUNKU_SERVICES_TERMS",
+    "name": "IDS_MUNKIN_SERVICES_TERMS",
     "source": "Terms of use",
     "message": "Términos de uso"
   },

@@ -1,0 +1,20 @@
+// Copyright 2026 The Munkin Authors
+// You can use, redistribute, and/or modify this source code under
+// the terms of the GPL-3.0 license that can be found in the LICENSE file.
+
+// vector_icons.cc.template is used to generate vector_icons.cc.
+
+#include "chrome/browser/ui/munkin/icons/vector_icons.h"
+
+#define VECTOR_ICON_ID_PREFIX "munkin::"
+#include "components/vector_icons/cc_macros.h"
+#include "ui/gfx/vector_icon_types.h"
+
+#define DECLARE_VECTOR_COMMAND(x) using gfx::x;
+DECLARE_VECTOR_COMMANDS
+
+namespace munkin {
+
+TEMPLATE_PLACEHOLDER
+
+}  // namespace munkin

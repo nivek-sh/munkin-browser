@@ -1,5 +1,5 @@
 name: Algo no funciona
-description: Un fallo al usar o compilar Punku
+description: Un fallo al usar o compilar Munkin
 labels: ["bug"]
 body:
   - type: markdown
@@ -21,8 +21,8 @@ body:
   - type: input
     id: version
     attributes:
-      label: Versión de Punku
-      description: Se copia de punku://settings/help. Si es al compilar, el commit.
+      label: Versión de Munkin
+      description: Se copia de munkin://settings/help. Si es al compilar, el commit.
     validations:
       required: true
   - type: input
@@ -36,10 +36,10 @@ body:
     id: helium
     attributes:
       label: ¿Pasa también en Helium o en Chrome?
-      description: Así se sabe si el fallo es de Punku o viene de más abajo.
+      description: Así se sabe si el fallo es de Munkin o viene de más abajo.
       options:
         - No lo he probado
-        - No, solo en Punku
+        - No, solo en Munkin
         - Sí
     validations:
       required: true

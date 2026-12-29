@@ -1,0 +1,305 @@
+--- a/chrome/chrome_paks.gni
++++ b/chrome/chrome_paks.gni
+@@ -473,11 +473,13 @@ template("chrome_extra_paks") {
+     if (!is_android && !is_chromeos) {
+       sources += [
+         "$root_gen_dir/chrome/profile_picker_resources.pak",
++        "$root_gen_dir/chrome/munkin_ai_resources.pak",
+         "$root_gen_dir/components/helium_onboarding/resources/helium_onboarding_generated.pak",
+       ]
+       deps += [
+         "//chrome/browser/resources/default_browser/default_browser_modal:resources",
+         "//chrome/browser/resources/intro:resources",
++        "//chrome/browser/resources/munkin_ai:resources",
+         "//chrome/browser/resources/signin/profile_picker:resources",
+         "//components/helium_onboarding:generated_resources",
+       ]
+--- a/tools/gritsettings/resource_ids.spec
++++ b/tools/gritsettings/resource_ids.spec
+@@ -1425,6 +1425,10 @@
+    "META": {"sizes": {"includes": [48],}},
+     "includes": [7510],
+   },
++  "<(SHARED_INTERMEDIATE_DIR)/chrome/browser/resources/munkin_ai/resources.grd": {
++    "META": {"sizes": {"includes": [15],}},
++    "includes": [7520],
++  },
+   # END components/ section.
+ 
+   # START ios/ section.
+--- a/chrome/browser/extensions/BUILD.gn
++++ b/chrome/browser/extensions/BUILD.gn
+@@ -973,6 +973,7 @@ source_set("extensions") {
+       "//chrome/browser/ui/tabs",
+       "//chrome/browser/ui/tabs:tab_group",
+       "//chrome/browser/ui/tabs:tab_model",
++      "//chrome/browser/ui/munkin/ai:prefs",
+       "//chrome/browser/ui/munkin/bookmarks:place",
+       "//chrome/browser/ui/munkin/layout:prefs",
+       "//chrome/browser/ui/munkin/links",
+--- a/chrome/browser/profiles/BUILD.gn
++++ b/chrome/browser/profiles/BUILD.gn
+@@ -980,6 +980,7 @@ source_set("profiles_extra_parts_impl")
+       "//chrome/browser/ui/lens",
+       "//chrome/browser/ui/media_router",
+       "//chrome/browser/ui/performance_controls",
++        "//chrome/browser/ui/munkin/ai",
+         "//chrome/browser/ui/munkin/sessions",
+         "//chrome/browser/ui/munkin/spaces",
+       "//chrome/browser/ui/read_anything",
+--- a/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc
++++ b/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc
+@@ -273,6 +273,7 @@
+ #include "chrome/browser/ui/hats/hats_service_factory.h"
+ #include "chrome/browser/ui/prefs/prefs_tab_helper.h"
+ #include "chrome/browser/ui/safety_hub/menu_notification_service_factory.h"
++#include "chrome/browser/ui/munkin/ai/ai_service.h"
+ #include "chrome/browser/ui/munkin/sessions/sessions_service.h"
+ #include "chrome/browser/ui/munkin/spaces/spaces_service.h"
+ #include "chrome/browser/ui/safety_hub/revoked_permissions_os_notification_display_manager_factory.h"
+@@ -1300,6 +1301,7 @@ void ChromeBrowserMainExtraPartsProfiles
+ #if !BUILDFLAG(IS_ANDROID)
+   PinnedTabServiceFactory::GetInstance();
+   PinnedToolbarActionsModelFactory::GetInstance();
++  munkin::AiServiceFactory::GetInstance();
+   munkin::SessionsServiceFactory::GetInstance();
+   munkin::SpacesServiceFactory::GetInstance();
+ #endif
+--- a/chrome/browser/resources/BUILD.gn
++++ b/chrome/browser/resources/BUILD.gn
+@@ -90,6 +90,7 @@ group("resources") {
+       "organizer_panel:resources",
+       "password_manager:resources",
+       "profile_internals:resources",
++      "munkin_ai:resources",
+       "search_engine_choice:resources",
+       "settings:resources",
+       "settings_shared:resources",
+--- a/chrome/browser/ui/webui/BUILD.gn
++++ b/chrome/browser/ui/webui/BUILD.gn
+@@ -52,6 +52,7 @@ source_set("configs") {
+     "//chrome/browser/browser_actuator/internals",
+     "//chrome/browser/contextual_tasks:ui",
+     "//chrome/browser/glic",
++    "//chrome/browser/ui/munkin/ai:views",
+     "//chrome/browser/ui/webui/about",
+     "//chrome/browser/ui/webui/accessibility",
+     "//chrome/browser/ui/webui/actor_internals",
+--- a/chrome/browser/ui/webui/chrome_web_ui_configs.cc
++++ b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
+@@ -45,6 +45,7 @@
+ #include "chrome/browser/ui/webui/net_export_ui.h"
+ #include "chrome/browser/ui/webui/net_internals/net_internals_ui.h"
+ #include "chrome/browser/ui/webui/notebooks_internals/notebooks_internals_ui_config.h"
++#include "chrome/browser/ui/munkin/ai/ai_page.h"
+ #include "chrome/browser/ui/webui/ntp_tiles_internals_ui.h"
+ #include "chrome/browser/ui/webui/omnibox_internals/omnibox_internals_ui.h"
+ #include "chrome/browser/ui/webui/onboarding/onboarding_page_ui.h"
+@@ -434,6 +435,7 @@ void RegisterChromeWebUIConfigs() {
+ #if !BUILDFLAG(IS_CHROMEOS) && !BUILDFLAG(IS_ANDROID)
+   map.AddWebUIConfig(std::make_unique<ManagedUserProfileNoticeUIConfig>());
+   map.AddWebUIConfig(std::make_unique<HeliumOnboardingPageConfig>());
++  map.AddWebUIConfig(std::make_unique<munkin::AiPageConfig>());
+   map.AddWebUIConfig(std::make_unique<ProfileCustomizationUIConfig>());
+   map.AddWebUIConfig(std::make_unique<ProfilePickerUIConfig>());
+ #endif  //  !BUILDFLAG(IS_CHROMEOS) && !BUILDFLAG(IS_ANDROID)
+--- a/chrome/browser/extensions/api/settings_private/prefs_util.cc
++++ b/chrome/browser/extensions/api/settings_private/prefs_util.cc
+@@ -33,6 +33,7 @@
+ #include "chrome/browser/safe_browsing/settings/generated_safe_browsing_pref.h"
+ #include "chrome/browser/ssl/generated_https_first_mode_pref.h"
+ #include "chrome/browser/ui/omnibox/omnibox_everywhere/omnibox_everywhere_prefs.h"
++#include "chrome/browser/ui/munkin/ai/ai_prefs.h"
+ #include "chrome/browser/ui/munkin/bookmarks/bookmark_place.h"
+ #include "chrome/browser/ui/munkin/corners/corners_prefs.h"
+ #include "chrome/browser/ui/munkin/layout/layout_prefs.h"
+@@ -243,6 +244,7 @@ const PrefsUtil::TypedPrefMap& PrefsUtil
+       settings_api::PrefType::kBoolean;
+   (*s_allowlist)[::prefs::kHeliumZenModeTopChromePinned] =
+       settings_api::PrefType::kBoolean;
++  (*s_allowlist)[munkin::kAiPref] = settings_api::PrefType::kBoolean;
+   (*s_allowlist)[munkin::kAskForSpacePref] = settings_api::PrefType::kBoolean;
+   (*s_allowlist)[munkin::kBookmarksColumnPref] =
+       settings_api::PrefType::kBoolean;
+--- a/chrome/browser/ui/views/frame/BUILD.gn
++++ b/chrome/browser/ui/views/frame/BUILD.gn
+@@ -801,6 +801,7 @@ source_set("browser_view") {
+     "//chrome/app:generated_resources",
+     "//chrome/app/theme:chrome_unscaled_resources",
+     "//chrome/app/theme:theme_resources",
++    "//chrome/browser/ui/munkin/ai:views",
+     "//chrome/browser/ui/munkin/bookmarks:column",
+     "//chrome/browser/ui/munkin/links:impl",
+     "//chrome/browser/ui/munkin/search:impl",
+@@ -3091,6 +3092,7 @@ source_set("browser_view_tabbed_layout_i
+     "//chrome/browser/ui/browser_window",
+     "//chrome/browser/ui/color:color_headers",
+     "//chrome/browser/ui/immersive:immersive_mode_controller",
++    "//chrome/browser/ui/munkin/ai:views",
+     "//chrome/browser/ui/munkin/bookmarks:column",
+     "//chrome/browser/ui/munkin/layout",
+     "//chrome/browser/ui/tabs",
+--- a/chrome/browser/ui/views/frame/browser_view.cc
++++ b/chrome/browser/ui/views/frame/browser_view.cc
+@@ -121,6 +121,7 @@
+ #include "chrome/browser/ui/omnibox/omnibox_view.h"
+ #include "chrome/browser/ui/page_action/page_action_icon_type.h"
+ #include "chrome/browser/ui/performance_controls/tab_resource_usage_tab_helper.h"
++#include "chrome/browser/ui/munkin/ai/ai_column.h"
+ #include "chrome/browser/ui/munkin/bookmarks/bookmarks_column.h"
+ #include "chrome/browser/ui/munkin/spaces/spaces_drop_target.h"
+ #include "chrome/browser/ui/recently_audible_helper.h"
+@@ -1102,6 +1103,7 @@ BrowserView::BrowserView(BrowserWindowIn
+   side_panel_ = AddChildView(std::make_unique<SidePanel>(this));
+ 
+   munkin::BookmarksColumn::AddTo(this, browser_.get());
++  munkin::AiColumn::AddTo(this, browser_.get());
+ 
+   // Tabstrip comes basically last because it should be before toolbar in the
+   // focus order but also needs to paint on top of everything.
+--- a/chrome/browser/ui/views/toolbar/BUILD.gn
++++ b/chrome/browser/ui/views/toolbar/BUILD.gn
+@@ -243,6 +243,7 @@ source_set("impl") {
+     "//chrome/app/theme:theme_resources",
+     "//chrome/app/theme:theme_resources_grit",
+     "//chrome/app/vector_icons",
++    "//chrome/browser/ui/munkin/ai:views",
+     "//chrome/browser/ui/munkin/search",
+     "//chrome/browser:browser_process",
+     "//chrome/browser:chained_back_navigation_tracker",
+--- a/chrome/browser/ui/views/toolbar/toolbar_view.cc
++++ b/chrome/browser/ui/views/toolbar/toolbar_view.cc
+@@ -64,6 +64,7 @@
+ #include "chrome/browser/ui/layout_constants.h"
+ #include "chrome/browser/ui/omnibox/omnibox_view.h"
+ #include "chrome/browser/ui/page_action/page_action_properties_provider.h"
++#include "chrome/browser/ui/munkin/ai/ai_button.h"
+ #include "chrome/browser/ui/munkin/layout/full_height_tabs.h"
+ #include "chrome/browser/ui/munkin/layout/layout_prefs.h"
+ #include "chrome/browser/ui/munkin/search/centered_search.h"
+@@ -789,6 +790,8 @@ void ToolbarView::Init() {
+     AddChildView(std::make_unique<ContextualTasksCloseTabButton>(browser_));
+   }
+ 
++  munkin::AiButton::AddTo(this, browser_);
++
+   LoadImages();
+ 
+   // Set the button icon based on the system state. Do this after
+@@ -2183,6 +2186,7 @@ void ToolbarView::UpdateToolbarLayout()
+   if (auto* const header = munkin::NavigationHeader::From(browser_)) {
+     header->Update(GetNavigationViews());
+   }
++  munkin::AiButton::PlaceIn(this, overflow_button_);
+ 
+   if (vertical_tabs_collapse_button_ &&
+       vertical_tabs_collapse_button_->parent() == this) {
+--- a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
++++ b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
+@@ -615,6 +615,8 @@ void AddAppearanceStrings(content::WebUI
+       {"themeEditorDescription", IDS_MUNKIN_THEMES_SETTING_DESCRIPTION},
+       {"askForSpace", IDS_MUNKIN_LINKS_SETTING},
+       {"askForSpaceDescription", IDS_MUNKIN_LINKS_SETTING_DESCRIPTION},
++      {"ai", IDS_MUNKIN_AI_SETTING},
++      {"aiDescription", IDS_MUNKIN_AI_SETTING_DESCRIPTION},
+       {"bookmarksColumn", IDS_MUNKIN_BOOKMARKS_COLUMN},
+       {"bookmarksColumnDescription", IDS_MUNKIN_BOOKMARKS_COLUMN_DESCRIPTION},
+       {"centeredSearch", IDS_MUNKIN_SEARCH_CENTERED},
+--- a/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
++++ b/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
+@@ -23,6 +23,7 @@
+ #include "chrome/browser/ui/helium/helium_layout_state_controller.h"
+ #include "chrome/browser/ui/immersive/immersive_mode_controller.h"
+ #include "chrome/browser/ui/layout_constants.h"
++#include "chrome/browser/ui/munkin/ai/ai_column.h"
+ #include "chrome/browser/ui/munkin/bookmarks/bookmarks_column.h"
+ #include "chrome/browser/ui/munkin/layout/full_height_tabs.h"
+ #include "chrome/browser/ui/tabs/organizer/organizer_panel_controller.h"
+@@ -206,6 +207,7 @@ struct BrowserViewTabbedLayoutImpl::Hori
+   int vertical_tab_strip_width = 0;
+   // Zero if it isn't shown.
+   int bookmarks_column_width = 0;
++  int ai_column_width = 0;
+   int side_panel_width = 0;
+   int min_content_width = 0;
+ 
+@@ -691,6 +693,12 @@ BrowserViewTabbedLayoutImpl::CalculateHo
+       remaining -= layout.bookmarks_column_width;
+     }
+   }
++  if (const auto* const column =
++          munkin::AiColumn::FindIn(views().browser_view);
++      column && layout_data_->window_state != WindowState::kFullscreen) {
++    layout.ai_column_width = column->GetWidthThatFits(remaining);
++    remaining -= layout.ai_column_width;
++  }
+ 
+   // Side panels won't both be fully present at the same time, so allocate the
+   // rest of the remainder to both.
+@@ -1285,13 +1293,12 @@ BrowserViewTabbedLayoutImpl::CalculatePr
+                     show_dynamic_tab_strip && tabstrip_bounds.height() > 0);
+   }
+ 
+-  // Lay out the column of bookmarks below the top container, next to the tabs.
+-  const auto lay_out_bookmarks_column = [&] {
+-    auto* const column = munkin::BookmarksColumn::FindIn(views().browser_view);
++  // Lay out the column of bookmarks below the top container, next to the tabs,
++  // and the one of the AI at the other side.
++  const auto lay_out_column = [&](auto* column, int width) {
+     if (!column) {
+       return;
+     }
+-    const int width = horizontal_layout.bookmarks_column_width;
+     gfx::Rect bounds = params.visual_client_area;
+     if (column->IsRightAligned()) {
+       bounds.set_x(bounds.right() - width);
+@@ -1302,8 +1309,14 @@ BrowserViewTabbedLayoutImpl::CalculatePr
+     InsetHorizontal(unclipped_contents_region, width,
+                     /*leading=*/!column->IsRightAligned());
+   };
++  auto* const ai_column = munkin::AiColumn::FindIn(views().browser_view);
++  const auto lay_out_columns = [&] {
++    lay_out_column(munkin::BookmarksColumn::FindIn(views().browser_view),
++                   horizontal_layout.bookmarks_column_width);
++    lay_out_column(ai_column, horizontal_layout.ai_column_width);
++  };
+   if (horizontal_layout.force_top_container_to_top) {
+-    lay_out_bookmarks_column();
++    lay_out_columns();
+   }
+ 
+   // Lay out the main area background.
+@@ -1436,13 +1449,22 @@ BrowserViewTabbedLayoutImpl::CalculatePr
+   }
+ 
+   if (!horizontal_layout.force_top_container_to_top) {
+-    lay_out_bookmarks_column();
++    lay_out_columns();
+   }
+   if (horizontal_layout.bookmarks_column_width > 0 &&
+       layout_data_->tab_strip_type != TabStripType::kVertical) {
+     leading_side_chrome_attached = true;
+     leading_vertical_tab_strip_attached = true;
+   }
++  if (horizontal_layout.ai_column_width > 0) {
++    if (ai_column->IsRightAligned()) {
++      trailing_side_chrome_attached = true;
++      trailing_vertical_tab_strip_attached = true;
++    } else {
++      leading_side_chrome_attached = true;
++      leading_vertical_tab_strip_attached = true;
++    }
++  }
+ 
+   if (layout_data_->tab_strip_type == TabStripType::kVertical &&
+       !zen.floating_vertical_tab_strip) {
+--- a/third_party/lit/v3_0/BUILD.gn
++++ b/third_party/lit/v3_0/BUILD.gn
+@@ -97,6 +97,7 @@ ts_library("build_ts") {
+     "//chrome/browser/resources/pdf:build_ts",
+     "//chrome/browser/resources/print_preview:build_ts",
+     "//chrome/browser/resources/profile_internals:build_ts",
++    "//chrome/browser/resources/munkin_ai:build_ts",
+     "//chrome/browser/resources/search_engine_choice:build_ts",
+     "//chrome/browser/resources/settings:build_ts",
+     "//chrome/browser/resources/settings_shared:build_ts",

@@ -1,0 +1,138 @@
+# Copyright 2026 The Munkin Authors
+# You can use, redistribute, and/or modify this source code under
+# the terms of the GPL-3.0 license that can be found in the LICENSE file.
+
+import("//testing/test.gni")
+
+assert(!is_android)
+
+source_set("prefs") {
+  sources = [ "strip_prefs.h" ]
+}
+
+source_set("commands") {
+  sources = [
+    "strip_accelerators.h",
+    "strip_commands.h",
+  ]
+  public_deps = [
+    "//ui/events:event_constants",
+    "//ui/events:events_base",
+  ]
+}
+
+source_set("strip_layout") {
+  sources = [
+    "strip_layout.cc",
+    "strip_layout.h",
+  ]
+  public_deps = [ "//base" ]
+}
+
+source_set("tab_strip_state") {
+  sources = [
+    "tab_strip_state.cc",
+    "tab_strip_state.h",
+  ]
+  public_deps = [
+    "//base",
+    "//components/tabs:public",
+  ]
+}
+
+# What Chromium's code uses. It depends on little, so that the tab strip model
+# can depend on it.
+source_set("strips") {
+  sources = [
+    "strips.cc",
+    "strips.h",
+  ]
+  public_deps = [
+    "//base",
+    "//components/tab_groups",
+    "//ui/base/unowned_user_data",
+  ]
+  deps = [
+    ":tab_strip_state",
+    "//chrome/app:generated_resources",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/munkin/folders",
+    "//chrome/browser/ui/tabs:tab_strip",
+    "//components/tabs:public",
+  ]
+}
+
+# What the tabs of the ones that are in view have. The views of the tab strips
+# depend on it.
+source_set("mark") {
+  sources = [
+    "strip_mark.cc",
+    "strip_mark.h",
+  ]
+  deps = [
+    ":strips",
+    "//cc/paint",
+    "//chrome/browser/ui/color:color_headers",
+    "//components/tabs:public",
+    "//ui/color",
+    "//ui/gfx",
+    "//ui/gfx/geometry",
+    "//ui/views",
+  ]
+}
+
+source_set("strip") {
+  sources = [
+    "strip_input.cc",
+    "strip_input.h",
+    "strip_view.cc",
+    "strip_view.h",
+    "window_strips.cc",
+    "window_strips.h",
+  ]
+  public_deps = [
+    ":strip_layout",
+    ":strips",
+    "//base",
+    "//chrome/browser/ui/munkin/themes:window_theme",
+    "//chrome/browser/ui/tabs:tab_strip",
+    "//components/tab_groups",
+    "//components/tabs:public",
+    "//ui/aura",
+    "//ui/base",
+    "//ui/base/unowned_user_data",
+    "//ui/events",
+    "//ui/gfx",
+    "//ui/views",
+  ]
+  deps = [
+    ":commands",
+    ":prefs",
+    ":tab_strip_state",
+    "//base:i18n",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/sessions",
+    "//chrome/browser/ui:browser_commands",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/exclusive_access",
+    "//chrome/browser/ui/munkin/folders",
+    "//chrome/browser/ui/munkin/folders:window_folders",
+    "//chrome/browser/ui/munkin/glance:glances",
+    "//chrome/browser/ui/munkin/spaces",
+    "//components/prefs",
+    "//components/split_tabs",
+    "//content/public/browser",
+    "//ui/compositor",
+    "//ui/views/controls/webview",
+  ]
+}
+
+test("munkin_strip_unittests") {
+  sources = [ "strip_layout_unittest.cc" ]
+  deps = [
+    ":strip_layout",
+    "//base",
+    "//base/test:run_all_unittests",
+    "//testing/gtest",
+  ]
+}

@@ -1,11 +1,11 @@
 name: Una idea
-description: Algo que Punku podría hacer, o hacer mejor
+description: Algo que Munkin podría hacer, o hacer mejor
 labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
       value: |
-        Mira antes el [plan](https://github.com/nivek-sh/punku-browser/blob/punku/punku/PLAN.md),
+        Mira antes el [plan](https://github.com/nivek-sh/munkin-browser/blob/munkin/munkin/PLAN.md),
         por si ya está ahí, y busca si ya hay un issue sobre lo mismo.
   - type: textarea
     id: problem

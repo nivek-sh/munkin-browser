@@ -1,0 +1,148 @@
+# Copyright 2026 The Munkin Authors
+# You can use, redistribute, and/or modify this source code under
+# the terms of the GPL-3.0 license that can be found in the LICENSE file.
+
+import("//testing/test.gni")
+
+assert(!is_android)
+
+source_set("prefs") {
+  sources = [ "folder_prefs.h" ]
+}
+
+source_set("folder_tree") {
+  sources = [
+    "folder_tree.cc",
+    "folder_tree.h",
+  ]
+  deps = [ "//base" ]
+}
+
+# What Chromium's code uses. It depends on little, so that the tab strip model
+# can depend on it.
+source_set("folders") {
+  sources = [
+    "folders.cc",
+    "folders.h",
+  ]
+  public_deps = [
+    "//base",
+    "//components/tab_groups",
+    "//components/tabs:public",
+    "//ui/base/unowned_user_data",
+  ]
+  deps = [
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/munkin/glance:glances",
+    "//chrome/browser/ui/munkin/strip:tab_strip_state",
+    "//chrome/browser/ui/tabs:tab_strip",
+    "//content/public/browser",
+  ]
+}
+
+# What the vertical tab strip shows of a folder. The views of the tab strip
+# depend on it, and the rest of the folders depends on them.
+source_set("folder_header") {
+  sources = [
+    "folder_header.cc",
+    "folder_header.h",
+    "folder_list.cc",
+    "folder_list.h",
+  ]
+  public_deps = [
+    "//base",
+    "//chrome/browser/ui/views/frame",
+    "//components/tab_groups",
+    "//components/tabs:public",
+    "//skia",
+    "//ui/base",
+    "//ui/views",
+  ]
+  deps = [
+    ":folders",
+    "//base:i18n",
+    "//chrome/app:generated_resources",
+    "//chrome/browser/ui:layout_constants",
+    "//chrome/browser/ui:tab_ui_helper",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/color:color_headers",
+    "//chrome/browser/ui/munkin/icons",
+    "//chrome/browser/ui/munkin/spaces:space_icons",
+    "//chrome/browser/ui/munkin/strip:strips",
+    "//chrome/browser/ui/tabs:tab_group",
+    "//chrome/browser/ui/tabs:tab_strip",
+    "//chrome/browser/ui/views/frame:browser_view_header",
+    "//components/vector_icons",
+    "//content/public/browser",
+    "//ui/base/mojom:ui_base_types",
+    "//ui/color",
+    "//ui/compositor",
+    "//ui/events",
+    "//ui/gfx",
+    "//ui/gfx/geometry",
+    "//url",
+  ]
+}
+
+source_set("window_folders") {
+  sources = [
+    "folder_menu.cc",
+    "folder_menu.h",
+    "tab_sleep.cc",
+    "tab_sleep.h",
+    "window_folders.cc",
+    "window_folders.h",
+  ]
+  public_deps = [
+    ":folder_tree",
+    ":folders",
+    "//base",
+    "//chrome/browser/ui/tabs:tab_strip",
+    "//components/tab_groups",
+    "//components/tabs:public",
+    "//ui/base",
+    "//ui/base/unowned_user_data",
+    "//ui/gfx/geometry",
+    "//ui/views",
+  ]
+  deps = [
+    ":prefs",
+    "//base:i18n",
+    "//chrome/app:generated_resources",
+    "//chrome/browser/devtools",
+    "//chrome/browser/performance_manager",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/resource_coordinator:mojo_bindings",
+    "//chrome/browser/sessions",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/munkin/glance:glances",
+    "//chrome/browser/ui/munkin/icons",
+    "//chrome/browser/ui/munkin/spaces",
+    "//chrome/browser/ui/munkin/spaces:space_icons",
+    "//chrome/browser/ui/munkin/strip:strips",
+    "//chrome/browser/ui/munkin/strip:tab_strip_state",
+    "//chrome/browser/ui/tabs",
+    "//chrome/common",
+    "//components/performance_manager",
+    "//components/prefs",
+    "//components/sessions",
+    "//components/vector_icons",
+    "//content/public/browser",
+    "//ui/base/mojom",
+    "//ui/color",
+    "//ui/gfx",
+    "//ui/gfx/geometry",
+    "//ui/gfx/range",
+    "//url",
+  ]
+}
+
+test("munkin_folders_unittests") {
+  sources = [ "folder_tree_unittest.cc" ]
+  deps = [
+    ":folder_tree",
+    "//base",
+    "//base/test:run_all_unittests",
+    "//testing/gtest",
+  ]
+}

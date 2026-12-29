@@ -1,0 +1,163 @@
+--- a/third_party/ublock/about.html
++++ b/third_party/ublock/about.html
+@@ -17,7 +17,7 @@
+     <div id="aboutNameVer" class="li"></div>
+     <div class="li">Helium fork:</div>
+     <div class="liul">
+-        <div class="li"><a href="https://helium.computer/privacy" data-i18n="aboutPrivacyPolicy"></a></div>
++        <div class="li"><a href="https://munkin.nivek.sh/privacy" data-i18n="aboutPrivacyPolicy"></a></div>
+         <div class="li"><a href="https://github.com/imputnet/uBlock" data-i18n="aboutCode"></a></div>
+     </div>
+     <div class="li">Upstream:</div>
+--- a/third_party/ublock/assets/assets.json
++++ b/third_party/ublock/assets/assets.json
+@@ -24,6 +24,15 @@
+ 			"https://ublockorigin.pages.dev/filters/badlists.txt",
+ 			"https://cdn.jsdelivr.net/gh/uBlockOrigin/uAssetsCDN@main/filters/badlists.txt"
+ 		]
++	},
++	"munkin-filters": {
++		"content": "filters",
++		"group": "default",
++		"title": "Munkin filters",
++		"contentURL": [
++			"assets/munkin/munkin.txt"
++		],
++		"supportURL": "https://github.com/nivek-sh/munkin-filters"
+ 	},
+ 	"helium-annoyances": {
+ 		"content": "filters",
+--- a/components/component_updater/component_installer.cc
++++ b/components/component_updater/component_installer.cc
+@@ -110,7 +110,7 @@
+ 
+   static constexpr auto kAllowedComponents =
+       base::MakeFixedFlatSet<std::string_view>({
+-          "djdljekfdkmgooegnajndfmbnjnalnlj",  // opencrlset
++          "mjndhgmgfgcmmiakaemckkbembbkfpbe",  // opencrlset
+           "efniojlnjndmcbiieegkicadnoecjjef",  // PKI Metadata
+           "giekcmmlnklenlaomppkphknjmnnpneh",  // SSL Error Assistant
+           "oimompecagnajdejgnnjijobebaeigek",  // WidevineCdm
+--- a/components/crash/core/browser/resources/crashes.ts
++++ b/components/crash/core/browser/resources/crashes.ts
+@@ -223,7 +223,7 @@
+     os,
+     additional: commentLines.join('\n'),
+   };
+-  let href = 'https://github.com/imputnet/helium/issues/new';
++  let href = 'https://github.com/nivek-sh/munkin-browser/issues/new';
+   for (const param in params) {
+     href = appendParam(href, param, params[param]!);
+   }
+--- a/components/helium_onboarding/src/pages/Welcome.svelte
++++ b/components/helium_onboarding/src/pages/Welcome.svelte
+@@ -27,8 +27,8 @@
+ 
+     const visible = $derived($currentPage === "Welcome");
+ 
+-    const privacyUrl = "https://helium.computer/privacy";
+-    const termsUrl = "https://helium.computer/terms";
++    const privacyUrl = "https://munkin.nivek.sh/privacy";
++    const termsUrl = "https://munkin.nivek.sh/terms";
+     const LOGO_TRANSITION_DELAY_MS = ONBOARDING_INTRO_DELAY_MS + 1600;
+     const termsParts = parseLocalizedString(s.welcome.terms);
+ 
+--- a/components/helium_onboarding/src/pages/HeliumServices.svelte
++++ b/components/helium_onboarding/src/pages/HeliumServices.svelte
+@@ -80,7 +80,8 @@
+                     title={service.title}
+                     desc={service.desc}
+                     prefName={service.prefName}
+-                    disabled={!servicesEnabled}
++                    disabled={!servicesEnabled &&
++                        service.prefName !== "services.ext_proxy"}
+                 />
+             {/each}
+             <!-- TODO: wire instance settings on android -->
+--- a/chrome/app/settings_strings.grdp
++++ b/chrome/app/settings_strings.grdp
+@@ -1794,10 +1794,10 @@
+       When enabled, Helium will be able to connect to anonymous web services to provide additional functionality. When disabled, additional features will not work.
+     </message>
+     <message name="IDS_SETTINGS_HELIUM_SERVICES_EXT_PROXY_TOGGLE" desc="Toggle for enabling/disabling of downloading and proxying extensions">
+-      Proxy extension downloads and updates
++      Allow downloading and updating extensions
+     </message>
+     <message name="IDS_SETTINGS_HELIUM_SERVICES_EXT_PROXY_TOGGLE_DESCRIPTION" desc="Description of the toggle for enabling/disabling of downloading and proxying extensions">
+-      When enabled, Helium will proxy extension downloads and updates to protect your privacy. When disabled, downloading and updating extensions will not work.
++      Helium gets extensions from the Chrome Web Store without telling it your Google account. Google sees your IP address and which extensions you have. When disabled, downloading and updating extensions will not work.
+     </message>
+     <message name="IDS_SETTINGS_HELIUM_SERVICES_BANGS_TOGGLE" desc="Toggle for enabling/disabling of downloading bangs">
+       Allow downloading the !bangs list
+@@ -1813,10 +1813,10 @@
+     </message>
+     <if expr="not is_linux">
+       <message name="IDS_SETTINGS_HELIUM_SERVICES_UPDATE" desc="Toggle for automatic update downloads">
+-        Allow automatic browser updates
++        Allow automatic component updates
+       </message>
+       <message name="IDS_SETTINGS_HELIUM_SERVICES_UPDATE_DESCRIPTION" desc="Description of the toggle for automatic update downloads">
+-        Helium will automatically check for updates and install them. This includes browser and component updates. We recommend keeping this setting enabled to ensure you get the latest features and security updates.
++        Helium will automatically update the list of revoked certificates, which protects you from fake websites, and other components. We recommend keeping this setting enabled. New versions of Helium aren't installed automatically yet.
+       </message>
+     </if>
+     <if expr="is_linux">
+@@ -1831,7 +1831,7 @@
+       Allow downloading filter lists for uBlock Origin
+     </message>
+     <message name="IDS_SETTINGS_HELIUM_SERVICES_UBO_DESCRIPTION" desc="Description of the toggle for automatic update downloads">
+-      Helium will fetch fresh filter lists for uBlock Origin. All requests to lists are proxied to protect your privacy. When disabled, default filter lists will be loaded from local storage, which are only updated along with Helium. Optional filter lists will be requested without proxying.
++      Helium will fetch fresh filter lists for uBlock Origin from GitHub and from the authors of each list, who can see your IP address. When disabled, most lists are the ones that come with Helium, which are only updated along with it.
+     </message>
+     <message name="IDS_SETTINGS_HELIUM_SERVICES_WEB_PUSH" desc="Toggle for receiving web push notifications">
+       Allow receiving push notifications
+--- a/components/helium_onboarding/helium_onboarding_strings.grdp
++++ b/components/helium_onboarding/helium_onboarding_strings.grdp
+@@ -57,7 +57,7 @@
+   Allow connecting to Helium services
+ </message>
+ <message name="IDS_HELIUM_ONBOARDING_SERVICES_CONNECTION_DESC" desc="Description of the global Helium services toggle.">
+-  Helium services provide additional functionality, such as: extension downloads, native !bangs, filter list updates, and browser updates. When disabled, none of these features will work, but Helium will not make any web requests.
++  Helium services provide additional functionality, such as: native !bangs, filter list updates, the list of revoked certificates, and push notifications. When disabled, none of these features will work.
+ </message>
+ <message name="IDS_HELIUM_ONBOARDING_SERVICES_BANGS_TITLE" desc="Title of the toggle for downloading the Helium bangs list.">
+   Allow downloading the !bangs list
+@@ -66,22 +66,22 @@
+   Helium will fetch a list of bangs that help you browse the Internet faster, such as !w or !gh. When disabled, bangs will not work.
+ </message>
+ <message name="IDS_HELIUM_ONBOARDING_SERVICES_EXTENSIONS_TITLE" desc="Title of the toggle for proxying extension downloads and updates.">
+-  Proxy extension downloads and updates
++  Allow downloading and updating extensions
+ </message>
+ <message name="IDS_HELIUM_ONBOARDING_SERVICES_EXTENSIONS_DESC" desc="Description of the toggle for proxying extension downloads and updates.">
+-  When enabled, Helium will proxy extension downloads and updates to protect your privacy. When disabled, downloading and updating extensions will not work.
++  Helium gets extensions from the Chrome Web Store without telling it your Google account. Google sees your IP address and which extensions you have. When disabled, downloading and updating extensions will not work.
+ </message>
+ <message name="IDS_HELIUM_ONBOARDING_SERVICES_UBLOCK_TITLE" desc="Title of the toggle for downloading uBlock Origin filter lists.">
+   Allow downloading filter lists for uBlock Origin
+ </message>
+ <message name="IDS_HELIUM_ONBOARDING_SERVICES_UBLOCK_DESC" desc="Description of the toggle for downloading uBlock Origin filter lists.">
+-  Helium will fetch fresh filter lists for uBlock Origin. All requests to lists are proxied to protect your privacy. When disabled, default filter lists will be loaded from local storage, which are only updated along with Helium. Optional filter lists will be requested without proxying.
++  Helium will fetch fresh filter lists for uBlock Origin from GitHub and from the authors of each list, who can see your IP address. When disabled, most lists are the ones that come with Helium, which are only updated along with it.
+ </message>
+ <message name="IDS_HELIUM_ONBOARDING_SERVICES_AUTOUPDATES_TITLE" desc="Title of the toggle for automatic browser updates on platforms where Helium updates the browser.">
+-  Allow automatic browser updates
++  Allow automatic component updates
+ </message>
+ <message name="IDS_HELIUM_ONBOARDING_SERVICES_AUTOUPDATES_DESC" desc="Description of the toggle for automatic browser updates on platforms where Helium updates the browser.">
+-  Helium will automatically check for updates and install them. This includes browser and component updates. We recommend keeping this setting enabled to ensure you get the latest features and security updates.
++  Helium will automatically update the list of revoked certificates, which protects you from fake websites, and other components. We recommend keeping this setting enabled. New versions of Helium aren't installed automatically yet.
+ </message>
+ <message name="IDS_HELIUM_ONBOARDING_SERVICES_AUTOUPDATES_TITLE_LINUX" desc="Title of the toggle for automatic component updates on Linux.">
+   Allow automatic component updates
+--- a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
++++ b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
+@@ -2828,6 +2828,8 @@
+       {"heliumPushServerInvalid",
+        IDS_SETTINGS_HELIUM_SERVICES_PUSH_SERVER_INVALID},
+       {"heliumOriginOverride", IDS_SETTINGS_HELIUM_SERVICES_OVERRIDE},
++      {"munkinServicesPrivacy", IDS_MUNKIN_SERVICES_PRIVACY},
++      {"munkinServicesTerms", IDS_MUNKIN_SERVICES_TERMS},
+       {"heliumOriginOverrideDescription",
+         IDS_SETTINGS_HELIUM_SERVICES_OVERRIDE_DESCRIPTION},
+       {"heliumOriginOverrideDescriptionWarning",

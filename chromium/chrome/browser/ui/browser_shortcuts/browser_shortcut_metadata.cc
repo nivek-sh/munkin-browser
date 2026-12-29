@@ -14,12 +14,12 @@
 #include "build/build_config.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/ui/helium/helium_layout_state_controller.h"
-#include "chrome/browser/ui/punku/archive/archive_commands.h"
-#include "chrome/browser/ui/punku/bookmarks/bookmark_commands.h"
-#include "chrome/browser/ui/punku/layout/layout_commands.h"
-#include "chrome/browser/ui/punku/spaces/space_commands.h"
-#include "chrome/browser/ui/punku/strip/strip_commands.h"
-#include "chrome/browser/ui/punku/themes/theme_commands.h"
+#include "chrome/browser/ui/munkin/archive/archive_commands.h"
+#include "chrome/browser/ui/munkin/bookmarks/bookmark_commands.h"
+#include "chrome/browser/ui/munkin/layout/layout_commands.h"
+#include "chrome/browser/ui/munkin/spaces/space_commands.h"
+#include "chrome/browser/ui/munkin/strip/strip_commands.h"
+#include "chrome/browser/ui/munkin/themes/theme_commands.h"
 #include "chrome/common/pref_names.h"
 #include "chrome/grit/generated_resources.h"
 #include "components/prefs/pref_service.h"
@@ -78,18 +78,18 @@ BrowserShortcutCommandLabel Label(int message_id, std::u16string replacement) {
 std::optional<BrowserShortcutCommandLabel> GetStripCommandLabel(
     int command_id) {
   switch (command_id) {
-    case punku::kPreviousStripPageCommand:
-      return Label(IDS_PUNKU_STRIP_COMMAND_PREVIOUS);
-    case punku::kNextStripPageCommand:
-      return Label(IDS_PUNKU_STRIP_COMMAND_NEXT);
-    case punku::kMoveStripPageBackCommand:
-      return Label(IDS_PUNKU_STRIP_COMMAND_MOVE_BACK);
-    case punku::kMoveStripPageForwardCommand:
-      return Label(IDS_PUNKU_STRIP_COMMAND_MOVE_FORWARD);
-    case punku::kWholeStripPageCommand:
-      return Label(IDS_PUNKU_STRIP_COMMAND_WHOLE);
-    case punku::kHalfStripPageCommand:
-      return Label(IDS_PUNKU_STRIP_COMMAND_HALF);
+    case munkin::kPreviousStripPageCommand:
+      return Label(IDS_MUNKIN_STRIP_COMMAND_PREVIOUS);
+    case munkin::kNextStripPageCommand:
+      return Label(IDS_MUNKIN_STRIP_COMMAND_NEXT);
+    case munkin::kMoveStripPageBackCommand:
+      return Label(IDS_MUNKIN_STRIP_COMMAND_MOVE_BACK);
+    case munkin::kMoveStripPageForwardCommand:
+      return Label(IDS_MUNKIN_STRIP_COMMAND_MOVE_FORWARD);
+    case munkin::kWholeStripPageCommand:
+      return Label(IDS_MUNKIN_STRIP_COMMAND_WHOLE);
+    case munkin::kHalfStripPageCommand:
+      return Label(IDS_MUNKIN_STRIP_COMMAND_HALF);
     default:
       return std::nullopt;
   }
@@ -97,23 +97,23 @@ std::optional<BrowserShortcutCommandLabel> GetStripCommandLabel(
 
 std::optional<BrowserShortcutCommandLabel> GetSpaceCommandLabel(
     int command_id) {
-  if (command_id == punku::kNextSpaceCommand) {
-    return Label(IDS_PUNKU_SPACES_COMMAND_NEXT);
+  if (command_id == munkin::kNextSpaceCommand) {
+    return Label(IDS_MUNKIN_SPACES_COMMAND_NEXT);
   }
-  if (command_id == punku::kPreviousSpaceCommand) {
-    return Label(IDS_PUNKU_SPACES_COMMAND_PREVIOUS);
+  if (command_id == munkin::kPreviousSpaceCommand) {
+    return Label(IDS_MUNKIN_SPACES_COMMAND_PREVIOUS);
   }
-  if (command_id == punku::kNewSpaceCommand) {
-    return Label(IDS_PUNKU_SPACES_NEW_TITLE);
+  if (command_id == munkin::kNewSpaceCommand) {
+    return Label(IDS_MUNKIN_SPACES_NEW_TITLE);
   }
-  if (const int space = command_id - punku::kSwitchToSpaceCommand;
-      space >= 0 && space < punku::kNumberedSpaces) {
-    return Label(IDS_PUNKU_SPACES_COMMAND_SWITCH,
+  if (const int space = command_id - munkin::kSwitchToSpaceCommand;
+      space >= 0 && space < munkin::kNumberedSpaces) {
+    return Label(IDS_MUNKIN_SPACES_COMMAND_SWITCH,
                  base::NumberToString16(space + 1));
   }
-  if (const int space = command_id - punku::kMoveTabToSpaceCommand;
-      space >= 0 && space < punku::kNumberedSpaces) {
-    return Label(IDS_PUNKU_SPACES_COMMAND_MOVE_TAB,
+  if (const int space = command_id - munkin::kMoveTabToSpaceCommand;
+      space >= 0 && space < munkin::kNumberedSpaces) {
+    return Label(IDS_MUNKIN_SPACES_COMMAND_MOVE_TAB,
                  base::NumberToString16(space + 1));
   }
   return std::nullopt;
@@ -300,15 +300,15 @@ std::optional<BrowserShortcutCommandLabel> GetBrowserShortcutCommandLabel(
     case IDC_SHOW_APP_MENU:
       return Label(IDS_SHORTCUT_COMMAND_SHOW_APP_MENU);
     case IDC_TOGGLE_ZEN_MODE_TOP_CHROME_PIN:
-      return Label(IDS_PUNKU_LAYOUT_COMMAND_TOP_BAR);
-    case punku::kToggleTabsBarCommand:
-      return Label(IDS_PUNKU_LAYOUT_COMMAND_TABS_BAR);
-    case punku::kToggleBookmarksColumnCommand:
-      return Label(IDS_PUNKU_BOOKMARKS_COMMAND);
-    case punku::kArchiveTabCommand:
-      return Label(IDS_PUNKU_ARCHIVE_COMMAND);
-    case punku::kEditThemeCommand:
-      return Label(IDS_PUNKU_THEMES_COMMAND);
+      return Label(IDS_MUNKIN_LAYOUT_COMMAND_TOP_BAR);
+    case munkin::kToggleTabsBarCommand:
+      return Label(IDS_MUNKIN_LAYOUT_COMMAND_TABS_BAR);
+    case munkin::kToggleBookmarksColumnCommand:
+      return Label(IDS_MUNKIN_BOOKMARKS_COMMAND);
+    case munkin::kArchiveTabCommand:
+      return Label(IDS_MUNKIN_ARCHIVE_COMMAND);
+    case munkin::kEditThemeCommand:
+      return Label(IDS_MUNKIN_THEMES_COMMAND);
     case IDC_TOGGLE_ZEN_MODE:
       return Label(IDS_SHORTCUT_COMMAND_TOGGLE_ZEN_MODE);
     case IDC_CARET_BROWSING_TOGGLE:
@@ -415,13 +415,13 @@ std::vector<int> GetBrowserShortcutCommandsWithoutDefault(
   commands.push_back(IDC_BROWSER_LAYOUT_VERTICAL);
   commands.push_back(IDC_TOGGLE_ZEN_MODE);
   commands.push_back(IDC_OPTIONS);
-  commands.push_back(punku::kToggleBookmarksColumnCommand);
-  commands.push_back(punku::kArchiveTabCommand);
-  commands.push_back(punku::kEditThemeCommand);
-  for (const int space_command : punku::kSpaceCommands) {
+  commands.push_back(munkin::kToggleBookmarksColumnCommand);
+  commands.push_back(munkin::kArchiveTabCommand);
+  commands.push_back(munkin::kEditThemeCommand);
+  for (const int space_command : munkin::kSpaceCommands) {
 #if BUILDFLAG(IS_WIN)
     // The others are in space_accelerators.h.
-    if (space_command < punku::kNextSpaceCommand) {
+    if (space_command < munkin::kNextSpaceCommand) {
       continue;
     }
 #endif

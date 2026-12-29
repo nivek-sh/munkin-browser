@@ -2077,2204 +2077,2204 @@
     "message": "Temporary <ph name=\"TAG\">$1<ex>3F9A</ex></ph>"
   },
   {
-    "name": "IDS_PUNKU_SPACES_UNNAMED",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_UNNAMED",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of a space (a set of tabs that a window shows on its own) that nobody has named. The number is its position.",
     "message": "Space <ph name=\"NUMBER\">$1<ex>2</ex></ph>"
   },
   {
-    "name": "IDS_PUNKU_SPACES_ACCNAME",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_ACCNAME",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Accessible name of the toolbar with the spaces.",
     "message": "Spaces"
   },
   {
-    "name": "IDS_PUNKU_SPACES_SPACE_ACCNAME",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_SPACE_ACCNAME",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Accessible name of the button of a space.",
     "message": "Space: <ph name=\"SPACE\">$1<ex>Work</ex></ph>"
   },
   {
-    "name": "IDS_PUNKU_SPACES_NEW",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_NEW",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Menu item that asks for the name of a new space.",
     "message": "New space…"
   },
   {
-    "name": "IDS_PUNKU_SPACES_NEW_TITLE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_NEW_TITLE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Title of the bubble to add a space, tooltip of the button that opens it and name of its keyboard shortcut.",
     "message": "New space"
   },
   {
-    "name": "IDS_PUNKU_SPACES_EDIT",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_EDIT",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Menu item to change the name and the icon of a space.",
     "message": "Edit space…"
   },
   {
-    "name": "IDS_PUNKU_SPACES_EDIT_TITLE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_EDIT_TITLE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Title of the bubble to change the name and the icon of a space.",
     "message": "Edit space"
   },
   {
-    "name": "IDS_PUNKU_SPACES_DELETE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_DELETE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Menu item that deletes a space. Its tabs go to the space next to it.",
     "message": "Delete space"
   },
   {
-    "name": "IDS_PUNKU_SPACES_MOVE_LEFT",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_MOVE_LEFT",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Menu item that moves a space one place to the left.",
     "message": "Move left"
   },
   {
-    "name": "IDS_PUNKU_SPACES_MOVE_RIGHT",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_MOVE_RIGHT",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Menu item that moves a space one place to the right.",
     "message": "Move right"
   },
   {
-    "name": "IDS_PUNKU_SPACES_MOVE_UP",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_MOVE_UP",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Menu item that moves a space one place up.",
     "message": "Move up"
   },
   {
-    "name": "IDS_PUNKU_SPACES_MOVE_DOWN",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_MOVE_DOWN",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Menu item that moves a space one place down.",
     "message": "Move down"
   },
   {
-    "name": "IDS_PUNKU_SPACES_MOVE_TABS",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_MOVE_TABS",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Submenu of the menu of a tab, with the spaces that the tab can move to.",
     "message": "Move to space"
   },
   {
-    "name": "IDS_PUNKU_SPACES_PIN_IN_ONE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_PIN_IN_ONE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Item of the menu of a tab that pins it, so that only the space that is shown has it. The other item to pin does it in every space.",
     "message": "Pin only in this space"
   },
   {
-    "name": "IDS_PUNKU_SPACES_PIN_IN_ALL",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_PIN_IN_ALL",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Item of the menu of a tab that is only pinned in one space, to have it pinned in every space.",
     "message": "Pin in all spaces"
   },
   {
-    "name": "IDS_PUNKU_SPACES_NAME_LABEL",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_NAME_LABEL",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Label of the field with the name of a space.",
     "message": "Name"
   },
   {
-    "name": "IDS_PUNKU_SPACES_ICON_LABEL",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_ICON_LABEL",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Accessible name of the list of icons for a space.",
     "message": "Icon"
   },
   {
-    "name": "IDS_PUNKU_SPACES_CONTAINER_LABEL",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_CONTAINER_LABEL",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Label of the choice of a container, where the new tabs of a space open. Containers keep the cookies and site data of tabs separate.",
     "message": "Container"
   },
   {
-    "name": "IDS_PUNKU_SPACES_CONTAINER_DEFAULT",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_CONTAINER_DEFAULT",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Option for the container of a space: the one that the settings have for new tabs.",
     "message": "Same as in Settings"
   },
   {
-    "name": "IDS_PUNKU_SPACES_CONTAINER_NONE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_CONTAINER_NONE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Option for the container of a space: none.",
     "message": "No container"
   },
   {
-    "name": "IDS_PUNKU_SPACES_CREATE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_CREATE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Button that adds the space.",
     "message": "Create"
   },
   {
-    "name": "IDS_PUNKU_SPACES_SAVE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_SAVE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Button that saves the changes to a space.",
     "message": "Save"
   },
   {
-    "name": "IDS_PUNKU_SPACES_COMMAND_SWITCH",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_COMMAND_SWITCH",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of the keyboard shortcut that shows the space with this number.",
     "message": "Switch to space <ph name=\"NUMBER\">$1<ex>2</ex></ph>"
   },
   {
-    "name": "IDS_PUNKU_SPACES_COMMAND_MOVE_TAB",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_COMMAND_MOVE_TAB",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of the keyboard shortcut that moves the active tab to the space with this number.",
     "message": "Move tab to space <ph name=\"NUMBER\">$1<ex>2</ex></ph>"
   },
   {
-    "name": "IDS_PUNKU_SPACES_COMMAND_NEXT",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_COMMAND_NEXT",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of the keyboard shortcut that shows the next space.",
     "message": "Switch to next space"
   },
   {
-    "name": "IDS_PUNKU_SPACES_COMMAND_PREVIOUS",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_COMMAND_PREVIOUS",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of the keyboard shortcut that shows the previous space.",
     "message": "Switch to previous space"
   },
   {
-    "name": "IDS_PUNKU_SPACES_ICON_HOME",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_ICON_HOME",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of an icon for a space.",
     "message": "Home"
   },
   {
-    "name": "IDS_PUNKU_SPACES_ICON_WORK",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_ICON_WORK",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of an icon for a space.",
     "message": "Work"
   },
   {
-    "name": "IDS_PUNKU_SPACES_ICON_STUDY",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_ICON_STUDY",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of an icon for a space.",
     "message": "Study"
   },
   {
-    "name": "IDS_PUNKU_SPACES_ICON_PERSON",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_ICON_PERSON",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of an icon for a space.",
     "message": "Person"
   },
   {
-    "name": "IDS_PUNKU_SPACES_ICON_PEOPLE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_ICON_PEOPLE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of an icon for a space.",
     "message": "People"
   },
   {
-    "name": "IDS_PUNKU_SPACES_ICON_CODE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_ICON_CODE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of an icon for a space.",
     "message": "Code"
   },
   {
-    "name": "IDS_PUNKU_SPACES_ICON_SCIENCE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_ICON_SCIENCE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of an icon for a space.",
     "message": "Science"
   },
   {
-    "name": "IDS_PUNKU_SPACES_ICON_IDEAS",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_ICON_IDEAS",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of an icon for a space.",
     "message": "Ideas"
   },
   {
-    "name": "IDS_PUNKU_SPACES_ICON_SHOPPING",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_ICON_SHOPPING",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of an icon for a space.",
     "message": "Shopping"
   },
   {
-    "name": "IDS_PUNKU_SPACES_ICON_MONEY",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_ICON_MONEY",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of an icon for a space.",
     "message": "Money"
   },
   {
-    "name": "IDS_PUNKU_SPACES_ICON_TRAVEL",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_ICON_TRAVEL",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of an icon for a space.",
     "message": "Travel"
   },
   {
-    "name": "IDS_PUNKU_SPACES_ICON_PLACES",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_ICON_PLACES",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of an icon for a space.",
     "message": "Places"
   },
   {
-    "name": "IDS_PUNKU_SPACES_ICON_GAMES",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_ICON_GAMES",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of an icon for a space.",
     "message": "Games"
   },
   {
-    "name": "IDS_PUNKU_SPACES_ICON_MUSIC",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_ICON_MUSIC",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of an icon for a space.",
     "message": "Music"
   },
   {
-    "name": "IDS_PUNKU_SPACES_ICON_PHOTOS",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_ICON_PHOTOS",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of an icon for a space.",
     "message": "Photos"
   },
   {
-    "name": "IDS_PUNKU_SPACES_ICON_VIDEOS",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_ICON_VIDEOS",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of an icon for a space.",
     "message": "Videos"
   },
   {
-    "name": "IDS_PUNKU_SPACES_ICON_MAIL",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_ICON_MAIL",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of an icon for a space.",
     "message": "Mail"
   },
   {
-    "name": "IDS_PUNKU_SPACES_ICON_CHAT",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_ICON_CHAT",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of an icon for a space.",
     "message": "Chat"
   },
   {
-    "name": "IDS_PUNKU_SPACES_ICON_CALENDAR",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_ICON_CALENDAR",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of an icon for a space.",
     "message": "Calendar"
   },
   {
-    "name": "IDS_PUNKU_SPACES_ICON_STAR",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_ICON_STAR",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of an icon for a space.",
     "message": "Star"
   },
   {
-    "name": "IDS_PUNKU_SPACES_ICON_PARTY",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_ICON_PARTY",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of an icon for a space.",
     "message": "Party"
   },
   {
-    "name": "IDS_PUNKU_SPACES_ICON_PETS",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_ICON_PETS",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of an icon for a space.",
     "message": "Pets"
   },
   {
-    "name": "IDS_PUNKU_SPACES_ICON_WEB",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_ICON_WEB",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of an icon for a space.",
     "message": "Web"
   },
   {
-    "name": "IDS_PUNKU_SPACES_ICON_ROCKET",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_ICON_ROCKET",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of an icon for a space.",
     "message": "Rocket"
   },
   {
-    "name": "IDS_PUNKU_SERVICES_PRIVACY",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SERVICES_PRIVACY",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Link of the settings that opens the page with the browser's privacy policy.",
     "message": "Privacy policy"
   },
   {
-    "name": "IDS_PUNKU_SERVICES_TERMS",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SERVICES_TERMS",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Link of the settings that opens the page with the browser's terms of use.",
     "message": "Terms of use"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_MENU",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SESSIONS_MENU",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Item of the app menu that opens the menu to save the windows and tabs that are open and to open them again.",
     "message": "Sessions"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_SAVE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SESSIONS_SAVE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Menu item that asks for a name to save the windows and tabs that are open.",
     "message": "Save session…"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_SAVE_TITLE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SESSIONS_SAVE_TITLE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Title of the dialog that asks for the name to save the windows and tabs that are open.",
     "message": "Save session"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_SAVE_BUTTON",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SESSIONS_SAVE_BUTTON",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Button of the dialog that saves the windows and tabs that are open.",
     "message": "Save"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_NAME_LABEL",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SESSIONS_NAME_LABEL",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Label of the text field with the name of a session.",
     "message": "Name"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_ONLY_THIS_WINDOW",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SESSIONS_ONLY_THIS_WINDOW",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Checkbox of the dialog to save a session. If it is checked, the other windows are not saved.",
     "message": "Only this window"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_OPEN",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SESSIONS_OPEN",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Menu item and button that open the windows and tabs of a session.",
     "message": "Open"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_REPLACE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SESSIONS_REPLACE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Menu item that saves the windows and tabs that are open in place of the ones that a session has.",
     "message": "Replace with what’s open…"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_REPLACE_TITLE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SESSIONS_REPLACE_TITLE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Title of the dialog shown before replacing the windows and tabs of a session.",
     "message": "Replace “<ph name=\"NAME\">$1<ex>Holidays</ex></ph>”?"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_REPLACE_BODY",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SESSIONS_REPLACE_BODY",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Text of the dialog shown before replacing the windows and tabs of a session.",
     "message": "Its windows and tabs will be the ones that are open now."
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_REPLACE_BUTTON",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SESSIONS_REPLACE_BUTTON",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Button that replaces the windows and tabs of a session.",
     "message": "Replace"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_RENAME",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SESSIONS_RENAME",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Menu item that asks for another name for a session.",
     "message": "Rename…"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_RENAME_TITLE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SESSIONS_RENAME_TITLE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Title of the dialog that asks for another name for a session.",
     "message": "Rename session"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_RENAME_BUTTON",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SESSIONS_RENAME_BUTTON",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Button of the dialog that changes the name of a session.",
     "message": "Rename"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_EXPORT",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SESSIONS_EXPORT",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Menu item that saves a session to a file.",
     "message": "Export…"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_EXPORT_TITLE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SESSIONS_EXPORT_TITLE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Title of the dialog to choose the file to save a session to.",
     "message": "Export session"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_IMPORT",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SESSIONS_IMPORT",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Menu item that adds a session from a file.",
     "message": "Import session…"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_IMPORT_TITLE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SESSIONS_IMPORT_TITLE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Title of the dialog to choose the file with a session.",
     "message": "Import session"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_IMPORTED_TITLE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SESSIONS_IMPORTED_TITLE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Title of the dialog shown after adding a session from a file.",
     "message": "“<ph name=\"NAME\">$1<ex>Holidays</ex></ph>” is now in your sessions"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_IMPORTED_BODY",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SESSIONS_IMPORTED_BODY",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Text of the dialog shown after adding a session from a file.",
     "message": "It has <ph name=\"CONTENTS\">$1<ex>3 tabs</ex></ph>. Do you want to open it?"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_NOT_NOW",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SESSIONS_NOT_NOW",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Button that closes the dialog that offers to open a session.",
     "message": "Not now"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_DELETE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SESSIONS_DELETE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Menu item that deletes a session.",
     "message": "Delete…"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_DELETE_TITLE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SESSIONS_DELETE_TITLE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Title of the dialog shown before deleting a session.",
     "message": "Delete “<ph name=\"NAME\">$1<ex>Holidays</ex></ph>”?"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_DELETE_BODY",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SESSIONS_DELETE_BODY",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Text of the dialog shown before deleting sessions.",
     "message": "You can’t undo this."
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_DELETE_BUTTON",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SESSIONS_DELETE_BUTTON",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Button that deletes sessions.",
     "message": "Delete"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_COPIES",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SESSIONS_COPIES",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Menu item that opens the list of the copies of the open windows and tabs that the browser makes by itself.",
     "message": "Automatic copies"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_MAKE_COPIES",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SESSIONS_MAKE_COPIES",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Menu item with a check mark that turns on the copies of the open windows and tabs that the browser makes by itself.",
     "message": "Make automatic copies"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_DELETE_COPIES",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SESSIONS_DELETE_COPIES",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Menu item that deletes all the automatic copies of the open windows and tabs.",
     "message": "Delete all…"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_DELETE_COPIES_TITLE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SESSIONS_DELETE_COPIES_TITLE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Title of the dialog shown before deleting all the automatic copies of the open windows and tabs.",
     "message": "Delete all the automatic copies?"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_DETAILS",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SESSIONS_DETAILS",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "When a session was saved, and what it has.",
     "message": "<ph name=\"TIME\">$1<ex>12/26/26, 2:30 PM</ex></ph> · <ph name=\"CONTENTS\">$2<ex>2 windows, 3 tabs</ex></ph>"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_WINDOWS_AND_TABS",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SESSIONS_WINDOWS_AND_TABS",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "What a session with more than one window has.",
     "message": "<ph name=\"WINDOWS\">$1<ex>2 windows</ex></ph>, <ph name=\"TABS\">$2<ex>3 tabs</ex></ph>"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_WINDOWS",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SESSIONS_WINDOWS",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "How many windows a session has.",
     "message": "{COUNT, plural, =1 {1 window} other {# windows}}"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_TABS",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SESSIONS_TABS",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "How many tabs a session has.",
     "message": "{COUNT, plural, =1 {1 tab} other {# tabs}}"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_RECOVER_TITLE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SESSIONS_RECOVER_TITLE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Title of the bubble shown on startup when the last session was lost.",
     "message": "Recover your tabs?"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_RECOVER_BODY",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SESSIONS_RECOVER_BODY",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Text of the bubble shown on startup when the last session was lost.",
     "message": "The last session was lost, but there’s a copy from <ph name=\"TIME\">$1<ex>12/26/26, 2:30 PM</ex></ph> with <ph name=\"CONTENTS\">$2<ex>2 windows, 3 tabs</ex></ph>."
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_RECOVER_BUTTON",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SESSIONS_RECOVER_BUTTON",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Button that opens the copy of the last session.",
     "message": "Recover"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_SAVE_ERROR",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SESSIONS_SAVE_ERROR",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Title of the dialog shown when saving a session fails.",
     "message": "The session couldn’t be saved"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_CHANGE_ERROR",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SESSIONS_CHANGE_ERROR",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Title of the dialog shown when replacing, renaming or deleting a session fails.",
     "message": "The session couldn’t be changed"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_OPEN_ERROR",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SESSIONS_OPEN_ERROR",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Title of the dialog shown when opening a session fails.",
     "message": "The session couldn’t be opened"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_EXPORT_ERROR",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SESSIONS_EXPORT_ERROR",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Title of the dialog shown when saving a session to a file fails.",
     "message": "The session couldn’t be exported"
   },
   {
-    "name": "IDS_PUNKU_SESSIONS_IMPORT_ERROR",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SESSIONS_IMPORT_ERROR",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Title of the dialog shown when the file chosen to add a session does not have one.",
     "message": "This file doesn’t have a session"
   },
   {
-    "name": "IDS_PUNKU_LAYOUT_HIDE_TOP_BAR",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_LAYOUT_HIDE_TOP_BAR",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Menu item with a check mark that hides the top bar of the window until the mouse gets to that edge.",
     "message": "Hide top bar"
   },
   {
-    "name": "IDS_PUNKU_LAYOUT_HIDE_TABS_BAR",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_LAYOUT_HIDE_TABS_BAR",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Menu item with a check mark that hides the bar with the vertical tabs until the mouse gets to that edge.",
     "message": "Hide tabs bar"
   },
   {
-    "name": "IDS_PUNKU_LAYOUT_COMMAND_TOP_BAR",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_LAYOUT_COMMAND_TOP_BAR",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of the keyboard shortcut that hides the top bar, or shows it again.",
     "message": "Hide or show the top bar"
   },
   {
-    "name": "IDS_PUNKU_LAYOUT_COMMAND_TABS_BAR",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_LAYOUT_COMMAND_TABS_BAR",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of the keyboard shortcut that hides the bar with the vertical tabs, or shows it again.",
     "message": "Hide or show the tabs bar"
   },
   {
-    "name": "IDS_PUNKU_LAYOUT_FULL_HEIGHT_TABS",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_LAYOUT_FULL_HEIGHT_TABS",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Label of the setting that makes the bar with the vertical tabs take the whole height of the window.",
     "message": "Full-height tabs bar"
   },
   {
-    "name": "IDS_PUNKU_LAYOUT_FULL_HEIGHT_TABS_DESCRIPTION",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_LAYOUT_FULL_HEIGHT_TABS_DESCRIPTION",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Description of the setting that makes the bar with the vertical tabs take the whole height of the window.",
     "message": "The menu and the navigation buttons go above the tabs, and the top bar starts next to them"
   },
   {
-    "name": "IDS_PUNKU_SEARCH_ACCNAME",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SEARCH_ACCNAME",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of the search in the center of the window, for screen readers.",
     "message": "Search or enter an address"
   },
   {
-    "name": "IDS_PUNKU_SEARCH_SPACE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SEARCH_SPACE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Shown next to the name of a space in the search suggestions. Choosing it goes to that space.",
     "message": "Go to this space"
   },
   {
-    "name": "IDS_PUNKU_SEARCH_CENTERED",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SEARCH_CENTERED",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Label of the setting that opens the search in the center of the window.",
     "message": "Search in the center of the window"
   },
   {
-    "name": "IDS_PUNKU_SEARCH_CENTERED_DESCRIPTION",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SEARCH_CENTERED_DESCRIPTION",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Description of the setting that opens the search in the center of the window.",
     "message": "New tabs and the address open it over the page"
   },
   {
-    "name": "IDS_PUNKU_STRIP_COMMAND_HALF",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_STRIP_COMMAND_HALF",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of the keyboard shortcut that makes the page being used take half of the window, in a folder of tabs shown as a strip.",
     "message": "Give the page half of the window"
   },
   {
-    "name": "IDS_PUNKU_STRIP_COMMAND_MOVE_BACK",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_STRIP_COMMAND_MOVE_BACK",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of the keyboard shortcut that moves the page being used one place back in a folder of tabs shown as a strip.",
     "message": "Move the page back in the strip"
   },
   {
-    "name": "IDS_PUNKU_STRIP_COMMAND_MOVE_FORWARD",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_STRIP_COMMAND_MOVE_FORWARD",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of the keyboard shortcut that moves the page being used one place forward in a folder of tabs shown as a strip.",
     "message": "Move the page forward in the strip"
   },
   {
-    "name": "IDS_PUNKU_STRIP_COMMAND_NEXT",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_STRIP_COMMAND_NEXT",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of the keyboard shortcut that goes to the next page of a folder of tabs shown as a strip.",
     "message": "Go to the next page of the strip"
   },
   {
-    "name": "IDS_PUNKU_STRIP_COMMAND_PREVIOUS",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_STRIP_COMMAND_PREVIOUS",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of the keyboard shortcut that goes to the previous page of a folder of tabs shown as a strip.",
     "message": "Go to the previous page of the strip"
   },
   {
-    "name": "IDS_PUNKU_STRIP_COMMAND_WHOLE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_STRIP_COMMAND_WHOLE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of the keyboard shortcut that makes the page being used take the whole window, in a folder of tabs shown as a strip.",
     "message": "Give the page the whole window"
   },
   {
-    "name": "IDS_PUNKU_STRIP_NEW_TAB_BESIDE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_STRIP_NEW_TAB_BESIDE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Menu item of the active tab that opens a new one beside it, so that each page takes half of the window.",
     "message": "New tab beside this one"
   },
   {
-    "name": "IDS_PUNKU_STRIP_OPEN_LINK_BESIDE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_STRIP_OPEN_LINK_BESIDE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Menu item of a link that opens it in a new tab beside this one, so that each page takes half of the window.",
     "message": "Open link beside"
   },
   {
-    "name": "IDS_PUNKU_STRIP_PUT_BESIDE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_STRIP_PUT_BESIDE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Menu item of a tab that puts it beside the active one, so that each page takes half of the window.",
     "message": "See beside the current tab"
   },
   {
-    "name": "IDS_PUNKU_STRIP_SETTING",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_STRIP_SETTING",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Setting that allows folders of tabs to be shown as strips, with their pages side by side.",
     "message": "See folders as strips"
   },
   {
-    "name": "IDS_PUNKU_STRIP_SETTING_DESCRIPTION",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_STRIP_SETTING_DESCRIPTION",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Description of the setting that allows folders of tabs to be shown as strips, with their pages side by side.",
     "message": "The pages of a folder go side by side, each one in half of the window or in all of it. Move along them with Alt and the wheel"
   },
   {
-    "name": "IDS_PUNKU_STRIP_SHOW",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_STRIP_SHOW",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Tooltip of a button and menu item of a folder of tabs that shows its pages side by side, as a strip that moves sideways.",
     "message": "See as a strip"
   },
   {
-    "name": "IDS_PUNKU_STRIP_STOP",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_STRIP_STOP",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Tooltip of a button and menu item of a folder of tabs shown as a strip that goes back to showing one page at a time.",
     "message": "Stop seeing as a strip"
   },
   {
-    "name": "IDS_PUNKU_STRIP_TAKE_HALF",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_STRIP_TAKE_HALF",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Menu item of a tab in a folder shown as a strip, whose page takes the whole window, that makes it take half of it.",
     "message": "Take half of the window"
   },
   {
-    "name": "IDS_PUNKU_STRIP_TAKE_WHOLE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_STRIP_TAKE_WHOLE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Menu item of a tab in a folder shown as a strip, whose page takes half of the window, that makes it take all of it.",
     "message": "Take the whole window"
   },
   {
-    "name": "IDS_PUNKU_THEMES_EDIT",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_THEMES_EDIT",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Menu item that opens the bubble to change the colors of the window while it shows a space.",
     "message": "Theme…"
   },
   {
-    "name": "IDS_PUNKU_THEMES_TITLE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_THEMES_TITLE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Title of the bubble to change the colors of the window.",
     "message": "Theme"
   },
   {
-    "name": "IDS_PUNKU_THEMES_COMMAND",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_THEMES_COMMAND",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of the keyboard shortcut that opens the bubble to change the colors of the window.",
     "message": "Change the theme"
   },
   {
-    "name": "IDS_PUNKU_THEMES_SETTING",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_THEMES_SETTING",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Label of the setting that opens the bubble to change the colors of the window.",
     "message": "Window theme"
   },
   {
-    "name": "IDS_PUNKU_THEMES_SETTING_DESCRIPTION",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_THEMES_SETTING_DESCRIPTION",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Description of the setting that opens the bubble to change the colors of the window.",
     "message": "Colors, gradient and grain, for the whole browser or for each space"
   },
   {
-    "name": "IDS_PUNKU_THEMES_THIS_SPACE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_THEMES_THIS_SPACE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Option of what a theme is for: only the space that the window shows. The other option is General.",
     "message": "This space"
   },
   {
-    "name": "IDS_PUNKU_THEMES_GENERAL",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_THEMES_GENERAL",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Option of what a theme is for: all the spaces without a theme of their own.",
     "message": "General"
   },
   {
-    "name": "IDS_PUNKU_THEMES_GENERAL_TOOLTIP",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_THEMES_GENERAL_TOOLTIP",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Tooltip of the option General, one of the things that a theme can be for.",
     "message": "For the spaces without a theme of their own"
   },
   {
-    "name": "IDS_PUNKU_THEMES_INCLUDED_ACCNAME",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_THEMES_INCLUDED_ACCNAME",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Accessible name of the list of themes that come with the browser.",
     "message": "Included themes"
   },
   {
-    "name": "IDS_PUNKU_THEMES_NONE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_THEMES_NONE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Option of the list of themes: the usual look of the browser.",
     "message": "No theme"
   },
   {
-    "name": "IDS_PUNKU_THEMES_NONE_OF_SPACE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_THEMES_NONE_OF_SPACE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Option of the list of themes for a space: not to have its own, but the general one.",
     "message": "The general one"
   },
   {
-    "name": "IDS_PUNKU_THEMES_NIGHT",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_THEMES_NIGHT",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of a theme with dark purple and blue colors.",
     "message": "Night"
   },
   {
-    "name": "IDS_PUNKU_THEMES_OCEAN",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_THEMES_OCEAN",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of a theme with dark blue colors.",
     "message": "Ocean"
   },
   {
-    "name": "IDS_PUNKU_THEMES_FOREST",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_THEMES_FOREST",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of a theme with dark green colors.",
     "message": "Forest"
   },
   {
-    "name": "IDS_PUNKU_THEMES_EMBER",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_THEMES_EMBER",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of a theme with dark red and purple colors.",
     "message": "Ember"
   },
   {
-    "name": "IDS_PUNKU_THEMES_GRAPHITE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_THEMES_GRAPHITE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of a theme with dark gray colors.",
     "message": "Graphite"
   },
   {
-    "name": "IDS_PUNKU_THEMES_DAWN",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_THEMES_DAWN",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of a theme with light orange, pink and blue colors.",
     "message": "Dawn"
   },
   {
-    "name": "IDS_PUNKU_THEMES_SKY",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_THEMES_SKY",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of a theme with light blue colors.",
     "message": "Sky"
   },
   {
-    "name": "IDS_PUNKU_THEMES_MINT",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_THEMES_MINT",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of a theme with light green colors.",
     "message": "Mint"
   },
   {
-    "name": "IDS_PUNKU_THEMES_LAVENDER",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_THEMES_LAVENDER",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of a theme with light purple colors.",
     "message": "Lavender"
   },
   {
-    "name": "IDS_PUNKU_THEMES_ROSE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_THEMES_ROSE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of a theme with light pink colors.",
     "message": "Rose"
   },
   {
-    "name": "IDS_PUNKU_THEMES_SAND",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_THEMES_SAND",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of a theme with light brown colors.",
     "message": "Sand"
   },
   {
-    "name": "IDS_PUNKU_THEMES_COLORS_ACCNAME",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_THEMES_COLORS_ACCNAME",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Accessible name of the area where the colors of a theme are chosen.",
     "message": "Colors of the theme"
   },
   {
-    "name": "IDS_PUNKU_THEMES_COLOR_ACCNAME",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_THEMES_COLOR_ACCNAME",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Accessible name of one of the colors of a theme, that has up to three.",
     "message": "Color <ph name=\"NUMBER\">$1<ex>2</ex></ph>"
   },
   {
-    "name": "IDS_PUNKU_THEMES_CHOOSE_COLOR",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_THEMES_CHOOSE_COLOR",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Shown over the area with colors when there is no theme.",
     "message": "Click to choose a color"
   },
   {
-    "name": "IDS_PUNKU_THEMES_COLOR",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_THEMES_COLOR",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Label of the field with the code of a color, like #5B2A9D.",
     "message": "Color"
   },
   {
-    "name": "IDS_PUNKU_THEMES_ADD_COLOR",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_THEMES_ADD_COLOR",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Tooltip of the button that adds a color to the gradient of a theme.",
     "message": "Add a color"
   },
   {
-    "name": "IDS_PUNKU_THEMES_REMOVE_COLOR",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_THEMES_REMOVE_COLOR",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Tooltip of the button that removes the selected color from the gradient of a theme.",
     "message": "Remove this color"
   },
   {
-    "name": "IDS_PUNKU_THEMES_BRIGHTNESS",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_THEMES_BRIGHTNESS",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Label of the slider with how bright a color is.",
     "message": "Brightness"
   },
   {
-    "name": "IDS_PUNKU_THEMES_DIRECTION",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_THEMES_DIRECTION",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Label of the slider with the angle of the gradient of a theme.",
     "message": "Direction"
   },
   {
-    "name": "IDS_PUNKU_THEMES_GRAIN",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_THEMES_GRAIN",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Label of the slider with how much noise, like that of old photos, a theme has over its colors.",
     "message": "Grain"
   },
   {
-    "name": "IDS_PUNKU_THEMES_MODE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_THEMES_MODE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Label of the choice between a light theme and a dark one.",
     "message": "Mode"
   },
   {
-    "name": "IDS_PUNKU_THEMES_MODE_AUTO",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_THEMES_MODE_AUTO",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Option for the mode of a theme: light or dark, like the browser.",
     "message": "Automatic"
   },
   {
-    "name": "IDS_PUNKU_THEMES_MODE_LIGHT",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_THEMES_MODE_LIGHT",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Option for the mode of a theme: dark text on light colors.",
     "message": "Light"
   },
   {
-    "name": "IDS_PUNKU_THEMES_MODE_DARK",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_THEMES_MODE_DARK",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Option for the mode of a theme: light text on dark colors.",
     "message": "Dark"
   },
   {
-    "name": "IDS_PUNKU_THEMES_SAVE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_THEMES_SAVE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Button that keeps the changes to a theme.",
     "message": "Save"
   },
   {
-    "name": "IDS_PUNKU_SPACES_OPTIONS",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_OPTIONS",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Tooltip of the button next to the name of the space, that opens a menu to change its name, icon and theme, or to delete it.",
     "message": "Space options"
   },
   {
-    "name": "IDS_PUNKU_THEMES_IMPORT",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_THEMES_IMPORT",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Tooltip of the button that takes a theme from a file, and title of the dialog to choose the file.",
     "message": "Import a theme"
   },
   {
-    "name": "IDS_PUNKU_THEMES_EXPORT",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_THEMES_EXPORT",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Tooltip of the button that saves a theme to a file, and title of the dialog to choose the file.",
     "message": "Export the theme"
   },
   {
-    "name": "IDS_PUNKU_THEMES_IMPORT_ERROR",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_THEMES_IMPORT_ERROR",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Shown when the file chosen to take a theme from does not have one.",
     "message": "This file doesn’t have a theme"
   },
   {
-    "name": "IDS_PUNKU_THEMES_EXPORT_ERROR",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_THEMES_EXPORT_ERROR",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Shown when saving a theme to a file fails.",
     "message": "The theme couldn’t be exported"
   },
   {
-    "name": "IDS_PUNKU_LAYOUT_CORNERS",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_LAYOUT_CORNERS",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Label of the setting with the shape of the corners of the interface.",
     "message": "Corners"
   },
   {
-    "name": "IDS_PUNKU_LAYOUT_CORNERS_DESCRIPTION",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_LAYOUT_CORNERS_DESCRIPTION",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Description of the setting with the shape of the corners of the interface.",
     "message": "Of the tabs, the buttons, the menus and the page"
   },
   {
-    "name": "IDS_PUNKU_LAYOUT_CORNERS_STRAIGHT",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_LAYOUT_CORNERS_STRAIGHT",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Option for the shape of the corners of the interface: right angles.",
     "message": "Straight"
   },
   {
-    "name": "IDS_PUNKU_LAYOUT_CORNERS_SOFT",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_LAYOUT_CORNERS_SOFT",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Option for the shape of the corners of the interface: a little rounded, the usual one.",
     "message": "Soft"
   },
   {
-    "name": "IDS_PUNKU_LAYOUT_CORNERS_ROUND",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_LAYOUT_CORNERS_ROUND",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Option for the shape of the corners of the interface: very rounded.",
     "message": "Round"
   },
   {
-    "name": "IDS_PUNKU_BOOKMARKS_TITLE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOKMARKS_TITLE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Title of the column with bookmarks, next to the vertical tabs.",
     "message": "Bookmarks"
   },
   {
-    "name": "IDS_PUNKU_BOOKMARKS_OPTIONS",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOKMARKS_OPTIONS",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Tooltip of the button in the title of the column with bookmarks that opens its menu.",
     "message": "Bookmark options"
   },
   {
-    "name": "IDS_PUNKU_BOOKMARKS_EMPTY",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOKMARKS_EMPTY",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Shown in the column with bookmarks when it has none.",
     "message": "Bookmarks with a name show up here"
   },
   {
-    "name": "IDS_PUNKU_BOOKMARKS_RESIZE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOKMARKS_RESIZE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Accessible name of the edge of the column with bookmarks, that changes its width.",
     "message": "Width of the bookmarks column"
   },
   {
-    "name": "IDS_PUNKU_BOOKMARKS_COLUMN",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOKMARKS_COLUMN",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Label of the setting that shows bookmarks in a column.",
     "message": "Bookmarks column"
   },
   {
-    "name": "IDS_PUNKU_BOOKMARKS_COLUMN_DESCRIPTION",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOKMARKS_COLUMN_DESCRIPTION",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Description of the setting that shows bookmarks in a column.",
     "message": "Next to the tabs, with the bookmarks that have a name. The bookmarks bar keeps the ones without one"
   },
   {
-    "name": "IDS_PUNKU_BOOKMARKS_SHOW_COLUMN",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOKMARKS_SHOW_COLUMN",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Menu item with a check mark that shows bookmarks in a column.",
     "message": "Show bookmarks column"
   },
   {
-    "name": "IDS_PUNKU_BOOKMARKS_COMMAND",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOKMARKS_COMMAND",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of the keyboard shortcut that hides the column with bookmarks, or shows it again.",
     "message": "Hide or show the bookmarks column"
   },
   {
-    "name": "IDS_PUNKU_BOOKMARKS_MOVE_TO_COLUMN",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOKMARKS_MOVE_TO_COLUMN",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Item of the menu of a bookmark or folder that takes it from the bookmarks bar to the column with bookmarks.",
     "message": "Move to the column"
   },
   {
-    "name": "IDS_PUNKU_BOOKMARKS_MOVE_TO_BAR",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOKMARKS_MOVE_TO_BAR",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Item of the menu of a bookmark or folder that takes it from the column with bookmarks to the bookmarks bar.",
     "message": "Move to the bar"
   },
   {
-    "name": "IDS_PUNKU_SPACES_ALWAYS_OPEN_IN",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_ALWAYS_OPEN_IN",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Item of the menu of a tab that opens a menu with the spaces, to choose the one where the site of the tab always opens.",
     "message": "Always open <ph name=\"SITE\">$1<ex>github.com</ex></ph> in"
   },
   {
-    "name": "IDS_PUNKU_SPACES_SITES_LABEL",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_SITES_LABEL",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Label of the list, when editing a space, of the sites that always open in it.",
     "message": "Sites that open here"
   },
   {
-    "name": "IDS_PUNKU_SPACES_SITES_PLACEHOLDER",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_SITES_PLACEHOLDER",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Example of a site, shown in the empty text field to write one.",
     "message": "github.com"
   },
   {
-    "name": "IDS_PUNKU_SPACES_SITES_ADD",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_SITES_ADD",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Button that adds the site that has been written to the ones that always open in a space.",
     "message": "Add"
   },
   {
-    "name": "IDS_PUNKU_SPACES_SITES_ADD_ACCNAME",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_SITES_ADD_ACCNAME",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Accessible name of the text field to write a site that always opens in a space.",
     "message": "Site to add"
   },
   {
-    "name": "IDS_PUNKU_SPACES_SITES_REMOVE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_SITES_REMOVE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Tooltip of the button that removes a site from the ones that always open in a space.",
     "message": "Remove <ph name=\"SITE\">$1<ex>github.com</ex></ph>"
   },
   {
-    "name": "IDS_PUNKU_SPACES_OPENED_IN",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_OPENED_IN",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Shown for a moment when a tab opens in another space, because its site always opens there.",
     "message": "Opened in <ph name=\"SPACE\">$1<ex>Work</ex></ph>"
   },
   {
-    "name": "IDS_PUNKU_SPACES_OPENED_IN_GO",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SPACES_OPENED_IN_GO",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Button that shows a tab that has just opened in another space.",
     "message": "Go"
   },
   {
-    "name": "IDS_PUNKU_LINKS_TITLE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_LINKS_TITLE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Title of the question shown when another program opens a link, to choose the space where it opens.",
     "message": "In which space?"
   },
   {
-    "name": "IDS_PUNKU_LINKS_COUNT",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_LINKS_COUNT",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Shown instead of the address in the question about the space of a link, when there are several.",
     "message": "{COUNT, plural, =1 {1 link} other {# links}}"
   },
   {
-    "name": "IDS_PUNKU_LINKS_REMEMBER",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_LINKS_REMEMBER",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Check box in the question about the space of a link, so that its site always opens in the one that is chosen.",
     "message": "Always there for <ph name=\"SITE\">$1<ex>github.com</ex></ph>"
   },
   {
-    "name": "IDS_PUNKU_LINKS_ENTER_KEY",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_LINKS_ENTER_KEY",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of the Enter key, next to the space that it chooses.",
     "message": "Enter"
   },
   {
-    "name": "IDS_PUNKU_LINKS_CLOSE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_LINKS_CLOSE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Tooltip of the button that closes the question about the space of a link.",
     "message": "Close without opening it"
   },
   {
-    "name": "IDS_PUNKU_LINKS_SETTING",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_LINKS_SETTING",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Label of the setting that asks for the space of the links that other programs open.",
     "message": "Ask for the space of links from other programs"
   },
   {
-    "name": "IDS_PUNKU_LINKS_SETTING_DESCRIPTION",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_LINKS_SETTING_DESCRIPTION",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Description of the setting that asks for the space of the links that other programs open.",
     "message": "If their site doesn’t have one. Otherwise, they open in the current space"
   },
   {
-    "name": "IDS_PUNKU_AI_ADD",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_ADD",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Tooltip of the button that opens the menu with what can be shared with the AI in the next question.",
     "message": "Add something"
   },
   {
-    "name": "IDS_PUNKU_AI_ADD_PAGE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_ADD_PAGE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Item of the menu that adds the page that is showing to the question for the AI.",
     "message": "This page"
   },
   {
-    "name": "IDS_PUNKU_AI_ADD_SELECTION",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_ADD_SELECTION",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Item of the menu that adds the text selected in the page to the question for the AI.",
     "message": "Selected text"
   },
   {
-    "name": "IDS_PUNKU_AI_ADD_TAB_LIST",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_ADD_TAB_LIST",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Item of the menu that adds the titles and the addresses of the tabs of the space to the question for the AI.",
     "message": "List of open tabs"
   },
   {
-    "name": "IDS_PUNKU_AI_APPLIED",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_APPLIED",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Shown below the changes that the AI proposed, after making them.",
     "message": "Done"
   },
   {
-    "name": "IDS_PUNKU_AI_APPLY",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_APPLY",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Button that makes the ticked changes that the AI proposes.",
     "message": "Apply <ph name=\"COUNT\">$1<ex>2</ex></ph>"
   },
   {
-    "name": "IDS_PUNKU_AI_ASK",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_ASK",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Suggestion of the search that asks the AI what has been typed.",
     "message": "Ask <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph>"
   },
   {
-    "name": "IDS_PUNKU_AI_ASK_ABOUT_PAGE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_ASK_ABOUT_PAGE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Suggestion of the search that asks the AI what has been typed, about the page that is showing.",
     "message": "Ask <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> about this page"
   },
   {
-    "name": "IDS_PUNKU_AI_ASK_KEY",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_ASK_KEY",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "The keys that ask the AI from the search.",
     "message": "Ctrl+Enter"
   },
   {
-    "name": "IDS_PUNKU_AI_BOOKMARK",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_BOOKMARK",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Change that the AI proposes: to bookmark some tabs.",
     "message": "Bookmark"
   },
   {
-    "name": "IDS_PUNKU_AI_BOOKMARK_IN",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_BOOKMARK_IN",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Change that the AI proposes: to bookmark some tabs in a folder.",
     "message": "Bookmark in “<ph name=\"FOLDER\">$1<ex>Recipes</ex></ph>”"
   },
   {
-    "name": "IDS_PUNKU_AI_BY_DEFAULT",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_BY_DEFAULT",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Next to the program that answers by default.",
     "message": "Default"
   },
   {
-    "name": "IDS_PUNKU_AI_CLEAR",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_CLEAR",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Tooltip of the button that deletes the conversation with the AI.",
     "message": "Delete the conversation"
   },
   {
-    "name": "IDS_PUNKU_AI_CLOSE_TABS",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_CLOSE_TABS",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Change that the AI proposes: to close some tabs.",
     "message": "Close"
   },
   {
-    "name": "IDS_PUNKU_AI_COPY",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_COPY",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Tooltip of the button that copies an answer of the AI.",
     "message": "Copy the answer"
   },
   {
-    "name": "IDS_PUNKU_AI_DEFAULT_MODEL",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_DEFAULT_MODEL",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "The model that a program uses if none is chosen.",
     "message": "The program’s own"
   },
   {
-    "name": "IDS_PUNKU_AI_DISMISSED",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_DISMISSED",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Shown below the changes that the AI proposed, if none was made.",
     "message": "Nothing has changed"
   },
   {
-    "name": "IDS_PUNKU_AI_EFFORT",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_EFFORT",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Label of the list to choose how much the AI thinks before answering.",
     "message": "Reasoning"
   },
   {
-    "name": "IDS_PUNKU_AI_EFFORT_DEFAULT",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_EFFORT_DEFAULT",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "The amount of reasoning that a program uses if none is chosen.",
     "message": "The model’s own"
   },
   {
-    "name": "IDS_PUNKU_AI_EFFORT_NONE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_EFFORT_NONE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Amount of reasoning of the AI.",
     "message": "None"
   },
   {
-    "name": "IDS_PUNKU_AI_EFFORT_MINIMAL",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_EFFORT_MINIMAL",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Amount of reasoning of the AI.",
     "message": "Minimal"
   },
   {
-    "name": "IDS_PUNKU_AI_EFFORT_LOW",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_EFFORT_LOW",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Amount of reasoning of the AI.",
     "message": "Low"
   },
   {
-    "name": "IDS_PUNKU_AI_EFFORT_MEDIUM",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_EFFORT_MEDIUM",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Amount of reasoning of the AI.",
     "message": "Medium"
   },
   {
-    "name": "IDS_PUNKU_AI_EFFORT_HIGH",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_EFFORT_HIGH",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Amount of reasoning of the AI.",
     "message": "High"
   },
   {
-    "name": "IDS_PUNKU_AI_EFFORT_XHIGH",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_EFFORT_XHIGH",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Amount of reasoning of the AI, between high and maximum.",
     "message": "Very high"
   },
   {
-    "name": "IDS_PUNKU_AI_EFFORT_MAX",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_EFFORT_MAX",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Amount of reasoning of the AI.",
     "message": "Maximum"
   },
   {
-    "name": "IDS_PUNKU_AI_ERROR_CLOSED",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_ERROR_CLOSED",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Error of the AI.",
     "message": "<ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> closed before finishing. Try again."
   },
   {
-    "name": "IDS_PUNKU_AI_ERROR_EMPTY",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_ERROR_EMPTY",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Error of the AI.",
     "message": "<ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> didn’t answer anything."
   },
   {
-    "name": "IDS_PUNKU_AI_ERROR_FAILED",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_ERROR_FAILED",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Error of the AI. What the program said goes below.",
     "message": "<ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> couldn’t answer. If you haven’t signed in, do it in the program first."
   },
   {
-    "name": "IDS_PUNKU_AI_ERROR_MISSING",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_ERROR_MISSING",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Error of the AI.",
     "message": "<ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> isn’t installed anymore."
   },
   {
-    "name": "IDS_PUNKU_AI_ERROR_NOT_ISOLATED",
-    "source": "chrome/app/punku_strings.grdp",
-    "context": "Error of the AI. Punku only lets the program read what is shared, and stops it if it can do more than that.",
-    "message": "This version of <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> can do more than answer, so Punku has stopped it. Update it or choose another one."
+    "name": "IDS_MUNKIN_AI_ERROR_NOT_ISOLATED",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Error of the AI. Munkin only lets the program read what is shared, and stops it if it can do more than that.",
+    "message": "This version of <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> can do more than answer, so Munkin has stopped it. Update it or choose another one."
   },
   {
-    "name": "IDS_PUNKU_AI_ERROR_PROPOSAL",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_ERROR_PROPOSAL",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Error of the AI.",
-    "message": "Punku couldn’t understand the changes that <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> proposes."
+    "message": "Munkin couldn’t understand the changes that <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> proposes."
   },
   {
-    "name": "IDS_PUNKU_AI_GROUP",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_GROUP",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Change that the AI proposes: to put some tabs in a new group.",
     "message": "Group “<ph name=\"NAME\">$1<ex>Trip to Lima</ex></ph>”"
   },
   {
-    "name": "IDS_PUNKU_AI_GROUP_UNNAMED",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_GROUP_UNNAMED",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Change that the AI proposes: to put some tabs in a new group without a name.",
     "message": "New group"
   },
   {
-    "name": "IDS_PUNKU_AI_IS_DEFAULT",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_IS_DEFAULT",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Shown below the program, the model and the reasoning if they are the default ones.",
     "message": "This is the default choice"
   },
   {
-    "name": "IDS_PUNKU_AI_LOADING_MODELS",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_LOADING_MODELS",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Shown in the list of models until the program tells them.",
     "message": "Loading…"
   },
   {
-    "name": "IDS_PUNKU_AI_MODEL",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_MODEL",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Label of the list to choose the AI model.",
     "message": "Model"
   },
   {
-    "name": "IDS_PUNKU_AI_MOVE_TO",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_MOVE_TO",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Change that the AI proposes: to move some tabs to another space.",
     "message": "Move to <ph name=\"SPACE\">$1<ex>Work</ex></ph>"
   },
   {
-    "name": "IDS_PUNKU_AI_ONE_TAB",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_ONE_TAB",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "How many tabs there are.",
     "message": "1 tab"
   },
   {
-    "name": "IDS_PUNKU_AI_OPEN_PAGES",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_OPEN_PAGES",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Change that the AI proposes: to open some pages.",
     "message": "Open"
   },
   {
-    "name": "IDS_PUNKU_AI_OPTIONS",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_OPTIONS",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Tooltip of the button to choose which AI answers.",
     "message": "Choose who answers"
   },
   {
-    "name": "IDS_PUNKU_AI_OTHER_TABS",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_OTHER_TABS",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Title of the list of tabs that can be shared with the AI.",
     "message": "Tabs"
   },
   {
-    "name": "IDS_PUNKU_AI_PLACEHOLDER",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_PLACEHOLDER",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Text field to ask the AI. Typing @ shows the list of tabs.",
     "message": "Ask something, or type @ for a tab"
   },
   {
-    "name": "IDS_PUNKU_AI_PROGRAM",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_PROGRAM",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of the list to choose the program that answers, for screen readers.",
     "message": "Program"
   },
   {
-    "name": "IDS_PUNKU_AI_REMOVE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_REMOVE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Tooltip of the button that removes something from the question for the AI.",
     "message": "Don’t share"
   },
   {
-    "name": "IDS_PUNKU_AI_REMOVE_NAME",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_REMOVE_NAME",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of the button that removes something from the question for the AI, for screen readers.",
     "message": "Don’t share <ph name=\"NAME\">$1<ex>Flights to Lima</ex></ph>"
   },
   {
-    "name": "IDS_PUNKU_AI_RESIZE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_RESIZE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of the handle that changes the width of the column with the AI, for screen readers.",
     "message": "Width of the AI column"
   },
   {
-    "name": "IDS_PUNKU_AI_SELECTION",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_SELECTION",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Something that is shared with the AI.",
     "message": "Selected text"
   },
   {
-    "name": "IDS_PUNKU_AI_SEND",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_SEND",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Tooltip of the button that asks the AI.",
     "message": "Ask"
   },
   {
-    "name": "IDS_PUNKU_AI_SETTING",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_SETTING",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Label of the setting that turns on the AI.",
     "message": "AI with your own subscription"
   },
   {
-    "name": "IDS_PUNKU_AI_SETTING_DESCRIPTION",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_SETTING_DESCRIPTION",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Description of the setting that turns on the AI.",
     "message": "A button opens it next to the page. It uses Claude, Codex, Antigravity or OpenCode, if you have installed one of them"
   },
   {
-    "name": "IDS_PUNKU_AI_SHARE_TABS",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_SHARE_TABS",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Button that shares the list of open tabs with the AI.",
     "message": "Share"
   },
   {
-    "name": "IDS_PUNKU_AI_SHARE_TABS_QUESTION",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_SHARE_TABS_QUESTION",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Shown when the AI needs to know which tabs are open.",
     "message": "To answer, it needs the titles and the addresses of the open tabs of this space."
   },
   {
-    "name": "IDS_PUNKU_AI_STOP",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_STOP",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Tooltip of the button that stops the answer of the AI.",
     "message": "Stop"
   },
   {
-    "name": "IDS_PUNKU_AI_SUGGEST_SUMMARY",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_SUGGEST_SUMMARY",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "A question for the AI, that can be asked with one click.",
     "message": "Summarize this page"
   },
   {
-    "name": "IDS_PUNKU_AI_SUGGEST_TABS",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_SUGGEST_TABS",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "A question for the AI, that can be asked with one click.",
     "message": "Tidy my tabs"
   },
   {
-    "name": "IDS_PUNKU_AI_TAB_COUNT",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_TAB_COUNT",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "How many tabs there are. It is never one.",
     "message": "<ph name=\"COUNT\">$1<ex>4</ex></ph> tabs"
   },
   {
-    "name": "IDS_PUNKU_AI_TAB_LIST",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_TAB_LIST",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Something that is shared with the AI.",
     "message": "List of open tabs"
   },
   {
-    "name": "IDS_PUNKU_AI_THINKING",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_THINKING",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Shown until the AI starts answering.",
     "message": "Thinking…"
   },
   {
-    "name": "IDS_PUNKU_AI_TITLE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_TITLE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of the column with the AI, and of the button that opens it.",
     "message": "Ask the AI"
   },
   {
-    "name": "IDS_PUNKU_AI_USE_ALWAYS",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_USE_ALWAYS",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Button that makes the program, the model and the reasoning the default ones.",
     "message": "Use by default"
   },
   {
-    "name": "IDS_PUNKU_AI_WARNING",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_WARNING",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Shown before the first question to the AI.",
-    "message": "What you ask and share goes to <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> with your own account. Punku only keeps the conversation on this computer."
+    "message": "What you ask and share goes to <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> with your own account. Munkin only keeps the conversation on this computer."
   },
   {
-    "name": "IDS_PUNKU_ARCHIVE_AFTER",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_ARCHIVE_AFTER",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Menu item that opens the list of times after which the tabs that nobody uses are archived.",
     "message": "Archive unused tabs"
   },
   {
-    "name": "IDS_PUNKU_ARCHIVE_AFTER_DAY",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_ARCHIVE_AFTER_DAY",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "How long tabs can go unused before they are archived.",
     "message": "After 1 day"
   },
   {
-    "name": "IDS_PUNKU_ARCHIVE_AFTER_DESCRIPTION",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_ARCHIVE_AFTER_DESCRIPTION",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Description of the setting to choose after how long the tabs that nobody uses are archived.",
     "message": "They go to “Archived”, below your tabs, and stay there until you open or delete them. Pinned tabs, tabs that are playing something and half-filled forms don’t go"
   },
   {
-    "name": "IDS_PUNKU_ARCHIVE_AFTER_MONTH",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_ARCHIVE_AFTER_MONTH",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "How long tabs can go unused before they are archived.",
     "message": "After 30 days"
   },
   {
-    "name": "IDS_PUNKU_ARCHIVE_AFTER_NEVER",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_ARCHIVE_AFTER_NEVER",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "The tabs that nobody uses are never archived.",
     "message": "Never"
   },
   {
-    "name": "IDS_PUNKU_ARCHIVE_AFTER_WEEK",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_ARCHIVE_AFTER_WEEK",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "How long tabs can go unused before they are archived.",
     "message": "After 7 days"
   },
   {
-    "name": "IDS_PUNKU_ARCHIVE_COMMAND",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_ARCHIVE_COMMAND",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of the keyboard shortcut that archives the active tab.",
     "message": "Archive the tab"
   },
   {
-    "name": "IDS_PUNKU_ARCHIVE_DELETE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_ARCHIVE_DELETE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Menu item that deletes something from the archive.",
     "message": "Delete from the archive"
   },
   {
-    "name": "IDS_PUNKU_ARCHIVE_DELETE_ALL",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_ARCHIVE_DELETE_ALL",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Menu item that deletes everything in the archive of a space.",
     "message": "Empty the archive…"
   },
   {
-    "name": "IDS_PUNKU_ARCHIVE_DELETE_ALL_TITLE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_ARCHIVE_DELETE_ALL_TITLE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Title of the dialog shown before deleting everything in the archive of a space. An archived group counts as one.",
     "message": "{COUNT, plural, =1 {Delete what’s archived in this space?} other {Delete the # items archived in this space?}}"
   },
   {
-    "name": "IDS_PUNKU_ARCHIVE_GROUP",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_ARCHIVE_GROUP",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "An archived group of tabs.",
     "message": "<ph name=\"NAME\">$1<ex>Trip to Lima</ex></ph> · <ph name=\"TABS\">$2<ex>3 tabs</ex></ph>"
   },
   {
-    "name": "IDS_PUNKU_ARCHIVE_REOPEN",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_ARCHIVE_REOPEN",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Menu item that takes a tab or a group out of the archive.",
     "message": "Reopen"
   },
   {
-    "name": "IDS_PUNKU_ARCHIVE_SHOW_MORE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_ARCHIVE_SHOW_MORE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Button at the end of the list of archived tabs.",
     "message": "Show <ph name=\"COUNT\">$1<ex>25</ex></ph> more"
   },
   {
-    "name": "IDS_PUNKU_ARCHIVE_TABS",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_ARCHIVE_TABS",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Menu item that archives the selected tabs.",
     "message": "{COUNT, plural, =1 {Archive tab} other {Archive tabs}}"
   },
   {
-    "name": "IDS_PUNKU_ARCHIVE_TITLE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_ARCHIVE_TITLE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of the list of archived tabs.",
     "message": "Archived"
   },
   {
-    "name": "IDS_PUNKU_AI_ARCHIVE_TABS",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_AI_ARCHIVE_TABS",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Change that the AI proposes: to archive some tabs.",
     "message": "Archive"
   },
   {
-    "name": "IDS_PUNKU_SEARCH_ARCHIVED",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_SEARCH_ARCHIVED",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Suggestion of the search that opens an archived tab.",
     "message": "<ph name=\"ADDRESS\">$1<ex>example.com</ex></ph> · Archived"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_ADD_TAB",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_FOLDERS_ADD_TAB",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Menu item of a tab that adds it, along with the other selected ones, to a folder of tabs.",
     "message": "{NUM_TABS, plural, =1 {Add tab to folder} other {Add tabs to folder}}"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_ADD_TAB_TO_NEW",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_FOLDERS_ADD_TAB_TO_NEW",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Menu item of a tab that puts it, along with the other selected ones, in a new folder of tabs.",
     "message": "{NUM_TABS, plural, =1 {Add tab to new folder} other {Add tabs to new folder}}"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_CHANGE_ICON",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_FOLDERS_CHANGE_ICON",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Menu item of a folder of tabs to choose its icon.",
     "message": "Change the icon"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_CLOSE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_FOLDERS_CLOSE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Menu item of a folder of tabs that closes it and its tabs, but keeps it among the saved ones to open it again.",
     "message": "Save and close the folder"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_DELETE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_FOLDERS_DELETE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Menu item of a folder of tabs that closes its tabs and deletes it.",
     "message": "Delete the folder"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_DELETE_BODY",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_FOLDERS_DELETE_BODY",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Text of the dialog that asks before deleting folders of tabs and closing their tabs.",
     "message": "{NUM_FOLDERS, plural, =1 {Its tabs will be closed, and the folder will be deleted from this device.} other {Their tabs will be closed, and the folders will be deleted from this device.}}"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_DELETE_CLOSE_TAB_TITLE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_FOLDERS_DELETE_CLOSE_TAB_TITLE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Title of the dialog that asks before closing the last tabs of folders, which deletes them. MULTI is 0 for a tab, 1 for several tabs of one folder, and 2 for several tabs of several folders.",
     "message": "{MULTI, plural, =0 {Close the tab and delete the folder?} =1 {Close the tabs and delete the folder?} other {Close the tabs and delete the folders?}}"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_DELETE_LAST_TAB_BODY",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_FOLDERS_DELETE_LAST_TAB_BODY",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Text of the dialog that asks before closing or taking out the last tabs of folders, which deletes them.",
     "message": "{NUM_FOLDERS, plural, =1 {A folder without tabs is deleted from this device.} other {Folders without tabs are deleted from this device.}}"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_DELETE_TAKE_TAB_OUT_TITLE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_FOLDERS_DELETE_TAKE_TAB_OUT_TITLE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Title of the dialog that asks before taking the last tabs out of folders, which deletes them. MULTI is 0 for a tab, 1 for several tabs of one folder, and 2 for several tabs of several folders.",
     "message": "{MULTI, plural, =0 {Take the tab out and delete the folder?} =1 {Take the tabs out and delete the folder?} other {Take the tabs out and delete the folders?}}"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_DELETE_TITLE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_FOLDERS_DELETE_TITLE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Title of the dialog that asks before deleting folders of tabs.",
     "message": "{NUM_FOLDERS, plural, =1 {Delete the folder?} other {Delete the folders?}}"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_ICON_FOLDER",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_FOLDERS_ICON_FOLDER",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of the icon of a folder of tabs that has none of its own.",
     "message": "Folder"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_MOVE_TO_NEW_WINDOW",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_FOLDERS_MOVE_TO_NEW_WINDOW",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Menu item of a folder of tabs that moves it to a window of its own.",
     "message": "Move the folder to a new window"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_MOVE_TO_SPACE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_FOLDERS_MOVE_TO_SPACE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Menu item of a folder of tabs that opens a submenu with the other spaces that it can go to.",
     "message": "Move to another space…"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_NAME_PLACEHOLDER",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_FOLDERS_NAME_PLACEHOLDER",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Placeholder of the text field with the name of a folder of tabs.",
     "message": "Name this folder"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_NEW",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_FOLDERS_NEW",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Item of the menu that lists the folders of tabs to add one to, which creates a new one.",
     "message": "New folder"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_NEW_SUBFOLDER",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_FOLDERS_NEW_SUBFOLDER",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Menu item of a folder of tabs that creates another one inside it.",
     "message": "New subfolder"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_NEW_TAB",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_FOLDERS_NEW_TAB",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Menu item of a folder of tabs that opens a new tab in it.",
     "message": "New tab in the folder"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_NOTHING_FOUND",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_FOLDERS_NOTHING_FOUND",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Shown when none of the tabs of a folder match a search.",
     "message": "No tabs found"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_REMOVE_TAB",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_FOLDERS_REMOVE_TAB",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Tooltip of the button of a tab in a folder, whose page isn’t in memory, that closes it.",
     "message": "Remove from the folder"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_SEARCH",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_FOLDERS_SEARCH",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Placeholder of the text field that looks for a tab in a folder.",
     "message": "Search in <ph name=\"FOLDER\">$1<ex>Recipes</ex></ph>"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_SEARCH_UNNAMED",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_FOLDERS_SEARCH_UNNAMED",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Placeholder of the text field that looks for a tab in a folder without a name.",
     "message": "Search in the folder"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_SLEEP_SETTING",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_FOLDERS_SLEEP_SETTING",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Setting that makes closing a tab in a folder only free its memory.",
     "message": "Closing a tab in a folder puts it to sleep"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_SLEEP_SETTING_DESCRIPTION",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_FOLDERS_SLEEP_SETTING_DESCRIPTION",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Description of the setting that makes closing a tab in a folder only free its memory.",
     "message": "It stays in its place without using memory, and closing it again removes it. Only with vertical tabs"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_SLEEP_TAB",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_FOLDERS_SLEEP_TAB",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Tooltip of the button of a tab in a folder that frees its memory and leaves it there.",
     "message": "Put to sleep"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_SLEEP_TABS",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_FOLDERS_SLEEP_TABS",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Menu item of a folder of tabs that frees the memory of all of them and leaves them there.",
     "message": "Put its tabs to sleep"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_TAB_ASLEEP",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_FOLDERS_TAB_ASLEEP",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "State of a tab whose page isn’t in memory, in a list of tabs.",
     "message": "Asleep"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_TAB_OPEN",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_FOLDERS_TAB_OPEN",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "State of a tab whose page is in memory, in a list of tabs.",
     "message": "Awake"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_TAKE_TAB_OUT",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_FOLDERS_TAKE_TAB_OUT",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Menu item of a tab that takes it, along with the other selected ones, out of its folder.",
     "message": "{NUM_TABS, plural, =1 {Remove tab from folder} other {Remove tabs from folder}}"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_TURN_INTO_SPACE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_FOLDERS_TURN_INTO_SPACE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Menu item of a folder of tabs that replaces it with a new space with its name, its icon and its tabs.",
     "message": "Turn into a space"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_UNGROUP",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_FOLDERS_UNGROUP",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Menu item of a folder of tabs that removes it and leaves its tabs where they are.",
     "message": "Undo the folder and keep its tabs"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_UNGROUP_BODY",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_FOLDERS_UNGROUP_BODY",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Text of the dialog that asks before undoing folders of tabs.",
     "message": "{NUM_FOLDERS, plural, =1 {The folder will disappear, but its tabs will stay open.} other {The folders will disappear, but their tabs will stay open.}}"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_UNGROUP_TITLE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_FOLDERS_UNGROUP_TITLE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Title of the dialog that asks before undoing folders of tabs.",
     "message": "{NUM_FOLDERS, plural, =1 {Undo the folder?} other {Undo the folders?}}"
   },
   {
-    "name": "IDS_PUNKU_FOLDERS_UNNAMED",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_FOLDERS_UNNAMED",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Shown instead of the name of a folder of tabs that doesn’t have one.",
     "message": "Folder"
   },
   {
-    "name": "IDS_PUNKU_GLANCE_CLOSE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_GLANCE_CLOSE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Tooltip of the button that closes a glance, which is a page that floats over another one.",
     "message": "Close"
   },
   {
-    "name": "IDS_PUNKU_GLANCE_OPEN_AS_TAB",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_GLANCE_OPEN_AS_TAB",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Tooltip of the button that turns a glance, which is a page that floats over another one, into a tab.",
     "message": "Open as a tab"
   },
   {
-    "name": "IDS_PUNKU_GLANCE_OPEN_LINK",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_GLANCE_OPEN_LINK",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Menu item of a link that opens it in a page that floats over the current one.",
     "message": "Open link in a glance"
   },
   {
-    "name": "IDS_PUNKU_GLANCE_PINS_SETTING",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_GLANCE_PINS_SETTING",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Setting to open the links of the pinned tabs in a page that floats over them.",
     "message": "Open links from pinned tabs in a glance"
   },
   {
-    "name": "IDS_PUNKU_GLANCE_PINS_SETTING_DESCRIPTION",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_GLANCE_PINS_SETTING_DESCRIPTION",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Description of the setting to open the links of the pinned tabs in a page that floats over them.",
     "message": "Only the ones that go to another site"
   },
   {
-    "name": "IDS_PUNKU_GLANCE_PUT_BESIDE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_GLANCE_PUT_BESIDE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Tooltip of the button that puts a glance, which is a page that floats over another one, side by side with that one.",
     "message": "Put it beside the page"
   },
   {
-    "name": "IDS_PUNKU_GLANCE_SETTING",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_GLANCE_SETTING",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Setting to open links in a page that floats over the current one.",
     "message": "Open links in a glance with Alt+click"
   },
   {
-    "name": "IDS_PUNKU_GLANCE_SETTING_DESCRIPTION",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_GLANCE_SETTING_DESCRIPTION",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Description of the setting to open links in a page that floats over the current one.",
     "message": "The page floats over the one you’re on, and closes with Esc. If this is off, Alt+click downloads the link"
   },
   {
-    "name": "IDS_PUNKU_GLANCE_TITLE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_GLANCE_TITLE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of a page that floats over another one, for screen readers.",
     "message": "Glance"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_ALL_TITLE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_ALL_TITLE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Title of the dialog that lists the boosts, which are the changes that someone makes in how sites look.",
     "message": "Boosts"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_ASK",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_ASK",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Button that asks the AI to change how the page looks.",
     "message": "Ask <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> for it"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_ASK_PLACEHOLDER",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_ASK_PLACEHOLDER",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Text field to ask the AI for changes in how the page looks.",
     "message": "Say what you’d like to change"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_BUTTON",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_BUTTON",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Tooltip of the button that opens the panel to change how a site looks.",
     "message": "Change how this site looks"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_BUTTON_ACTIVE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_BUTTON_ACTIVE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Tooltip of the button that opens the panel to change how a site looks, if someone has already changed it. A boost is a set of those changes.",
     "message": "This site has a boost"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_COLOR",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_COLOR",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of the controls to choose the color that tints a site.",
     "message": "Color"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_COLOR_BLUE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_COLOR_BLUE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of a color that tints a site.",
     "message": "Blue"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_COLOR_GREEN",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_COLOR_GREEN",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of a color that tints a site.",
     "message": "Green"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_COLOR_NONE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_COLOR_NONE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of the choice to leave the colors of a site as they are.",
     "message": "No color"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_COLOR_ORANGE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_COLOR_ORANGE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of a color that tints a site.",
     "message": "Orange"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_COLOR_PINK",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_COLOR_PINK",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of a color that tints a site.",
     "message": "Pink"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_COLOR_TEAL",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_COLOR_TEAL",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of a color that tints a site.",
     "message": "Teal"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_COLOR_VIOLET",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_COLOR_VIOLET",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of a color that tints a site.",
     "message": "Violet"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_DARK",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_DARK",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Switch that makes a site dark.",
     "message": "Dark mode"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_DELETE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_DELETE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Deletes a boost, which is a set of changes in how a site looks.",
     "message": "Delete the boost"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_DELETED_SPACE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_DELETED_SPACE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Shown below a site in the list of boosts, if the boost was for a space that has been deleted.",
     "message": "Only in a space that’s been deleted"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_DISCARD",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_DISCARD",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Button that takes back the changes that the AI proposes, that are being shown in the page.",
     "message": "Discard"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_DONE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_DONE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Button that closes the list of boosts.",
     "message": "Done"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_EVERY_SPACE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_EVERY_SPACE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Shown below a site in the list of boosts, if the boost is for all the spaces.",
     "message": "In every space"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_EXPORT",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_EXPORT",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Saves a boost, which is a set of changes in how a site looks, to a file. Also the title of the dialog to choose the file.",
     "message": "Export the boost"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_EXPORT_ERROR",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_EXPORT_ERROR",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Shown when saving a boost to a file fails.",
     "message": "The boost couldn’t be exported"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_FONT",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_FONT",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of the controls to choose the kind of font of a site.",
     "message": "Font"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_FONT_MONO",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_FONT_MONO",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "A kind of font, in which every letter has the same width.",
     "message": "Typewriter"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_FONT_ORIGINAL",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_FONT_ORIGINAL",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "The choice to leave the fonts of a site as they are.",
     "message": "The site’s own"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_FONT_ROUND",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_FONT_ROUND",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "A kind of font.",
     "message": "Rounded"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_FONT_SERIF",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_FONT_SERIF",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "A kind of font.",
     "message": "Serif"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_HIDDEN_COUNT",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_HIDDEN_COUNT",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "How many parts of a site are hidden.",
     "message": "{NUM_PARTS, plural, =1 {1 hidden part} other {# hidden parts}}"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_HIDDEN_TOAST",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_HIDDEN_TOAST",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Shown after hiding a part of a page from its context menu.",
     "message": "Hidden on this site from now on"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_HIDDEN_TOOLTIP",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_HIDDEN_TOOLTIP",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Tooltip of the button that opens a menu with the hidden parts of a site.",
     "message": "See the hidden parts"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_HIDE_PART",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_HIDE_PART",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Button that lets people click the parts of a page that they don’t want to see.",
     "message": "Hide parts of the page"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_HIDE_SIMILAR",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_HIDE_SIMILAR",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Button that hides all the parts of a page that look like the one that has just been hidden.",
     "message": "Hide the <ph name=\"COUNT\">$1<ex>3</ex></ph> that look like it"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_HIDE_THIS",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_HIDE_THIS",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Item of the context menu of a page that hides the part that has been clicked.",
     "message": "Hide this on this site"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_HIDING_PARTS",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_HIDING_PARTS",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "The button to hide parts of a page, while people are clicking them. It ends it.",
     "message": "Done hiding"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_IMPORT",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_IMPORT",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Title of the dialog to choose the file to take a boost from.",
     "message": "Import a boost"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_IMPORT_BUTTON",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_IMPORT_BUTTON",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Button that takes a boost from a file.",
     "message": "Import…"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_IMPORT_CUT",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_IMPORT_CUT",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Shown after taking a boost from a file, if its CSS has been left out.",
     "message": "The boost has been added without its CSS, because it could load things from the Internet"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_IMPORT_ERROR",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_IMPORT_ERROR",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Shown when the file chosen to take a boost from does not have one.",
     "message": "This file doesn’t have a boost"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_INTENSITY",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_INTENSITY",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of the slider with how much a color tints a site, for screen readers.",
     "message": "Color intensity"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_KEEP",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_KEEP",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Button that keeps the changes that the AI proposes, that are being shown in the page.",
     "message": "Keep it"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_MORE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_MORE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Tooltip of the button that opens a menu with more to do with a boost.",
     "message": "More options"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_NONE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_NONE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Shown instead of the list of boosts if there are none.",
     "message": "There are no boosts yet. To make one, click the brush in the address bar of any site."
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_ONE_SPACE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_ONE_SPACE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Shown below a site in the list of boosts, if the boost is for only one space.",
     "message": "Only in <ph name=\"SPACE\">$1<ex>Work</ex></ph>"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_ONLY_THIS_SPACE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_ONLY_THIS_SPACE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Switch that gives a site a look of its own in the current space.",
     "message": "Only in this space"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_PICK_HELP",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_PICK_HELP",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Shown over a page while people choose which parts to hide.",
     "message": "Click what you don’t want to see. Esc to finish"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_REPLACE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_REPLACE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Button that replaces the boost of a site with the one of a file.",
     "message": "Replace"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_REPLACE_BODY",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_REPLACE_BODY",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Text of the dialog that asks before replacing the boost of a site with the one of a file.",
     "message": "The one it has now will be lost."
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_REPLACE_TITLE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_REPLACE_TITLE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Title of the dialog that asks before replacing the boost of a site with the one of a file.",
     "message": "Replace the boost of <ph name=\"SITE\">$1<ex>example.com</ex></ph>?"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_SETTING",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_SETTING",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of the row of the settings that opens the list of boosts.",
     "message": "Boosts"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_SETTING_DESCRIPTION",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_SETTING_DESCRIPTION",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Description of the row of the settings that opens the list of boosts.",
     "message": "The sites whose look you’ve changed"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_SHOW_AGAIN",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_SHOW_AGAIN",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Title of the menu with the hidden parts of a site. Choosing one shows it again.",
     "message": "Show again"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_SHOW_ALL",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_SHOW_ALL",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Menu item that opens the list of boosts.",
     "message": "All boosts…"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_TEXT_BIGGER",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_TEXT_BIGGER",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Tooltip of the button that makes the text of a site bigger.",
     "message": "Bigger"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_TEXT_SIZE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_TEXT_SIZE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of the controls to change the size of the text of a site.",
     "message": "Text size"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_TEXT_SMALLER",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_TEXT_SMALLER",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Tooltip of the button that makes the text of a site smaller.",
     "message": "Smaller"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_TITLE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_TITLE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Title of the panel to change how a site looks.",
     "message": "Boost for <ph name=\"SITE\">$1<ex>example.com</ex></ph>"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_UNDO",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_UNDO",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Button that shows the last hidden part of a site again.",
     "message": "Undo"
   },
   {
-    "name": "IDS_PUNKU_BOOSTS_USE",
-    "source": "chrome/app/punku_strings.grdp",
+    "name": "IDS_MUNKIN_BOOSTS_USE",
+    "source": "chrome/app/munkin_strings.grdp",
     "context": "Switch that turns a boost, which is a set of changes in how a site looks, on and off.",
     "message": "Use this boost"
   },

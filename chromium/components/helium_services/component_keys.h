@@ -22,13 +22,13 @@ inline constexpr std::array<uint8_t, 32> kOpenCRLSetPublicKeySHA256 = {
     0x34, 0xc8, 0x5a, 0x42, 0x48, 0x24, 0xcf, 0xd9, 0x02, 0xfc,
 };
 
-// Whether a component is signed by Punku's components server instead of
+// Whether a component is signed by Munkin's components server instead of
 // published by Google, so it carries no Google publisher proof.
 inline bool IsSignedByHelium(base::span<const uint8_t> public_key_sha256) {
   return std::ranges::equal(public_key_sha256, kOpenCRLSetPublicKeySHA256);
 }
 
-// The ML-DSA-44 SubjectPublicKeyInfo that Punku's components server signs
+// The ML-DSA-44 SubjectPublicKeyInfo that Munkin's components server signs
 // update responses with, and its CUP key version.
 inline constexpr int kCupKeyVersion = 1;
 inline constexpr auto kCupPublicKey = std::to_array<uint8_t>({

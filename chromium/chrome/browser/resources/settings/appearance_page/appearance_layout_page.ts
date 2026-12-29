@@ -101,7 +101,7 @@ export class SettingsAppearanceLayoutPageElement extends
     {value: 0, name: loadTimeData.getString('archiveAfterNever')},
   ];
 
-  // The values are the ones of punku::Corners.
+  // The values are the ones of munkin::Corners.
   protected accessor cornersOptions_: DropdownMenuOptionList = [
     {value: 1, name: loadTimeData.getString('cornersStraight')},
     {value: 0, name: loadTimeData.getString('cornersSoft')},

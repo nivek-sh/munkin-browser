@@ -41,7 +41,7 @@ export function getHtml(this: SettingsAppearanceLayoutPageElement) {
       <div class="cr-secondary-text">$i18n{cornersDescription}</div>
     </div>
     <settings-dropdown-menu id="corners" label="$i18n{corners}"
-        pref-key="punku.layout.corners"
+        pref-key="munkin.layout.corners"
         .menuOptions="${this.cornersOptions_}">
     </settings-dropdown-menu>
   </div>
@@ -51,7 +51,7 @@ export function getHtml(this: SettingsAppearanceLayoutPageElement) {
       <div class="cr-secondary-text">$i18n{archiveAfterDescription}</div>
     </div>
     <settings-dropdown-menu id="archiveAfter" label="$i18n{archiveAfter}"
-        pref-key="punku.archive.after_days"
+        pref-key="munkin.archive.after_days"
         .menuOptions="${this.archiveAfterOptions_}">
     </settings-dropdown-menu>
   </div>
@@ -69,12 +69,12 @@ export function getHtml(this: SettingsAppearanceLayoutPageElement) {
   </settings-toggle-button>
   <settings-toggle-button class="hr"
       ?hidden="${!this.showVerticalSettings_()}"
-      pref-key="punku.layout.full_height_tabs"
+      pref-key="munkin.layout.full_height_tabs"
       label="$i18n{fullHeightTabs}"
       sub-label="$i18n{fullHeightTabsDescription}">
   </settings-toggle-button>
   <settings-toggle-button class="hr"
-      pref-key="punku.bookmarks.column"
+      pref-key="munkin.bookmarks.column"
       label="$i18n{bookmarksColumn}"
       sub-label="$i18n{bookmarksColumnDescription}">
   </settings-toggle-button>
@@ -96,7 +96,7 @@ export function getHtml(this: SettingsAppearanceLayoutPageElement) {
       label="$i18n{centeredLocationBar}">
   </settings-toggle-button>
   <settings-toggle-button class="hr"
-      pref-key="punku.search.centered"
+      pref-key="munkin.search.centered"
       label="$i18n{centeredSearch}"
       sub-label="$i18n{centeredSearchDescription}">
   </settings-toggle-button>
@@ -105,32 +105,32 @@ export function getHtml(this: SettingsAppearanceLayoutPageElement) {
       label="$i18n{minimalLocationBar}">
   </settings-toggle-button>
   <settings-toggle-button class="hr"
-      pref-key="punku.ai.enabled"
+      pref-key="munkin.ai.enabled"
       label="$i18n{ai}"
       sub-label="$i18n{aiDescription}">
   </settings-toggle-button>
   <settings-toggle-button class="hr"
-      pref-key="punku.spaces.ask_for_links"
+      pref-key="munkin.spaces.ask_for_links"
       label="$i18n{askForSpace}"
       sub-label="$i18n{askForSpaceDescription}">
   </settings-toggle-button>
   <settings-toggle-button class="hr"
-      pref-key="punku.folders.sleep_tabs"
+      pref-key="munkin.folders.sleep_tabs"
       label="$i18n{sleepFolderTabs}"
       sub-label="$i18n{sleepFolderTabsDescription}">
   </settings-toggle-button>
   <settings-toggle-button class="hr"
-      pref-key="punku.strip.enabled"
+      pref-key="munkin.strip.enabled"
       label="$i18n{strip}"
       sub-label="$i18n{stripDescription}">
   </settings-toggle-button>
   <settings-toggle-button class="hr"
-      pref-key="punku.glance.enabled"
+      pref-key="munkin.glance.enabled"
       label="$i18n{glance}"
       sub-label="$i18n{glanceDescription}">
   </settings-toggle-button>
   <settings-toggle-button class="hr"
-      pref-key="punku.glance.pins"
+      pref-key="munkin.glance.pins"
       label="$i18n{glanceForPins}"
       sub-label="$i18n{glanceForPinsDescription}">
   </settings-toggle-button>

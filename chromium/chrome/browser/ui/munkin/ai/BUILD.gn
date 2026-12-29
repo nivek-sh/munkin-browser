@@ -1,0 +1,139 @@
+# Copyright 2026 The Munkin Authors
+# You can use, redistribute, and/or modify this source code under
+# the terms of the GPL-3.0 license that can be found in the LICENSE file.
+
+import("//testing/test.gni")
+
+assert(!is_android)
+
+source_set("prefs") {
+  sources = [ "ai_prefs.h" ]
+}
+
+# How to talk with the programs and with the AI, without running anything.
+source_set("protocol") {
+  sources = [
+    "agent_program.cc",
+    "agent_program.h",
+    "agent_protocol.cc",
+    "agent_protocol.h",
+    "prompt.cc",
+    "prompt.h",
+  ]
+  public_deps = [
+    "//base",
+    "//url",
+  ]
+}
+
+source_set("ai") {
+  sources = [
+    "agent_process.cc",
+    "agent_process.h",
+    "ai_service.cc",
+    "ai_service.h",
+    "browser_actions.cc",
+    "browser_actions.h",
+    "conversation.cc",
+    "conversation.h",
+  ]
+  public_deps = [
+    ":protocol",
+    "//base",
+    "//chrome/browser/profiles:profile",
+    "//components/keyed_service/core",
+    "//components/prefs",
+    "//components/tabs:public",
+  ]
+  deps = [
+    ":prefs",
+    "//chrome/browser/bookmarks",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/navigator",
+    "//chrome/browser/ui/munkin/archive:tab_archive",
+    "//chrome/browser/ui/munkin/spaces",
+    "//chrome/browser/ui/munkin/spaces:tab_spaces",
+    "//chrome/browser/ui/tabs:tab_enums",
+    "//chrome/browser/ui/tabs:tab_group",
+    "//chrome/browser/ui/tabs:tab_strip",
+    "//components/bookmarks/browser",
+    "//components/content_extraction/content/browser",
+    "//components/pref_registry",
+    "//components/tab_groups",
+    "//content/public/browser",
+    "//ui/base",
+    "//url",
+  ]
+}
+
+# The column, its page and the button that opens it.
+source_set("views") {
+  sources = [
+    "ai_button.cc",
+    "ai_button.h",
+    "ai_column.cc",
+    "ai_column.h",
+    "ai_page.cc",
+    "ai_page.h",
+    "ai_page_handler.cc",
+    "ai_page_handler.h",
+  ]
+  public_deps = [
+    ":ai",
+    "//base",
+    "//chrome/browser/ui/views/toolbar:toolbar_button",
+    "//components/prefs",
+    "//content/public/browser",
+    "//ui/base",
+    "//ui/base/unowned_user_data",
+    "//ui/views",
+  ]
+  deps = [
+    ":prefs",
+    "//chrome/app:generated_resources",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/resources/munkin_ai:resources",
+    "//chrome/browser/task_manager",
+    "//chrome/browser/ui:layout_constants",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/color:color_headers",
+    "//chrome/browser/ui/navigator",
+    "//chrome/browser/ui/prefs",
+    "//chrome/browser/ui/munkin/spaces",
+    "//chrome/browser/ui/tabs",
+    "//chrome/browser/ui/views/frame:browser_view_header",
+    "//chrome/browser/ui/views/frame:themed_background",
+    "//chrome/browser/ui/webui:favicon_source",
+    "//chrome/browser/ui/webui:theme_source",
+    "//chrome/browser/ui/webui:webui_util",
+    "//components/favicon_base",
+    "//components/strings:components_strings_grit",
+    "//components/tabs:public",
+    "//components/vector_icons",
+    "//content/public/common",
+    "//skia",
+    "//ui/accessibility",
+    "//ui/events",
+    "//ui/gfx",
+    "//ui/gfx/geometry",
+    "//ui/views/controls/webview",
+    "//ui/webui",
+    "//url",
+  ]
+}
+
+test("munkin_ai_unittests") {
+  sources = [
+    "agent_program_unittest.cc",
+    "agent_protocol_unittest.cc",
+    "prompt_unittest.cc",
+  ]
+  deps = [
+    ":protocol",
+    "//base",
+    "//base/test:run_all_unittests",
+    "//testing/gmock",
+    "//testing/gtest",
+    "//url",
+  ]
+}

@@ -232,11 +232,11 @@ export class SettingsHeliumServicesPageElement extends
   }
 
   private onPrivacyClick_() {
-    window.open('https://punku.nivek.sh/privacy', '_blank');
+    window.open('https://munkin.nivek.sh/privacy', '_blank');
   }
 
   private onTermsClick_() {
-    window.open('https://punku.nivek.sh/terms', '_blank');
+    window.open('https://munkin.nivek.sh/terms', '_blank');
   }
 
   private onServicesPendingButtonClick_() {
