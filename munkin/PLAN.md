@@ -613,7 +613,8 @@ En el equipo:
 - [x] Compilar el motor en Windows, que nadie ha probado aquí, y comprobar que corre en su propio proceso
       aislado. Si no compila, se decide antes de seguir
 - [x] Modelos en `munkin-services`, primero en local, y firmados con nuestra clave
-- [ ] Publicarlos en nk-cloud: son 114, unos 2,5 GB, que el servidor prepara al arrancar
+- [x] Publicarlos en nk-cloud: son 114, unos 2,5 GB. El servidor prepara cada uno la primera vez que se
+      lo piden, así que se piden todos por adelantado
 - [x] Textos en inglés y español, y encenderlo de serie
 - [x] Pruebas: español ↔ inglés, japonés → español, página larga, página que cambia sola, sin conexión,
       borrar un idioma, y que no sale nada del equipo salvo la descarga del modelo
