@@ -160,6 +160,26 @@ TEST(AgentProtocolTest, Codex) {
                              R"({"message":"No credit"}}}})"}));
 }
 
+TEST(AgentProtocolTest, CodexReadsAllThePagesOfItsModels) {
+  const auto protocol = Create(AgentProgram::kCodex);
+  protocol->Start(/*only_models=*/true);
+  protocol->TakeLines();
+  protocol->Read(
+      R"({"id":2,"result":{"data":[{"model":"a","displayName":"A"}],)"
+      R"("nextCursor":"next"}})");
+  EXPECT_THAT(protocol->TakeModels(), IsEmpty());
+  const std::vector<std::string> lines = protocol->TakeLines();
+  ASSERT_THAT(lines, SizeIs(1));
+  EXPECT_THAT(lines[0], HasSubstr("\"cursor\":\"next\""));
+  protocol->Read(
+      R"({"id":2,"result":{"data":[{"model":"b","displayName":"B"}],)"
+      R"("nextCursor":null}})");
+  const std::vector<AgentModel> models = protocol->TakeModels();
+  ASSERT_THAT(models, SizeIs(2));
+  EXPECT_EQ("a", models[0].id);
+  EXPECT_EQ("b", models[1].id);
+}
+
 TEST(AgentProtocolTest, CodexThatIgnoresTheIsolation) {
   const auto protocol = Create(AgentProgram::kCodex);
   protocol->Start(/*only_models=*/false);

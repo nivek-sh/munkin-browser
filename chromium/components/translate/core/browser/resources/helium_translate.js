@@ -110,6 +110,10 @@ cr.googleTranslate = cr.googleTranslate || (function() {
   let maxPiecesPerRequest = 0;
   let maxCharsPerRequest = 0;
   let maxPieceChars = 0;
+  // The pieces of the first request, and whether text that isn't near the
+  // viewport waits until it is.
+  let firstMaxPieces = 0;
+  let onlyNear = false;
   // Text past a split point that Intl.Segmenter sees, so it doesn't end a word
   // or sentence at the cut.
   const SPLIT_LOOKAHEAD_CHARS = 100;
@@ -1095,6 +1099,8 @@ cr.googleTranslate = cr.googleTranslate || (function() {
         maxPiecesPerRequest = batchLimits.maxSegments;
         maxCharsPerRequest = batchLimits.maxCharacters;
         maxPieceChars = Math.min(1000, maxCharsPerRequest);
+        firstMaxPieces = batchLimits.firstMaxSegments || maxPiecesPerRequest;
+        onlyNear = !!batchLimits.onlyNear;
         detectSource = originalLang === 'auto';
         sourceLang = detectSource ? '' : originalLang;
         targetLang = target;
@@ -1141,19 +1147,37 @@ cr.googleTranslate = cr.googleTranslate || (function() {
       const rest = [];
       for (const piece of pending) {
         const element = itemElement(piece);
-        (element && isNearViewport(element) ? near : rest).push(piece);
+        // The title is always in view, in the tab.
+        const isNear = element &&
+            (isNearViewport(element) ||
+             (onlyNear && element === document.querySelector('title')));
+        (isNear ? near : rest).push(piece);
       }
 
       pending = near.concat(rest);
+      // How many of the pending items can go now.
+      let sendable = onlyNear ? near.length : pending.length;
+      if (!sendable) {
+        // The rest is translated when it's scrolled to. The page counts as
+        // translated already, unless its language isn't known yet.
+        if (!detectSource || hasForeignSource()) {
+          markFinished();
+        }
+
+        return null;
+      }
+
+      const maxPieces = finished ? maxPiecesPerRequest : firstMaxPieces;
       const items = [];
       let length = 0;
-      while (pending.length && items.length < maxPiecesPerRequest) {
+      while (sendable && pending.length && items.length < maxPieces) {
         const item = pending[0];
         if (items.length && length + itemLength(item) > maxCharsPerRequest) {
           break;
         }
 
         pending.shift();
+        --sendable;
         // Leaves out runs whose text can't be sent anymore.
         item.runs = item.runs.filter(
             run => !run.segment || isSendable(run.segment));
@@ -1196,7 +1220,10 @@ cr.googleTranslate = cr.googleTranslate || (function() {
 
         const tooManyFailures =
             ++consecutiveFailures >= MAX_CONSECUTIVE_FAILURES;
-        if (tooManyFailures || (!finished && FATAL_ERRORS.has(code))) {
+        // A provider that is only sent what is read isn't asked again for
+        // nothing either.
+        if (tooManyFailures ||
+            ((!finished || onlyNear) && FATAL_ERRORS.has(code))) {
           if (finished) {
             // The page was already reported as translated, so stop
             // translating new content instead.
@@ -1231,8 +1258,9 @@ cr.googleTranslate = cr.googleTranslate || (function() {
         handleMutations(observer.takeRecords());
       }
 
-      // The initial translation is done once its queued text has drained.
-      if (!pending.length) {
+      // The initial translation is done once its queued text has drained, or
+      // with the first text if the rest waits to be scrolled to.
+      if (!pending.length || onlyNear) {
         markFinished();
       }
     },

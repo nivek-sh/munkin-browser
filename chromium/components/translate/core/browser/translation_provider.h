@@ -113,6 +113,12 @@ class PlainTextTranslationSession : public TranslationSession {
 struct TranslationBatchLimits {
   size_t max_segments = 50;
   size_t max_characters = 5000;
+  // The same as |max_segments| for the first batch of a page, or 0 if it isn't
+  // different. A small one shows something soon with a slow provider.
+  size_t first_max_segments = 0;
+  // Whether text waits until it's near the viewport, for providers that
+  // shouldn't be sent more than what is read.
+  bool only_near_viewport = false;
 };
 
 // Translates pages in place of the Google Translate Element. Only used on the

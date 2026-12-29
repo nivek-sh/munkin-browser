@@ -7,6 +7,7 @@
 
 #include <string>
 
+#include "base/functional/callback_forward.h"
 #include "components/translate/core/browser/translation_provider.h"
 
 namespace content {
@@ -14,13 +15,15 @@ class WebContents;
 }
 
 // Asks whether to set up translating between two languages in a bubble on the
-// translate button, and shows how far setup is once the user agrees.
+// translate button, and shows how far setup is once the user agrees. It also
+// offers the AI, that needs no setup: |translate| starts the translation again.
 void ShowTranslationSetupDialog(
     content::WebContents* web_contents,
     const std::u16string& source_language,
     const std::u16string& target_language,
     const translate::TranslationProvider::Setup& setup,
     translate::TranslationProvider::StartSetupCallback start_setup,
-    translate::TranslationProvider::PrepareCallback callback);
+    translate::TranslationProvider::PrepareCallback callback,
+    base::RepeatingClosure translate);
 
 #endif  // CHROME_BROWSER_UI_VIEWS_TRANSLATE_TRANSLATION_SETUP_DIALOG_H_

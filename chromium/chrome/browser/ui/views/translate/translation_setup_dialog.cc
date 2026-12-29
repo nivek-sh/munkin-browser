@@ -18,6 +18,7 @@
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/browser_window/public/global_browser_collection.h"
 #include "chrome/browser/ui/dialogs/browser_dialogs.h"
+#include "chrome/browser/ui/munkin/translate/page_translation.h"
 #include "chrome/browser/ui/views/chrome_layout_provider.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/browser/ui/views/frame/toolbar_button_provider.h"
@@ -84,6 +85,14 @@ class SetupState : public base::RefCounted<SetupState>,
     }
 
     return false;
+  }
+
+  // The page is translated by another provider, without this setup.
+  void TranslateWithoutSetup(const base::RepeatingClosure& translate) {
+    translate.Run();
+    if (model_ && model_->host()) {
+      model_->host()->Close();
+    }
   }
 
   // Setup can't be stopped, but the page isn't translated after it.
@@ -192,7 +201,8 @@ void ShowTranslationSetupDialog(
     const std::u16string& target_language,
     const Setup& setup,
     translate::TranslationProvider::StartSetupCallback start_setup,
-    PrepareCallback callback) {
+    PrepareCallback callback,
+    base::RepeatingClosure translate) {
   const bool is_download = setup.kind == Setup::Kind::kDownload;
   const std::u16string message =
       is_download
@@ -220,19 +230,30 @@ void ShowTranslationSetupDialog(
       views::style::STYLE_SECONDARY));
   progress_label->SetHorizontalAlignment(gfx::ALIGN_LEFT);
 
+  ui::DialogModel::Builder builder;
+  builder
+      .SetTitle(l10n_util::GetStringUTF16(
+          is_download ? IDS_TRANSLATE_SETUP_DOWNLOAD_TITLE
+                      : IDS_TRANSLATE_SETUP_SYSTEM_TITLE))
+      .SetIcon(ui::ImageModel::FromVectorIcon(kGTranslateIcon,
+                                              ui::kColorIcon, 20))
+      .AddParagraph(ui::DialogModelLabel(message))
+      .AddCustomField(
+          std::make_unique<views::BubbleDialogModelHost::CustomView>(
+              std::move(progress),
+              views::BubbleDialogModelHost::FieldType::kText),
+          kProgressId);
+  if (auto ai_row = munkin::CreateAiRow(
+          web_contents,
+          base::BindRepeating(&SetupState::TranslateWithoutSetup, state,
+                              std::move(translate)))) {
+    builder.AddCustomField(
+        std::make_unique<views::BubbleDialogModelHost::CustomView>(
+            std::move(ai_row),
+            views::BubbleDialogModelHost::FieldType::kControl));
+  }
   std::unique_ptr<ui::DialogModel> model =
-      ui::DialogModel::Builder()
-          .SetTitle(l10n_util::GetStringUTF16(
-              is_download ? IDS_TRANSLATE_SETUP_DOWNLOAD_TITLE
-                          : IDS_TRANSLATE_SETUP_SYSTEM_TITLE))
-          .SetIcon(ui::ImageModel::FromVectorIcon(kGTranslateIcon,
-                                                  ui::kColorIcon, 20))
-          .AddParagraph(ui::DialogModelLabel(message))
-          .AddCustomField(
-              std::make_unique<views::BubbleDialogModelHost::CustomView>(
-                  std::move(progress),
-                  views::BubbleDialogModelHost::FieldType::kText),
-              kProgressId)
+      builder
           .AddOkButton(
               base::BindRepeating(&SetupState::OnAcceptPressed, state),
               ui::DialogModel::Button::Params()

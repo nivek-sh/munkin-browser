@@ -1,0 +1,101 @@
+# Copyright 2026 The Munkin Authors
+# You can use, redistribute, and/or modify this source code under
+# the terms of the GPL-3.0 license that can be found in the LICENSE file.
+
+import("//testing/test.gni")
+
+assert(!is_android)
+
+# What to send to the AI and what to do with its answer, without any page.
+source_set("prompt") {
+  sources = [
+    "text_pieces.cc",
+    "text_pieces.h",
+    "translate_prompt.cc",
+    "translate_prompt.h",
+  ]
+  public_deps = [
+    "//base",
+    "//components/translate/core/browser",
+  ]
+}
+
+source_set("translator") {
+  sources = [
+    "ai_translator.cc",
+    "ai_translator.h",
+    "text_translation.cc",
+    "text_translation.h",
+    "translate_prefs.h",
+  ]
+  public_deps = [
+    ":prompt",
+    "//base",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/ui/munkin/ai:protocol",
+    "//components/keyed_service/core",
+    "//components/translate/core/browser",
+    "//components/translate/core/common",
+  ]
+  deps = [
+    "//chrome/app:generated_resources",
+    "//chrome/browser/ui/munkin/ai",
+    "//components/pref_registry",
+    "//components/prefs",
+    "//third_party/cld_3/src/src:cld_3",
+    "//ui/base",
+    "//url",
+  ]
+}
+
+source_set("views") {
+  sources = [
+    "page_translation.cc",
+    "page_translation.h",
+    "translation_card.cc",
+    "translation_card.h",
+    "translator_picker.cc",
+    "translator_picker.h",
+  ]
+  public_deps = [
+    "//base",
+    "//chrome/browser/ui/munkin/ai:protocol",
+    "//ui/base",
+    "//ui/views",
+  ]
+  deps = [
+    ":translator",
+    "//base:i18n",
+    "//chrome/app:generated_resources",
+    "//chrome/browser:browser_process",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/translate",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/munkin/ai",
+    "//chrome/browser/ui/translate",
+    "//chrome/browser/ui/views/frame:browser_view",
+    "//components/constrained_window",
+    "//components/prefs",
+    "//components/translate/content/browser",
+    "//components/translate/core/browser",
+    "//components/translate/core/common",
+    "//content/public/browser",
+    "//ui/base/clipboard",
+    "//ui/gfx",
+    "//ui/gfx/geometry",
+  ]
+}
+
+test("munkin_translate_unittests") {
+  sources = [
+    "text_pieces_unittest.cc",
+    "translate_prompt_unittest.cc",
+  ]
+  deps = [
+    ":prompt",
+    "//base",
+    "//base/test:run_all_unittests",
+    "//testing/gmock",
+    "//testing/gtest",
+  ]
+}

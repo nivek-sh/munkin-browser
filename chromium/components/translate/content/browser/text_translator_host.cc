@@ -8,11 +8,13 @@
 #include <utility>
 
 #include "base/check.h"
+#include "base/functional/bind.h"
+#include "base/memory/weak_ptr.h"
+#include "components/translate/content/browser/page_translator.h"
 #include "components/translate/core/browser/translation_provider.h"
 #include "components/translate/core/common/translate_errors.h"
-#include "components/user_prefs/user_prefs.h"
-#include "content/public/browser/browser_context.h"
 #include "content/public/browser/render_frame_host.h"
+#include "content/public/browser/web_contents.h"
 #include "url/gurl.h"
 
 namespace translate {
@@ -38,6 +40,11 @@ TranslationSegment ToTranslationSegment(mojom::TextSegment& segment) {
   return result;
 }
 
+TranslationProvider* GetProvider(content::RenderFrameHost& render_frame_host) {
+  return PageTranslator::GetProvider(
+      content::WebContents::FromRenderFrameHost(&render_frame_host));
+}
+
 }  // namespace
 
 // static
@@ -45,8 +52,7 @@ void TextTranslatorHost::Create(
     content::RenderFrameHost* render_frame_host,
     mojo::PendingReceiver<mojom::TextTranslator> receiver) {
   CHECK(render_frame_host);
-  TranslationProvider* provider = GetTranslationProvider(
-      *user_prefs::UserPrefs::Get(render_frame_host->GetBrowserContext()));
+  TranslationProvider* provider = GetProvider(*render_frame_host);
   if (!render_frame_host->IsInPrimaryMainFrame() || !provider) {
     return;
   }
@@ -74,8 +80,7 @@ void TextTranslatorHost::TranslateText(
   // A translation that was under way when the user picked another provider,
   // or when this one became unavailable, goes to neither of them. Checked
   // first, as the page was given this provider's limits.
-  if (GetTranslationProvider(*user_prefs::UserPrefs::Get(
-          render_frame_host().GetBrowserContext())) != &*provider_) {
+  if (GetProvider(render_frame_host()) != &*provider_) {
     std::move(callback).Run(std::nullopt, std::string(),
                             TranslateErrors::INITIALIZATION_ERROR);
     return;
@@ -123,7 +128,26 @@ void TextTranslatorHost::TranslateText(
     request.segments.push_back(ToTranslationSegment(*segment));
   }
 
-  session_->Translate(request, std::move(callback));
+  PageTranslator* const page = PageTranslator::FromWebContents(
+      content::WebContents::FromRenderFrameHost(&render_frame_host()));
+  if (!page || !page->provider()) {
+    session_->Translate(request, std::move(callback));
+    return;
+  }
+
+  page->OnBatchSent();
+  session_->Translate(
+      request,
+      base::BindOnce(
+          [](base::WeakPtr<PageTranslator> page, TranslateTextCallback callback,
+             const std::optional<TranslationResult>& translations,
+             const std::string& source_lang, TranslateErrors error) {
+            std::move(callback).Run(translations, source_lang, error);
+            if (page) {
+              page->OnBatchDone(error);
+            }
+          },
+          page->GetWeakPtr(), std::move(callback)));
 }
 
 }  // namespace translate

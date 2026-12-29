@@ -24,14 +24,15 @@
 #include "base/strings/string_number_conversions.h"
 #include "base/strings/string_util.h"
 #include "base/strings/utf_string_conversions.h"
+#include "base/time/time.h"
 #include "chrome/app/vector_icons/vector_icons.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/munkin/ai/agent_session.h"
 #include "chrome/browser/ui/munkin/ai/ai_service.h"
 #include "chrome/browser/ui/munkin/boosts/boost.h"
 #include "chrome/browser/ui/munkin/boosts/boost_choices.h"
 #include "chrome/browser/ui/munkin/boosts/boost_prompt.h"
-#include "chrome/browser/ui/munkin/boosts/boost_request.h"
 #include "chrome/browser/ui/munkin/boosts/boost_store.h"
 #include "chrome/browser/ui/munkin/boosts/boosts_dialog.h"
 #include "chrome/browser/ui/munkin/boosts/tab_boosts.h"
@@ -86,6 +87,7 @@ constexpr int kIconSize = 16;
 constexpr int kCssHeight = 76;
 constexpr int kTextSizeStep = 10;
 constexpr int kTextSizeWidth = 44;
+constexpr base::TimeDelta kMaxAnswerTime = base::Minutes(3);
 
 // What the menus can do. The last ones show the hidden parts again.
 enum MenuCommand { kExport, kDelete, kShowAll, kFirstPart };
@@ -537,18 +539,20 @@ class BoostPanelView : public views::BoxLayoutView,
     if (!tab_) {
       return;
     }
-    request_ = std::make_unique<BoostRequest>(
-        ai_,
+    request_ = std::make_unique<AgentSession>(ai_, ai_->GetDefaultChoice(),
+                                              GetBoostInstructions());
+    request_->Ask(
         BuildBoostPrompt(base::UTF16ToUTF8(question_->GetText()),
                          tab_->web_contents()->GetLastCommittedURL().spec(),
                          outline, tab_->GetBoost(),
                          base::HexEncode(base::RandBytesAsVector(8))),
+        kMaxAnswerTime,
         base::BindOnce(&BoostPanelView::OnAnswered,
                        ask_weak_factory_.GetWeakPtr()));
     Update();
   }
 
-  void OnAnswered(BoostRequest::Answer answer) {
+  void OnAnswered(AgentSession::Answer answer) {
     request_.reset();
     if (!tab_) {
       return;
@@ -704,7 +708,7 @@ class BoostPanelView : public views::BoxLayoutView,
   // What the AI says, or why it doesn't.
   std::u16string answer_text_;
   bool is_reading_page_ = false;
-  std::unique_ptr<BoostRequest> request_;
+  std::unique_ptr<AgentSession> request_;
 
   std::unique_ptr<ui::SimpleMenuModel> menu_;
   std::unique_ptr<views::MenuRunner> menu_runner_;

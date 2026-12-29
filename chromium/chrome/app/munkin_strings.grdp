@@ -1102,4 +1102,88 @@
   <message name="IDS_MUNKIN_BOOSTS_USE" desc="Switch that turns a boost, which is a set of changes in how a site looks, on and off.">
     Use this boost
   </message>
+  <message name="IDS_MUNKIN_TRANSLATE_AI_SETTING" desc="Name of the row of the settings, and title of its dialog, to choose the AI that translates.">
+    Translate with your AI
+  </message>
+  <message name="IDS_MUNKIN_TRANSLATE_AI_SETTING_DESCRIPTION" desc="Description of the row of the settings to choose the AI that translates.">
+    The program, the model and the reasoning that translate when you ask for it
+  </message>
+  <message name="IDS_MUNKIN_TRANSLATE_CHANGE" desc="Button that shows the lists to choose what translates and to which language.">
+    Change
+  </message>
+  <message name="IDS_MUNKIN_TRANSLATE_COPIED" desc="Text of the button that copies a translation, after clicking it.">
+    Copied
+  </message>
+  <message name="IDS_MUNKIN_TRANSLATE_COPY" desc="Button that copies a translation.">
+    Copy
+  </message>
+  <message name="IDS_MUNKIN_TRANSLATE_DOWNLOAD" desc="Shown before translating some text, if the languages have to be downloaded first.">
+    To translate it on your computer, these languages have to be downloaded once (<ph name="SIZE">$1<ex>30.2 MB</ex></ph>).
+  </message>
+  <message name="IDS_MUNKIN_TRANSLATE_DOWNLOADING" desc="Shown while the languages that a translation needs are being downloaded.">
+    Downloading… <ph name="DONE">$1<ex>10 MB</ex></ph> of <ph name="TOTAL">$2<ex>30.2 MB</ex></ph>
+  </message>
+  <message name="IDS_MUNKIN_TRANSLATE_DOWNLOAD_BUTTON" desc="Button that downloads the languages that a translation needs.">
+    Download and translate
+  </message>
+  <message name="IDS_MUNKIN_TRANSLATE_ERROR_ANSWER" desc="Shown if the answer of the AI to a translation is not one.">
+    <ph name="PROGRAM">$1<ex>Claude</ex></ph> didn’t answer with a translation. Try again.
+  </message>
+  <message name="IDS_MUNKIN_TRANSLATE_ERROR_DEVICE" desc="Shown if the computer can’t translate between two languages on its own.">
+    This can’t be translated on your computer.
+  </message>
+  <message name="IDS_MUNKIN_TRANSLATE_ERROR_DOWNLOAD" desc="Shown if the languages that a translation needs couldn’t be downloaded.">
+    The languages couldn’t be downloaded. Check your connection and try again.
+  </message>
+  <message name="IDS_MUNKIN_TRANSLATE_IMPROVE" desc="Button that translates again, with an AI, what the computer has translated.">
+    Improve with <ph name="PROGRAM">$1<ex>Claude</ex></ph>
+  </message>
+  <message name="IDS_MUNKIN_TRANSLATE_INTO" desc="Name of the list with the languages to translate to.">
+    Translate into
+  </message>
+  <message name="IDS_MUNKIN_TRANSLATE_LANGUAGES" desc="The language of some text and the one that it’s translated to.">
+    <ph name="LANGUAGE">$1<ex>English</ex></ph> to <ph name="TARGET">$2<ex>Spanish</ex></ph>
+  </message>
+  <message name="IDS_MUNKIN_TRANSLATE_ON_DEVICE" desc="Tells that a translation has been made without sending the text anywhere.">
+    On your computer
+  </message>
+  <message name="IDS_MUNKIN_TRANSLATE_ORIGINAL" desc="Button that shows a page as it was before translating it.">
+    Show original
+  </message>
+  <message name="IDS_MUNKIN_TRANSLATE_PAGE" desc="Menu item that translates the whole page, when there’s some text selected.">
+    Translate the whole page
+  </message>
+  <message name="IDS_MUNKIN_TRANSLATE_REPLACE" desc="Button that replaces the text that someone is writing with its translation.">
+    Replace
+  </message>
+  <message name="IDS_MUNKIN_TRANSLATE_SAME" desc="Shown instead of a translation if the text is already in the language to translate to.">
+    This is already in <ph name="LANGUAGE">$1<ex>Spanish</ex></ph>
+  </message>
+  <message name="IDS_MUNKIN_TRANSLATE_SELECTION" desc="Menu item that translates the selected text, and title of the card with the translation.">
+    Translate the selection
+  </message>
+  <message name="IDS_MUNKIN_TRANSLATE_SENDS_TO" desc="Tells which company gets the text to translate, before sending it.">
+    The text is sent to <ph name="COMPANY">$1<ex>Anthropic</ex></ph>, with your account.
+  </message>
+  <message name="IDS_MUNKIN_TRANSLATE_SENDS_TO_OPENCODE" desc="Tells who gets the text to translate, before sending it with OpenCode.">
+    The text is sent to the provider that you have set in OpenCode.
+  </message>
+  <message name="IDS_MUNKIN_TRANSLATE_STATUS_STOPPED" desc="Shown at the bottom of a page after stopping its translation.">
+    Translation stopped
+  </message>
+  <message name="IDS_MUNKIN_TRANSLATE_STATUS_WAITING" desc="Shown at the bottom of a page after translating what is in view.">
+    The rest is translated as you scroll
+  </message>
+  <message name="IDS_MUNKIN_TRANSLATE_STATUS_WORKING" desc="Shown at the bottom of a page while it’s being translated.">
+    Translating what you’re reading…
+  </message>
+  <message name="IDS_MUNKIN_TRANSLATE_STOP" desc="Button that stops translating a page.">
+    Stop
+  </message>
+  <message name="IDS_MUNKIN_TRANSLATE_WITH" desc="Button that translates with an AI.">
+    Translate with <ph name="PROGRAM">$1<ex>Claude</ex></ph>
+  </message>
+  <message name="IDS_MUNKIN_TRANSLATE_WORKING" desc="Shown in place of a translation until it arrives.">
+    Translating…
+  </message>
 </grit-part>

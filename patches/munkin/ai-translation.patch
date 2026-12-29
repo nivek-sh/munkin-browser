@@ -1,0 +1,525 @@
+--- a/chrome/browser/profiles/BUILD.gn
++++ b/chrome/browser/profiles/BUILD.gn
+@@ -984,6 +984,7 @@
+         "//chrome/browser/ui/munkin/archive",
+         "//chrome/browser/ui/munkin/sessions",
+         "//chrome/browser/ui/munkin/spaces",
++        "//chrome/browser/ui/munkin/translate:translator",
+       "//chrome/browser/ui/read_anything",
+       "//chrome/browser/ui/tabs/saved_tab_groups",
+       "//chrome/browser/ui/views/context_hub:memory_bank",
+
+--- a/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc
++++ b/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc
+@@ -277,6 +277,7 @@
+ #include "chrome/browser/ui/munkin/archive/archive_service.h"
+ #include "chrome/browser/ui/munkin/sessions/sessions_service.h"
+ #include "chrome/browser/ui/munkin/spaces/spaces_service.h"
++#include "chrome/browser/ui/munkin/translate/ai_translator.h"
+ #include "chrome/browser/ui/safety_hub/revoked_permissions_os_notification_display_manager_factory.h"
+ #include "chrome/browser/ui/safety_hub/revoked_permissions_service_factory.h"
+ #include "chrome/browser/ui/signin/dice_migration_service_factory.h"
+@@ -1303,6 +1304,7 @@
+   PinnedTabServiceFactory::GetInstance();
+   PinnedToolbarActionsModelFactory::GetInstance();
+   munkin::AiServiceFactory::GetInstance();
++  munkin::AiTranslatorFactory::GetInstance();
+   munkin::ArchiveServiceFactory::GetInstance();
+   munkin::SessionsServiceFactory::GetInstance();
+   munkin::SpacesServiceFactory::GetInstance();
+
+--- a/chrome/browser/renderer_context_menu/BUILD.gn
++++ b/chrome/browser/renderer_context_menu/BUILD.gn
+@@ -169,6 +169,8 @@
+       "//chrome/browser/ui/munkin/glance:commands",
+       "//chrome/browser/ui/munkin/glance:glances",
+       "//chrome/browser/ui/munkin/strip:strips",
++      "//chrome/browser/ui/munkin/translate:views",
++      "//chrome/browser/ui/munkin/translate:translator",
+       "//chrome/browser/ui/qrcode_generator",
+       "//chrome/browser/ui/read_anything",
+       "//chrome/browser/ui/send_tab_to_self",
+
+--- a/chrome/browser/renderer_context_menu/render_view_context_menu.cc
++++ b/chrome/browser/renderer_context_menu/render_view_context_menu.cc
+@@ -142,6 +142,8 @@
+ #include "chrome/browser/ui/munkin/boosts/tab_boosts.h"
+ #include "chrome/browser/ui/munkin/glance/glance_commands.h"
+ #include "chrome/browser/ui/munkin/glance/glances.h"
++#include "chrome/browser/ui/munkin/translate/ai_translator.h"
++#include "chrome/browser/ui/munkin/translate/translation_card.h"
+ #include "chrome/browser/ui/munkin/strip/strips.h"
+ #include "chrome/browser/ui/qrcode_generator/qrcode_generator_bubble_controller.h"
+ #include "chrome/browser/ui/read_anything/read_anything_controller.h"
+@@ -2914,9 +2916,7 @@
+   if (is_menu_simplification_enabled) {
+     label = l10n_util::GetStringUTF16(IDS_CONTENT_CONTEXT_PARTIAL_TRANSLATE_V2);
+   } else {
+-    label = l10n_util::GetStringFUTF16(
+-        IDS_CONTENT_CONTEXT_PARTIAL_TRANSLATE,
+-        GetTargetLanguageDisplayName(/*is_full_page_translation=*/false));
++    label = l10n_util::GetStringUTF16(IDS_MUNKIN_TRANSLATE_SELECTION);
+   }
+ 
+   menu_model_.AddItem(IDC_CONTENT_CONTEXT_PARTIAL_TRANSLATE, label);
+@@ -2936,26 +2936,23 @@
+ 
+   menu_model_.AddItemWithIcon(
+       IDC_CONTENT_CONTEXT_TRANSLATE,
+-      l10n_util::GetStringFUTF16(
+-          IDS_CONTENT_CONTEXT_TRANSLATE,
+-          GetTargetLanguageDisplayName(/*is_full_page_translation=*/true)),
++      params_.selection_text.empty()
++          ? l10n_util::GetStringFUTF16(
++                IDS_CONTENT_CONTEXT_TRANSLATE,
++                GetTargetLanguageDisplayName(/*is_full_page_translation=*/true))
++          : l10n_util::GetStringUTF16(IDS_MUNKIN_TRANSLATE_PAGE),
+       ui::ImageModel::FromVectorIcon(vector_icons::kGTranslateIcon,
+                                      ui::kColorMenuIcon, kTabMenuIconSize));
+ }
+ 
+ void RenderViewContextMenu::AppendTranslateOrPartialTranslateItem() {
+ #if !BUILDFLAG(IS_CHROMEOS)
+-  if (search::DefaultSearchProviderIsGoogle(GetProfile())) {
+-    // If the target language isn't supported in partial translation, fall
+-    // back to showing the full page translate menu item. Partial translate
+-    // uses a different backend that supports a subset of translation
+-    // languages, so the current full page target language may not be
+-    // supported.
+-    if (CanPartiallyTranslate()) {
+-      AppendPartialTranslateItem();
+-    } else if (CanTranslate(/*menu_logging=*/false)) {
+-      AppendTranslateItem();
+-    }
++  // The selected text and the page are translated without any search engine.
++  if (CanPartiallyTranslate()) {
++    AppendPartialTranslateItem();
++  }
++  if (CanTranslate(/*menu_logging=*/false)) {
++    AppendTranslateItem();
+   }
+ #endif  // !BUILDFLAG(IS_CHROMEOS)
+ }
+@@ -4380,7 +4377,12 @@
+       break;
+ 
+     case IDC_CONTENT_CONTEXT_PARTIAL_TRANSLATE:
+-      ExecPartialTranslate();
++      munkin::ShowTranslationCard(
++          embedder_web_contents_, params_.selection_text,
++          params_.selection_rect.IsEmpty()
++              ? gfx::Rect(params_.x, params_.y, 1, 1)
++              : params_.selection_rect,
++          params_.is_editable);
+       break;
+ 
+     case IDC_CONTENT_CONTEXT_RELOADFRAME:
+@@ -6218,9 +6220,7 @@
+ }
+ 
+ bool RenderViewContextMenu::CanTranslate(bool menu_logging) {
+-  // Selected text can't be translated with a TranslationProvider yet.
+-  if (!translate::GetTranslationProvider(*GetProfile()->GetPrefs()) ||
+-      !params_.selection_text.empty()) {
++  if (!translate::GetTranslationProvider(*GetProfile()->GetPrefs())) {
+     return false;
+   }
+ 
+@@ -6232,7 +6232,14 @@
+ }
+ 
+ bool RenderViewContextMenu::CanPartiallyTranslate() {
+-  return false;
++  if (params_.selection_text.empty() || IsPasswordField() ||
++      !ChromeTranslateClient::FromWebContents(embedder_web_contents_)) {
++    return false;
++  }
++  const munkin::AiTranslator* const ai =
++      munkin::AiTranslatorFactory::GetForProfile(GetProfile());
++  return translate::GetTranslationProvider(*GetProfile()->GetPrefs()) ||
++         (ai && ai->IsAvailable());
+ }
+ 
+ void RenderViewContextMenu::MaybePrepareForLensQuery() {
+
+--- a/chrome/browser/resources/settings/languages_page/translate_page.html.ts
++++ b/chrome/browser/resources/settings/languages_page/translate_page.html.ts
+@@ -29,7 +29,7 @@
+       @settings-boolean-control-change="${
+           this.onOfferTranslateOtherLanguagesSettingsBooleanControlChange_}">
+   </settings-toggle-button>
+-  <cr-collapse ?opened="${!!this.translateEnabledPref_?.value}">
++  <cr-collapse opened>
+     <div class="cr-row continuation">
+       <div id="targetLanguageLabel" class="flex cr-padded-text"
+           aria-hidden="true">
+@@ -136,6 +136,12 @@
+       </div>
+     </div>
+   </cr-collapse>
++${loadTimeData.getBoolean('canTranslateWithAi') ? html`
++  <cr-link-row class="hr" id="translateWithAi" label="$i18n{translateWithAi}"
++      sub-label="$i18n{translateWithAiDescription}"
++      @click="${this.onTranslateWithAiClick_}" external>
++  </cr-link-row>
++` : ''}
+   ${this.showAddAlwaysTranslateDialog_ ? html`
+     <settings-add-languages-dialog id="alwaysTranslateDialog"
+         .languages="${this.addLanguagesDialogLanguages_}"
+
+--- a/chrome/browser/resources/settings/languages_page/translate_page.ts
++++ b/chrome/browser/resources/settings/languages_page/translate_page.ts
+@@ -10,6 +10,7 @@
+ import 'chrome://resources/cr_elements/cr_button/cr_button.js';
+ import 'chrome://resources/cr_elements/cr_collapse/cr_collapse.js';
+ import 'chrome://resources/cr_elements/cr_icon_button/cr_icon_button.js';
++import 'chrome://resources/cr_elements/cr_link_row/cr_link_row.js';
+ import 'chrome://resources/cr_elements/icons.html.js';
+ import './add_languages_dialog.js';
+ import './languages.js';
+@@ -283,6 +284,10 @@
+         LanguageSettingsActionType.REMOVE_FROM_NEVER_TRANSLATE);
+   }
+ 
++  protected onTranslateWithAiClick_() {
++    chrome.send('openTranslateWithAi');
++  }
++
+   protected onOfferTranslateOtherLanguagesSettingsBooleanControlChange_(
+       e: Event) {
+     this.languageSettingsMetricsProxy_.recordSettingsMetric(
+
+--- a/chrome/browser/translate/chrome_translate_client.cc
++++ b/chrome/browser/translate/chrome_translate_client.cc
+@@ -50,6 +50,7 @@
+ #include "components/language_detection/core/browser/language_detection_model_service.h"
+ #include "components/prefs/pref_service.h"
+ #include "components/translate/content/browser/content_translate_driver.h"
++#include "components/translate/content/browser/page_translator.h"
+ #include "components/translate/core/browser/language_state.h"
+ #include "components/translate/core/browser/page_translated_details.h"
+ #include "components/translate/core/browser/translate_browser_metrics.h"
+@@ -253,7 +254,19 @@
+       web_contents(),
+       l10n_util::GetDisplayNameForLocale(source_lang, locale, true),
+       l10n_util::GetDisplayNameForLocale(target_lang, locale, true), setup,
+-      std::move(start_setup), std::move(callback));
++      std::move(start_setup), std::move(callback),
++      base::BindRepeating(
++          [](base::WeakPtr<translate::TranslateManager> manager,
++             const std::string& source, const std::string& target) {
++            if (manager) {
++              manager->TranslatePage(
++                  source, target, /*triggered_from_menu=*/false,
++                  manager->GetActiveTranslateMetricsLogger()
++                      ->GetNextManualTranslationType(
++                          /*is_context_menu_initiated_translation=*/false));
++            }
++          },
++          translate_manager_->GetWeakPtr(), source_lang, target_lang));
+ #endif
+ }
+ 
+@@ -452,6 +465,25 @@
+   return profile->GetPrefs();
+ }
+ 
++translate::TranslationProvider*
++ChromeTranslateClient::GetPageTranslationProvider() {
++  return translate::PageTranslator::GetProvider(web_contents());
++}
++
++bool ChromeTranslateClient::OnTranslationStarted() {
++  auto* const page = translate::PageTranslator::FromWebContents(web_contents());
++  return page && page->OnTranslationStarted();
++}
++
++bool ChromeTranslateClient::OnTranslationReverted() {
++  auto* const page = translate::PageTranslator::FromWebContents(web_contents());
++  if (!page || !page->provider()) {
++    return false;
++  }
++  page->OnTranslationReverted();
++  return true;
++}
++
+ std::unique_ptr<translate::TranslatePrefs>
+ ChromeTranslateClient::GetTranslatePrefs() {
+   return CreateTranslatePrefs(GetPrefs());
+
+--- a/chrome/browser/translate/chrome_translate_client.h
++++ b/chrome/browser/translate/chrome_translate_client.h
+@@ -104,6 +104,9 @@
+   // TranslateClient implementation.
+   translate::TranslateDriver* GetTranslateDriver() override;
+   PrefService* GetPrefs() override;
++  translate::TranslationProvider* GetPageTranslationProvider() override;
++  bool OnTranslationStarted() override;
++  bool OnTranslationReverted() override;
+   std::unique_ptr<translate::TranslatePrefs> GetTranslatePrefs() override;
+   language::AcceptLanguagesService* GetAcceptLanguagesService() override;
+ #if BUILDFLAG(IS_ANDROID)
+
+--- a/chrome/browser/ui/views/translate/BUILD.gn
++++ b/chrome/browser/ui/views/translate/BUILD.gn
+@@ -64,6 +64,7 @@
+     "//chrome/browser/ui:ui_features",
+     "//chrome/browser/ui/actions:actions_headers",
+     "//chrome/browser/ui/dialogs",
++    "//chrome/browser/ui/munkin/translate:views",
+     "//chrome/browser/ui/page_action:icon_type",
+     "//chrome/browser/ui/translate:impl",
+     "//chrome/browser/ui/views:layout_provider",
+
+--- a/chrome/browser/ui/views/translate/translate_bubble_view.cc
++++ b/chrome/browser/ui/views/translate/translate_bubble_view.cc
+@@ -27,6 +27,7 @@
+ #include "chrome/browser/ui/actions/chrome_action_id.h"
+ #include "chrome/browser/ui/browser_actions.h"
+ #include "chrome/browser/ui/chrome_pages.h"
++#include "chrome/browser/ui/munkin/translate/page_translation.h"
+ #include "chrome/browser/ui/scoped_tabbed_browser_displayer.h"
+ #include "chrome/browser/ui/translate/target_language_combobox_model.h"
+ #include "chrome/browser/ui/translate/translate_bubble_model_impl.h"
+@@ -769,6 +770,12 @@
+         view->AddChildView(std::move(choose_language_button));
+   }
+ 
++  if (auto ai_row = munkin::CreateAiRow(
++          web_contents(), base::BindRepeating(&TranslateBubbleView::Translate,
++                                              base::Unretained(this)))) {
++    view->AddChildView(std::move(ai_row));
++  }
++
+   const int button_horizontal_spacing =
+       provider->GetDistanceMetric(views::DISTANCE_RELATED_BUTTON_HORIZONTAL);
+   if (icon) {
+
+--- a/chrome/browser/ui/webui/settings/BUILD.gn
++++ b/chrome/browser/ui/webui/settings/BUILD.gn
+@@ -300,6 +300,8 @@
+     "//chrome/browser/ui:browser_commands",
+     "//chrome/browser/ui/munkin/boosts:commands",
+     "//chrome/browser/ui/munkin/themes:commands",
++    "//chrome/browser/ui/munkin/translate:translator",
++    "//chrome/browser/ui/munkin/translate:views",
+     "//chrome/browser/ui:browser_window_header",
+     "//chrome/browser/ui:chrome_pages",
+     "//chrome/browser/ui:confirm_bubble",
+
+--- a/chrome/browser/ui/webui/settings/languages_handler.cc
++++ b/chrome/browser/ui/webui/settings/languages_handler.cc
+@@ -11,6 +11,8 @@
+ #include "build/build_config.h"
+ #include "chrome/browser/browser_process.h"
+ #include "chrome/browser/profiles/profile.h"
++#include "chrome/browser/ui/browser_window/public/global_browser_collection.h"
++#include "chrome/browser/ui/munkin/translate/translator_picker.h"
+ #include "chrome/common/pref_names.h"
+ #include "components/language/core/browser/pref_names.h"
+ #include "components/prefs/pref_service.h"
+@@ -54,6 +56,14 @@
+       "getTranslationModels",
+       base::BindRepeating(&LanguagesHandler::HandleGetTranslationModels,
+                           base::Unretained(this)));
++  web_ui()->RegisterMessageCallback(
++      "openTranslateWithAi",
++      base::BindRepeating([](const base::ListValue& args) {
++        if (auto* const browser = GlobalBrowserCollection::GetInstance()
++                                      ->GetLastActiveBrowser()) {
++          munkin::ShowTranslatorDialog(browser);
++        }
++      }));
+   web_ui()->RegisterMessageCallback(
+       "removeTranslationModel",
+       base::BindRepeating(&LanguagesHandler::HandleRemoveTranslationModel,
+
+--- a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
++++ b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
+@@ -55,6 +55,7 @@
+ #include "chrome/browser/sync/sync_service_factory.h"
+ #include "chrome/browser/ui/layout_constants.h"
+ #include "chrome/browser/ui/managed_ui.h"
++#include "chrome/browser/ui/munkin/translate/ai_translator.h"
+ #include "chrome/browser/ui/omnibox/omnibox_next_features.h"
+ #include "chrome/browser/ui/side_panel/side_panel_prefs.h"
+ #include "chrome/browser/ui/signin/account_preview_utils.h"
+@@ -1646,6 +1647,10 @@
+           : IDS_SETTINGS_LANGUAGES_OFFER_TO_ENABLE_TRANSLATE_SUBLABEL);
+   html_source->AddBoolean("enableHeliumTranslate",
+                           translate::HasTranslationProvider());
++  const munkin::AiTranslator* const ai_translator =
++      munkin::AiTranslatorFactory::GetForProfile(profile);
++  html_source->AddBoolean("canTranslateWithAi",
++                          ai_translator && ai_translator->IsAvailable());
+   base::ListValue translation_providers;
+   for (const translate::TranslationProvider* provider :
+        translate::GetTranslationProviders()) {
+@@ -1657,6 +1662,9 @@
+   html_source->AddString("translationProviders",
+                          base::WriteJson(translation_providers).value_or("[]"));
+   static constexpr webui::LocalizedString kTranslationModelStrings[] = {
++      {"translateWithAi", IDS_MUNKIN_TRANSLATE_AI_SETTING},
++      {"translateWithAiDescription",
++       IDS_MUNKIN_TRANSLATE_AI_SETTING_DESCRIPTION},
+       {"translationModels", IDS_TRANSLATE_MODELS_TITLE},
+       {"translationModelsDescription", IDS_TRANSLATE_MODELS_DESCRIPTION},
+       {"noTranslationModels", IDS_TRANSLATE_MODELS_EMPTY},
+
+--- a/components/translate/content/browser/BUILD.gn
++++ b/components/translate/content/browser/BUILD.gn
+@@ -14,6 +14,8 @@
+     "content_translate_util.h",
+     "contextual_translate_delegate.cc",
+     "contextual_translate_delegate.h",
++    "page_translator.cc",
++    "page_translator.h",
+     "partial_translate_manager.cc",
+     "partial_translate_manager.h",
+     "text_translator_host.cc",
+
+--- a/components/translate/content/renderer/translate_agent.cc
++++ b/components/translate/content/renderer/translate_agent.cc
+@@ -122,7 +122,8 @@
+ const char kAutoDetectionLanguage[] = "auto";
+ 
+ const int kTextTranslatePollDelayMs = 500;
+-const int kTextTranslateTimeoutMs = 60000;
++// A bit more than the slowest provider, that is an AI, takes to give up.
++const int kTextTranslateTimeoutMs = 200000;
+ 
+ // The current CLD model version.
+ constexpr char kCLDModelVersion[] = "CLD3";
+
+--- a/components/translate/core/browser/BUILD.gn
++++ b/components/translate/core/browser/BUILD.gn
+@@ -19,6 +19,7 @@
+     "ranker_url_fetcher.h",
+     "translate_browser_metrics.cc",
+     "translate_browser_metrics.h",
++    "translate_client.cc",
+     "translate_client.h",
+     "translate_download_manager.cc",
+     "translate_download_manager.h",
+
+--- a/components/translate/core/browser/translate_client.h
++++ b/components/translate/core/browser/translate_client.h
+@@ -47,6 +47,17 @@
+   // Returns the associated PrefService.
+   virtual PrefService* GetPrefs() = 0;
+ 
++  // Returns the provider that translates the page, or null if there's none.
++  virtual TranslationProvider* GetPageTranslationProvider();
++
++  // Called when a translation of the page starts, before asking for its
++  // provider. Returns whether it isn't the one that the page had.
++  virtual bool OnTranslationStarted();
++
++  // Called when the page goes back to the original. Returns whether it had a
++  // provider that isn't the one of the profile.
++  virtual bool OnTranslationReverted();
++
+   // Returns the associated TranslatePrefs.
+   virtual std::unique_ptr<TranslatePrefs> GetTranslatePrefs() = 0;
+ 
+
+--- a/components/translate/core/browser/translate_manager.cc
++++ b/components/translate/core/browser/translate_manager.cc
+@@ -96,8 +96,8 @@
+ 
+ // Whether |provider_id| is still the provider that the user picked, and can
+ // translate.
+-bool IsPickedProvider(const PrefService& prefs, std::string_view provider_id) {
+-  const TranslationProvider* provider = GetTranslationProvider(prefs);
++bool IsPickedProvider(TranslateClient& client, std::string_view provider_id) {
++  const TranslationProvider* provider = client.GetPageTranslationProvider();
+   return provider && provider->GetId() == provider_id;
+ }
+ 
+@@ -466,13 +466,20 @@
+         ->ReportAcceptedAfterForceTriggerOnEnglishPages();
+   }
+ 
++  // Another provider starts over what the one before was doing.
++  if (translate_client_->OnTranslationStarted() &&
++      language_state_.translation_pending()) {
++    translate_driver_->RevertTranslation(page_seq_no_);
++    language_state_.set_translation_pending(false);
++  }
++
+   // If the target language isn't in the chrome://settings/languages list, add
+   // it there. This way, it's obvious to the user that Chrome is remembering
+   // their choice, they can remove it from the list, and they'll send that
+   // language in the Accept-Language header, giving servers a chance to serve
+   // them pages in that language. A provider might still need the user to set
+   // the pair up, so it's added once it's ready.
+-  if (!GetTranslationProvider(*translate_client_->GetPrefs())) {
++  if (!translate_client_->GetPageTranslationProvider()) {
+     AddTargetLanguageToAcceptLanguages(target_lang);
+   }
+ 
+@@ -509,7 +516,7 @@
+   GetActiveTranslateMetricsLogger()->LogTranslationStarted(translation_type);
+ 
+   if (TranslationProvider* provider =
+-          GetTranslationProvider(*translate_client_->GetPrefs())) {
++          translate_client_->GetPageTranslationProvider()) {
+     // The language picker asks to translate twice for one click, and the user
+     // can ask again while setup runs, so a pair being prepared for the page
+     // isn't prepared again, unless the user picked another provider since.
+@@ -570,9 +577,15 @@
+   // The user chose the original over a translation that is still being
+   // prepared, whether or not the page was translated before.
+   DropTranslationPreparation();
++  const bool had_own_provider = translate_client_->OnTranslationReverted();
+ 
+   // Do nothing if the page is not translated.
+   if (!GetLanguageState()->IsPageTranslated()) {
++    // A slow provider can be working on its first text.
++    if (had_own_provider && language_state_.translation_pending()) {
++      translate_driver_->RevertTranslation(page_seq_no_);
++      language_state_.set_translation_pending(false);
++    }
+     return;
+   }
+   // Capture the revert event in the translate metrics
+@@ -604,7 +617,7 @@
+   // A provider can ask after the user moved on from the translation, or
+   // picked another provider.
+   if (page_seq_no != page_seq_no_ || preparation_id != preparation_id_ ||
+-      !IsPickedProvider(*translate_client_->GetPrefs(), provider_id)) {
++      !IsPickedProvider(*translate_client_, provider_id)) {
+     std::move(callback).Run(TranslationProvider::PrepareResult::kDeclined);
+     return;
+   }
+@@ -627,7 +640,7 @@
+   // The prompt can stay open after the user moved on from the translation, or
+   // picked another provider.
+   if (page_seq_no != page_seq_no_ || preparation_id != preparation_id_ ||
+-      !IsPickedProvider(*translate_client_->GetPrefs(), provider_id)) {
++      !IsPickedProvider(*translate_client_, provider_id)) {
+     std::move(callback).Run(false);
+     return;
+   }
+@@ -667,7 +680,7 @@
+   // Only the provider that prepared the pair gets the page, in case the user
+   // picked another one or it became unavailable in the meantime.
+   const TranslationProvider* provider =
+-      GetTranslationProvider(*translate_client_->GetPrefs());
++      translate_client_->GetPageTranslationProvider();
+   if (!provider || provider->GetId() != provider_id) {
+     result = TranslationProvider::PrepareResult::kFailed;
+   }
+@@ -686,8 +699,10 @@
+ 
+   const TranslationBatchLimits limits = provider->GetBatchLimits();
+   std::string script = base::StringPrintf(
+-      "var batchLimits = {maxSegments: %zu, maxCharacters: %zu};\n",
+-      limits.max_segments, limits.max_characters);
++      "var batchLimits = {maxSegments: %zu, maxCharacters: %zu, "
++      "firstMaxSegments: %zu, onlyNear: %s};\n",
++      limits.max_segments, limits.max_characters, limits.first_max_segments,
++      limits.only_near_viewport ? "true" : "false");
+   script.append(ui::ResourceBundle::GetSharedInstance().LoadDataResourceString(
+       IDR_HELIUM_TRANSLATE_JS));
+   DoTranslatePage(script, source_lang, target_lang);

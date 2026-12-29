@@ -30,6 +30,8 @@ source_set("ai") {
   sources = [
     "agent_process.cc",
     "agent_process.h",
+    "agent_session.cc",
+    "agent_session.h",
     "ai_service.cc",
     "ai_service.h",
     "browser_actions.cc",
@@ -47,6 +49,7 @@ source_set("ai") {
   ]
   deps = [
     ":prefs",
+    "//chrome/app:generated_resources",
     "//chrome/browser/bookmarks",
     "//chrome/browser/ui/browser_window",
     "//chrome/browser/ui/navigator",

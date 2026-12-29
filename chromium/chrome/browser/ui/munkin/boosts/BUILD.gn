@@ -95,8 +95,6 @@ source_set("views") {
     "boost_choices.h",
     "boost_panel.cc",
     "boost_panel.h",
-    "boost_request.cc",
-    "boost_request.h",
     "boosts_dialog.cc",
     "boosts_dialog.h",
   ]

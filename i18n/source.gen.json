@@ -4321,6 +4321,174 @@
     "message": "Use this boost"
   },
   {
+    "name": "IDS_MUNKIN_TRANSLATE_AI_SETTING",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Name of the row of the settings, and title of its dialog, to choose the AI that translates.",
+    "message": "Translate with your AI"
+  },
+  {
+    "name": "IDS_MUNKIN_TRANSLATE_AI_SETTING_DESCRIPTION",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Description of the row of the settings to choose the AI that translates.",
+    "message": "The program, the model and the reasoning that translate when you ask for it"
+  },
+  {
+    "name": "IDS_MUNKIN_TRANSLATE_CHANGE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button that shows the lists to choose what translates and to which language.",
+    "message": "Change"
+  },
+  {
+    "name": "IDS_MUNKIN_TRANSLATE_COPIED",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Text of the button that copies a translation, after clicking it.",
+    "message": "Copied"
+  },
+  {
+    "name": "IDS_MUNKIN_TRANSLATE_COPY",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button that copies a translation.",
+    "message": "Copy"
+  },
+  {
+    "name": "IDS_MUNKIN_TRANSLATE_DOWNLOAD",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Shown before translating some text, if the languages have to be downloaded first.",
+    "message": "To translate it on your computer, these languages have to be downloaded once (<ph name=\"SIZE\">$1<ex>30.2 MB</ex></ph>)."
+  },
+  {
+    "name": "IDS_MUNKIN_TRANSLATE_DOWNLOADING",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Shown while the languages that a translation needs are being downloaded.",
+    "message": "Downloading… <ph name=\"DONE\">$1<ex>10 MB</ex></ph> of <ph name=\"TOTAL\">$2<ex>30.2 MB</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_TRANSLATE_DOWNLOAD_BUTTON",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button that downloads the languages that a translation needs.",
+    "message": "Download and translate"
+  },
+  {
+    "name": "IDS_MUNKIN_TRANSLATE_ERROR_ANSWER",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Shown if the answer of the AI to a translation is not one.",
+    "message": "<ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> didn’t answer with a translation. Try again."
+  },
+  {
+    "name": "IDS_MUNKIN_TRANSLATE_ERROR_DEVICE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Shown if the computer can’t translate between two languages on its own.",
+    "message": "This can’t be translated on your computer."
+  },
+  {
+    "name": "IDS_MUNKIN_TRANSLATE_ERROR_DOWNLOAD",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Shown if the languages that a translation needs couldn’t be downloaded.",
+    "message": "The languages couldn’t be downloaded. Check your connection and try again."
+  },
+  {
+    "name": "IDS_MUNKIN_TRANSLATE_IMPROVE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button that translates again, with an AI, what the computer has translated.",
+    "message": "Improve with <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_TRANSLATE_INTO",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Name of the list with the languages to translate to.",
+    "message": "Translate into"
+  },
+  {
+    "name": "IDS_MUNKIN_TRANSLATE_LANGUAGES",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "The language of some text and the one that it’s translated to.",
+    "message": "<ph name=\"LANGUAGE\">$1<ex>English</ex></ph> to <ph name=\"TARGET\">$2<ex>Spanish</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_TRANSLATE_ON_DEVICE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Tells that a translation has been made without sending the text anywhere.",
+    "message": "On your computer"
+  },
+  {
+    "name": "IDS_MUNKIN_TRANSLATE_ORIGINAL",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button that shows a page as it was before translating it.",
+    "message": "Show original"
+  },
+  {
+    "name": "IDS_MUNKIN_TRANSLATE_PAGE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Menu item that translates the whole page, when there’s some text selected.",
+    "message": "Translate the whole page"
+  },
+  {
+    "name": "IDS_MUNKIN_TRANSLATE_REPLACE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button that replaces the text that someone is writing with its translation.",
+    "message": "Replace"
+  },
+  {
+    "name": "IDS_MUNKIN_TRANSLATE_SAME",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Shown instead of a translation if the text is already in the language to translate to.",
+    "message": "This is already in <ph name=\"LANGUAGE\">$1<ex>Spanish</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_TRANSLATE_SELECTION",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Menu item that translates the selected text, and title of the card with the translation.",
+    "message": "Translate the selection"
+  },
+  {
+    "name": "IDS_MUNKIN_TRANSLATE_SENDS_TO",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Tells which company gets the text to translate, before sending it.",
+    "message": "The text is sent to <ph name=\"COMPANY\">$1<ex>Anthropic</ex></ph>, with your account."
+  },
+  {
+    "name": "IDS_MUNKIN_TRANSLATE_SENDS_TO_OPENCODE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Tells who gets the text to translate, before sending it with OpenCode.",
+    "message": "The text is sent to the provider that you have set in OpenCode."
+  },
+  {
+    "name": "IDS_MUNKIN_TRANSLATE_STATUS_STOPPED",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Shown at the bottom of a page after stopping its translation.",
+    "message": "Translation stopped"
+  },
+  {
+    "name": "IDS_MUNKIN_TRANSLATE_STATUS_WAITING",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Shown at the bottom of a page after translating what is in view.",
+    "message": "The rest is translated as you scroll"
+  },
+  {
+    "name": "IDS_MUNKIN_TRANSLATE_STATUS_WORKING",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Shown at the bottom of a page while it’s being translated.",
+    "message": "Translating what you’re reading…"
+  },
+  {
+    "name": "IDS_MUNKIN_TRANSLATE_STOP",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button that stops translating a page.",
+    "message": "Stop"
+  },
+  {
+    "name": "IDS_MUNKIN_TRANSLATE_WITH",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button that translates with an AI.",
+    "message": "Translate with <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_TRANSLATE_WORKING",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Shown in place of a translation until it arrives.",
+    "message": "Translating…"
+  },
+  {
     "name": "IDS_HELIUM_ONBOARDING_PAGE_TITLE",
     "source": "components/helium_onboarding/helium_onboarding_strings.grdp",
     "context": "The title of the Helium setup onboarding page.",

@@ -399,15 +399,27 @@ la IA, igual de aislados: sin herramientas, en su carpeta y sin guardar la conve
 - **Texto seleccionado:** clic derecho, «Traducir la selección». Sale una tarjeta junto al texto, con el
   original a mano, copiar y «Traducir con…» para cambiar de traductor. Si se puede escribir ahí, también
   «Reemplazar».
-- **Página completa:** el mismo botón de traducir. Primero lo que está a la vista y luego el resto, por
-  lotes, con el progreso y un botón de parar. Lo ya traducido se guarda mientras la página siga abierta.
-- **La primera vez** dice a qué empresa irá el texto. En las páginas largas avisa antes de seguir más allá
-  de lo que se ve, porque gasta de los límites.
+- **Página completa:** el mismo botón de traducir. Se traduce lo que está a la vista y un poco más, por
+  lotes, y sigue al desplazarse, con el estado y un botón de parar. Lo ya traducido se guarda mientras la
+  página siga abierta.
+- **La primera vez** dice a qué empresa irá el texto.
 - **Una página puede llevar órdenes para la IA.** Lo que devuelve entra solo como texto, nunca como HTML, y
   un lote que no trae los mismos fragmentos se descarta y se repite una vez.
 - **Tiempo por lote** de 50 fragmentos (5.800 caracteres), medido una vez el 2026-12-28, con el arranque
   incluido y razonamiento bajo: Claude Haiku 5.5 13 s, Sonnet 5.6 18 s, Antigravity Neon 27 s, Codex Luna
   38 s. Para que lo primero salga antes, el primer lote es pequeño y el programa se queda abierto.
+
+**Selección y página, siempre las dos.** Requisito de quien lo usa, del 2026-12-29:
+
+- Con texto seleccionado, el menú ofrece «Traducir la selección» y también «Traducir toda la página». Sin
+  selección, la página. Las dos valen con el traductor del equipo y con la IA.
+- La selección empieza en el equipo, al instante, y «Mejorar con…» la rehace con la IA. Sale en una tarjeta
+  junto al texto, no en la columna de la IA.
+- En Ajustes, Idiomas: a qué idioma se traduce, qué idiomas no se ofrecen nunca, cuáles se traducen siempre
+  y los modelos descargados. Chromium ya lo trae. Tienen que verse también con «Ofrecer traducir» apagado,
+  porque a mano se puede traducir igual.
+- «No traducir nunca» quita el aviso y lo automático, no lo que se pide a mano. «Traducir siempre» usa solo
+  el traductor del equipo, nunca la IA.
 
 **Programa, modelo y razonamiento** se eligen igual que en T3 Code, con el mismo selector que la columna:
 
@@ -595,24 +607,27 @@ servidor, no el navegador. Los modelos de traducción se encienden en la fase 6b
 Va después de cerrar el cambio de nombre. El diseño está en la sección 4.
 
 En el equipo:
-- [ ] Traer los commits de la rama `translate` de Helium, y que `sync` sepa quitarlos. Chocan 6 archivos
+- [x] Traer los commits de la rama `translate` de Helium, y que `sync` sepa quitarlos. Chocan 6 archivos
       con la 0.23.4, en parte porque el primero ya está publicado
-- [ ] Traer también el elegir traductor (#3212 de Helium), que está en su `main` y no en la release
-- [ ] Compilar el motor en Windows, que nadie ha probado aquí, y comprobar que corre en su propio proceso
+- [x] Traer también el elegir traductor (#3212 de Helium), que está en su `main` y no en la release
+- [x] Compilar el motor en Windows, que nadie ha probado aquí, y comprobar que corre en su propio proceso
       aislado. Si no compila, se decide antes de seguir
-- [ ] Modelos en `munkin-services`, primero en local, y firmados con nuestra clave
-- [ ] Textos en inglés y español, y encenderlo de serie
-- [ ] Pruebas: español ↔ inglés, japonés → español, página larga, página que cambia sola, sin conexión,
+- [x] Modelos en `munkin-services`, primero en local, y firmados con nuestra clave
+- [ ] Publicarlos en nk-cloud: son 114, unos 2,5 GB, que el servidor prepara al arrancar
+- [x] Textos en inglés y español, y encenderlo de serie
+- [x] Pruebas: español ↔ inglés, japonés → español, página larga, página que cambia sola, sin conexión,
       borrar un idioma, y que no sale nada del equipo salvo la descarga del modelo
 
 Con la IA:
-- [ ] Maqueta de la tarjeta de la selección y de Ajustes, con opciones para escoger
-- [ ] Elección propia para traducir, con el selector de la columna. De paso, que Codex lea todas las hojas
+- [x] Maqueta de la tarjeta de la selección y de la página, con opciones. Elegidas el 2026-12-29: 1A, 2A y 3A
+- [x] Ajustes de idiomas a la vista aunque «Ofrecer traducir» esté apagado
+- [x] Elección propia para traducir, con el selector de la columna. De paso, que Codex lea todas las hojas
       de su lista de modelos
-- [ ] Texto seleccionado
-- [ ] Página completa, con progreso, parar y aviso en las largas
-- [ ] Pruebas: los 4 programas, una página con órdenes escondidas, lotes incompletos, límite agotado e
-      incógnito
+- [x] Texto seleccionado, con el equipo y con la IA, y la página completa también en ese menú
+- [x] Página completa, siguiendo lo que se lee, con estado y parar
+- [x] Pruebas: Claude, Codex y Antigravity de verdad con una página con órdenes escondidas, lotes
+      incompletos, límite agotado e incógnito
+- [ ] Repetir la de las órdenes escondidas con OpenCode: el 2026-12-29 su plan gratuito estaba agotado
 
 **Hecho:** una página en inglés se lee en español sin que su texto salga del equipo, y la misma se puede
 traducir con el programa, el modelo y el razonamiento que se elijan.

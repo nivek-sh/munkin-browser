@@ -221,6 +221,7 @@ class CodexProtocol : public RpcProtocol {
 
  private:
   enum RequestId { kInitialize = 1, kModels, kThread, kTurn };
+  static constexpr int kMaxPages = 20;
 
   // AgentProtocol:
   void Send(const std::string& text) override {
@@ -263,14 +264,22 @@ class CodexProtocol : public RpcProtocol {
         if (dict->FindBool("isDefault").value_or(false)) {
           AgentModel own = model;
           own.id.clear();
-          AddModel(models_, std::move(own));
+          AddModel(listed_models_, std::move(own));
         }
-        AddModel(models_, std::move(model));
+        AddModel(listed_models_, std::move(model));
+      }
+      const std::string_view next = GetText(result, "nextCursor");
+      if (!next.empty() && ++pages_ < kMaxPages) {
+        Request(kModels, "model/list", base::DictValue().Set("cursor", next));
+      } else {
+        models_ = std::move(listed_models_);
       }
     }
   }
   void OnFailure(int id, std::string_view error) override {
-    if (id != kModels) {
+    if (id == kModels) {
+      models_ = std::move(listed_models_);
+    } else {
       AddError(error);
     }
   }
@@ -292,6 +301,9 @@ class CodexProtocol : public RpcProtocol {
   const AgentChoice choice_;
   const base::FilePath directory_;
   const std::string instructions_;
+  // The ones of the pages of the list that have arrived.
+  std::vector<AgentModel> listed_models_;
+  int pages_ = 0;
 };
 
 // The Agent Client Protocol, that OpenCode speaks.

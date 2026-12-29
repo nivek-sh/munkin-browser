@@ -3877,6 +3877,146 @@
     "message": "Términos de uso"
   },
   {
+    "name": "IDS_MUNKIN_TRANSLATE_AI_SETTING",
+    "source": "Translate with your AI",
+    "message": "Traducir con tu IA"
+  },
+  {
+    "name": "IDS_MUNKIN_TRANSLATE_AI_SETTING_DESCRIPTION",
+    "source": "The program, the model and the reasoning that translate when you ask for it",
+    "message": "El programa, el modelo y el razonamiento que traducen cuando tú lo pides"
+  },
+  {
+    "name": "IDS_MUNKIN_TRANSLATE_CHANGE",
+    "source": "Change",
+    "message": "Cambiar"
+  },
+  {
+    "name": "IDS_MUNKIN_TRANSLATE_COPIED",
+    "source": "Copied",
+    "message": "Copiado"
+  },
+  {
+    "name": "IDS_MUNKIN_TRANSLATE_COPY",
+    "source": "Copy",
+    "message": "Copiar"
+  },
+  {
+    "name": "IDS_MUNKIN_TRANSLATE_DOWNLOAD",
+    "source": "To translate it on your computer, these languages have to be downloaded once (<ph name=\"SIZE\">$1<ex>30.2 MB</ex></ph>).",
+    "message": "Para traducirlo en tu ordenador hay que descargar estos idiomas una vez (<ph name=\"SIZE\">$1<ex>30.2 MB</ex></ph>)."
+  },
+  {
+    "name": "IDS_MUNKIN_TRANSLATE_DOWNLOADING",
+    "source": "Downloading… <ph name=\"DONE\">$1<ex>10 MB</ex></ph> of <ph name=\"TOTAL\">$2<ex>30.2 MB</ex></ph>",
+    "message": "Descargando… <ph name=\"DONE\">$1<ex>10 MB</ex></ph> de <ph name=\"TOTAL\">$2<ex>30.2 MB</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_TRANSLATE_DOWNLOAD_BUTTON",
+    "source": "Download and translate",
+    "message": "Descargar y traducir"
+  },
+  {
+    "name": "IDS_MUNKIN_TRANSLATE_ERROR_ANSWER",
+    "source": "<ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> didn’t answer with a translation. Try again.",
+    "message": "<ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> no ha respondido con una traducción. Inténtalo otra vez."
+  },
+  {
+    "name": "IDS_MUNKIN_TRANSLATE_ERROR_DEVICE",
+    "source": "This can’t be translated on your computer.",
+    "message": "Esto no se puede traducir en tu ordenador."
+  },
+  {
+    "name": "IDS_MUNKIN_TRANSLATE_ERROR_DOWNLOAD",
+    "source": "The languages couldn’t be downloaded. Check your connection and try again.",
+    "message": "No se han podido descargar los idiomas. Comprueba la conexión e inténtalo otra vez."
+  },
+  {
+    "name": "IDS_MUNKIN_TRANSLATE_IMPROVE",
+    "source": "Improve with <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph>",
+    "message": "Mejorar con <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_TRANSLATE_INTO",
+    "source": "Translate into",
+    "message": "Traducir a"
+  },
+  {
+    "name": "IDS_MUNKIN_TRANSLATE_LANGUAGES",
+    "source": "<ph name=\"LANGUAGE\">$1<ex>English</ex></ph> to <ph name=\"TARGET\">$2<ex>Spanish</ex></ph>",
+    "message": "<ph name=\"LANGUAGE\">$1<ex>English</ex></ph> → <ph name=\"TARGET\">$2<ex>Spanish</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_TRANSLATE_ON_DEVICE",
+    "source": "On your computer",
+    "message": "En tu ordenador"
+  },
+  {
+    "name": "IDS_MUNKIN_TRANSLATE_ORIGINAL",
+    "source": "Show original",
+    "message": "Ver original"
+  },
+  {
+    "name": "IDS_MUNKIN_TRANSLATE_PAGE",
+    "source": "Translate the whole page",
+    "message": "Traducir toda la página"
+  },
+  {
+    "name": "IDS_MUNKIN_TRANSLATE_REPLACE",
+    "source": "Replace",
+    "message": "Reemplazar"
+  },
+  {
+    "name": "IDS_MUNKIN_TRANSLATE_SAME",
+    "source": "This is already in <ph name=\"LANGUAGE\">$1<ex>Spanish</ex></ph>",
+    "message": "Esto ya está en <ph name=\"LANGUAGE\">$1<ex>Spanish</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_TRANSLATE_SELECTION",
+    "source": "Translate the selection",
+    "message": "Traducir la selección"
+  },
+  {
+    "name": "IDS_MUNKIN_TRANSLATE_SENDS_TO",
+    "source": "The text is sent to <ph name=\"COMPANY\">$1<ex>Anthropic</ex></ph>, with your account.",
+    "message": "El texto se envía a <ph name=\"COMPANY\">$1<ex>Anthropic</ex></ph>, con tu cuenta."
+  },
+  {
+    "name": "IDS_MUNKIN_TRANSLATE_SENDS_TO_OPENCODE",
+    "source": "The text is sent to the provider that you have set in OpenCode.",
+    "message": "El texto se envía al proveedor que tengas puesto en OpenCode."
+  },
+  {
+    "name": "IDS_MUNKIN_TRANSLATE_STATUS_STOPPED",
+    "source": "Translation stopped",
+    "message": "Traducción parada"
+  },
+  {
+    "name": "IDS_MUNKIN_TRANSLATE_STATUS_WAITING",
+    "source": "The rest is translated as you scroll",
+    "message": "El resto se traduce según bajas"
+  },
+  {
+    "name": "IDS_MUNKIN_TRANSLATE_STATUS_WORKING",
+    "source": "Translating what you’re reading…",
+    "message": "Traduciendo lo que estás leyendo…"
+  },
+  {
+    "name": "IDS_MUNKIN_TRANSLATE_STOP",
+    "source": "Stop",
+    "message": "Parar"
+  },
+  {
+    "name": "IDS_MUNKIN_TRANSLATE_WITH",
+    "source": "Translate with <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph>",
+    "message": "Traducir con <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_TRANSLATE_WORKING",
+    "source": "Translating…",
+    "message": "Traduciendo…"
+  },
+  {
     "name": "IDS_HELIUM_ONBOARDING_SERVICES_CONNECTIVITY_CHECK_TITLE",
     "source": "Detect network sign-in pages",
     "message": "Detectar redes con página de acceso"
