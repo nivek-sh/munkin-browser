@@ -7,16 +7,19 @@ component("helium_services") {
     "component_keys.h",
     "helium_services_helpers.cc",
     "helium_services_helpers.h",
+    "munkin_translation_packs.inc",
     "pref_names.h",
     "schema.cc",
     "schema.h",
+    "translation_packs.cc",
+    "translation_packs.h",
   ]
 
   public_deps = [
     "//base",
     "//components/prefs",
-    "//url",
     "//net",
+    "//url",
   ]
 
   defines = [ "IS_HELIUM_IMPL" ]

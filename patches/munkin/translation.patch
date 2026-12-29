@@ -1,0 +1,188 @@
+--- a/chrome/browser/chrome_browser_main_win.cc
++++ b/chrome/browser/chrome_browser_main_win.cc
+@@ -108,6 +108,7 @@
+ #include "chrome/installer/util/util_constants.h"
+ #include "components/crash/core/app/crash_export_thunks.h"
+ #include "components/crash/core/common/crash_key.h"
++#include "components/on_device_translation/buildflags/buildflags.h"
+ #include "components/os_crypt/async/browser/os_crypt_win.h"
+ #include "components/password_manager/core/browser/features/password_features.h"
+ #include "components/prefs/pref_service.h"
+@@ -138,6 +139,12 @@
+ #include "chrome/browser/platform_experience/installer/installer_win.h"
+ #endif  // BUILDFLAG(GOOGLE_CHROME_BRANDING)
+ 
++#if BUILDFLAG(ENABLE_ON_DEVICE_TRANSLATION)
++#include "components/on_device_translation/bergamot_translation_provider.h"
++#include "components/translate/core/browser/translation_provider.h"
++#include "components/translate/core/common/translate_features.h"
++#endif
++
+ #if BUILDFLAG(ENABLE_WINSPARKLE)
+ #include "chrome/browser/win/winsparkle_glue.h"
+ #endif  // BUILDFLAG(ENABLE_WINSPARKLE)
+@@ -759,6 +766,16 @@ void ChromeBrowserMainPartsWin::PreProfi
+         device::SystemGeolocationSourceWin::
+             CreateGeolocationSystemPermissionManager());
+   }
++
++#if BUILDFLAG(ENABLE_ON_DEVICE_TRANSLATION)
++  // The same as on Linux, see ChromeBrowserMainPartsLinux::PreProfileInit().
++  if (base::FeatureList::IsEnabled(translate::kHeliumTranslate)) {
++    translate::RegisterTranslationProvider(
++        std::make_unique<on_device_translation::BergamotTranslationProvider>(
++            g_browser_process->component_updater(),
++            g_browser_process->local_state()));
++  }
++#endif
+ }
+ 
+ void ChromeBrowserMainPartsWin::PostProfileInit(Profile* profile,
+--- a/components/helium_services/translation_packs.cc
++++ b/components/helium_services/translation_packs.cc
+@@ -10,25 +10,9 @@ namespace helium {
+ 
+ namespace {
+ 
+-// TODO: these are test keys, replace them with the ones Helium services sign
+-// the packs with.
++// The models that munkin-services signs.
+ constexpr TranslationPack kTranslationPacks[] = {
+-    {"de", "en", {0xb6, 0xaf, 0x82, 0x02, 0xcb, 0x77, 0x68, 0x67,
+-                  0x07, 0xbb, 0x85, 0xfe, 0xc4, 0x7d, 0x00, 0x3e,
+-                  0xd5, 0x75, 0x83, 0xdb, 0x08, 0x52, 0x00, 0x2c,
+-                  0xa0, 0xd8, 0x43, 0x6d, 0xf0, 0x61, 0x43, 0xa7}},
+-    {"en", "de", {0x95, 0xc1, 0xc5, 0x07, 0xea, 0x86, 0x09, 0x26,
+-                  0xf5, 0xc2, 0x9b, 0x1e, 0xfa, 0x28, 0xa6, 0x17,
+-                  0x31, 0x08, 0x64, 0x32, 0x85, 0x0a, 0xbf, 0xc1,
+-                  0x4e, 0x27, 0x89, 0x84, 0x5c, 0xe2, 0xb4, 0xac}},
+-    {"en", "fr", {0x13, 0xfc, 0x21, 0x7f, 0x86, 0x3a, 0xca, 0x79,
+-                  0x24, 0x04, 0x91, 0x23, 0xd9, 0x93, 0x8c, 0xc7,
+-                  0x25, 0x07, 0x1f, 0x08, 0x83, 0x28, 0xb8, 0x41,
+-                  0x2a, 0x27, 0xdf, 0x24, 0xbe, 0x0a, 0x15, 0x1e}},
+-    {"fr", "en", {0xbe, 0x4a, 0x27, 0xf1, 0x0c, 0x21, 0x6c, 0xb9,
+-                  0xd6, 0xeb, 0x7f, 0x07, 0xbd, 0x44, 0xcc, 0xbe,
+-                  0xb4, 0xa2, 0x31, 0xd2, 0x4a, 0x74, 0x38, 0x39,
+-                  0xae, 0x9b, 0xf1, 0x73, 0x1b, 0xcf, 0x78, 0x60}},
++#include "components/helium_services/munkin_translation_packs.inc"
+ };
+ 
+ }  // namespace
+--- a/components/on_device_translation/bergamot_translation_provider.cc
++++ b/components/on_device_translation/bergamot_translation_provider.cc
+@@ -769,7 +769,7 @@ void BergamotTranslationProvider::Launch
+   content::ServiceProcessHost::Launch(
+       service_.BindNewPipeAndPassReceiver(),
+       content::ServiceProcessHost::Options()
+-          .WithDisplayName("Helium Translation Service")
++          .WithDisplayName("Munkin Translation Service")
+           .Pass());
+   service_.set_disconnect_handler(
+       base::BindOnce(&BergamotTranslationProvider::OnServiceDisconnected,
+--- a/components/translate/core/common/translate_features.cc
++++ b/components/translate/core/common/translate_features.cc
+@@ -40,6 +40,6 @@ bool IsTranslateTriggerEnabled() {
+       kTranslateTrigger.name, base::FeatureList::OVERRIDE_ENABLE_FEATURE);
+ }
+ 
+-BASE_FEATURE(kHeliumTranslate, base::FEATURE_DISABLED_BY_DEFAULT);
++BASE_FEATURE(kHeliumTranslate, base::FEATURE_ENABLED_BY_DEFAULT);
+ 
+ }  // namespace translate
+--- a/third_party/bergamot/BUILD.gn
++++ b/third_party/bergamot/BUILD.gn
+@@ -44,6 +44,7 @@ config("bergamot_warnings") {
+     cflags = [
+       "-Wno-delete-non-abstract-non-virtual-dtor",
+       "-Wno-deprecated-declarations",
++      "-Wno-deprecated-literal-operator",
+       "-Wno-deprecated-this-capture",
+       "-Wno-mismatched-tags",
+       "-Wno-pessimizing-move",
+--- a/third_party/bergamot/marian-fork/src/common/utils.cpp
++++ b/third_party/bergamot/marian-fork/src/common/utils.cpp
+@@ -215,7 +215,7 @@ bool endsWith(const std::string& text, c
+ 
+ // @TODO: sort these functions into a separate header.
+ std::u32string utf8ToUnicodeString(std::string const& s) {
+-#ifdef _MSC_VER // workaround for a known bug in VS CRT
++#if defined(_MSC_VER) && !defined(_LIBCPP_VERSION) // workaround for a known bug in VS CRT
+   std::wstring_convert<std::codecvt_utf8<unsigned int/*char32_t*/>, unsigned int/*char32_t*/> converter;
+   auto res = converter.from_bytes(s);
+   return std::u32string(res.begin(), res.end());
+@@ -226,7 +226,7 @@ std::u32string utf8ToUnicodeString(std::
+ }
+ 
+ std::string utf8FromUnicodeString(const std::u32string& s) {
+-#ifdef _MSC_VER // workaround for a known bug in VS CRT
++#if defined(_MSC_VER) && !defined(_LIBCPP_VERSION) // workaround for a known bug in VS CRT
+   std::wstring_convert<std::codecvt_utf8<unsigned int/*char32_t*/>, unsigned int/*char32_t*/> converter;
+   std::basic_string<unsigned int> si(s.begin(), s.end());
+   return converter.to_bytes(si);
+@@ -237,7 +237,7 @@ std::string utf8FromUnicodeString(const
+ }
+ 
+ std::u16string utf8ToUtf16String(std::string const& s) {
+-#ifdef _MSC_VER // workaround for a known bug in VS CRT
++#if defined(_MSC_VER) && !defined(_LIBCPP_VERSION) // workaround for a known bug in VS CRT
+   std::wstring_convert<std::codecvt_utf8<wchar_t/*char16_t*/>, wchar_t/*char16_t*/> converter;
+   auto res = converter.from_bytes(s);
+   return std::u16string(res.begin(), res.end());
+@@ -248,7 +248,7 @@ std::u16string utf8ToUtf16String(std::st
+ }
+ 
+ std::string utf8FromUtf16String(const std::u16string& s) {
+-#ifdef _MSC_VER // workaround for a known bug in VS CRT
++#if defined(_MSC_VER) && !defined(_LIBCPP_VERSION) // workaround for a known bug in VS CRT
+   std::wstring_convert<std::codecvt_utf8<wchar_t/*char16_t*/>, wchar_t/*char16_t*/> converter;
+   std::basic_string<wchar_t> si(s.begin(), s.end());
+   return converter.to_bytes(si);
+--- a/third_party/bergamot/marian-fork/src/3rd_party/pathie-cpp/src/pathie_ifstream.cpp
++++ b/third_party/bergamot/marian-fork/src/3rd_party/pathie-cpp/src/pathie_ifstream.cpp
+@@ -27,6 +27,7 @@
+  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+  */
+ 
++#include <filesystem>
+ #include "../include/pathie_ifstream.hpp"
+ 
+ #include <cstdlib>
+@@ -81,7 +82,7 @@ namespace Pathie {
+   // for Unicode filenames.
+   // It is documented here: http://msdn.microsoft.com/en-us/library/8et8s826.aspx
+   Pathie::ifstream::ifstream(Pathie::Path path, std::ios_base::openmode mode)
+-    : std::ifstream(path.native(), mode)
++    : std::ifstream(std::filesystem::path(path.native()), mode)
+   {
+     //
+   }
+--- a/third_party/bergamot/marian-fork/src/3rd_party/pathie-cpp/src/pathie_ofstream.cpp
++++ b/third_party/bergamot/marian-fork/src/3rd_party/pathie-cpp/src/pathie_ofstream.cpp
+@@ -27,6 +27,7 @@
+  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+  */
+ 
++#include <filesystem>
+ #include "../include/pathie_ofstream.hpp"
+ 
+ #if defined(_WIN32) && defined(__GNUC__)
+@@ -84,7 +85,7 @@ namespace Pathie {
+   // for Unicode filenames.
+   // It is documented here: http://msdn.microsoft.com/en-us/library/8et8s826.aspx
+   Pathie::ofstream::ofstream(Pathie::Path path, std::ios_base::openmode mode)
+-    : std::ofstream(path.native(), mode)
++    : std::ofstream(std::filesystem::path(path.native()), mode)
+   {
+     //
+   }
+--- a/third_party/bergamot/marian-fork/src/3rd_party/spdlog/details/os.h
++++ b/third_party/bergamot/marian-fork/src/3rd_party/spdlog/details/os.h
+@@ -209,7 +209,7 @@ inline int utc_minutes_offset(const std:
+     auto rv = GetDynamicTimeZoneInformation(&tzinfo);
+ #endif
+     if (rv == TIME_ZONE_ID_INVALID)
+-        throw spdlog::spdlog_ex("Failed getting timezone info. Last error: " + GetLastError());
++        throw spdlog::spdlog_ex("Failed getting timezone info. Last error: " + std::to_string(GetLastError()));
+ 
+     int offset = -tzinfo.Bias;
+     if (tm.tm_isdst)

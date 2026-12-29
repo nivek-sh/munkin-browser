@@ -3935,5 +3935,40 @@
     "name": "IDS_HELIUM_ONBOARDING_DATA_IMPORT_MAC_NOTICE_BODY",
     "source": "macOS protects some browsers from being automatically detected. To see more options, allow Helium to access them in <ph name=\"BEGIN_LINK_SETTINGS\">$1</ph>System Settings<ph name=\"END_LINK_SETTINGS\">$2</ph>.",
     "message": "macOS impide que algunos navegadores se detecten automáticamente. Para ver más opciones, permite que Helium acceda a ellos en los <ph name=\"BEGIN_LINK_SETTINGS\">$1</ph>Ajustes del Sistema<ph name=\"END_LINK_SETTINGS\">$2</ph>."
+  },
+  {
+    "name": "IDS_SETTINGS_LANGUAGES_TRANSLATION_PROVIDER",
+    "source": "Translation service",
+    "message": "Servicio de traducción"
+  },
+  {
+    "name": "IDS_TRANSLATE_MODELS_TITLE",
+    "source": "Translation models",
+    "message": "Modelos de traducción"
+  },
+  {
+    "name": "IDS_TRANSLATE_MODELS_DESCRIPTION",
+    "source": "Downloaded to translate pages on your device. Models that aren't used for 30 days are removed.",
+    "message": "Se descargan para traducir páginas en tu equipo. Los que no se usan durante 30 días se borran."
+  },
+  {
+    "name": "IDS_TRANSLATE_MODELS_EMPTY",
+    "source": "No translation models downloaded",
+    "message": "No hay modelos de traducción descargados"
+  },
+  {
+    "name": "IDS_TRANSLATE_MODELS_NAME",
+    "source": "<ph name=\"SOURCE_LANGUAGE\">$1<ex>German</ex></ph> to <ph name=\"TARGET_LANGUAGE\">$2<ex>English</ex></ph>",
+    "message": "De <ph name=\"SOURCE_LANGUAGE\">$1<ex>German</ex></ph> a <ph name=\"TARGET_LANGUAGE\">$2<ex>English</ex></ph>"
+  },
+  {
+    "name": "IDS_TRANSLATE_MODELS_DETAILS",
+    "source": "<ph name=\"SIZE\">$1<ex>30.2 MB</ex></ph> · Last used <ph name=\"TIME\">$2<ex>3 days ago</ex></ph>",
+    "message": "<ph name=\"SIZE\">$1<ex>30.2 MB</ex></ph> · Último uso: <ph name=\"TIME\">$2<ex>3 days ago</ex></ph>"
+  },
+  {
+    "name": "IDS_TRANSLATE_MODELS_REMOVE_ARIA_LABEL",
+    "source": "Remove <ph name=\"MODEL\">$1<ex>German to English</ex></ph>",
+    "message": "Quitar <ph name=\"MODEL\">$1<ex>German to English</ex></ph>"
   }
 ]
