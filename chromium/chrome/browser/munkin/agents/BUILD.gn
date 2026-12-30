@@ -31,40 +31,105 @@ source_set("settings") {
   ]
 }
 
+# What pages have, as text for agents.
+source_set("page_tree") {
+  sources = [
+    "page_tree.cc",
+    "page_tree.h",
+  ]
+  public_deps = [
+    "//base",
+    "//ui/gfx/geometry",
+  ]
+  deps = [
+    "//base:i18n",
+    "//components/optimization_guide/proto:optimization_guide_proto",
+    "//third_party/icu",
+    "//url",
+  ]
+}
+
+# Apart because Chromium's code uses it.
+source_set("page_guard") {
+  sources = [
+    "page_guard.cc",
+    "page_guard.h",
+  ]
+  public_deps = [
+    "//base",
+    "//content/public/browser",
+  ]
+  deps = [ "//url" ]
+}
+
 source_set("agents") {
   sources = [
     "agent.cc",
     "agent.h",
     "agent_log.cc",
     "agent_log.h",
+    "agent_page.cc",
+    "agent_page.h",
+    "agent_page_tools.cc",
+    "agent_page_tools.h",
+    "agent_pages.cc",
+    "agent_pages.h",
     "agent_tabs.cc",
     "agent_tabs.h",
     "agents_service.cc",
     "agents_service.h",
+    "page_driver.cc",
+    "page_driver.h",
+    "timed_callback.h",
+    "tool_answer.cc",
+    "tool_answer.h",
   ]
   public_deps = [
+    ":page_tree",
     ":settings",
     "//base",
     "//chrome/browser/profiles:profile",
+    "//chrome/common:mojo_bindings",
     "//chrome/common/munkin:agents_mojom",
     "//components/keyed_service/core",
     "//components/named_mojo_ipc_server",
+    "//components/optimization_guide/content/browser",
+    "//content/public/browser",
     "//mojo/public/cpp/bindings",
+    "//ui/gfx/geometry",
+    "//url",
   ]
   deps = [
+    ":page_guard",
     "//base:i18n",
     "//chrome/app:generated_resources",
+    "//chrome/browser/lifetime:termination_notification",
     "//chrome/browser/ui/browser_window",
     "//chrome/browser/ui/munkin/spaces",
     "//chrome/browser/ui/munkin/spaces:tab_spaces",
+    "//chrome/browser/ui/prefs",
     "//chrome/browser/ui/tabs:tab_strip",
     "//chrome/common/munkin:agent_key",
     "//components/content_extraction/content/browser",
+    "//components/input",
+    "//components/page_content_annotations/content/browser",
     "//components/pref_registry",
     "//components/tabs:public",
     "//components/version_info",
-    "//content/public/browser",
+    "//components/viz/common",
+    "//net",
+    "//skia",
+    "//third_party/abseil-cpp:absl",
+    "//third_party/blink/public/common",
+    "//ui/aura",
     "//ui/base",
+    "//ui/compositor",
+    "//ui/events",
+    "//ui/events:dom_keycode_converter",
+    "//ui/gfx",
+    "//ui/gfx/codec",
+    "//ui/gfx/geometry:geometry_skia",
+    "//ui/views",
   ]
 }
 
@@ -86,18 +151,22 @@ test("munkin_agents_unittests") {
     "agent_profile_unittest.cc",
     "agent_settings_unittest.cc",
     "agent_sites_unittest.cc",
+    "page_tree_unittest.cc",
     "program_setup_unittest.cc",
   ]
   deps = [
+    ":page_tree",
     ":program_setup",
     ":settings",
     "//base",
     "//base/test:run_all_unittests",
     "//base/test:test_support",
     "//chrome/common/munkin:agent_key",
+    "//components/optimization_guide/proto:optimization_guide_proto",
     "//components/prefs:test_support",
     "//testing/gmock",
     "//testing/gtest",
+    "//ui/gfx:test_support",
     "//url",
   ]
 }

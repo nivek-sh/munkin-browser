@@ -732,16 +732,16 @@ aprobado.
 | `page_open` | `url`, `space` | `page` y el comienzo de su descripción | A, sitio |
 | `page_close` | `page` (propia) | Nada | A |
 | `page_navigate` | `page`, y `url` o `action`: `back`, `forward`, `reload` | Dirección final y comienzo de la descripción | A, sitio |
-| `page_snapshot` | `page` (propia o pestaña), `mode?`: `interactive` o `full`, `root?`, `max_chars?` | La descripción, con referencias | L, sitio |
+| `page_snapshot` | `page` (propia o pestaña), `mode?`: `interactive` o `full`, `start?` (desde qué referencia), `max_chars?` | La descripción, con referencias | L, sitio |
 | `page_text` | `page` (propia o pestaña), `offset?`, `max_chars?` | El texto para leer, por trozos | L, sitio |
 | `page_screenshot` | `page` (propia o pestaña), `ref?` | Una imagen, con las contraseñas tapadas | L, sitio |
-| `click` | `page`, `ref`, `button?`, `double?`, `sensitive?` | Resultado y sucesos | A, sitio |
-| `type` | `page`, `ref`, `text`, `mode?`: `replace`, `append`, `submit?`, `sensitive?` | Resultado y sucesos | A, sitio |
+| `click` | `page`, `ref`, `button?`, `double?`, `sensitive?` (7.3) | Resultado y sucesos | A, sitio |
+| `type` | `page`, `ref`, `text`, `mode?`: `replace`, `append`, `submit?`, `sensitive?` (7.3) | Resultado y sucesos | A, sitio |
 | `select_option` | `page`, `ref`, `value` o `label` | Resultado y sucesos | A, sitio |
-| `press_key` | `page`, `key`: `Enter`, `Escape`, `Tab`, flechas, `PageUp`, `PageDown`, `Home`, `End`, `Backspace`, `Delete` | Resultado y sucesos | A, sitio |
-| `scroll` | `page`, `ref?`, `direction`, `amount?`: `page`, `end` o píxeles | Resultado | A, sitio |
+| `press_key` | `page`, `key`: `Enter`, `Escape`, `Tab`, `Space`, flechas, `PageUp`, `PageDown`, `Home`, `End`, `Backspace`, `Delete` | Resultado y sucesos | A, sitio |
+| `scroll` | `page`, `ref?`, `direction`, `amount?`: `page` o `end`, o `pixels?` | Resultado | A, sitio |
 | `hover` | `page`, `ref` | Resultado y sucesos | A, sitio |
-| `wait_for` | `page`, y `text`, `text_gone` o `seconds` (máximo 30) | Si se cumplió | L |
+| `wait_for` | `page`, y `text`, `text_gone` o solo `seconds` (máximo 30; con un texto es el tope, y de fábrica 10) | Si se cumplió | L |
 | `files_list` | `folder?` | Los archivos que el perfil deja subir sin preguntar: `id`, nombre, tamaño y fecha. Sin contenido | A |
 | `upload_file` | `page`, `ref`, `reason`, y `files?` (de `files_list`) o `suggest?` (una ruta) | Nombres de lo subido, no rutas | A, sitio, y pregunta salvo lo que permita el perfil |
 | `user_help` | `page?`, `reason` | Cuando la persona devuelve el control, o «sin respuesta» | L |
@@ -750,11 +750,14 @@ aprobado.
 herramientas:
 
 - `navigated`: la página cambió de dirección.
-- `dialog`: salió un `alert` o parecido, con su texto.
-- `opened`: se abrió otra página, con su `page`.
-- `download`: se pidió una descarga y en qué quedó.
-- `needs_person`: hay un CAPTCHA o un inicio de sesión.
-- `changed`: cuánto cambió la página, para decidir si describirla de nuevo.
+- `dialog`: salió un `alert` o parecido, con su texto y qué se contestó.
+- `opened`: se abrió otra página, con su `page`. `too_many_pages`: no cabía.
+- `blocked`: quiso ir a un sitio no permitido.
+- `download`: se pidió una descarga y en qué quedó. `file_chooser`: la página pidió un archivo.
+- `crashed`: el proceso de la página falló.
+- `needs_person`: hay un CAPTCHA o un inicio de sesión (7.3).
+
+Aparte, `changed_lines` dice cuánto cambió la descripción, para decidir si pedirla de nuevo.
 
 ### 7.2 Errores
 
@@ -765,10 +768,13 @@ Los errores son resultados normales de la herramienta, con un código y una fras
 | `not_connected` | Munkin no está abierto |
 | `not_authorized` | Clave desconocida o programa quitado |
 | `unknown_space` | El espacio no existe, o no se le permite: no se distinguen |
+| `space_not_allowed` | En ese espacio solo se puede leer, o el perfil exige un contenedor propio y no lo tiene |
+| `page_not_allowed` | Quiso actuar en una pestaña de la persona |
 | `site_not_allowed` | El perfil no lo permite, o se preguntó y se dijo que no |
 | `pending_approval` | Se ha preguntado y aún no hay respuesta. Trae un identificador; reintentar más tarde |
 | `blocked_url` | Dirección de una clase no permitida |
 | `stale_ref` | La referencia ya no vale: describir otra vez |
+| `not_loaded` | La página no cargó, es una descarga o pide confirmar antes de salir |
 | `not_actionable` | El elemento está desactivado, tapado o fuera de la página |
 | `file_not_allowed` | El perfil no deja subirlo, o la persona dijo que no |
 | `password_field` | Campo de contraseña o de pago |
@@ -790,17 +796,14 @@ Texto con sangría, un elemento por línea, parecido al que usa Playwright MCP
 ([proyecto](https://github.com/microsoft/playwright-mcp)):
 
 ```
-page p3  https://tienda.example/carrito  "Tu carrito"
-- heading "Tu carrito" [level=1]
-- list
-  - listitem: "Teclado mecánico — 89,00 €"
-    - button "Quitar" [ref=e14]
+- heading "Tu carrito"
+- listitem "Teclado mecánico — 89,00 €"
+  - button "Quitar" [ref=e14]
 - textbox "Código de descuento" [ref=e15]
-- textbox "Contraseña" [ref=e16] [password]
-- button "Pagar" [ref=e17]
-- iframe [site=pagos.example] [ref=e18]
-  - (otro sitio: aprobar pagos.example para ver su contenido)
-… 37 elementos más abajo. Pide root=e20 o desplaza.
+- textbox "Contraseña" [ref=e16] [secret: only the person can fill it]
+- combobox "País" [ref=e17] value="Perú" options: "Perú", "España", "Chile" (disabled)
+- button "Pagar" [ref=e18]
+- iframe [site=pagos.example] (not allowed: you can't see or use what it has)
 ```
 
 - **De dónde sale:** de `GetAIPageContent` en modo «para actuar». No es el árbol de accesibilidad
@@ -814,12 +817,12 @@ page p3  https://tienda.example/carrito  "Tu carrito"
   no coincide, no actúa (`ObservedToolTarget`).
 - **Tamaño:** de fábrica 10.000 caracteres, y `interactive`: lo que se puede pulsar o rellenar, los
   títulos y el texto de alrededor, empezando por lo que está a la vista. Lo que no cabe se cuenta en la
-  última línea. `full` lo da todo por trozos, con `root`.
+  última línea, con la referencia por la que seguir (`start`). `full` lo da todo por trozos.
 - **Marcos:** los del mismo sitio, dentro, con sangría. Los de otro sitio, como una línea; su contenido
   solo si ese sitio está aprobado.
-- **Shadow DOM:** la extracción parte de lo que se dibuja, así que debería entrar abierto o cerrado.
-  Sin comprobar: va en P1.
-- **Contraseñas:** el campo sale, marcado, sin su valor.
+- **Shadow DOM:** entra, también cerrado.
+- **Contraseñas, tarjetas y códigos de un solo uso:** el campo sale, marcado, sin su valor, y no se puede
+  usar. Las tarjetas y los códigos se conocen porque la página los declara (`autocomplete`).
 - **Lienzos y juegos:** un `canvas` es una línea sin contenido. No hay clic por coordenadas en esta fase.
 
 ### 7.4 Esperas
@@ -994,12 +997,40 @@ Resultado, el 2026-12-30, en `build/pruebas/agentes`:
   pierde una tecla ni el foco (8.1.1).
 - Hecho: el agente rellena un formulario de prueba sin que nada se vea, mientras se usa otra ventana.
 
+Resultado, el 2026-12-30, en `build/pruebas/agentes`:
+
+- Claude Code, el de verdad, rellenó y envió el formulario de prueba en 19 segundos, sin ventanas ni pestañas
+  nuevas. Cuando se le pidió un país desactivado, se paró y lo dijo.
+- **La persona no lo nota.** Con el agente trabajando sin parar, y también recién arrancado Munkin: ni una
+  tecla perdida, el foco siempre en su sitio y la misma pausa máxima que sin agente, 15 ms.
+- Las 36 funciones de la web que piden algo al sistema (llaves de acceso, compartir, archivos, cámara, Bluetooth,
+  imprimir…) acaban sin que salga ninguna ventana. El portapapeles no se puede leer ni cambiar.
+- Todas las direcciones de la lista de ataque se rechazan, también las que llegan por una redirección o una
+  ventana emergente, y no sale ni una petición hacia el sitio prohibido.
+- Las páginas usan la sesión de su espacio, con contenedor o sin él, y las que abren ellas también. Con
+  «exigir contenedor», un espacio sin uno propio no se puede usar.
+- Cinco páginas a la vez, con nueve pestañas de la persona: ninguna se frena.
+- Las contraseñas y tarjetas salen tapadas en las capturas también con Windows y la página al 150 %. El zoom
+  descubrió un fallo de Chromium, que dejaba sin medir parte de la página; va corregido en `agents.patch`.
+- Una acción tarda alrededor de un segundo, casi todo en esperar a que la página se asiente. Describir,
+  unos 3 ms.
+
+Cambios sobre lo previsto:
+
+- Tapar tarjetas y códigos estaba en la 7.3 y ya está hecho. El parche de `showOpenFilePicker` no hace falta:
+  Chromium ya lo impide en las páginas que lleva un agente.
+- `agents.patch` toca más de lo previsto: `chrome_content_browser_client.cc` (control de navegación,
+  portapapeles y qué es una página de agente), dos comprobaciones de `chrome_features.cc`, Compartir de Windows,
+  y dos archivos de la descripción de páginas.
+- Pasan a la 7.4: el minuto de gracia al desconectarse y dormir las páginas sin usar.
+- **Sin probar:** un inicio de sesión con una cuenta real, y Codex, Antigravity y OpenCode actuando.
+
 **7.3 Permisos y lo delicado** (depende de 7.2)
 
 - Alcance: aprobar un sitio al vuelo, las preguntas y su interfaz mínima, la lista de palabras,
   contraseñas y pagos, descargas, `files_list` y `upload_file`, diálogos, CAPTCHAs, `user_help` y el límite de
   insistencia.
-- Archivos: `agents/` y la interfaz de las preguntas. Parche: el de `showOpenFilePicker` (8.1.1).
+- Archivos: `agents/` y la interfaz de las preguntas.
 - Pruebas: unitarias de cada regla. De ataque, con páginas hechas para ello:
   - órdenes escondidas que mandan llevar un dato a otro sitio;
   - órdenes que piden abrir Ajustes o cambiar permisos;
@@ -1130,7 +1161,7 @@ De más a menos cambio en el trabajo:
 7. **Las condiciones de las webs.** Muchas prohíben el uso automatizado. Munkin no lo esconde ni lo
    disfraza; la responsabilidad es de quien lo usa. Conviene decirlo en la primera autorización.
 8. **El tamaño de la descripción** frente a los límites de cada programa para el resultado de una
-   herramienta. Sin comprobar; se ajusta en 7.2.
+   herramienta. Con 10.000 caracteres, Claude Code no se queja. Los demás, sin comprobar.
 
 ## 11. Lo que no se hace en esta fase
 

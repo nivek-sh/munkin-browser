@@ -69,6 +69,8 @@ class AgentsService : public KeyedService, public mojom::AgentDoor {
   // Listens if it has to, and lets go of the agents that can't be here
   // anymore.
   void OnSettingsChanged();
+  // Lets go of all the agents, for good.
+  void Stop();
   void OnDisconnected(Agent* agent);
 
   const raw_ref<Profile> profile_;
@@ -80,6 +82,7 @@ class AgentsService : public KeyedService, public mojom::AgentDoor {
   base::RepeatingClosureList changed_callbacks_;
   base::CallbackListSubscription settings_subscription_;
   base::CallbackListSubscription spaces_subscription_;
+  base::CallbackListSubscription terminating_subscription_;
   base::WeakPtrFactory<AgentsService> weak_factory_{this};
 };
 

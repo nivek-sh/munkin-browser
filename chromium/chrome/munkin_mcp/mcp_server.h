@@ -5,7 +5,9 @@
 #ifndef CHROME_MUNKIN_MCP_MCP_SERVER_H_
 #define CHROME_MUNKIN_MCP_MCP_SERVER_H_
 
+#include <cstdint>
 #include <map>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -19,13 +21,17 @@ namespace munkin {
 // What a tool gives back, or why it didn't work.
 struct ToolOutput {
   ToolOutput();
-  ToolOutput(bool is_error, std::vector<std::string> texts);
+  ToolOutput(bool is_error,
+             std::vector<std::string> texts,
+             std::optional<std::vector<uint8_t>> picture = std::nullopt);
   ToolOutput(ToolOutput&&);
   ToolOutput& operator=(ToolOutput&&);
   ~ToolOutput();
 
   bool is_error = false;
   std::vector<std::string> texts;
+  // A JPEG.
+  std::optional<std::vector<uint8_t>> picture;
 };
 
 // Speaks the Model Context Protocol with the program that has opened the

@@ -181,9 +181,8 @@ TEST_F(McpServerTest, AnswersInAnyOrder) {
 }
 
 TEST_F(McpServerTest, RejectsAnIdInUse) {
-  constexpr char kCall[] =
-      R"({"jsonrpc":"2.0","id":1,"method":"tools/call",)"
-      R"("params":{"name":"spaces_list"}})";
+  constexpr char kCall[] = R"({"jsonrpc":"2.0","id":1,"method":"tools/call",)"
+                           R"("params":{"name":"spaces_list"}})";
   server_.Read(kCall);
   EXPECT_EQ(GetErrorCode(Ask(kCall)), -32600);
   EXPECT_THAT(calls_, SizeIs(1));
@@ -237,6 +236,39 @@ TEST_F(McpServerTest, TellsTheAiAboutWrongArguments) {
   EXPECT_THAT(calls_, IsEmpty());
 }
 
+TEST_F(McpServerTest, ChecksEachTypeOfArgument) {
+  const auto check = [](std::string_view tool, base::DictValue arguments) {
+    return CheckArguments(*FindTool(tool), arguments).value_or("right");
+  };
+  const auto click = [] {
+    return base::DictValue().Set("page", "p1").Set("ref", "e1");
+  };
+  EXPECT_EQ(check("click", click()), "right");
+  EXPECT_EQ(check("click", click().Set("button", "right").Set("double", true)),
+            "right");
+  EXPECT_THAT(check("click", click().Set("button", "middle")),
+              HasSubstr("left, right"));
+  EXPECT_THAT(check("click", click().Set("double", "yes")),
+              HasSubstr("true or false"));
+  EXPECT_THAT(check("click", base::DictValue().Set("page", "p1")),
+              HasSubstr("needs ref"));
+}
+
+TEST_F(McpServerTest, SendsPictures) {
+  server_.Read(
+      R"({"id":1,"method":"tools/call","params":{"name":"spaces_list"}})");
+  ASSERT_THAT(calls_, SizeIs(1));
+  std::move(calls_[0].callback)
+      .Run(ToolOutput(false, {"about"}, std::vector<uint8_t>{1, 2, 3}));
+  ASSERT_THAT(sent_, SizeIs(1));
+  const base::ListValue& content =
+      *sent_[0].FindListByDottedPath("result.content");
+  ASSERT_THAT(content, SizeIs(2));
+  EXPECT_EQ(*content[1].GetDict().FindString("type"), "image");
+  EXPECT_EQ(*content[1].GetDict().FindString("data"), "AQID");
+  EXPECT_EQ(*content[1].GetDict().FindString("mimeType"), "image/jpeg");
+}
+
 TEST_F(McpServerTest, LimitsTheCalls) {
   for (int i = 0; i < 40; ++i) {
     server_.Read(base::StrCat({R"({"id":)", base::NumberToString(i),
@@ -250,10 +282,10 @@ TEST_F(McpServerTest, LimitsTheCalls) {
 TEST(LineReaderTest, SplitsLines) {
   std::vector<std::string> lines;
   int too_long = 0;
-  LineReader reader(
-      base::BindLambdaForTesting(
-          [&](std::string line) { lines.push_back(std::move(line)); }),
-      base::BindLambdaForTesting([&] { ++too_long; }));
+  LineReader reader(base::BindLambdaForTesting([&](std::string line) {
+                      lines.push_back(std::move(line));
+                    }),
+                    base::BindLambdaForTesting([&] { ++too_long; }));
   reader.Add("on");
   EXPECT_THAT(lines, IsEmpty());
   reader.Add("e\ntwo\n\nthr");

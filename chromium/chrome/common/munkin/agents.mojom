@@ -24,6 +24,8 @@ struct ToolResult {
   bool is_error;
   // In order. Each one is JSON or plain text.
   array<string> texts;
+  // A JPEG.
+  array<uint8>? picture;
 };
 
 // The browser, for one program that has been let in. It goes away when either

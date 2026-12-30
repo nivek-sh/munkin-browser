@@ -100,8 +100,11 @@ TEST(AgentProfileTest, DecidesAboutSites) {
   EXPECT_EQ(decide("https://mail.google.com/"), SiteDecision::kBlocked);
   EXPECT_EQ(decide("https://my.bank.com/"), SiteDecision::kBlocked);
   EXPECT_EQ(decide("https://other.com/"), SiteDecision::kAsk);
-  for (const char* const url : {"", "munkin://settings", "chrome://settings",
-                                "file:///c:/a", "about:blank"}) {
+  for (const char* const url :
+       {"", "munkin://settings", "chrome://settings", "file:///c:/a",
+        "about:blank", "chrome-extension://abc/page.html", "data:text/html,a",
+        "javascript:alert(1)", "view-source:https://github.com/",
+        "ftp://github.com/"}) {
     EXPECT_EQ(decide(url), SiteDecision::kBlocked) << url;
   }
 

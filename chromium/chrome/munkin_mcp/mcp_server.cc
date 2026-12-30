@@ -6,9 +6,9 @@
 
 #include <algorithm>
 #include <array>
-#include <optional>
 #include <utility>
 
+#include "base/base64.h"
 #include "base/functional/bind.h"
 #include "base/json/json_reader.h"
 #include "base/json/json_writer.h"
@@ -75,8 +75,12 @@ void SetNotCacheable(base::DictValue& result) {
 }  // namespace
 
 ToolOutput::ToolOutput() = default;
-ToolOutput::ToolOutput(bool is_error, std::vector<std::string> texts)
-    : is_error(is_error), texts(std::move(texts)) {}
+ToolOutput::ToolOutput(bool is_error,
+                       std::vector<std::string> texts,
+                       std::optional<std::vector<uint8_t>> picture)
+    : is_error(is_error),
+      texts(std::move(texts)),
+      picture(std::move(picture)) {}
 ToolOutput::ToolOutput(ToolOutput&&) = default;
 ToolOutput& ToolOutput::operator=(ToolOutput&&) = default;
 ToolOutput::~ToolOutput() = default;
@@ -240,8 +244,9 @@ void McpServer::CallTool(Request request, const base::DictValue& params) {
       arguments ? arguments->GetDict().Clone() : base::DictValue();
   if (const std::optional<std::string> error = CheckArguments(*tool, checked)) {
     // The AI can read it and try again, unlike the errors of the protocol.
-    OnToolCalled(call, ToolOutput(true, {base::StrCat({"invalid_arguments: ",
-                                                       *error})}));
+    OnToolCalled(
+        call,
+        ToolOutput(true, {base::StrCat({"invalid_arguments: ", *error})}));
     return;
   }
   call_tool_.Run(*name, std::move(checked), client_,
@@ -259,6 +264,12 @@ void McpServer::OnToolCalled(int call, ToolOutput output) {
   for (std::string& text : output.texts) {
     content.Append(
         base::DictValue().Set("type", "text").Set("text", std::move(text)));
+  }
+  if (output.picture) {
+    content.Append(base::DictValue()
+                       .Set("type", "image")
+                       .Set("data", base::Base64Encode(*output.picture))
+                       .Set("mimeType", "image/jpeg"));
   }
   SendResult(node.mapped(), base::DictValue()
                                 .Set("content", std::move(content))
@@ -291,8 +302,9 @@ void McpServer::SendError(base::Value id,
   if (!data.empty()) {
     error.Set("data", std::move(data));
   }
-  Send(base::DictValue().Set("id", std::move(id)).Set("error",
-                                                      std::move(error)));
+  Send(base::DictValue()
+           .Set("id", std::move(id))
+           .Set("error", std::move(error)));
 }
 
 LineReader::LineReader(base::RepeatingCallback<void(std::string)> on_line,

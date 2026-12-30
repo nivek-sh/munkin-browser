@@ -16,7 +16,7 @@
 namespace munkin {
 
 struct ToolParameter {
-  enum class Type { kString, kInteger };
+  enum class Type { kString, kInteger, kBoolean };
 
   std::string_view name;
   Type type = Type::kString;
@@ -24,6 +24,8 @@ struct ToolParameter {
   // Only for numbers.
   int min = 0;
   int max = 0;
+  // The only texts that it can be, or empty if it can be any.
+  base::raw_span<const std::string_view> choices;
   std::string_view description;
 };
 

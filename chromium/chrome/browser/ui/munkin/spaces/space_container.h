@@ -29,6 +29,12 @@ std::optional<content::StoragePartitionConfig> GetSpacePartition(
     Profile* profile,
     const Space& space);
 
+// Whether `space` has a container that no other one of `spaces` uses, so that it
+// doesn't share its sessions.
+bool HasOwnContainer(Profile* profile,
+                     const std::vector<Space>& spaces,
+                     const Space& space);
+
 // Returns where a page that isn't opened from another one opens in `space`. If
 // the space doesn't decide it, it's as in the settings for new tabs. Each call
 // is for one tab, because it can create a temporary container.

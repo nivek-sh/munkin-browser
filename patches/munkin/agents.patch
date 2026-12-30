@@ -215,3 +215,198 @@
    protected showAiPageMenuItem_(): boolean {
      return this.showAiPage_ &&
          (!this.pageVisibility_ || this.pageVisibility_.ai !== false);
+--- a/chrome/browser/BUILD.gn
++++ b/chrome/browser/BUILD.gn
+@@ -1588,6 +1588,10 @@
+       "//chrome/browser/ui/webui/omnibox_popup",
+       "//chrome/browser/ui/webui/omnibox_popup/mojom",
+     ]
++
++    if (is_win) {
++      public_deps += [ "//chrome/browser/munkin/agents:page_guard" ]
++    }
+ 
+     sources += [
+       "chrome_process_singleton.cc",
+--- a/chrome/browser/chrome_content_browser_client.cc
++++ b/chrome/browser/chrome_content_browser_client.cc
+@@ -497,6 +497,7 @@
+ #include "base/win/win_util.h"
+ #include "base/win/windows_version.h"
+ #include "chrome/browser/lifetime/application_lifetime_desktop.h"
++#include "chrome/browser/munkin/agents/page_guard.h"
+ #include "chrome/browser/performance_manager/public/dll_pre_read_policy_win.h"
+ #include "chrome/browser/tracing/tracing_features.h"
+ #include "chrome/browser/tracing/windows_system_tracing_client_win.h"
+@@ -1526,6 +1527,12 @@
+ 
+ #if !BUILDFLAG(IS_ANDROID)
+ bool IsActorActingOnWebContents(WebContents* web_contents) {
++#if BUILDFLAG(IS_WIN)
++  // The agents of Munkin have the same limits.
++  if (munkin::PageGuard::IsAgentPage(web_contents)) {
++    return true;
++  }
++#endif
+   auto* actor_service =
+       actor::ActorKeyedService::Get(web_contents->GetBrowserContext());
+   if (!actor_service) {
+@@ -5884,6 +5891,9 @@
+ void ChromeContentBrowserClient::CreateThrottlesForNavigation(
+     content::NavigationThrottleRegistry& registry) {
+   CreateAndAddChromeThrottlesForNavigation(registry);
++#if BUILDFLAG(IS_WIN)
++  munkin::PageGuard::MaybeCreateAndAddThrottle(registry);
++#endif
+ }
+ 
+ void ChromeContentBrowserClient::CreateThrottlesForCommitWithoutUrlLoader(
+@@ -8413,6 +8423,14 @@
+     content::RenderFrameHost* render_frame_host) {
+   CHECK(render_frame_host, base::NotFatalUntil::M163);
+ 
++#if BUILDFLAG(IS_WIN)
++  // The clipboard is of the person, and agents don't have any.
++  if (munkin::PageGuard::IsAgentPage(
++          WebContents::FromRenderFrameHost(render_frame_host))) {
++    return false;
++  }
++#endif
++
+   // Standard web pages must hold frame focus to read clipboard data,
+   // preventing background tabs and subframes from scraping the clipboard.
+   //
+@@ -8535,6 +8553,13 @@
+     const ui::ClipboardMetadata& metadata,
+     const ClipboardPasteData& data,
+     IsClipboardCopyAllowedCallback callback) {
++#if BUILDFLAG(IS_WIN)
++  if (munkin::PageGuard::IsAgentPage(source.web_contents())) {
++    // Without an answer, nothing is copied. The other option would be to copy a
++    // warning in its place.
++    return;
++  }
++#endif
+   callback =
+       glic::WrapClipboardCopyAllowedCallback(source, data, std::move(callback));
+ 
+--- a/chrome/browser/webshare/BUILD.gn
++++ b/chrome/browser/webshare/BUILD.gn
+@@ -107,6 +107,7 @@
+         "win/show_share_ui_for_window_operation.cc",
+       ]
+       deps += [
++        "//chrome/browser/munkin/agents:page_guard",
+         "//chrome/browser/profiles",
+         "//net",
+         "//storage/browser",
+--- a/chrome/browser/webshare/share_service_impl.cc
++++ b/chrome/browser/webshare/share_service_impl.cc
+@@ -31,6 +31,7 @@
+ #endif
+ 
+ #if BUILDFLAG(IS_WIN)
++#include "chrome/browser/munkin/agents/page_guard.h"
+ #include "chrome/browser/webshare/win/share_operation.h"
+ #include "ui/display/display.h"
+ #endif
+@@ -188,6 +189,12 @@
+   if (web_contents->GetVisibility() != content::Visibility::VISIBLE) {
+     return false;
+   }
++#if BUILDFLAG(IS_WIN)
++  // The person doesn't see the pages of the agents.
++  if (munkin::PageGuard::IsAgentPage(web_contents)) {
++    return false;
++  }
++#endif
+   tabs::TabInterface* tab_interface =
+       tabs::TabInterface::MaybeGetFromContents(web_contents);
+   if (tab_interface && !tab_interface->IsActivated()) {
+--- a/chrome/common/chrome_features.cc
++++ b/chrome/common/chrome_features.cc
+@@ -481,9 +481,9 @@
+ // non-disabled, non-ARIA interaction-disallowed state. Disabled controls are
+ // always rejected.
+ BASE_FEATURE(kGlicActorRejectInteractionDisallowedTargets,
+-             base::FEATURE_DISABLED_BY_DEFAULT);
+-
+-BASE_FEATURE(kGlicActorToctouValidation, base::FEATURE_DISABLED_BY_DEFAULT);
++             base::FEATURE_ENABLED_BY_DEFAULT);
++
++BASE_FEATURE(kGlicActorToctouValidation, base::FEATURE_ENABLED_BY_DEFAULT);
+ 
+ // Allows normal DOM-ID clicks on targets with no non-empty client rects by
+ // using an unoccluded visible descendant as the interaction point.
+--- a/components/optimization_guide/content/browser/page_content_proto_util.cc
++++ b/components/optimization_guide/content/browser/page_content_proto_util.cc
+@@ -772,6 +772,7 @@
+       proto_select_option->set_text(*select_option->text);
+     }
+     proto_select_option->set_is_selected(select_option->is_selected);
++    proto_select_option->set_is_disabled(select_option->disabled);
+   }
+ 
+   // Incorporate any information received from Autofill.
+--- a/third_party/blink/renderer/modules/content_extraction/ai_page_content_agent.cc
++++ b/third_party/blink/renderer/modules/content_extraction/ai_page_content_agent.cc
+@@ -361,24 +361,10 @@
+       LocalFrameView* root_view =
+           frame ? frame->LocalFrameRoot().View() : nullptr;
+       LocalFrameView* viewport_view = root_view ? root_view : view;
+-      // LocalFrameView::ViewportWidth/Height are in CSS/layout pixels (only
+-      // adjusted for absolute zoom), while `visual_viewport_relative_rect` is
+-      // produced by MapToVisualRectInAncestorSpace() in
+-      // visual-viewport-relative BlinkSpace/device pixels. Convert the
+-      // viewport size into BlinkSpace to ensure we clamp in a consistent
+-      // coordinate space.
+-      float viewport_width_blink = viewport_view->ViewportWidth();
+-      float viewport_height_blink = viewport_view->ViewportHeight();
+-      if (frame) {
+-        if (FrameWidget* widget = frame->GetWidgetForLocalRoot()) {
+-          viewport_width_blink =
+-              widget->DIPsToBlinkSpace(viewport_view->ViewportWidth());
+-          viewport_height_blink =
+-              widget->DIPsToBlinkSpace(viewport_view->ViewportHeight());
+-        }
+-      }
+-      gfx::RectF local_root_viewport_rect_in_blink_space(
+-          0, 0, viewport_width_blink, viewport_height_blink);
++      // It already is in BlinkSpace, like `visual_viewport_relative_rect`.
++      // ViewportWidth() and ViewportHeight() leave out the zoom of the page.
++      const gfx::RectF local_root_viewport_rect_in_blink_space(
++          gfx::SizeF(viewport_view->GetLayoutSize()));
+ 
+ #if DCHECK_IS_ON()
+       gfx::RectF unclamped_rect = visual_viewport_relative_rect;
+@@ -2027,6 +2013,20 @@
+   return AttributeType::kDialogModeless;
+ }
+ 
++// Whether the page says that it's for a card or for a code that is used once,
++// which are as secret as passwords. Without autofill, nothing else knows it.
++bool IsDeclaredSecret(const HTMLInputElement& element) {
++  const SpaceSplitString purposes(
++      element.FastGetAttribute(html_names::kAutocompleteAttr));
++  for (const AtomicString& purpose : purposes) {
++    if (purpose.StartsWithIgnoringAsciiCase("cc-") ||
++        EqualIgnoringAsciiCase(purpose, "one-time-code")) {
++      return true;
++    }
++  }
++  return false;
++}
++
+ void ProcessFormControlNode(const HTMLFormControlElement& form_control_element,
+                             mojom::blink::AIPageContentAttributes& attributes) {
+   attributes.attribute_type =
+@@ -2059,7 +2059,8 @@
+     const auto* input_element =
+         DynamicTo<HTMLInputElement>(text_control_element);
+     const bool is_native_password =
+-        input_element && input_element->HasBeenPasswordField();
++        input_element && (input_element->HasBeenPasswordField() ||
++                          IsDeclaredSecret(*input_element));
+     const bool is_custom_password_css =
+         text_control_element->HasBeenHeuristicCustomPasswordCSS();
+     const bool is_custom_password_js =

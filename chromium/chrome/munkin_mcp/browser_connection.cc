@@ -59,8 +59,8 @@ bool IsBrowser(const mojo::PlatformChannelEndpoint& endpoint) {
           endpoint.platform_handle().GetHandle().get(), &pid)) {
     return false;
   }
-  const base::Process process = base::Process::OpenWithAccess(
-      pid, PROCESS_QUERY_LIMITED_INFORMATION);
+  const base::Process process =
+      base::Process::OpenWithAccess(pid, PROCESS_QUERY_LIMITED_INFORMATION);
   wchar_t path[MAX_PATH * 4];
   DWORD size = std::size(path);
   base::FilePath folder;
@@ -113,12 +113,12 @@ void BrowserConnection::Connect(const std::string& client) {
   }
   door_.Bind(mojo::PendingRemote<mojom::AgentDoor>(
       invitation.ExtractMessagePipe(kAgentDoorPipe), /*version=*/0));
-  door_.set_disconnect_handler(
-      base::BindOnce(&BrowserConnection::Fail, base::Unretained(this),
-                     std::string(kNotConnected)));
-  door_->Connect(version_, key_.secret, profile_, client,
-                 base::BindOnce(&BrowserConnection::OnConnected,
-                                base::Unretained(this)));
+  door_.set_disconnect_handler(base::BindOnce(&BrowserConnection::Fail,
+                                              base::Unretained(this),
+                                              std::string(kNotConnected)));
+  door_->Connect(
+      version_, key_.secret, profile_, client,
+      base::BindOnce(&BrowserConnection::OnConnected, base::Unretained(this)));
 }
 
 void BrowserConnection::OnConnected(
@@ -145,8 +145,9 @@ void BrowserConnection::Send(Call call) {
           base::BindOnce(
               [](McpServer::OutputCallback callback,
                  mojom::ToolResultPtr result) {
-                std::move(callback).Run(
-                    ToolOutput(result->is_error, std::move(result->texts)));
+                std::move(callback).Run(ToolOutput(result->is_error,
+                                                   std::move(result->texts),
+                                                   std::move(result->picture)));
               },
               std::move(on_result)),
           base::BindOnce(

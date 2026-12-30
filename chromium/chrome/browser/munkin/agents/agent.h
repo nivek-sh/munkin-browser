@@ -5,16 +5,15 @@
 #ifndef CHROME_BROWSER_MUNKIN_AGENTS_AGENT_H_
 #define CHROME_BROWSER_MUNKIN_AGENTS_AGENT_H_
 
-#include <optional>
 #include <string>
-#include <string_view>
 
 #include "base/files/file_path.h"
 #include "base/functional/callback.h"
 #include "base/memory/raw_ref.h"
 #include "base/memory/weak_ptr.h"
 #include "base/values.h"
-#include "chrome/browser/munkin/agents/agent_tabs.h"
+#include "chrome/browser/munkin/agents/agent_page_tools.h"
+#include "chrome/browser/munkin/agents/agent_profile.h"
 #include "chrome/common/munkin/agents.mojom.h"
 #include "mojo/public/cpp/bindings/pending_remote.h"
 #include "mojo/public/cpp/bindings/receiver.h"
@@ -22,7 +21,7 @@
 namespace munkin {
 
 class AgentsService;
-struct AgentLogEntry;
+class ToolAnswer;
 
 // A program that is using the browser. If the person opens it twice, there are
 // two.
@@ -54,37 +53,26 @@ class Agent : public mojom::AgentHost {
   // Returns what it can do now, or null if the person has taken it all away.
   const AgentProfile* GetProfile() const;
 
+  // Closes its pages that can't be where they are anymore.
+  void OnSettingsChanged() { page_tools_.pages().CloseNotAllowed(); }
+
   // mojom::AgentHost:
   void CallTool(const std::string& tool,
                 base::DictValue arguments,
                 CallToolCallback callback) override;
 
  private:
-  // Answers with what a tool gives, and writes it down.
-  class Answer;
-
-  void ListSpaces(const AgentProfile& profile, Answer answer);
+  void ListSpaces(const AgentProfile& profile, ToolAnswer answer);
   void ListTabs(const AgentProfile& profile,
                 const base::DictValue& arguments,
-                Answer answer);
-  void ReadText(const AgentProfile& profile,
-                const base::DictValue& arguments,
-                Answer answer);
-  void OnTextRead(int tab,
-                  int offset,
-                  int max_chars,
-                  Answer answer,
-                  std::optional<std::string> text);
-
-  // Returns the tab with the id in `arguments` if it can read it now.
-  // Otherwise, it answers why not.
-  std::optional<AgentTab> FindTab(std::string_view id, Answer& answer);
+                ToolAnswer answer);
 
   const raw_ref<AgentsService> service_;
   const std::string program_;
   const std::string profile_;
   const std::string client_;
   base::FilePath opener_;
+  AgentPageTools page_tools_;
   mojo::Receiver<mojom::AgentHost> receiver_{this};
   base::WeakPtrFactory<Agent> weak_factory_{this};
 };

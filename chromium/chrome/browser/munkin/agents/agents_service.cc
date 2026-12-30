@@ -20,6 +20,7 @@
 #include "base/types/expected.h"
 #include "base/uuid.h"
 #include "base/win/win_util.h"
+#include "chrome/browser/lifetime/termination_notification.h"
 #include "chrome/browser/munkin/agents/agent.h"
 #include "chrome/browser/munkin/agents/agent_profile.h"
 #include "chrome/browser/profiles/profile.h"
@@ -42,8 +43,8 @@ constexpr size_t kMaxClientSize = 80;
 base::FilePath GetPath(const base::Process& process) {
   wchar_t path[MAX_PATH * 4];
   DWORD size = std::size(path);
-  return process.IsValid() && ::QueryFullProcessImageName(process.Handle(), 0,
-                                                          path, &size)
+  return process.IsValid() &&
+                 ::QueryFullProcessImageName(process.Handle(), 0, path, &size)
              ? base::FilePath(std::wstring_view(path, size))
              : base::FilePath();
 }
@@ -108,6 +109,10 @@ AgentsService::AgentsService(Profile* profile)
   }
   settings_subscription_ = settings_.RegisterChanged(base::BindRepeating(
       &AgentsService::OnSettingsChanged, base::Unretained(this)));
+  // Shutdown() is too late for the pages: they are in windows, and by then
+  // there can't be any.
+  terminating_subscription_ = browser_shutdown::AddAppTerminatingCallback(
+      base::BindOnce(&AgentsService::Stop, base::Unretained(this)));
   OnSettingsChanged();
 }
 
@@ -174,6 +179,11 @@ void AgentsService::Connect(const std::string& version,
 }
 
 void AgentsService::Shutdown() {
+  Stop();
+}
+
+void AgentsService::Stop() {
+  terminating_subscription_ = {};
   settings_subscription_ = {};
   spaces_subscription_ = {};
   agents_.clear();
@@ -184,6 +194,9 @@ void AgentsService::OnSettingsChanged() {
   std::erase_if(agents_, [&](const std::unique_ptr<Agent>& agent) {
     return !agent->GetProfile();
   });
+  for (const std::unique_ptr<Agent>& agent : agents_) {
+    agent->OnSettingsChanged();
+  }
   // Once it's there, it stays: Windows doesn't let anybody create it again
   // while a bridge is open. Connect() rejects them in the meantime.
   if (!server_ && settings_.is_on() && !settings_.programs().empty()) {

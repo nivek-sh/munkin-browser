@@ -60,6 +60,18 @@ std::optional<content::StoragePartitionConfig> GetSpacePartition(
                 : std::nullopt;
 }
 
+bool HasOwnContainer(Profile* profile,
+                     const std::vector<Space>& spaces,
+                     const Space& space) {
+  const std::optional<content::StoragePartitionConfig> partition =
+      GetSpacePartition(profile, space);
+  return partition && !partition->is_default() &&
+         std::ranges::none_of(spaces, [&](const Space& other) {
+           return other.id != space.id &&
+                  GetSpacePartition(profile, other) == partition;
+         });
+}
+
 std::optional<content::StoragePartitionConfig> GetNewTabPartition(
     Profile* profile,
     const Space& space) {
