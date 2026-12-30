@@ -1,0 +1,58 @@
+/* Copyright 2026 The Munkin Authors
+ * You can use, redistribute, and/or modify this source code under
+ * the terms of the GPL-3.0 license that can be found in the LICENSE file. */
+
+/* #css_wrapper_metadata_start
+ * #type=style-lit
+ * #import=chrome://resources/cr_elements/cr_shared_vars.css.js
+ * #css_wrapper_metadata_end */
+
+:host {
+  flex: none;
+  max-width: 100%;
+}
+
+div {
+  background-color: var(--cr-hover-background-color);
+  border-radius: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 2px;
+}
+
+input {
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+}
+
+span {
+  border-radius: 6px;
+  color: var(--cr-secondary-text-color);
+  cursor: pointer;
+  display: block;
+  padding: 4px 12px;
+  white-space: nowrap;
+}
+
+:checked + span {
+  background-color: var(--cr-card-background-color);
+  box-shadow: 0 0 0 1px var(--cr-fallback-color-neutral-outline);
+  color: var(--cr-primary-text-color);
+}
+
+/* The more it can do, the more it's noticed. */
+:host([levels]) [value='read']:checked + span {
+  background-color: color-mix(in srgb, var(--cr-checked-color) 25%, transparent);
+}
+
+:host([levels]) [value='act']:checked + span {
+  background-color: var(--cr-checked-color);
+  color: var(--cr-card-background-color);
+}
+
+:focus-visible + span {
+  outline: 2px solid var(--cr-focus-outline-color);
+  outline-offset: 1px;
+}

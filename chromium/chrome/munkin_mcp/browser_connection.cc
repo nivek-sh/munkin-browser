@@ -1,0 +1,166 @@
+// Copyright 2026 The Munkin Authors
+// You can use, redistribute, and/or modify this source code under
+// the terms of the GPL-3.0 license that can be found in the LICENSE file.
+
+#include "chrome/munkin_mcp/browser_connection.h"
+
+#include <windows.h>
+
+#include <optional>
+#include <string_view>
+
+#include "base/base_paths.h"
+#include "base/files/file_path.h"
+#include "base/functional/bind.h"
+#include "base/functional/callback_helpers.h"
+#include "base/path_service.h"
+#include "base/process/process.h"
+#include "components/named_mojo_ipc_server/named_mojo_ipc_server_client_util.h"
+#include "mojo/public/cpp/bindings/callback_helpers.h"
+#include "mojo/public/cpp/platform/platform_channel_endpoint.h"
+#include "mojo/public/cpp/system/invitation.h"
+
+namespace munkin {
+
+namespace {
+
+constexpr char kNotConnected[] =
+    "not_connected: Munkin isn't open, or its agents are off. Ask the person "
+    "to open it, or to turn them on in its settings, and try again.";
+constexpr char kDisconnected[] =
+    "not_connected: Munkin has closed, or it has stopped the connection.";
+
+std::string GetMessage(mojom::ConnectError error) {
+  switch (error) {
+    case mojom::ConnectError::kOff:
+      return kNotConnected;
+    case mojom::ConnectError::kNotAuthorized:
+      return "not_authorized: The person has removed this program from the "
+             "settings of Munkin, or its key is wrong. They can connect it "
+             "again there.";
+    case mojom::ConnectError::kProfileNotAllowed:
+      return "not_authorized: This program can't use the agent profile that "
+             "its --profile argument asks for. The person decides it in the "
+             "settings of Munkin.";
+    case mojom::ConnectError::kTooManyAgents:
+      return "too_many_agents: Munkin already has as many agents as it can. "
+             "Another one has to finish first.";
+    case mojom::ConnectError::kOtherVersion:
+      return "not_connected: Munkin has been updated. The person has to open "
+             "this program again.";
+  }
+}
+
+// Returns whether the browser of the folder of this program is at the other
+// end, so that nothing else gets the key.
+bool IsBrowser(const mojo::PlatformChannelEndpoint& endpoint) {
+  DWORD pid = 0;
+  if (!::GetNamedPipeServerProcessId(
+          endpoint.platform_handle().GetHandle().get(), &pid)) {
+    return false;
+  }
+  const base::Process process = base::Process::OpenWithAccess(
+      pid, PROCESS_QUERY_LIMITED_INFORMATION);
+  wchar_t path[MAX_PATH * 4];
+  DWORD size = std::size(path);
+  base::FilePath folder;
+  return process.IsValid() &&
+         ::QueryFullProcessImageName(process.Handle(), 0, path, &size) &&
+         base::PathService::Get(base::DIR_EXE, &folder) &&
+         base::FilePath::CompareEqualIgnoreCase(
+             base::FilePath(std::wstring_view(path, size)).DirName().value(),
+             folder.value());
+}
+
+}  // namespace
+
+BrowserConnection::BrowserConnection(AgentKey key,
+                                     std::string profile,
+                                     std::string version)
+    : key_(std::move(key)),
+      profile_(std::move(profile)),
+      version_(std::move(version)) {}
+
+BrowserConnection::~BrowserConnection() = default;
+
+void BrowserConnection::CallTool(const std::string& tool,
+                                 base::DictValue arguments,
+                                 const std::string& client,
+                                 McpServer::OutputCallback callback) {
+  Call call{tool, std::move(arguments), std::move(callback)};
+  if (host_) {
+    Send(std::move(call));
+    return;
+  }
+  waiting_.push_back(std::move(call));
+  if (!door_) {
+    Connect(client);
+  }
+}
+
+void BrowserConnection::Connect(const std::string& client) {
+  mojo::PlatformChannelEndpoint endpoint =
+      named_mojo_ipc_server::ConnectToServer(GetAgentPipeName(key_.channel));
+  if (!endpoint.is_valid() || !IsBrowser(endpoint)) {
+    Fail(kNotConnected);
+    return;
+  }
+  mojo::IncomingInvitation invitation =
+      mojo::IncomingInvitation::Accept(std::move(endpoint));
+  if (!invitation.is_valid()) {
+    Fail(kNotConnected);
+    return;
+  }
+  door_.Bind(mojo::PendingRemote<mojom::AgentDoor>(
+      invitation.ExtractMessagePipe(kAgentDoorPipe), /*version=*/0));
+  door_.set_disconnect_handler(
+      base::BindOnce(&BrowserConnection::Fail, base::Unretained(this),
+                     std::string(kNotConnected)));
+  door_->Connect(version_, key_.secret, profile_, client,
+                 base::BindOnce(&BrowserConnection::OnConnected,
+                                base::Unretained(this)));
+}
+
+void BrowserConnection::OnConnected(
+    base::expected<mojo::PendingRemote<mojom::AgentHost>, mojom::ConnectError>
+        result) {
+  if (!result.has_value()) {
+    Fail(GetMessage(result.error()));
+    return;
+  }
+  door_.reset();
+  host_.Bind(std::move(result.value()));
+  host_.reset_on_disconnect();
+  for (Call& call : std::exchange(waiting_, {})) {
+    Send(std::move(call));
+  }
+}
+
+void BrowserConnection::Send(Call call) {
+  auto [on_result, on_dropped] =
+      base::SplitOnceCallback(std::move(call.callback));
+  host_->CallTool(
+      call.tool, std::move(call.arguments),
+      mojo::WrapCallbackWithDropHandler(
+          base::BindOnce(
+              [](McpServer::OutputCallback callback,
+                 mojom::ToolResultPtr result) {
+                std::move(callback).Run(
+                    ToolOutput(result->is_error, std::move(result->texts)));
+              },
+              std::move(on_result)),
+          base::BindOnce(
+              [](McpServer::OutputCallback callback) {
+                std::move(callback).Run(ToolOutput(true, {kDisconnected}));
+              },
+              std::move(on_dropped))));
+}
+
+void BrowserConnection::Fail(const std::string& error) {
+  door_.reset();
+  for (Call& call : std::exchange(waiting_, {})) {
+    std::move(call.callback).Run(ToolOutput(true, {error}));
+  }
+}
+
+}  // namespace munkin

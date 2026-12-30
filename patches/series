@@ -522,3 +522,5 @@ munkin/boosts.patch
 munkin/strip.patch
 munkin/translation.patch
 munkin/ai-translation.patch
+munkin/long-file-lists.patch
+munkin/agents.patch

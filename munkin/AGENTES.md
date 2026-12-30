@@ -210,7 +210,9 @@ normal solo mensajes; el servidor no inicia peticiones; se cierra cuando el prog
 
 ### 3.3 El canal
 
-- **Tubería:** `\\.\pipe\munkin.agentes.<usuario>.<perfil>`. Solo la abre el mismo usuario de Windows.
+- **Tubería:** su nombre lleva un número al azar de cada perfil de Munkin. Solo la abre el mismo usuario de Windows.
+  Se crea al conectar el primer programa. Al apagar los agentes sigue ahí hasta cerrar Munkin, pero rechaza
+  a todos: Windows no deja crearla otra vez mientras quede un puente abierto.
   No hay puerto ni nada que otro equipo pueda alcanzar.
 - **Entre el puente y el navegador:** una interfaz de Mojo pequeña (`CallTool`, `Cancel` y avisos de
   estado). Si en el prototipo P2 Mojo resulta pesado para un ejecutable tan pequeño, la alternativa es
@@ -222,7 +224,7 @@ normal solo mensajes; el servidor no inicia peticiones; se cierra cuando el prog
 ### 3.4 Quién es el programa, y cuánto vale saberlo
 
 **Cómo se identifica.** Al autorizar un programa, Munkin genera una clave larga al azar y la deja en la
-configuración de ese programa, como argumento del puente (`munkin_mcp.exe --clave …`). Munkin guarda solo
+configuración de ese programa, como argumento del puente (`munkin_mcp.exe --key=…`). Munkin guarda solo
 su huella, con el nombre que la persona le dio y los perfiles de agente que puede usar. Una conexión sin
 clave válida no ve nada.
 
@@ -238,7 +240,7 @@ malicioso que ya corre como el usuario**; nada en un navegador lo hace. Sirve pa
 1. Que cada programa tenga sus perfiles y su entrada en el registro.
 2. Que quitar un programa lo deje sin acceso de verdad.
 3. Que nada se conecte por accidente. Los procesos aislados de Chromium no deberían poder abrir la
-   tubería, por los permisos con los que se crea; se comprueba en la 7.1.
+   tubería, por los permisos con los que se crea. Comprobado con un proceso de integridad baja.
 
 Lo que sí se añade: el puente comprueba que el otro extremo es `munkin.exe` de su misma carpeta, y
 Munkin enseña en Ajustes la ruta y el proceso de cada conexión viva.
@@ -250,8 +252,8 @@ cualquier otro se enseña el comando para copiar:
 
 | Programa | Cómo se añade | Estado |
 |---|---|---|
-| Claude Code | `claude mcp add --scope user munkin -- "<ruta>\munkin_mcp.exe" --clave <clave>` | Sintaxis comprobada en [su documentación](https://code.claude.com/docs/en/mcp) el 2026-12-29. Desde la 2.1.323 habla la versión `2026-07-28` |
-| Codex | Una entrada `mcp_servers.munkin` en `~/.codex/config.toml` | De memoria; comprobar en P2 |
+| Claude Code | `claude mcp add --scope user munkin -- "<ruta>\munkin_mcp.exe" --key=<clave>` | Sintaxis comprobada en [su documentación](https://code.claude.com/docs/en/mcp) el 2026-12-29. Desde la 2.1.323 habla la versión `2026-07-28` |
+| Codex | Una entrada `mcp_servers.munkin` en `~/.codex/config.toml` | Comprobado en la 7.1: añadir y quitar |
 | Antigravity | Una entrada en su `mcp_config.json` | De memoria; comprobar en P2 |
 | OpenCode | Una entrada `mcp` en `opencode.json` | De memoria; comprobar en P2 |
 
@@ -352,14 +354,15 @@ elige al lanzarlo y se reutiliza con cualquier programa. Por ejemplo, «Compras�
 | Lista blanca | Sitios en los que entra sin preguntar |
 | Lista negra | Sitios en los que no entra nunca. Gana a la lista blanca |
 | Los demás sitios | «Preguntar» o «Bloquear». Con «Bloquear» solo existe la lista blanca, y el agente no molesta |
-| Sesiones | «Las del espacio», con un aviso si las comparte con otros, o «Exigir contenedor propio»: sin él, el agente no abre páginas en ese espacio |
+| Sesiones | «Las del espacio», y si las comparte con otros se dice, o «Exigir contenedor propio»: sin él, el agente no abre páginas en ese espacio |
 
 **Para todo el perfil:**
 
 | Ajuste | Valores (el primero, de fábrica) |
 |---|---|
 | Darle pestañas | «No» o «Sí» (parte 7.7) |
-| Descargar, y enviar formularios | «Preguntar» o «Bloquear» |
+| Descargar | «Preguntar» o «Bloquear» |
+| Enviar formularios | «Preguntar» o «Bloquear» |
 | Páginas a la vez | 6 |
 | Archivos que puede subir | «Preguntar», «Estos, sin preguntar» (una lista de carpetas y archivos) o «Ninguno» |
 | Contraseñas y pagos | No se cambian: siempre como en 5.3 |
@@ -408,7 +411,7 @@ se añade solo.
 
 - Cada programa autorizado tiene un perfil de siempre y, si se quiere, otros que también puede usar.
 - En la columna de la IA se elige junto al programa y el modelo.
-- En un programa de fuera va en el puente (`--perfil compras`). Si se pide uno que no está entre los suyos,
+- En un programa de fuera va en el puente (`--profile=Compras`). Si se pide uno que no está entre los suyos,
   no se conecta.
 - El agente ve el nombre del perfil y sus límites, para no chocar con ellos, pero no tiene ninguna
   herramienta para cambiarlo. Un programa con terminal sí podría reescribir su configuración y pedir otro
@@ -420,6 +423,16 @@ estar permitido, sus páginas ahí se cierran.
 **Lo que se contesta en una pregunta.** «Solo esta vez»; «Mientras siga conectado», que es lo de fábrica; o
 «Siempre», que lo añade a la lista blanca del perfil. Al decir que no, se puede añadir a la negra. Una
 pregunta contestada vale para esa acción exacta durante 10 minutos, por si el programa la repite.
+
+**El editor** (maqueta elegida el 2026-12-30). Una hoja con una fila de alto fijo por espacio: el nivel
+(«No», «Leer», «Actuar») y un resumen de dos líneas. Las listas de sitios, las sesiones y los archivos se abren
+en un diálogo encima, así que lo general nunca se mueve de sitio.
+
+- Todo se aplica en el acto, y se puede deshacer. No hay preguntas de «¿Seguro?».
+- Poner un espacio en «No» conserva sus listas, por si se vuelve a encender.
+- «Comparte sesiones con…» va en gris en la fila, no como un aviso. La explicación entera está en el diálogo.
+- El campo para añadir un sitio también filtra la lista, y admite varios sitios pegados de una vez.
+- Se ve qué programas usan el perfil. Uno en uso no se puede borrar: antes hay que darles otro.
 
 **Para empezar** vienen tres perfiles de ejemplo sin ningún espacio marcado: «Solo leer», «Preguntar cada
 sitio» y «Solo mi lista».
@@ -503,7 +516,9 @@ Ajustes y al borrar el historial.
 Las opciones se eligieron el 2026-12-29: la A en todas, con perfiles de agente en la 2, la B añadida a la 3
 y el contenedor obligatorio como ajuste del perfil. Se dejan las tablas para recordar qué se descartó.
 
-Los textos son los de la interfaz en español; habrá los mismos en inglés. Las maquetas vienen después.
+Los textos son los de la interfaz en español; habrá los mismos en inglés. Las maquetas se aprobaron el
+2026-12-30: el editor de perfiles (5.1), la ventana para mirar (6.5) y las preguntas, en una burbuja bajo el
+botón de la IA.
 
 ### 6.1 Autorizar un programa (decisión 1)
 
@@ -577,6 +592,10 @@ IA de Munkin o, si se lanzó en la columna, desde su conversación. Es una venta
 - **Varios a la vez:** «Ver todos», en el menú del icono, los enseña en una cuadrícula. Un clic amplía uno.
 - **Siempre a la vista:** se puede dejar encima de las demás ventanas, en pequeño, mientras se trabaja.
 - **Cerrar la ventana** no para nada: el agente sigue. Si la persona tenía el control, se devuelve.
+
+**El detalle de los pasos** (maqueta elegida el 2026-12-30) se abre con «Pasos», en la barra de abajo: un
+menú emergente encima de la página, a la derecha, que también se puede fijar al lado. Al pulsar un paso se ve
+su detalle y se marca su elemento.
 
 **Mirar no cambia nada.** La ventana enseña una copia de la imagen (`CreateVideoCapturer`), no la página
 misma: se puede agrandar, encoger o minimizar sin que la página cambie de tamaño, y el ratón y el teclado
@@ -750,6 +769,11 @@ Los errores son resultados normales de la herramienta, con un código y una fras
 | `too_many_pages` | Límite alcanzado |
 | `timeout` | La página no respondió |
 | `page_gone` | La página se cerró o falló |
+| `page_asleep` | La pestaña está dormida para ahorrar memoria. La persona tiene que abrirla |
+| `too_many_agents` | Ya hay cuatro agentes conectados |
+
+Los de no entenderse salen antes de llegar al navegador: `invalid_arguments`, `unknown_tool` y
+`too_many_calls`, con más de 32 llamadas a la vez.
 
 ### 7.3 La descripción de la página
 
@@ -906,7 +930,7 @@ pantalla completa o la pantalla bloqueada. Se probó en un escritorio de Windows
 - El tamaño de fábrica de una descripción baja de 12.000 a **10.000 caracteres**.
 - Un programa conectado desde fuera conserva sus propias herramientas. OpenCode, en la prueba, leyó archivos
   de la carpeta por su cuenta. Es lo que ya decía 5.4: eso lo gobierna el programa y no Munkin.
-- El puente se probó en Python. Falta medir el definitivo contra la tubería, en la 7.1.
+- El puente se probó en Python. El definitivo, medido en la 7.1 contra la tubería, contesta en 0,07 segundos.
 
 **P3: se ve como una pestaña normal.** De 63 valores comparados (navegador, pantalla, gráficos, permisos,
 extensiones, variables) solo cambiaban los idiomas y los tamaños de ventana. Los idiomas se
@@ -929,6 +953,21 @@ diferencia ya sabida: el clic llega sin el recorrido del ratón.
   sin acceso no sale ni por su identificador; clave falsa; un segundo usuario de Windows no abre la
   tubería.
 - Hecho: Claude Code lista las pestañas de «Trabajo» y lee una, y no hay forma de que vea «Personal».
+
+Resultado, el 2026-12-30, en `build/pruebas/agentes`:
+
+- Claude Code, el de verdad y con una configuración aparte, vio solo «Trabajo», leyó una pestaña y recibió
+  `unknown_space` al pedir «Personal». Codex se añade y se quita bien; no se le pidió leer.
+- Un espacio sin acceso contesta igual que uno que no existe. Clave falsa, perfil ajeno y programa quitado:
+  fuera. Los cambios de un perfil valen al momento, y el puente vuelve a conectar al reiniciar Munkin.
+- La tubería no existe hasta conectar el primer programa, y un proceso de integridad baja no la abre.
+- **Sin probar:** un segundo usuario de Windows, y conectar Antigravity y OpenCode desde Ajustes.
+- «Los demás sitios» ya deja elegir «Preguntar», pero hasta la 7.3 vale como «Bloquear».
+- Un contenedor es «propio» cuando ningún otro espacio lo usa. La 7.2 debe aplicar la misma regla que la
+  pantalla de Ajustes (`hasOwnContainer`).
+- La página de Ajustes ya tiene tantos archivos que su orden no cabía en Windows: `long-file-lists.patch` los
+  pasa en un archivo. El paso que reduce el código en la versión final está cerca del mismo límite (unos
+  31.600 caracteres de 32.767).
 
 **7.2 Páginas y actuar** (depende de P1 y 7.1)
 

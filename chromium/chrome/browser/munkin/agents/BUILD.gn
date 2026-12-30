@@ -1,0 +1,102 @@
+# Copyright 2026 The Munkin Authors
+# You can use, redistribute, and/or modify this source code under
+# the terms of the GPL-3.0 license that can be found in the LICENSE file.
+
+import("//testing/test.gni")
+
+assert(is_win)
+
+# What the person lets agents do.
+source_set("settings") {
+  sources = [
+    "agent_profile.cc",
+    "agent_profile.h",
+    "agent_settings.cc",
+    "agent_settings.h",
+    "agent_sites.cc",
+    "agent_sites.h",
+  ]
+  public_deps = [
+    "//base",
+    "//url",
+  ]
+  deps = [
+    "//chrome/common:constants",
+    "//chrome/common/munkin:agent_key",
+    "//components/prefs",
+    "//components/url_formatter",
+    "//crypto",
+    "//net",
+  ]
+}
+
+source_set("agents") {
+  sources = [
+    "agent.cc",
+    "agent.h",
+    "agent_log.cc",
+    "agent_log.h",
+    "agent_tabs.cc",
+    "agent_tabs.h",
+    "agents_service.cc",
+    "agents_service.h",
+  ]
+  public_deps = [
+    ":settings",
+    "//base",
+    "//chrome/browser/profiles:profile",
+    "//chrome/common/munkin:agents_mojom",
+    "//components/keyed_service/core",
+    "//components/named_mojo_ipc_server",
+    "//mojo/public/cpp/bindings",
+  ]
+  deps = [
+    "//base:i18n",
+    "//chrome/app:generated_resources",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/munkin/spaces",
+    "//chrome/browser/ui/munkin/spaces:tab_spaces",
+    "//chrome/browser/ui/tabs:tab_strip",
+    "//chrome/common/munkin:agent_key",
+    "//components/content_extraction/content/browser",
+    "//components/pref_registry",
+    "//components/tabs:public",
+    "//components/version_info",
+    "//content/public/browser",
+    "//ui/base",
+  ]
+}
+
+# To add the browser to the programs that can use it.
+source_set("program_setup") {
+  sources = [
+    "program_setup.cc",
+    "program_setup.h",
+  ]
+  public_deps = [
+    "//base",
+    "//chrome/browser/ui/munkin/ai:protocol",
+  ]
+  deps = [ "//chrome/browser/ui/munkin/ai:process" ]
+}
+
+test("munkin_agents_unittests") {
+  sources = [
+    "agent_profile_unittest.cc",
+    "agent_settings_unittest.cc",
+    "agent_sites_unittest.cc",
+    "program_setup_unittest.cc",
+  ]
+  deps = [
+    ":program_setup",
+    ":settings",
+    "//base",
+    "//base/test:run_all_unittests",
+    "//base/test:test_support",
+    "//chrome/common/munkin:agent_key",
+    "//components/prefs:test_support",
+    "//testing/gmock",
+    "//testing/gtest",
+    "//url",
+  ]
+}

@@ -1,0 +1,214 @@
+--- a/chrome/BUILD.gn
++++ b/chrome/BUILD.gn
+@@ -210,6 +210,7 @@
+         "//chrome/browser/web_applications/chrome_pwa_launcher",
+         "//chrome/chrome_proxy",
+         "//chrome/elevation_service",
++        "//chrome/munkin_mcp",
+         "//chrome/notification_helper",
+         "//chrome/windows_services/elevated_tracing_service",
+         "//components/crash/win:chrome_wer",
+--- a/chrome/browser/profiles/BUILD.gn
++++ b/chrome/browser/profiles/BUILD.gn
+@@ -980,6 +980,7 @@
+       "//chrome/browser/ui/lens",
+       "//chrome/browser/ui/media_router",
+       "//chrome/browser/ui/performance_controls",
++        "//chrome/browser/munkin/agents",
+         "//chrome/browser/ui/munkin/ai",
+         "//chrome/browser/ui/munkin/archive",
+         "//chrome/browser/ui/munkin/sessions",
+--- a/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc
++++ b/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc
+@@ -273,6 +273,7 @@
+ #include "chrome/browser/ui/hats/hats_service_factory.h"
+ #include "chrome/browser/ui/prefs/prefs_tab_helper.h"
+ #include "chrome/browser/ui/safety_hub/menu_notification_service_factory.h"
++#include "chrome/browser/munkin/agents/agents_service.h"
+ #include "chrome/browser/ui/munkin/ai/ai_service.h"
+ #include "chrome/browser/ui/munkin/archive/archive_service.h"
+ #include "chrome/browser/ui/munkin/sessions/sessions_service.h"
+@@ -1303,6 +1304,7 @@
+ #if !BUILDFLAG(IS_ANDROID)
+   PinnedTabServiceFactory::GetInstance();
+   PinnedToolbarActionsModelFactory::GetInstance();
++  munkin::AgentsServiceFactory::GetInstance();
+   munkin::AiServiceFactory::GetInstance();
+   munkin::AiTranslatorFactory::GetInstance();
+   munkin::ArchiveServiceFactory::GetInstance();
+--- a/chrome/browser/ui/webui/settings/BUILD.gn
++++ b/chrome/browser/ui/webui/settings/BUILD.gn
+@@ -298,6 +298,8 @@
+     "//chrome/browser/sync",
+     "//chrome/browser/themes",
+     "//chrome/browser/ui:browser_commands",
++    "//chrome/browser/munkin/agents",
++    "//chrome/browser/ui/munkin/agents",
+     "//chrome/browser/ui/munkin/boosts:commands",
+     "//chrome/browser/ui/munkin/themes:commands",
+     "//chrome/browser/ui/munkin/translate:translator",
+--- a/chrome/browser/ui/webui/settings/settings_ui.cc
++++ b/chrome/browser/ui/webui/settings/settings_ui.cc
+@@ -55,6 +55,9 @@
+ #include "chrome/browser/ui/hats/hats_service_factory.h"
+ #include "chrome/browser/ui/managed_ui.h"
+ #include "chrome/browser/ui/passwords/ui_utils.h"
++#include "chrome/browser/munkin/agents/agents_service.h"
++#include "chrome/browser/ui/munkin/agents/agents_settings_handler.h"
++#include "chrome/browser/ui/munkin/agents/agents_strings.h"
+ #include "chrome/browser/ui/toasts/toast_features.h"
+ #include "chrome/browser/ui/ui_features.h"
+ #include "chrome/browser/ui/webui/batch_upload_promo/batch_upload_promo_handler.h"
+@@ -276,6 +279,13 @@
+ 
+   AddSettingsPageUIHandler(std::make_unique<AppearanceHandler>(web_ui));
+ 
++  munkin::AddAgentsStrings(html_source, profile);
++  if (auto* const agents =
++          munkin::AgentsServiceFactory::GetForProfile(profile)) {
++    AddSettingsPageUIHandler(
++        std::make_unique<munkin::AgentsSettingsHandler>(agents));
++  }
++
+ #if BUILDFLAG(IS_CHROMEOS)
+   AddSettingsPageUIHandler(std::make_unique<LanguagesHandler>(profile));
+ #endif  // BUILDFLAG(IS_CHROMEOS)
+--- a/chrome/browser/resources/settings/BUILD.gn
++++ b/chrome/browser/resources/settings/BUILD.gn
+@@ -138,6 +138,28 @@
+     "appearance_page/appearance_browser_proxy.ts",
+     "appearance_page/appearance_fonts_page.html.ts",
+     "appearance_page/appearance_fonts_page.ts",
++    "agents_page/agent_choice.html.ts",
++    "agents_page/agent_choice.ts",
++    "agents_page/agent_connect_dialog.html.ts",
++    "agents_page/agent_connect_dialog.ts",
++    "agents_page/agent_files_dialog.html.ts",
++    "agents_page/agent_files_dialog.ts",
++    "agents_page/agent_new_profile_dialog.html.ts",
++    "agents_page/agent_new_profile_dialog.ts",
++    "agents_page/agent_profiles.html.ts",
++    "agents_page/agent_profiles.ts",
++    "agents_page/agent_program_dialog.html.ts",
++    "agents_page/agent_program_dialog.ts",
++    "agents_page/agent_programs.html.ts",
++    "agents_page/agent_programs.ts",
++    "agents_page/agent_site_list.html.ts",
++    "agents_page/agent_site_list.ts",
++    "agents_page/agent_space_dialog.html.ts",
++    "agents_page/agent_space_dialog.ts",
++    "agents_page/agents_page_index.html.ts",
++    "agents_page/agents_page_index.ts",
++    "agents_page/agent_permissions.ts",
++    "agents_page/agents_browser_proxy.ts",
+     "appearance_page/appearance_layout_page.html.ts",
+     "appearance_page/appearance_layout_page.ts",
+     "appearance_page/appearance_page.html.ts",
+@@ -612,6 +634,16 @@
+     "a11y_page/live_translate.css",
+     "about_page/about_page.css",
+     "appearance_page/appearance_fonts_page.css",
++    "agents_page/agent_choice.css",
++    "agents_page/agent_connect_dialog.css",
++    "agents_page/agent_files_dialog.css",
++    "agents_page/agent_new_profile_dialog.css",
++    "agents_page/agent_profiles.css",
++    "agents_page/agent_program_dialog.css",
++    "agents_page/agent_programs.css",
++    "agents_page/agent_site_list.css",
++    "agents_page/agent_space_dialog.css",
++    "agents_page/agents_page_index.css",
+     "appearance_page/appearance_layout_page.css",
+     "appearance_page/appearance_page.css",
+     "appearance_page/appearance_page_index.css",
+--- a/chrome/browser/resources/settings/route.ts
++++ b/chrome/browser/resources/settings/route.ts
+@@ -256,6 +256,11 @@
+     r.FONTS = r.APPEARANCE.createChild('/fonts');
+   }
+ 
++  if (loadTimeData.getBoolean('agentsAvailable')) {
++    r.AGENTS = r.BASIC.createSection(
++        '/agents', 'agents', loadTimeData.getString('agentsTitle'));
++  }
++
+   if (visibility.privacy !== false) {
+     r.PRIVACY = r.BASIC.createSection(
+         '/privacy', 'privacy', loadTimeData.getString('privacyPageTitle'));
+--- a/chrome/browser/resources/settings/router.ts
++++ b/chrome/browser/resources/settings/router.ts
+@@ -21,6 +21,7 @@
+   AI: Route;
+   AI_MODE_SEARCH: Route;
+   AI_SUGGESTIONS: Route;
++  AGENTS: Route;
+   APPEARANCE: Route;
+   AUTOFILL: Route;
+   BASIC: Route;
+--- a/chrome/browser/resources/settings/settings_main/settings_main.ts
++++ b/chrome/browser/resources/settings/settings_main/settings_main.ts
+@@ -10,6 +10,7 @@
+ import 'chrome://resources/cr_elements/cr_view_manager/cr_view_manager.js';
+ import 'chrome://resources/cr_elements/icons.html.js';
+ import '../about_page/about_page.js';
++import '../agents_page/agents_page_index.js';
+ import '../ai_page/ai_page_index.js';
+ import '../appearance_page/appearance_page_index.js';
+ import '../autofill_page/autofill_page_index.js';
+@@ -304,6 +305,10 @@
+     return visibility !== false;
+   }
+ 
++  protected showAgentsPage_(): boolean {
++    return loadTimeData.getBoolean('agentsAvailable');
++  }
++
+   protected showAiPage_(visibility?: boolean): boolean {
+     return loadTimeData.getBoolean('showAiPage') && this.showPage_(visibility);
+   }
+--- a/chrome/browser/resources/settings/settings_main/settings_main.html.ts
++++ b/chrome/browser/resources/settings/settings_main/settings_main.html.ts
+@@ -56,6 +56,15 @@
+       ${this.renderPlugin_(this.routes_.AUTOFILL) ? html`
+         <settings-autofill-page-index ?in-search-mode="${this.inSearchMode_}">
+         </settings-autofill-page-index>
++      ` : ''}
++    </div>
++  ` : ''}
++
++  ${this.showAgentsPage_() ? html`
++    <div slot="view" id="agents">
++      ${this.renderPlugin_(this.routes_.AGENTS) ? html`
++        <settings-agents-page-index ?in-search-mode="${this.inSearchMode_}">
++        </settings-agents-page-index>
+       ` : ''}
+     </div>
+   ` : ''}
+--- a/chrome/browser/resources/settings/settings_menu/settings_menu.html.ts
++++ b/chrome/browser/resources/settings/settings_menu/settings_menu.html.ts
+@@ -47,6 +47,12 @@
+         class="cr-nav-menu-item">
+       <cr-icon icon="settings:security"></cr-icon>
+       <span class="menu-label">$i18n{privacyPageTitle}</span>
++      <cr-ripple></cr-ripple>
++    </a>
++    <a role="menuitem" id="agents" href="/agents" class="cr-nav-menu-item"
++        ?hidden="${!this.showAgentsMenuItem_()}">
++      <cr-icon icon="settings20:agent-mode-2"></cr-icon>
++      <span class="menu-label">$i18n{agentsTitle}</span>
+       <cr-ripple></cr-ripple>
+     </a>
+     <a role="menuitem" id="performance" href="/performance"
+--- a/chrome/browser/resources/settings/settings_menu/settings_menu.ts
++++ b/chrome/browser/resources/settings/settings_menu/settings_menu.ts
+@@ -110,6 +110,10 @@
+     return visibility === false;
+   }
+ 
++  protected showAgentsMenuItem_(): boolean {
++    return loadTimeData.getBoolean('agentsAvailable');
++  }
++
+   protected showAiPageMenuItem_(): boolean {
+     return this.showAiPage_ &&
+         (!this.pageVisibility_ || this.pageVisibility_.ai !== false);

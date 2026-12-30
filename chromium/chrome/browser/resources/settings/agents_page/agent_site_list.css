@@ -1,0 +1,79 @@
+/* Copyright 2026 The Munkin Authors
+ * You can use, redistribute, and/or modify this source code under
+ * the terms of the GPL-3.0 license that can be found in the LICENSE file. */
+
+/* #css_wrapper_metadata_start
+ * #type=style-lit
+ * #import=../settings_shared_lit.css.js
+ * #include=settings-shared-lit
+ * #css_wrapper_metadata_end */
+
+#add {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  padding-top: 6px;
+}
+
+cr-input {
+  --cr-input-error-display: none;
+  flex: 1;
+}
+
+/* It's always there, so that the list doesn't move. */
+#message {
+  color: var(--cr-secondary-text-color);
+  min-height: 20px;
+  padding: 4px 0;
+}
+
+#message[error] {
+  color: var(--cr-fallback-color-error);
+}
+
+#undo {
+  background: none;
+  border: 0;
+  color: var(--cr-link-color);
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+}
+
+ul {
+  align-content: flex-start;
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  max-height: 124px;
+  overflow: auto;
+  padding: 0;
+}
+
+li {
+  align-items: center;
+  background-color: var(--cr-hover-background-color);
+  border-radius: 8px;
+  display: flex;
+  max-width: 100%;
+  padding-inline-start: 10px;
+}
+
+li[hidden] {
+  display: none;
+}
+
+li span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+li cr-icon-button {
+  --cr-icon-button-icon-size: 14px;
+  --cr-icon-button-size: 26px;
+  margin: 0;
+}

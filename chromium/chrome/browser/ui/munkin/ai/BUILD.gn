@@ -26,10 +26,19 @@ source_set("protocol") {
   ]
 }
 
-source_set("ai") {
+source_set("process") {
   sources = [
     "agent_process.cc",
     "agent_process.h",
+  ]
+  public_deps = [
+    ":protocol",
+    "//base",
+  ]
+}
+
+source_set("ai") {
+  sources = [
     "agent_session.cc",
     "agent_session.h",
     "ai_service.cc",
@@ -40,6 +49,7 @@ source_set("ai") {
     "conversation.h",
   ]
   public_deps = [
+    ":process",
     ":protocol",
     "//base",
     "//chrome/browser/profiles:profile",

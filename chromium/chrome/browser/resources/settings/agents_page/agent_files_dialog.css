@@ -1,0 +1,50 @@
+/* Copyright 2026 The Munkin Authors
+ * You can use, redistribute, and/or modify this source code under
+ * the terms of the GPL-3.0 license that can be found in the LICENSE file. */
+
+/* #css_wrapper_metadata_start
+ * #type=style-lit
+ * #import=../settings_shared_lit.css.js
+ * #include=settings-shared-lit
+ * #css_wrapper_metadata_end */
+
+ul {
+  list-style: none;
+  margin: 0;
+  max-height: 180px;
+  overflow: auto;
+  padding: 0;
+}
+
+li {
+  align-items: center;
+  display: flex;
+  min-height: 36px;
+}
+
+/* The end of a path says more than its beginning. */
+li span {
+  direction: rtl;
+  flex: 1;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  unicode-bidi: plaintext;
+  white-space: nowrap;
+}
+
+#empty {
+  color: light-dark(#8a4a00, #ffc27a);
+  min-height: 36px;
+}
+
+#buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+#message {
+  color: var(--cr-fallback-color-error);
+  padding-top: 8px;
+}

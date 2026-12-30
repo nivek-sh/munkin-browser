@@ -1,0 +1,45 @@
+/* Copyright 2026 The Munkin Authors
+ * You can use, redistribute, and/or modify this source code under
+ * the terms of the GPL-3.0 license that can be found in the LICENSE file. */
+
+/* #css_wrapper_metadata_start
+ * #type=style-lit
+ * #import=../settings_shared_lit.css.js
+ * #import=chrome://resources/cr_elements/md_select_lit.css.js
+ * #include=settings-shared-lit md-select-lit
+ * #css_wrapper_metadata_end */
+
+.field {
+  align-items: center;
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+  min-height: 48px;
+}
+
+.md-select {
+  max-width: 60%;
+}
+
+#result {
+  overflow-wrap: anywhere;
+}
+
+.code {
+  align-items: flex-start;
+  background-color: var(--cr-hover-background-color);
+  border-radius: 8px;
+  display: flex;
+  gap: 8px;
+  margin: 8px 0 16px;
+  padding: 8px;
+}
+
+code {
+  flex: 1;
+  max-height: 120px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  user-select: text;
+  white-space: pre-wrap;
+}

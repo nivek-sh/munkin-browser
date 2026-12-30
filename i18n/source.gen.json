@@ -4489,6 +4489,858 @@
     "message": "Translating…"
   },
   {
+    "name": "IDS_MUNKIN_AGENTS_TITLE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Title of the section of the settings about agents, which are AI programs that use the browser.",
+    "message": "Agents"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_PROGRAMS",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Title of the part of the settings with the AI programs that can use the browser.",
+    "message": "Programs"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ON",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Switch of the settings that lets AI programs use the browser.",
+    "message": "Let AI programs use Munkin"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ON_DESCRIPTION",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Description of the switch that lets AI programs use the browser.",
+    "message": "Only the ones that you connect, and only as their agent profile says"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_NO_PROGRAMS",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Shown in the list of programs when there are none.",
+    "message": "No program is connected"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_CONNECT",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button that opens the dialog to connect an AI program, and title of the dialog.",
+    "message": "Connect a program"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_CONNECTED_NOW",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "State of a program that is using the browser.",
+    "message": "Connected now"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_USED",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "When a program was last used.",
+    "message": "Used <ph name=\"TIME\">$1<ex>2 hours ago</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_NEVER_USED",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "State of a program that has never been used.",
+    "message": "Not used yet"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_EDIT_PROGRAM",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Accessible name of the button that opens the settings of a program.",
+    "message": "Settings of <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_NAME",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Label of the field with the name of a program or of an agent profile.",
+    "message": "Name"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_USUAL_PROFILE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Label of the list to choose the agent profile that a program always uses.",
+    "message": "Agent profile"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_OTHER_PROFILES",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Title of the list of the other agent profiles that a program can use.",
+    "message": "It can also use"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_OTHER_PROFILES_HELP",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Explains how a program uses one of its other agent profiles. The text in quotes is part of a command.",
+    "message": "For one of these, add --profile=\"Name\" to the command that opens the bridge of Munkin in that program. Choose only the ones that you would trust it with."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_OPENED_BY",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Where the program that is connected now is.",
+    "message": "Connected now from <ph name=\"PATH\">$1<ex>C:\\Program Files\\nodejs\\node.exe</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_REMOVE_PROGRAM",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button that stops a program from using the browser.",
+    "message": "Remove"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_PROGRAM_REMOVED",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Shown after removing a program.",
+    "message": "<ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> can’t use Munkin anymore."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WHICH_PROGRAM",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Label of the list to choose the program to connect.",
+    "message": "Program"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_OTHER_PROGRAM",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Item of the list of programs, for one that isn’t in it.",
+    "message": "Another program"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_SENDS",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Notice in the dialog to connect a program.",
+    "message": "What this program reads in Munkin is sent to the company that makes it."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_PROFILE_IS_EMPTY",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Shown if the chosen agent profile has no access to any space.",
+    "message": "This profile can’t go into any space yet. You can choose them later, in Agent profiles."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_CONNECT_BUTTON",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button that connects a program.",
+    "message": "Connect"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_CONNECTING",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Shown while a program is being connected.",
+    "message": "Adding Munkin to <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph>…"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_CONNECTED",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Shown after connecting a program.",
+    "message": "<ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> can use Munkin now. If it was open, open it again."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_NOT_ADDED",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Shown if Munkin could not be added to the settings of a program. A command to do it comes after it.",
+    "message": "Munkin couldn’t be added to <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph>. Add it yourself with this command:"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ADD_YOURSELF",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Shown after connecting a program that isn’t known. A command comes after it. MCP server is a technical name.",
+    "message": "Add an MCP server to your program with this command:"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_OR_JSON",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Shown before some JSON that does the same as the command that is above.",
+    "message": "If its settings are JSON:"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_KEY_ONCE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Notice under the command that has the key of a program.",
+    "message": "It has the key of this program, which can’t be seen again. Don’t share it."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_COPY",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button that copies a command.",
+    "message": "Copy"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_COPIED",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Text of the button that copies a command, after clicking it.",
+    "message": "Copied"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_DONE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button that closes a dialog where changes are saved at once.",
+    "message": "Done"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_PROFILES",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Title of the part of the settings with the agent profiles. Each one says what an AI program can do.",
+    "message": "Agent profiles"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_NEW_PROFILE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button that opens the dialog to create an agent profile, and title of the dialog.",
+    "message": "New profile"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_DUPLICATE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button that makes a copy of an agent profile.",
+    "message": "Duplicate"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_RENAME",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button to change the name of an agent profile.",
+    "message": "Change name"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_DELETE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button that deletes an agent profile.",
+    "message": "Delete"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_COPY_NAME",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Name of the copy of an agent profile.",
+    "message": "<ph name=\"PROFILE\">$1<ex>Shopping</ex></ph> (copy)"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_USED_BY",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Which programs use an agent profile.",
+    "message": "Used by <ph name=\"LIST\">$1<ex>Claude and Codex</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_USED_BY_NONE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Shown for an agent profile without programs.",
+    "message": "No program uses it"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_SPACES_COUNT",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "In how many spaces an agent profile can go.",
+    "message": "Spaces with access: <ph name=\"COUNT\">$1<ex>2</ex></ph> of <ph name=\"TOTAL\">$2<ex>8</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TO_CHECK",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Link to the first setting of an agent profile that may not do what is expected.",
+    "message": "<ph name=\"COUNT\">$1<ex>2</ex></ph> to check"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_SAVED_AT_ONCE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Shown over an agent profile.",
+    "message": "Changes are saved on their own and work at once, also for the agents that are running."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_UNDO",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button that takes back the last change.",
+    "message": "Undo"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_UNDONE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Shown after taking back a change.",
+    "message": "Undone."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_CREATED",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Shown after creating an agent profile.",
+    "message": "Profile created. Choose which spaces it can go into."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_DUPLICATED",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Shown after making a copy of an agent profile, while its name can be changed.",
+    "message": "Copy created. Give it a name."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_DELETED",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Shown after deleting an agent profile.",
+    "message": "<ph name=\"PROFILE\">$1<ex>Shopping</ex></ph> deleted."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_IN_USE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Shown when trying to delete an agent profile that some programs use.",
+    "message": "It can’t be deleted while <ph name=\"LIST\">$1<ex>Claude and Codex</ex></ph> can use it. Choose another profile for them in Programs."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_LAST_ONE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Shown when trying to delete the only agent profile.",
+    "message": "It’s the only profile."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_NEEDS_NAME",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Error of a field for a name that is empty.",
+    "message": "Give it a name."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_NAME_TAKEN",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Error of a field for the name of an agent profile.",
+    "message": "There’s already a profile with this name."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_NAME_EXAMPLE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Example inside the field for the name of an agent profile.",
+    "message": "For example, Shopping"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_START_FROM",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Title of the choice of what a new agent profile starts with.",
+    "message": "Start from"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_FIRST_READ",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Name of an agent profile that can only read, and option to create one like it.",
+    "message": "Only read"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_FIRST_READ_DESCRIPTION",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Description of the option to create an agent profile that can only read.",
+    "message": "It doesn’t upload or download anything"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_FIRST_ASK",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Name of an agent profile that asks before going into each site, and option to create one like it.",
+    "message": "Ask for each site"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_FIRST_ASK_DESCRIPTION",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Description of the option to create an agent profile that asks for each site.",
+    "message": "You’re asked before it goes into a new site"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_FIRST_LIST",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Name of an agent profile that only goes into the sites of a list, and option to create one like it.",
+    "message": "Only my list"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_FIRST_LIST_DESCRIPTION",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Description of the option to create an agent profile that only goes into the sites of a list.",
+    "message": "It only goes into the sites that you write down, and doesn’t ask"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_NEW_PROFILE_NOTE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Note in the dialog to create an agent profile.",
+    "message": "It starts without access to any space. Everything can be changed later."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_CREATE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button that creates an agent profile.",
+    "message": "Create"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_SPACES",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Title of the list of spaces of an agent profile. A space is a set of tabs.",
+    "message": "Spaces"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_SPACES_HELP",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Explains the options for each space of an agent profile: No, Read and Act.",
+    "message": "Read: it sees your tabs of that space and reads them. Act: it also opens pages of its own, clicks and types."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ACCESS_NO",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Option for a space: the agent has no access. Very short.",
+    "message": "No"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ACCESS_NO_ACCNAME",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Accessible name of the option that gives an agent no access to a space.",
+    "message": "No access"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ACCESS_READ",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Option for a space: the agent only reads its tabs. Very short.",
+    "message": "Read"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ACCESS_ACT",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Option for a space: the agent also opens and uses pages. Very short.",
+    "message": "Act"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_KEEPS_SITES",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Shown for a space without access that has a list of sites.",
+    "message": "Its list of sites is kept"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WITHOUT_ASKING",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Sites where an agent goes without asking.",
+    "message": "Without asking: <ph name=\"LIST\">$1<ex>a.com, b.com</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_AND_MORE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "A list that is too long to show it whole.",
+    "message": "<ph name=\"LIST\">$1<ex>a.com, b.com</ex></ph> and <ph name=\"NUMBER\">$2<ex>3</ex></ph> more"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_NO_SITES",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Warning for a space where the agent can go into no site.",
+    "message": "Without sites: it can’t go into any"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASKS_ALWAYS",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Warning for a space without a list of sites.",
+    "message": "It asks for each site"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_OTHERS_ASK",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "What happens with the sites that aren’t in a list.",
+    "message": "The others: it asks"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_OTHERS_BLOCKED",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "What happens with the sites that aren’t in a list.",
+    "message": "The others: blocked"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_NEVER",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Sites where an agent never goes.",
+    "message": "Never: <ph name=\"LIST\">$1<ex>a.com, b.com</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_SHARED_SESSIONS",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Shown for a space whose signed in sites are also the ones of other spaces.",
+    "message": "Shared sessions"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_NEEDS_CONTAINER",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Warning for a space where the agent can’t open pages because it has no container of its own.",
+    "message": "It doesn’t open pages: the space needs a container of its own"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_EDIT_SPACE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Accessible name of the button that opens the settings of an agent in a space.",
+    "message": "Sites and sessions of <ph name=\"SPACE\">$1<ex>Work</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_SPACE_CAN_ACT",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Title of the dialog with what an agent can do in a space.",
+    "message": "<ph name=\"SPACE\">$1<ex>Work</ex></ph>: it can act"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_SPACE_CAN_READ",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Title of the dialog with what an agent can do in a space.",
+    "message": "<ph name=\"SPACE\">$1<ex>Work</ex></ph>: it only reads"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_GOES_WITHOUT_ASKING",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Title of the list of sites where an agent goes without asking.",
+    "message": "It goes in without asking"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_READS_WITHOUT_ASKING",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Title of the list of sites that an agent reads without asking.",
+    "message": "It reads without asking"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_SITES_HELP",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Explains how to write a site. The examples have to be the same.",
+    "message": "github.com is also for its subdomains. With = before it, only for that address: =docs.google.com"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_OTHER_SITES",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Title of the choice of what happens with the sites that aren’t in a list.",
+    "message": "In the other sites"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASKS_ME",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Option: the agent asks the person.",
+    "message": "It asks me"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_DOES_NOT_GO",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Option: the agent doesn’t go into the sites that aren’t in a list.",
+    "message": "It doesn’t go in"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_DOES_NOT_READ",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Option: the agent doesn’t read the sites that aren’t in a list.",
+    "message": "It doesn’t read"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_NEVER_GOES",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Title of the list of sites where an agent never goes.",
+    "message": "It never goes in"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_NEVER_READS",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Title of the list of sites that an agent never reads.",
+    "message": "It never reads"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_NEVER_HELP",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Explains the list of sites where an agent never goes.",
+    "message": "It wins over the ones above. The general list of sites where no agent goes is apart."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_SESSIONS",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Title of the choice of which sessions, that is, signed in sites, an agent uses.",
+    "message": "Sessions"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_SESSIONS_OWN",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Shown for a space with a container of its own.",
+    "message": "It uses the ones of this space, which has a container of its own."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_SESSIONS_SPACE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Option: the agent uses the sessions of the space.",
+    "message": "The ones of this space"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_SESSIONS_CONTAINER",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Option: the agent only opens pages if the space has a container of its own.",
+    "message": "Only with a container of its own"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_SESSIONS_MISSING",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Explains that an agent can’t open pages in a space.",
+    "message": "This space has no container of its own, so the agent won’t open pages here until it does."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_SESSIONS_SHARED",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Tells which other spaces have the same signed in sites.",
+    "message": "It shares them with <ph name=\"SPACES\">$1<ex>Work and Shopping</ex></ph>."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_SESSIONS_SHARED_WITHOUT_ACCESS",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Goes after the text that tells which spaces have the same signed in sites, for the ones where the agent has no access.",
+    "message": "Even without access to <ph name=\"SPACES\">$1<ex>Work and Shopping</ex></ph>, it can use the sites where you’re signed in there."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_SESSIONS_NOT_SHARED",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Shown for a space that doesn’t share its signed in sites.",
+    "message": "It doesn’t share them with another space."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ADD",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button that adds a site to a list.",
+    "message": "Add"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ADD_SITE_EXAMPLE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Example inside the field to add a site.",
+    "message": "Add: github.com"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ADD_OR_SEARCH_EXAMPLE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Example inside the field that adds a site or searches in a long list.",
+    "message": "Add or search: github.com"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_REMOVE_SITE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Accessible name of the button that removes something from a list.",
+    "message": "Remove <ph name=\"SITE\">$1<ex>github.com</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_SITE_REMOVED",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Shown after removing something from a list.",
+    "message": "<ph name=\"SITE\">$1<ex>github.com</ex></ph> removed."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_SITE_ADDED",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Shown after adding a site.",
+    "message": "Added."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_SITE_MOVED",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Shown after adding a site that was in the list of the opposite.",
+    "message": "<ph name=\"SITE\">$1<ex>github.com</ex></ph> was in the other list, and is now in this one."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_SITE_REPEATED",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Error after adding a site that was already in the list.",
+    "message": "<ph name=\"SITE\">$1<ex>github.com</ex></ph> is already in the list."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_SITE_BLOCKED",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Error after adding a site that is in the list of the ones where the agent never goes.",
+    "message": "<ph name=\"SITE\">$1<ex>github.com</ex></ph> is in the list of never, which wins. Remove it from there first."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_SITE_INVALID",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Error after adding something that isn’t a site.",
+    "message": "Write a site, like github.com."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_SITE_WITH_PATH",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Error after adding an address with a path or a port.",
+    "message": "Only the site, without anything after it: the rule is for all of its pages."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_SITE_TOO_WIDE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Error after adding something like co.uk or github.io.",
+    "message": "<ph name=\"SITE\">$1<ex>github.io</ex></ph> has sites of many people. Write the one that you want."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_BLOCKED_SITES",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Title of the general list of sites where no agent goes.",
+    "message": "Sites where no agent goes"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_BLOCKED_SITES_HELP",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Explains the general list of sites where no agent goes.",
+    "message": "It wins over all the profiles: your bank, for example."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_EVERYWHERE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Title of the part of an agent profile that is the same in all the spaces.",
+    "message": "In all the spaces"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_EVERYWHERE_HELP",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Explains the part of an agent profile that is the same in all the spaces.",
+    "message": "For the pages that the agent opens."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_ME",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Option: the person is asked each time.",
+    "message": "Ask me"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_BLOCK",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Option: it’s never allowed.",
+    "message": "Block"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_UPLOADS",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Name of the setting about the files that an agent can upload.",
+    "message": "Upload files"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_UPLOADS_ASK",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Description of the setting about uploads.",
+    "message": "You’re asked which one each time"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_UPLOADS_NONE_DESCRIPTION",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Description of the setting about uploads.",
+    "message": "It doesn’t upload any"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_UPLOADS_LISTED",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Option: the agent uploads the files of a list without asking.",
+    "message": "These, without asking"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_UPLOADS_NONE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Option: the agent can’t upload files.",
+    "message": "None"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_UPLOADS_MISSING",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Warning: there are no files in the list of the ones to upload without asking.",
+    "message": "Choose which ones"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_DOWNLOADS",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Name of the setting about the files that an agent downloads.",
+    "message": "Download files"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_DOWNLOADS_DESCRIPTION",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Description of the setting about downloads.",
+    "message": "They go to your folder of downloads, and are never opened"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_FORMS",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Name of the setting about sending forms.",
+    "message": "Send forms"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_FORMS_DESCRIPTION",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Description of the setting about sending forms.",
+    "message": "Only the ones that change the page can be noticed"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_GIVEN_TABS",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Name of the switch that lets the person give their tabs to an agent.",
+    "message": "Give it tabs of yours"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_GIVEN_TABS_DESCRIPTION",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Description of the switch that lets the person give their tabs to an agent.",
+    "message": "You can hand it a tab from the menu of the tab"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_MAX_PAGES",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Name of the setting with how many pages an agent can have open.",
+    "message": "Pages at once"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_MAX_PAGES_DESCRIPTION",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Description of the setting with how many pages an agent can have open.",
+    "message": "How many it can have open"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ONE_LESS",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Accessible name of a button that takes one from a number.",
+    "message": "One less"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ONE_MORE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Accessible name of a button that adds one to a number.",
+    "message": "One more"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_PASSWORDS",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Name of something that can’t be changed in an agent profile.",
+    "message": "Passwords and cards"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_PASSWORDS_DESCRIPTION",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Explains what an agent does with passwords and payment cards.",
+    "message": "It doesn’t read or type them: you take control for that"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ALWAYS_SO",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Shown instead of a control for something that can’t be changed.",
+    "message": "Always like this"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_FILES_TITLE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Title of the dialog with the files that an agent can upload without asking.",
+    "message": "Files that it uploads without asking"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_FILES_EMPTY",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Shown when that list is empty.",
+    "message": "There are none yet, so you’re asked each time."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ADD_FOLDER",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button to choose a folder.",
+    "message": "Add a folder"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ADD_FILE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button to choose a file.",
+    "message": "Add a file"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_FILES_WHERE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Explains when files are uploaded without asking.",
+    "message": "Only in the sites where it goes without asking. In the others, and with any other file, you’re asked."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_FILES_RISK",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Explains what can go wrong with the files that are uploaded without asking.",
+    "message": "The agent sees names and sizes, not what’s inside. But a site of your list that fools it could take any file of a folder, so it’s better to have one just for this."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_FILE_NOT_ALLOWED",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Error after choosing a folder that is too important to give it to an agent.",
+    "message": "A whole disk, your user folder, or the ones of Windows and of the data of programs can’t be here. Choose a folder inside yours."
+  },
+  {
     "name": "IDS_HELIUM_ONBOARDING_PAGE_TITLE",
     "source": "components/helium_onboarding/helium_onboarding_strings.grdp",
     "context": "The title of the Helium setup onboarding page.",

@@ -1,0 +1,23 @@
+/* Copyright 2026 The Munkin Authors
+ * You can use, redistribute, and/or modify this source code under
+ * the terms of the GPL-3.0 license that can be found in the LICENSE file. */
+
+/* #css_wrapper_metadata_start
+ * #type=style-lit
+ * #import=../settings_shared_lit.css.js
+ * #include=settings-shared-lit
+ * #css_wrapper_metadata_end */
+
+cr-view-manager [hidden-by-search],
+cr-view-manager[show-all] [slot=view][data-parent-view-id] {
+  display: none;
+}
+
+/* To show all the cards at the same time. */
+cr-view-manager [slot=view]:not(.closing) {
+  position: initial;
+}
+
+#blockedSites {
+  padding: 12px var(--cr-section-padding) 16px;
+}

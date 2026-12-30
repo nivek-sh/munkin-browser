@@ -8,3 +8,20 @@ mojom("mojo_bindings") {
   sources = [ "boost_agent.mojom" ]
   public_deps = [ "//mojo/public/mojom/base" ]
 }
+
+# What the browser and the bridge that programs open to use it have in common.
+mojom("agents_mojom") {
+  sources = [ "agents.mojom" ]
+  public_deps = [ "//mojo/public/mojom/base" ]
+}
+
+source_set("agent_key") {
+  sources = [
+    "agent_key.cc",
+    "agent_key.h",
+  ]
+  public_deps = [
+    "//base",
+    "//components/named_mojo_ipc_server",
+  ]
+}

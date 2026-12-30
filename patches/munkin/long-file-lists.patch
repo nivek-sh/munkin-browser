@@ -1,0 +1,38 @@
+--- a/tools/typescript/ts_library.gni
++++ b/tools/typescript/ts_library.gni
+@@ -78,7 +78,14 @@
+     ]
+ 
+     if (defined(in_files)) {
+-      args += [ "--in_files" ] + in_files
++      # The ones of the settings don't fit in a command of Windows.
++      in_files_list = "$target_gen_dir/${target_name}_in_files.txt"
++      write_file(in_files_list, in_files)
++      inputs += [ in_files_list ]
++      args += [
++        "--in_files_list",
++        rebase_path(in_files_list, root_build_dir),
++      ]
+     }
+ 
+     if (defined(path_mappings_file)) {
+--- a/tools/typescript/ts_library.py
++++ b/tools/typescript/ts_library.py
+@@ -62,6 +62,7 @@
+   parser.add_argument('--out_dir', required=True)
+   parser.add_argument('--tsconfig_base')
+   parser.add_argument('--in_files', nargs='*')
++  parser.add_argument('--in_files_list')
+   parser.add_argument('--manifest_excludes', nargs='*')
+   parser.add_argument('--definitions', nargs='*')
+   parser.add_argument('--composite', action='store_true')
+@@ -71,6 +72,9 @@
+   parser.add_argument('--enable_source_maps', action='store_true')
+   parser.add_argument('--output_suffix', required=True)
+   args = parser.parse_args(argv)
++  if args.in_files_list:
++    with open(args.in_files_list, encoding='utf-8') as in_files:
++      args.in_files = in_files.read().splitlines()
+ 
+   root_dir = os.path.relpath(args.root_dir, args.gen_dir).replace('\\', '/')
+   out_dir = os.path.relpath(args.out_dir, args.gen_dir).replace('\\', '/')

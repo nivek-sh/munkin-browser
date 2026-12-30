@@ -1,0 +1,63 @@
+# Copyright 2026 The Munkin Authors
+# You can use, redistribute, and/or modify this source code under
+# the terms of the GPL-3.0 license that can be found in the LICENSE file.
+
+import("//chrome/process_version_rc_template.gni")
+import("//testing/test.gni")
+
+assert(is_win)
+
+# What it says to the programs, without the browser.
+source_set("protocol") {
+  sources = [
+    "mcp_server.cc",
+    "mcp_server.h",
+    "tools.cc",
+    "tools.h",
+  ]
+  public_deps = [ "//base" ]
+}
+
+process_version_rc_template("version_resource") {
+  output = "$target_gen_dir/munkin_mcp_version.rc"
+  extra_args = [
+    "-e",
+    "INTERNAL_NAME=\"munkin_mcp\"",
+    "-e",
+    "ORIGINAL_FILENAME=\"munkin_mcp.exe\"",
+  ]
+}
+
+executable("munkin_mcp") {
+  sources = [
+    "browser_connection.cc",
+    "browser_connection.h",
+    "munkin_mcp_main.cc",
+  ]
+  deps = [
+    ":protocol",
+    ":version_resource",
+    "//base",
+    "//build/win:default_exe_manifest",
+    "//chrome/common/munkin:agent_key",
+    "//chrome/common/munkin:agents_mojom",
+    "//components/named_mojo_ipc_server",
+    "//components/version_info",
+    "//mojo/core/embedder",
+    "//mojo/public/cpp/bindings",
+    "//mojo/public/cpp/platform",
+    "//mojo/public/cpp/system",
+  ]
+}
+
+test("munkin_mcp_unittests") {
+  sources = [ "mcp_server_unittest.cc" ]
+  deps = [
+    ":protocol",
+    "//base",
+    "//base/test:run_all_unittests",
+    "//base/test:test_support",
+    "//testing/gmock",
+    "//testing/gtest",
+  ]
+}

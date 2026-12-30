@@ -1,0 +1,44 @@
+// Copyright 2026 The Munkin Authors
+// You can use, redistribute, and/or modify this source code under
+// the terms of the GPL-3.0 license that can be found in the LICENSE file.
+
+module munkin.mojom;
+
+import "mojo/public/mojom/base/values.mojom";
+
+// Why the browser doesn't let a program in.
+enum ConnectError {
+  // The person has turned off the agents.
+  kOff,
+  // It doesn't have a valid key: the person has removed it, for example.
+  kNotAuthorized,
+  // The agent profile that it asks for isn't one of its own.
+  kProfileNotAllowed,
+  kTooManyAgents,
+  // The bridge is older than the browser, or newer.
+  kOtherVersion,
+};
+
+// What the program gets from a tool, which can also be why it didn't work.
+struct ToolResult {
+  bool is_error;
+  // In order. Each one is JSON or plain text.
+  array<string> texts;
+};
+
+// The browser, for one program that has been let in. It goes away when either
+// of them does.
+interface AgentHost {
+  // The tools are the ones of chrome/munkin_mcp/tools.cc.
+  CallTool(string tool, mojo_base.mojom.DictionaryValue arguments)
+      => (ToolResult result);
+};
+
+// What any program of the person can reach.
+interface AgentDoor {
+  // `version` is the one of the bridge. `profile` is the name of an agent
+  // profile, or empty for the usual one of the program. `client` is how the
+  // program calls itself, which is only to show it.
+  Connect(string version, string key, string profile, string client)
+      => result<pending_remote<AgentHost>, ConnectError>;
+};

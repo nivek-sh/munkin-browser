@@ -22,6 +22,9 @@ class SequencedTaskRunner;
 
 namespace munkin {
 
+// Returns the command line to run `launch.program` with its arguments.
+std::wstring GetAgentCommandLine(const AgentLaunch& launch);
+
 // A program that reads and writes lines. It closes with this object, even if
 // the browser crashes.
 class AgentProcess {

@@ -44,22 +44,6 @@ std::wstring Quote(const std::string& arg) {
                            base::UTF8ToWide(arg));
 }
 
-std::wstring GetCommandLine(const AgentLaunch& launch) {
-  std::wstring line = base::StrCat({L"\"", launch.program.value(), L"\""});
-  for (const std::string& arg : launch.args) {
-    base::StrAppend(&line, {L" ", Quote(arg)});
-  }
-  if (!launch.program.MatchesExtension(L".cmd")) {
-    return line;
-  }
-  // The arguments are either from agent_program.cc or a safe id, so none of
-  // them mean anything to it.
-  base::FilePath system;
-  base::PathService::Get(base::DIR_SYSTEM, &system);
-  return base::StrCat({L"\"", system.Append(L"cmd.exe").value(),
-                       L"\" /d /s /c \"", line, L"\""});
-}
-
 // Creates a pipe whose end for the program is `inherited`.
 bool CreatePipeFor(bool program_reads,
                    base::win::ScopedHandle* inherited,
@@ -101,6 +85,22 @@ void ReadLines(base::File output,
 }
 
 }  // namespace
+
+std::wstring GetAgentCommandLine(const AgentLaunch& launch) {
+  std::wstring line = base::StrCat({L"\"", launch.program.value(), L"\""});
+  for (const std::string& arg : launch.args) {
+    base::StrAppend(&line, {L" ", Quote(arg)});
+  }
+  if (!launch.program.MatchesExtension(L".cmd")) {
+    return line;
+  }
+  // The arguments are either from agent_program.cc or a safe id, so none of
+  // them mean anything to it.
+  base::FilePath system;
+  base::PathService::Get(base::DIR_SYSTEM, &system);
+  return base::StrCat({L"\"", system.Append(L"cmd.exe").value(),
+                       L"\" /d /s /c \"", line, L"\""});
+}
 
 // Opens the program and writes to it, where it can wait.
 class AgentProcess::Input {
@@ -180,7 +180,7 @@ class AgentProcess::Input {
     options.handles_to_inherit = {program_input.get(), program_output.get(),
                                   nothing.get()};
     const base::Process process =
-        base::LaunchProcess(GetCommandLine(launch), options);
+        base::LaunchProcess(GetAgentCommandLine(launch), options);
     PLOG_IF(ERROR, !process.IsValid()) << "Could not open an AI program";
     return process.IsValid();
   }

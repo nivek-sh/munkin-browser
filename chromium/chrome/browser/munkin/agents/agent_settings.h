@@ -1,0 +1,119 @@
+// Copyright 2026 The Munkin Authors
+// You can use, redistribute, and/or modify this source code under
+// the terms of the GPL-3.0 license that can be found in the LICENSE file.
+
+#ifndef CHROME_BROWSER_MUNKIN_AGENTS_AGENT_SETTINGS_H_
+#define CHROME_BROWSER_MUNKIN_AGENTS_AGENT_SETTINGS_H_
+
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "base/callback_list.h"
+#include "base/functional/callback.h"
+#include "base/memory/raw_ref.h"
+#include "base/time/time.h"
+#include "base/values.h"
+#include "chrome/browser/munkin/agents/agent_profile.h"
+
+class PrefRegistrySimple;
+class PrefService;
+
+namespace munkin {
+
+// A program that the person lets use the browser.
+struct AuthorizedProgram {
+  AuthorizedProgram();
+  AuthorizedProgram(const AuthorizedProgram&);
+  AuthorizedProgram(AuthorizedProgram&&);
+  AuthorizedProgram& operator=(const AuthorizedProgram&);
+  AuthorizedProgram& operator=(AuthorizedProgram&&);
+  ~AuthorizedProgram();
+
+  std::string id;
+  // The one that the person gives it.
+  std::string name;
+  // The one of the known programs that it is, as in GetProgramId(), or empty.
+  std::string kind;
+  // Of the secret of its key, which isn't kept.
+  std::string key_hash;
+  // The id of its usual profile, and the ones of the others that it can ask
+  // for.
+  std::string profile;
+  std::vector<std::string> other_profiles;
+  // Null until it's used.
+  base::Time last_used;
+};
+
+// What the person has decided about agents, which stays in the preferences.
+class AgentSettings {
+ public:
+  explicit AgentSettings(PrefService* prefs);
+  AgentSettings(const AgentSettings&) = delete;
+  AgentSettings& operator=(const AgentSettings&) = delete;
+  ~AgentSettings();
+
+  static void RegisterPrefs(PrefRegistrySimple* registry);
+
+  // Runs `callback` after any change, except the ones of when a program was
+  // used.
+  base::CallbackListSubscription RegisterChanged(
+      base::RepeatingClosure callback);
+
+  bool is_on() const { return is_on_; }
+  void SetOn(bool is_on);
+
+  // Where this profile of the browser listens.
+  const std::string& channel() const { return channel_; }
+
+  const std::vector<AgentProfile>& profiles() const { return profiles_; }
+  const AgentProfile* FindProfile(std::string_view id) const;
+  // Names are different from each other, whatever their case.
+  const AgentProfile* FindProfileByName(std::string_view name) const;
+  // Adds `profile`, or replaces the one with its id. Returns whether it could,
+  // which needs a name that isn't taken.
+  bool SaveProfile(const AgentProfile& profile);
+  // It can't if some program uses it, or if it's the last one.
+  bool RemoveProfile(std::string_view id);
+  // Forgets a space that doesn't exist anymore.
+  void RemoveSpace(std::string_view space);
+
+  const std::vector<AuthorizedProgram>& programs() const { return programs_; }
+  const AuthorizedProgram* FindProgram(std::string_view id) const;
+  // Returns null if none has it.
+  const AuthorizedProgram* FindProgramBySecret(std::string_view secret) const;
+  // Adds a program with a new key, and returns it. It's the only time that it
+  // can be known. Returns an empty string if the profile doesn't exist.
+  std::string AddProgram(const std::string& name,
+                         const std::string& kind,
+                         const std::string& profile);
+  // Returns whether it could.
+  bool EditProgram(std::string_view id,
+                   const std::string& name,
+                   const std::string& profile,
+                   const std::vector<std::string>& other_profiles);
+  void RemoveProgram(std::string_view id);
+  void SetUsed(std::string_view id, base::Time time);
+
+  // The sites where no agent goes, as in agent_sites.h.
+  const std::vector<std::string>& blocked_sites() const {
+    return blocked_sites_;
+  }
+  void SetBlockedSites(const std::vector<std::string>& sites);
+
+ private:
+  void SaveProfiles();
+  void SavePrograms(bool notify = true);
+
+  const raw_ref<PrefService> prefs_;
+  bool is_on_ = false;
+  std::string channel_;
+  std::vector<AgentProfile> profiles_;
+  std::vector<AuthorizedProgram> programs_;
+  std::vector<std::string> blocked_sites_;
+  base::RepeatingClosureList changed_callbacks_;
+};
+
+}  // namespace munkin
+
+#endif  // CHROME_BROWSER_MUNKIN_AGENTS_AGENT_SETTINGS_H_

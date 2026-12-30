@@ -1,0 +1,108 @@
+// Copyright 2026 The Munkin Authors
+// You can use, redistribute, and/or modify this source code under
+// the terms of the GPL-3.0 license that can be found in the LICENSE file.
+
+#ifndef CHROME_BROWSER_MUNKIN_AGENTS_AGENTS_SERVICE_H_
+#define CHROME_BROWSER_MUNKIN_AGENTS_AGENTS_SERVICE_H_
+
+#include <memory>
+#include <string>
+#include <vector>
+
+#include "base/callback_list.h"
+#include "base/feature_list.h"
+#include "base/functional/callback.h"
+#include "base/memory/raw_ref.h"
+#include "base/memory/weak_ptr.h"
+#include "base/no_destructor.h"
+#include "chrome/browser/munkin/agents/agent_log.h"
+#include "chrome/browser/munkin/agents/agent_settings.h"
+#include "chrome/browser/profiles/profile_keyed_service_factory.h"
+#include "chrome/common/munkin/agents.mojom.h"
+#include "components/keyed_service/core/keyed_service.h"
+#include "components/named_mojo_ipc_server/named_mojo_ipc_server.h"
+
+class Profile;
+
+namespace munkin {
+
+class Agent;
+
+// Off until agents can be watched and stopped.
+BASE_DECLARE_FEATURE(kMunkinAgents);
+
+// Lets the AI programs that the person has chosen use a profile of the browser.
+// It starts to listen when there is one, and agents are on.
+class AgentsService : public KeyedService, public mojom::AgentDoor {
+ public:
+  explicit AgentsService(Profile* profile);
+  AgentsService(const AgentsService&) = delete;
+  AgentsService& operator=(const AgentsService&) = delete;
+  ~AgentsService() override;
+
+  base::WeakPtr<AgentsService> GetWeakPtr() {
+    return weak_factory_.GetWeakPtr();
+  }
+
+  Profile* profile() { return &*profile_; }
+  AgentSettings& settings() { return settings_; }
+  AgentLog& log() { return log_; }
+
+  // The programs that are using it.
+  const std::vector<std::unique_ptr<Agent>>& agents() const { return agents_; }
+
+  // Runs `callback` when the settings or the agents change.
+  base::CallbackListSubscription RegisterChanged(
+      base::RepeatingClosure callback);
+
+  // mojom::AgentDoor:
+  void Connect(const std::string& version,
+               const std::string& key,
+               const std::string& profile,
+               const std::string& client,
+               ConnectCallback callback) override;
+
+  // KeyedService:
+  void Shutdown() override;
+
+ private:
+  // Listens if it has to, and lets go of the agents that can't be here
+  // anymore.
+  void OnSettingsChanged();
+  void OnDisconnected(Agent* agent);
+
+  const raw_ref<Profile> profile_;
+  AgentSettings settings_;
+  AgentLog log_;
+  std::unique_ptr<named_mojo_ipc_server::NamedMojoIpcServer<mojom::AgentDoor>>
+      server_;
+  std::vector<std::unique_ptr<Agent>> agents_;
+  base::RepeatingClosureList changed_callbacks_;
+  base::CallbackListSubscription settings_subscription_;
+  base::CallbackListSubscription spaces_subscription_;
+  base::WeakPtrFactory<AgentsService> weak_factory_{this};
+};
+
+class AgentsServiceFactory : public ProfileKeyedServiceFactory {
+ public:
+  // Returns null for incognito and guest profiles, and when agents are off.
+  static AgentsService* GetForProfile(Profile* profile);
+  static AgentsServiceFactory* GetInstance();
+
+ private:
+  friend class base::NoDestructor<AgentsServiceFactory>;
+  AgentsServiceFactory();
+  ~AgentsServiceFactory() override;
+
+  // ProfileKeyedServiceFactory:
+  std::unique_ptr<KeyedService> BuildServiceInstanceForBrowserContext(
+      content::BrowserContext* context) const override;
+  void RegisterProfilePrefs(
+      user_prefs::PrefRegistrySyncable* registry) override;
+  bool ServiceIsCreatedWithBrowserContext() const override;
+  bool ServiceIsNULLWhileTesting() const override;
+};
+
+}  // namespace munkin
+
+#endif  // CHROME_BROWSER_MUNKIN_AGENTS_AGENTS_SERVICE_H_

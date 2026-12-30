@@ -649,9 +649,10 @@ El detalle de cada parte, sus pruebas y las decisiones tomadas están en [`AGENT
 - [x] Prototipos desechables, el 2026-12-29: una página en un marco oculto carga, se describe, recibe un clic,
       no se frena y se puede mirar en vivo; los cuatro programas conectan; y la página se ve como una pestaña
       normal
-- [ ] Maquetas: perfiles de agente, mirar en vivo y las preguntas
+- [x] Maquetas: perfiles de agente, mirar en vivo y las preguntas. Aprobadas el 2026-12-30
 - [ ] Dejar OpenCode solo con nuestras herramientas y sin leer archivos: su plan gratuito estaba agotado
-- [ ] 7.1 Canal y lectura: el puente, autorizar un programa, perfiles de agente, ver espacios y leer pestañas
+- [x] 7.1 Canal y lectura: el puente, autorizar un programa, perfiles de agente, ver espacios y leer pestañas.
+      Apagado de fábrica (`MunkinAgents`) hasta que se pueda mirar y parar a un agente, en la 7.4
 - [ ] 7.2 Páginas del agente: abrir, describir, pulsar y escribir
 - [ ] 7.3 Permisos por sitio, preguntar lo delicado y páginas de ataque
 - [ ] 7.4 Icono junto al reloj, ventana del agente, tomar el control y parar. Aquí se enciende
@@ -666,6 +667,9 @@ ver los que no tiene permitidos.
 - [ ] Instalar Munkin de verdad junto a Helium. Hasta entonces se usa sin instalar
 - [ ] Firma de código, actualizaciones propias e instalador. El de helium-windows
       (`installer/helium.nsi`) lleva el nombre y el identificador de Helium: no sirve tal cual
+- [ ] Poner `munkin_mcp.exe` en el instalador, junto al navegador, como `chrome_proxy.exe`: en
+      `chrome.release`, `install_worker.cc`, `setup_main.cc` y `uninstall.cc`. Sin él, los programas de IA
+      no pueden usar Munkin
 - [ ] Compilación en la nube
 - [ ] Revisión legal de la privacidad y los términos, y una forma privada de contacto. Ahora solo hay
       GitHub Issues, que son públicos

@@ -1,0 +1,169 @@
+/* Copyright 2026 The Munkin Authors
+ * You can use, redistribute, and/or modify this source code under
+ * the terms of the GPL-3.0 license that can be found in the LICENSE file. */
+
+/* #css_wrapper_metadata_start
+ * #type=style-lit
+ * #import=../settings_shared_lit.css.js
+ * #import=chrome://resources/cr_elements/md_select_lit.css.js
+ * #include=settings-shared-lit md-select-lit
+ * #css_wrapper_metadata_end */
+
+#header {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  min-height: 56px;
+  padding: 0 var(--cr-section-padding);
+}
+
+#header .md-select,
+#header cr-input {
+  flex: 1;
+  min-width: 0;
+}
+
+#header cr-input {
+  --cr-input-error-display: none;
+}
+
+#header cr-button {
+  flex: none;
+  white-space: nowrap;
+}
+
+#header .borderless {
+  --cr-button-border-color: transparent;
+  padding: 0 8px;
+}
+
+#status,
+#message,
+.help {
+  padding: 0 var(--cr-section-padding);
+}
+
+/* There's room for a message, so that the rest doesn't move. */
+#message {
+  min-height: 40px;
+  padding-top: 4px;
+}
+
+#message[error] {
+  color: var(--cr-fallback-color-error);
+}
+
+h2 {
+  color: var(--cr-primary-text-color);
+  padding-inline: var(--cr-section-padding);
+}
+
+.help {
+  padding-bottom: 8px;
+}
+
+#everywhere {
+  border-top: var(--cr-separator-line);
+}
+
+.warning {
+  color: light-dark(#8a4a00, #ffc27a);
+}
+
+.link {
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 0;
+  text-align: start;
+  text-decoration: underline;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+}
+
+.link:not(.warning) {
+  color: var(--cr-link-color);
+}
+
+.space {
+  box-sizing: border-box;
+  gap: 12px;
+  height: 60px;
+}
+
+.name {
+  align-items: center;
+  display: flex;
+  flex: none;
+  gap: 10px;
+  width: 116px;
+}
+
+.color {
+  background-color: var(--cr-fallback-color-neutral-outline);
+  border-radius: 50%;
+  flex: none;
+  height: 10px;
+  width: 10px;
+}
+
+.summary {
+  align-items: center;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  flex: 1;
+  font: inherit;
+  gap: 8px;
+  height: 48px;
+  min-width: 0;
+  padding: 0 8px;
+  text-align: start;
+}
+
+.summary:hover {
+  background-color: var(--cr-hover-background-color);
+}
+
+.lines {
+  flex: 1;
+  min-width: 0;
+}
+
+.lines div + div {
+  color: var(--cr-secondary-text-color);
+}
+
+.summary:focus-visible,
+.link:focus-visible {
+  outline: 2px solid var(--cr-focus-outline-color);
+}
+
+settings-agent-choice {
+  margin-inline-start: 8px;
+}
+
+.space settings-agent-choice {
+  margin: 0;
+}
+
+#maxPages {
+  align-items: center;
+  display: flex;
+}
+
+#maxPages cr-button {
+  min-width: 32px;
+  padding: 0;
+}
+
+output {
+  min-width: 32px;
+  text-align: center;
+}

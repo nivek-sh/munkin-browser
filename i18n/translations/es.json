@@ -4110,5 +4110,715 @@
     "name": "IDS_TRANSLATE_MODELS_REMOVE_ARIA_LABEL",
     "source": "Remove <ph name=\"MODEL\">$1<ex>German to English</ex></ph>",
     "message": "Quitar <ph name=\"MODEL\">$1<ex>German to English</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TITLE",
+    "source": "Agents",
+    "message": "Agentes"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_PROGRAMS",
+    "source": "Programs",
+    "message": "Programas"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ON",
+    "source": "Let AI programs use Munkin",
+    "message": "Dejar que programas de IA usen Munkin"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ON_DESCRIPTION",
+    "source": "Only the ones that you connect, and only as their agent profile says",
+    "message": "Solo los que conectes, y solo como diga su perfil de agente"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_NO_PROGRAMS",
+    "source": "No program is connected",
+    "message": "Ningún programa conectado"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_CONNECT",
+    "source": "Connect a program",
+    "message": "Conectar un programa"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_CONNECTED_NOW",
+    "source": "Connected now",
+    "message": "Conectado ahora"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_USED",
+    "source": "Used <ph name=\"TIME\">$1<ex>2 hours ago</ex></ph>",
+    "message": "Usado <ph name=\"TIME\">$1<ex>hace 2 horas</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_NEVER_USED",
+    "source": "Not used yet",
+    "message": "Sin usar todavía"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_EDIT_PROGRAM",
+    "source": "Settings of <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph>",
+    "message": "Ajustes de <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_NAME",
+    "source": "Name",
+    "message": "Nombre"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_USUAL_PROFILE",
+    "source": "Agent profile",
+    "message": "Perfil de agente"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_OTHER_PROFILES",
+    "source": "It can also use",
+    "message": "También puede usar"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_OTHER_PROFILES_HELP",
+    "source": "For one of these, add --profile=\"Name\" to the command that opens the bridge of Munkin in that program. Choose only the ones that you would trust it with.",
+    "message": "Para usar uno de estos, añade --profile=\"Nombre\" a la orden con la que ese programa abre el puente de Munkin. Marca solo los que le confiarías."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_OPENED_BY",
+    "source": "Connected now from <ph name=\"PATH\">$1<ex>C:\\Program Files\\nodejs\\node.exe</ex></ph>",
+    "message": "Conectado ahora desde <ph name=\"PATH\">$1<ex>C:\\Program Files\\nodejs\\node.exe</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_REMOVE_PROGRAM",
+    "source": "Remove",
+    "message": "Quitar"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_PROGRAM_REMOVED",
+    "source": "<ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> can’t use Munkin anymore.",
+    "message": "<ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> ya no puede usar Munkin."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WHICH_PROGRAM",
+    "source": "Program",
+    "message": "Programa"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_OTHER_PROGRAM",
+    "source": "Another program",
+    "message": "Otro programa"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_SENDS",
+    "source": "What this program reads in Munkin is sent to the company that makes it.",
+    "message": "Lo que este programa lea en Munkin se envía a la empresa que lo hace."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_PROFILE_IS_EMPTY",
+    "source": "This profile can’t go into any space yet. You can choose them later, in Agent profiles.",
+    "message": "Este perfil todavía no entra en ningún espacio. Puedes elegirlos después, en Perfiles de agente."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_CONNECT_BUTTON",
+    "source": "Connect",
+    "message": "Conectar"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_CONNECTING",
+    "source": "Adding Munkin to <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph>…",
+    "message": "Añadiendo Munkin a <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph>…"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_CONNECTED",
+    "source": "<ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> can use Munkin now. If it was open, open it again.",
+    "message": "<ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> ya puede usar Munkin. Si lo tenías abierto, vuelve a abrirlo."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_NOT_ADDED",
+    "source": "Munkin couldn’t be added to <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph>. Add it yourself with this command:",
+    "message": "No se ha podido añadir Munkin a <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph>. Añádelo tú con esta orden:"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ADD_YOURSELF",
+    "source": "Add an MCP server to your program with this command:",
+    "message": "Añade a tu programa un servidor MCP con esta orden:"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_OR_JSON",
+    "source": "If its settings are JSON:",
+    "message": "Si se configura con JSON:"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_KEY_ONCE",
+    "source": "It has the key of this program, which can’t be seen again. Don’t share it.",
+    "message": "Lleva la clave de este programa, que no se vuelve a enseñar. No la compartas."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_COPY",
+    "source": "Copy",
+    "message": "Copiar"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_COPIED",
+    "source": "Copied",
+    "message": "Copiado"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_DONE",
+    "source": "Done",
+    "message": "Hecho"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_PROFILES",
+    "source": "Agent profiles",
+    "message": "Perfiles de agente"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_NEW_PROFILE",
+    "source": "New profile",
+    "message": "Nuevo perfil"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_DUPLICATE",
+    "source": "Duplicate",
+    "message": "Duplicar"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_RENAME",
+    "source": "Change name",
+    "message": "Cambiar nombre"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_DELETE",
+    "source": "Delete",
+    "message": "Borrar"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_COPY_NAME",
+    "source": "<ph name=\"PROFILE\">$1<ex>Shopping</ex></ph> (copy)",
+    "message": "<ph name=\"PROFILE\">$1<ex>Shopping</ex></ph> (copia)"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_USED_BY",
+    "source": "Used by <ph name=\"LIST\">$1<ex>Claude and Codex</ex></ph>",
+    "message": "Lo usan: <ph name=\"LIST\">$1<ex>Claude y Codex</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_USED_BY_NONE",
+    "source": "No program uses it",
+    "message": "Ningún programa lo usa"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_SPACES_COUNT",
+    "source": "Spaces with access: <ph name=\"COUNT\">$1<ex>2</ex></ph> of <ph name=\"TOTAL\">$2<ex>8</ex></ph>",
+    "message": "Espacios con acceso: <ph name=\"COUNT\">$1<ex>2</ex></ph> de <ph name=\"TOTAL\">$2<ex>8</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TO_CHECK",
+    "source": "<ph name=\"COUNT\">$1<ex>2</ex></ph> to check",
+    "message": "<ph name=\"COUNT\">$1<ex>2</ex></ph> para revisar"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_SAVED_AT_ONCE",
+    "source": "Changes are saved on their own and work at once, also for the agents that are running.",
+    "message": "Los cambios se guardan solos y valen al momento, también para los agentes en marcha."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_UNDO",
+    "source": "Undo",
+    "message": "Deshacer"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_UNDONE",
+    "source": "Undone.",
+    "message": "Deshecho."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_CREATED",
+    "source": "Profile created. Choose which spaces it can go into.",
+    "message": "Perfil creado. Elige en qué espacios entra."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_DUPLICATED",
+    "source": "Copy created. Give it a name.",
+    "message": "Copia creada. Ponle nombre."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_DELETED",
+    "source": "<ph name=\"PROFILE\">$1<ex>Shopping</ex></ph> deleted.",
+    "message": "<ph name=\"PROFILE\">$1<ex>Shopping</ex></ph>: borrado."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_IN_USE",
+    "source": "It can’t be deleted while <ph name=\"LIST\">$1<ex>Claude and Codex</ex></ph> can use it. Choose another profile for them in Programs.",
+    "message": "No se puede borrar mientras lo use <ph name=\"LIST\">$1<ex>Claude y Codex</ex></ph>. Cámbiale el perfil en Programas."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_LAST_ONE",
+    "source": "It’s the only profile.",
+    "message": "Es el único perfil."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_NEEDS_NAME",
+    "source": "Give it a name.",
+    "message": "Ponle un nombre."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_NAME_TAKEN",
+    "source": "There’s already a profile with this name.",
+    "message": "Ya hay un perfil con ese nombre."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_NAME_EXAMPLE",
+    "source": "For example, Shopping",
+    "message": "Por ejemplo, Compras"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_START_FROM",
+    "source": "Start from",
+    "message": "Empezar desde"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_FIRST_READ",
+    "source": "Only read",
+    "message": "Solo leer"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_FIRST_READ_DESCRIPTION",
+    "source": "It doesn’t upload or download anything",
+    "message": "No sube ni descarga nada"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_FIRST_ASK",
+    "source": "Ask for each site",
+    "message": "Preguntar cada sitio"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_FIRST_ASK_DESCRIPTION",
+    "source": "You’re asked before it goes into a new site",
+    "message": "Te pregunta antes de entrar en un sitio nuevo"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_FIRST_LIST",
+    "source": "Only my list",
+    "message": "Solo mi lista"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_FIRST_LIST_DESCRIPTION",
+    "source": "It only goes into the sites that you write down, and doesn’t ask",
+    "message": "Entra solo en los sitios que apuntes, y no pregunta"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_NEW_PROFILE_NOTE",
+    "source": "It starts without access to any space. Everything can be changed later.",
+    "message": "Empieza sin acceso a ningún espacio. Todo se puede cambiar después."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_CREATE",
+    "source": "Create",
+    "message": "Crear"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_SPACES",
+    "source": "Spaces",
+    "message": "Espacios"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_SPACES_HELP",
+    "source": "Read: it sees your tabs of that space and reads them. Act: it also opens pages of its own, clicks and types.",
+    "message": "Leer: ve tus pestañas de ese espacio y las lee. Actuar: además abre páginas suyas, pulsa y escribe."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ACCESS_NO",
+    "source": "No",
+    "message": "No"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ACCESS_NO_ACCNAME",
+    "source": "No access",
+    "message": "Sin acceso"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ACCESS_READ",
+    "source": "Read",
+    "message": "Leer"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ACCESS_ACT",
+    "source": "Act",
+    "message": "Actuar"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_KEEPS_SITES",
+    "source": "Its list of sites is kept",
+    "message": "Conserva su lista de sitios"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WITHOUT_ASKING",
+    "source": "Without asking: <ph name=\"LIST\">$1<ex>a.com, b.com</ex></ph>",
+    "message": "Sin preguntar: <ph name=\"LIST\">$1<ex>a.com, b.com</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_AND_MORE",
+    "source": "<ph name=\"LIST\">$1<ex>a.com, b.com</ex></ph> and <ph name=\"NUMBER\">$2<ex>3</ex></ph> more",
+    "message": "<ph name=\"LIST\">$1<ex>a.com, b.com</ex></ph> y <ph name=\"NUMBER\">$2<ex>3</ex></ph> más"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_NO_SITES",
+    "source": "Without sites: it can’t go into any",
+    "message": "Sin sitios: no entra en ninguno"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASKS_ALWAYS",
+    "source": "It asks for each site",
+    "message": "Pregunta en cada sitio"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_OTHERS_ASK",
+    "source": "The others: it asks",
+    "message": "Los demás: pregunta"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_OTHERS_BLOCKED",
+    "source": "The others: blocked",
+    "message": "Los demás: bloqueados"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_NEVER",
+    "source": "Never: <ph name=\"LIST\">$1<ex>a.com, b.com</ex></ph>",
+    "message": "Nunca: <ph name=\"LIST\">$1<ex>a.com, b.com</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_SHARED_SESSIONS",
+    "source": "Shared sessions",
+    "message": "Sesiones compartidas"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_NEEDS_CONTAINER",
+    "source": "It doesn’t open pages: the space needs a container of its own",
+    "message": "No abre páginas: falta contenedor propio"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_EDIT_SPACE",
+    "source": "Sites and sessions of <ph name=\"SPACE\">$1<ex>Work</ex></ph>",
+    "message": "Sitios y sesiones de <ph name=\"SPACE\">$1<ex>Trabajo</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_SPACE_CAN_ACT",
+    "source": "<ph name=\"SPACE\">$1<ex>Work</ex></ph>: it can act",
+    "message": "<ph name=\"SPACE\">$1<ex>Trabajo</ex></ph>: puede actuar"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_SPACE_CAN_READ",
+    "source": "<ph name=\"SPACE\">$1<ex>Work</ex></ph>: it only reads",
+    "message": "<ph name=\"SPACE\">$1<ex>Trabajo</ex></ph>: solo leer"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_GOES_WITHOUT_ASKING",
+    "source": "It goes in without asking",
+    "message": "Entra sin preguntar"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_READS_WITHOUT_ASKING",
+    "source": "It reads without asking",
+    "message": "Lee sin preguntar"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_SITES_HELP",
+    "source": "github.com is also for its subdomains. With = before it, only for that address: =docs.google.com",
+    "message": "github.com vale también para sus subdominios. Con = delante, solo esa dirección: =docs.google.com"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_OTHER_SITES",
+    "source": "In the other sites",
+    "message": "En los demás sitios"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASKS_ME",
+    "source": "It asks me",
+    "message": "Me pregunta"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_DOES_NOT_GO",
+    "source": "It doesn’t go in",
+    "message": "No entra"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_DOES_NOT_READ",
+    "source": "It doesn’t read",
+    "message": "No lee"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_NEVER_GOES",
+    "source": "It never goes in",
+    "message": "No entra nunca"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_NEVER_READS",
+    "source": "It never reads",
+    "message": "No lee nunca"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_NEVER_HELP",
+    "source": "It wins over the ones above. The general list of sites where no agent goes is apart.",
+    "message": "Manda sobre lo de arriba. Aparte está la lista general de sitios donde ningún agente entra."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_SESSIONS",
+    "source": "Sessions",
+    "message": "Sesiones"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_SESSIONS_OWN",
+    "source": "It uses the ones of this space, which has a container of its own.",
+    "message": "Usa las de este espacio, que tiene contenedor propio."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_SESSIONS_SPACE",
+    "source": "The ones of this space",
+    "message": "Las de este espacio"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_SESSIONS_CONTAINER",
+    "source": "Only with a container of its own",
+    "message": "Solo con contenedor propio"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_SESSIONS_MISSING",
+    "source": "This space has no container of its own, so the agent won’t open pages here until it does.",
+    "message": "Este espacio no tiene contenedor propio: el agente no abrirá páginas aquí hasta que lo tenga."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_SESSIONS_SHARED",
+    "source": "It shares them with <ph name=\"SPACES\">$1<ex>Work and Shopping</ex></ph>.",
+    "message": "Las comparte con <ph name=\"SPACES\">$1<ex>Trabajo y Compras</ex></ph>."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_SESSIONS_SHARED_WITHOUT_ACCESS",
+    "source": "Even without access to <ph name=\"SPACES\">$1<ex>Work and Shopping</ex></ph>, it can use the sites where you’re signed in there.",
+    "message": "Aunque no tenga acceso a <ph name=\"SPACES\">$1<ex>Trabajo y Compras</ex></ph>, puede usar las sesiones que tengas iniciadas ahí."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_SESSIONS_NOT_SHARED",
+    "source": "It doesn’t share them with another space.",
+    "message": "No las comparte con otro espacio."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ADD",
+    "source": "Add",
+    "message": "Añadir"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ADD_SITE_EXAMPLE",
+    "source": "Add: github.com",
+    "message": "Añadir: github.com"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ADD_OR_SEARCH_EXAMPLE",
+    "source": "Add or search: github.com",
+    "message": "Añadir o buscar: github.com"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_REMOVE_SITE",
+    "source": "Remove <ph name=\"SITE\">$1<ex>github.com</ex></ph>",
+    "message": "Quitar <ph name=\"SITE\">$1<ex>github.com</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_SITE_REMOVED",
+    "source": "<ph name=\"SITE\">$1<ex>github.com</ex></ph> removed.",
+    "message": "<ph name=\"SITE\">$1<ex>github.com</ex></ph>: quitado."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_SITE_ADDED",
+    "source": "Added.",
+    "message": "Añadido."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_SITE_MOVED",
+    "source": "<ph name=\"SITE\">$1<ex>github.com</ex></ph> was in the other list, and is now in this one.",
+    "message": "<ph name=\"SITE\">$1<ex>github.com</ex></ph> estaba en la otra lista y ha pasado a esta."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_SITE_REPEATED",
+    "source": "<ph name=\"SITE\">$1<ex>github.com</ex></ph> is already in the list.",
+    "message": "<ph name=\"SITE\">$1<ex>github.com</ex></ph> ya está en la lista."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_SITE_BLOCKED",
+    "source": "<ph name=\"SITE\">$1<ex>github.com</ex></ph> is in the list of never, which wins. Remove it from there first.",
+    "message": "<ph name=\"SITE\">$1<ex>github.com</ex></ph> está en la lista de «nunca», que manda. Quítalo de ahí primero."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_SITE_INVALID",
+    "source": "Write a site, like github.com.",
+    "message": "Escribe un sitio, como github.com."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_SITE_WITH_PATH",
+    "source": "Only the site, without anything after it: the rule is for all of its pages.",
+    "message": "Solo el sitio, sin nada detrás: la regla vale para todas sus páginas."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_SITE_TOO_WIDE",
+    "source": "<ph name=\"SITE\">$1<ex>github.io</ex></ph> has sites of many people. Write the one that you want.",
+    "message": "En <ph name=\"SITE\">$1<ex>github.io</ex></ph> hay sitios de mucha gente. Escribe el que quieras."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_BLOCKED_SITES",
+    "source": "Sites where no agent goes",
+    "message": "Sitios donde ningún agente entra"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_BLOCKED_SITES_HELP",
+    "source": "It wins over all the profiles: your bank, for example.",
+    "message": "Manda sobre todos los perfiles. Por ejemplo, tu banco."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_EVERYWHERE",
+    "source": "In all the spaces",
+    "message": "En todos los espacios"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_EVERYWHERE_HELP",
+    "source": "For the pages that the agent opens.",
+    "message": "Cuentan en las páginas que abre el agente."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_ME",
+    "source": "Ask me",
+    "message": "Preguntarme"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_BLOCK",
+    "source": "Block",
+    "message": "Bloquear"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_UPLOADS",
+    "source": "Upload files",
+    "message": "Subir archivos"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_UPLOADS_ASK",
+    "source": "You’re asked which one each time",
+    "message": "Te pregunta cuál cada vez"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_UPLOADS_NONE_DESCRIPTION",
+    "source": "It doesn’t upload any",
+    "message": "No sube ninguno"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_UPLOADS_LISTED",
+    "source": "These, without asking",
+    "message": "Estos, sin preguntar"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_UPLOADS_NONE",
+    "source": "None",
+    "message": "Ninguno"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_UPLOADS_MISSING",
+    "source": "Choose which ones",
+    "message": "Falta elegir cuáles"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_DOWNLOADS",
+    "source": "Download files",
+    "message": "Descargar archivos"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_DOWNLOADS_DESCRIPTION",
+    "source": "They go to your folder of downloads, and are never opened",
+    "message": "Van a tu carpeta de descargas y nunca se abren"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_FORMS",
+    "source": "Send forms",
+    "message": "Enviar formularios"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_FORMS_DESCRIPTION",
+    "source": "Only the ones that change the page can be noticed",
+    "message": "Solo se notan los que cambian de página"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_GIVEN_TABS",
+    "source": "Give it tabs of yours",
+    "message": "Darle pestañas tuyas"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_GIVEN_TABS_DESCRIPTION",
+    "source": "You can hand it a tab from the menu of the tab",
+    "message": "Puedes pasarle una pestaña desde su menú"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_MAX_PAGES",
+    "source": "Pages at once",
+    "message": "Páginas a la vez"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_MAX_PAGES_DESCRIPTION",
+    "source": "How many it can have open",
+    "message": "Las que puede tener abiertas"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ONE_LESS",
+    "source": "One less",
+    "message": "Una menos"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ONE_MORE",
+    "source": "One more",
+    "message": "Una más"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_PASSWORDS",
+    "source": "Passwords and cards",
+    "message": "Contraseñas y tarjetas"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_PASSWORDS_DESCRIPTION",
+    "source": "It doesn’t read or type them: you take control for that",
+    "message": "No las lee ni las escribe: para eso tomas tú el control"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ALWAYS_SO",
+    "source": "Always like this",
+    "message": "Siempre así"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_FILES_TITLE",
+    "source": "Files that it uploads without asking",
+    "message": "Archivos que sube sin preguntar"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_FILES_EMPTY",
+    "source": "There are none yet, so you’re asked each time.",
+    "message": "Aún no hay ninguno: te preguntará cada vez."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ADD_FOLDER",
+    "source": "Add a folder",
+    "message": "Añadir carpeta"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ADD_FILE",
+    "source": "Add a file",
+    "message": "Añadir archivo"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_FILES_WHERE",
+    "source": "Only in the sites where it goes without asking. In the others, and with any other file, you’re asked.",
+    "message": "Solo en sitios donde entra sin preguntar. En los demás, y con cualquier otro archivo, te pregunta."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_FILES_RISK",
+    "source": "The agent sees names and sizes, not what’s inside. But a site of your list that fools it could take any file of a folder, so it’s better to have one just for this.",
+    "message": "El agente ve nombres y tamaños, no el contenido. Pero una web de tu lista que lo engañe podría llevarse cualquier archivo de una carpeta: mejor una hecha para esto."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_FILE_NOT_ALLOWED",
+    "source": "A whole disk, your user folder, or the ones of Windows and of the data of programs can’t be here. Choose a folder inside yours.",
+    "message": "No se admite un disco entero, tu carpeta de usuario ni las de Windows y los datos de los programas. Elige una carpeta de dentro de la tuya."
   }
 ]

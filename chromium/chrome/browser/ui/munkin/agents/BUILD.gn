@@ -1,0 +1,33 @@
+# Copyright 2026 The Munkin Authors
+# You can use, redistribute, and/or modify this source code under
+# the terms of the GPL-3.0 license that can be found in the LICENSE file.
+
+assert(is_win)
+
+# The page of the settings.
+source_set("agents") {
+  sources = [
+    "agents_settings_handler.cc",
+    "agents_settings_handler.h",
+    "agents_strings.cc",
+    "agents_strings.h",
+  ]
+  public_deps = [
+    "//base",
+    "//content/public/browser",
+    "//ui/shell_dialogs",
+  ]
+  deps = [
+    "//chrome/app:generated_resources",
+    "//chrome/browser/munkin/agents",
+    "//chrome/browser/munkin/agents:program_setup",
+    "//chrome/browser/munkin/agents:settings",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/ui/munkin/ai",
+    "//chrome/browser/ui/munkin/spaces",
+    "//chrome/browser/ui/munkin/themes:theme",
+    "//chrome/browser/ui/select_file_policy",
+    "//ui/base",
+    "//ui/webui",
+  ]
+}
