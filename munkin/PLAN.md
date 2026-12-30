@@ -363,11 +363,12 @@ sesión iniciada (Claude, Codex, Antigravity u OpenCode), como T3 Code. Sin ning
   | Antigravity | `agy -p` con `stream-json` | agente propio sin herramientas, y todas las acciones denegadas |
   | OpenCode | `opencode acp` | agente propio, con todos los permisos denegados |
 
-- **Condiciones, vistas el 2026-12-27:** Anthropic deja usar Claude Code sin modificar con la propia
-  suscripción, y `claude -p` gasta de sus límites. Lo que no deja es que otra aplicación ofrezca iniciar
-  sesión en Claude. No aclara si lanzarlo desde un navegador cuenta como eso: hay que preguntárselo antes
-  de publicar. OpenAI ofrece `codex app-server` para integrarlo en otras aplicaciones. Faltan por mirar
-  las de Antigravity y OpenCode.
+- **Condiciones.** Anthropic deja que un producto ejecute Claude Code si se aceptan sus condiciones
+  comerciales, no se modifica el programa y cada persona se identifica con su propia cuenta. No se puede
+  usar «Claude Code» en el nombre de una función
+  ([su documentación](https://code.claude.com/docs/en/legal-and-compliance), vista el 2026-12-29). Lo que
+  no deja es que otra aplicación ofrezca iniciar sesión en Claude. OpenAI ofrece `codex app-server` para
+  integrarlo en otras aplicaciones. Faltan por mirar las de Antigravity y OpenCode.
 
 ### Traducción
 
@@ -441,19 +442,27 @@ la IA, igual de aislados: sin herramientas, en su carpeta y sin guardar la conve
 
 ### Agentes en segundo plano
 
-Mientras alguien navega, un agente trabaja en el mismo Munkin con sus propias ventanas, que no se ven. Un
-icono junto al reloj dice qué agentes hay, y desde él se levanta su ventana para mirar o tomar el control.
+El plan completo está en [`AGENTES.md`](AGENTES.md). Esto es el resumen.
+
+Mientras alguien navega, un agente trabaja en el mismo Munkin con sus propias páginas, que no estorban. Un
+icono junto al reloj dice qué agentes hay, y desde él se mira en vivo lo que hace cada uno, sin pararlo, o se
+toma el control.
 
 - **Servidor MCP dentro del navegador.** Se conecta cualquier programa de IA (Claude Code, Codex…) por
   un canal local del usuario de Windows, sin abrir ningún puerto. Cada programa se autoriza una vez.
 - **Los mismos espacios.** El agente ve qué espacios hay, qué pestañas y qué sesiones iniciadas tiene cada
-  uno, y trabaja con ellas. Al autorizarlo se elige en qué espacios puede entrar; los demás no existen
-  para él.
+  uno, y trabaja con ellas. Al autorizarlo se elige en qué espacios puede entrar; las pestañas de los demás
+  no existen para él. Las sesiones sí se comparten entre espacios sin contenedor propio.
+- **Perfiles de agente.** Los permisos se preparan antes y tienen nombre: espacios, lista blanca y lista negra
+  de sitios, y qué pasa con los demás. Se elige uno al lanzar, y el agente no puede cambiarlo.
 - **Por qué dentro y no un navegador aparte:** Chromium no deja que dos procesos usen el mismo perfil, y
-  copiarlo dejaría las sesiones a medias. Una ventana oculta del mismo Munkin ya comparte todo.
+  copiarlo dejaría las sesiones a medias. Una página del mismo perfil ya comparte todo. Cada
+  página va en un marco nuestro que nunca se muestra, y no en una ventana de Munkin oculta.
 - **No es un Playwright metido dentro.** Playwright maneja el navegador desde fuera con el protocolo de
-  depuración, que es justo lo que las webs notan. Chromium ya trae las piezas para hacerlo desde dentro
-  (`chrome/browser/actor`: clic, escribir, desplazarse, esperar a que la página termine), y mandan los
+  depuración, que es justo lo que las webs notan. Chromium ya trae las piezas para hacerlo desde dentro:
+  pulsar, escribir y desplazarse (`chrome/renderer/actor`), describir la página y esperar a que termine. El
+  servicio que las junta (`chrome/browser/actor`) no sirve: un parche de ungoogled lo anula, así que se
+  llaman directamente. Mandan los
   mismos eventos que el ratón y el teclado. De Playwright se copia lo que mejor hace: describir la página
   como un árbol de accesibilidad con una referencia por elemento, y esperar solo a que se pueda pulsar.
 - **Las webs ven un navegador normal porque lo es.** No se falsean huellas ni se resuelven CAPTCHAs: si
@@ -635,13 +644,20 @@ traducir con el programa, el modelo y el razonamiento que se elijan.
 
 ### Fase 7: agentes
 No depende de la fase 6, así que puede ir antes.
-- [ ] Prototipo desechable: una ventana oculta que carga una página, la describe y pulsa un botón, y ver
-      si Chromium la frena por no estar a la vista
-- [ ] Servidor MCP: ver los espacios y sus pestañas, abrir, leer, pulsar, escribir y hacer capturas
-- [ ] Permisos por programa y por espacio, y preguntar lo delicado
-- [ ] Icono junto al reloj, levantar la ventana, tomar el control y parar
-- [ ] Registro de lo que hace cada agente
-- [ ] Lanzar un agente desde la columna de la IA
+El detalle de cada parte, sus pruebas y las decisiones tomadas están en [`AGENTES.md`](AGENTES.md).
+- [x] Elegir las opciones de su sección 6
+- [x] Prototipos desechables, el 2026-12-29: una página en un marco oculto carga, se describe, recibe un clic,
+      no se frena y se puede mirar en vivo; los cuatro programas conectan; y la página se ve como una pestaña
+      normal
+- [ ] Maquetas: perfiles de agente, mirar en vivo y las preguntas
+- [ ] Dejar OpenCode solo con nuestras herramientas y sin leer archivos: su plan gratuito estaba agotado
+- [ ] 7.1 Canal y lectura: el puente, autorizar un programa, perfiles de agente, ver espacios y leer pestañas
+- [ ] 7.2 Páginas del agente: abrir, describir, pulsar y escribir
+- [ ] 7.3 Permisos por sitio, preguntar lo delicado y páginas de ataque
+- [ ] 7.4 Icono junto al reloj, ventana del agente, tomar el control y parar. Aquí se enciende
+- [ ] 7.5 Registro de lo que hace cada agente y Ajustes
+- [ ] 7.6 Modo agente en la columna de la IA
+- [ ] 7.7 Dar una pestaña al agente
 
 **Hecho:** un agente rellena un formulario en un espacio permitido mientras se navega en otro, y no puede
 ver los que no tiene permitidos.
