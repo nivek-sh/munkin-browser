@@ -78,10 +78,13 @@ AgentLaunch GetConversationLaunch(const AgentChoice& choice,
                                   const base::FilePath& directory,
                                   const std::string& instructions);
 
-// Returns how to ask for the models, if a conversation doesn't tell them.
-std::optional<AgentLaunch> GetModelsLaunch(AgentProgram program,
+// Returns how to ask for the models, using
+// `AgentProtocol::CreateForModels()`. If there are several launches, each one
+// ends on its own and they go one after the other, until it's ready.
+std::vector<AgentLaunch> GetModelsLaunches(AgentProgram program,
                                            const base::FilePath& path,
-                                           const base::FilePath& directory);
+                                           const base::FilePath& directory,
+                                           const std::string& instructions);
 
 // Returns how to delete the copy of the conversation that the program keeps, if
 // it can't be told not to have one.

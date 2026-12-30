@@ -22,7 +22,8 @@ export interface Question {
 
 export const browser = {
   getState: () => sendWithPromise<State>('getState'),
-  getModels: (choice: Choice) => sendWithPromise<Model[]>('getModels', choice),
+  getModels: (program: string) =>
+      sendWithPromise<Model[]>('getModels', program),
   getTabs: () => sendWithPromise<TabsToShare>('getTabs'),
   ask: (question: Question) => chrome.send('ask', [question]),
   stop: () => chrome.send('stop'),

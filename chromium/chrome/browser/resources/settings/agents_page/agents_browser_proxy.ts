@@ -127,7 +127,7 @@ export interface AgentsBrowserProxy {
   setBlockedSites(sites: string[]): Promise<boolean>;
   selectFile(isFolder: boolean): Promise<SelectedFile>;
   // At least with the efforts of the model of `choice`.
-  getModels(choice: AiChoice): Promise<AiModel[]>;
+  getModels(program: string): Promise<AiModel[]>;
   connectProgram(kind: string, name: string, profile: string):
       Promise<ConnectResult>;
   editProgram(
@@ -165,8 +165,8 @@ export class AgentsBrowserProxyImpl implements AgentsBrowserProxy {
     return sendWithPromise<SelectedFile>('selectAgentFile', isFolder);
   }
 
-  getModels(choice: AiChoice) {
-    return sendWithPromise<AiModel[]>('getAgentModels', choice);
+  getModels(program: string) {
+    return sendWithPromise<AiModel[]>('getAgentModels', program);
   }
 
   connectProgram(kind: string, name: string, profile: string) {

@@ -103,11 +103,9 @@ void TranslatorPicker::OnProgramChosen() {
 
 void TranslatorPicker::OnModelChosen() {
   const size_t index = *model_->GetSelectedIndex();
-  // The first one is the one that the program uses on its own.
   Save({.program = translator_->GetChoice().program,
-        .model = index ? models_[index - 1].id : std::string()});
-  // Some programs only tell the efforts of a model after choosing it.
-  LoadModels();
+        .model = models_[index].id});
+  ShowEfforts();
 }
 
 void TranslatorPicker::OnEffortChosen() {
@@ -127,10 +125,10 @@ void TranslatorPicker::LoadModels() {
            0);
   model_->SetEnabled(false);
   effort_->parent()->SetVisible(false);
-  const AgentChoice choice = translator_->GetChoice();
+  const AgentProgram program = translator_->GetChoice().program;
   translator_->ai().GetModels(
-      choice, base::BindOnce(&TranslatorPicker::OnModels,
-                             weak_factory_.GetWeakPtr(), choice.program));
+      program, base::BindOnce(&TranslatorPicker::OnModels,
+                              weak_factory_.GetWeakPtr(), program));
 }
 
 void TranslatorPicker::OnModels(AgentProgram program,
@@ -138,9 +136,15 @@ void TranslatorPicker::OnModels(AgentProgram program,
   if (program != translator_->GetChoice().program) {
     return;
   }
-  models_ = models;
-  std::erase_if(models_,
-                [](const AgentModel& model) { return model.id.empty(); });
+  // The first one is the one that the program uses on its own.
+  models_ = {AgentModel()};
+  for (const AgentModel& model : models) {
+    if (model.id.empty()) {
+      models_[0] = model;
+    } else {
+      models_.push_back(model);
+    }
+  }
   // It's used even if the program doesn't list it.
   const std::string chosen = translator_->GetChoice().model;
   if (!chosen.empty() &&
@@ -155,14 +159,15 @@ void TranslatorPicker::OnModels(AgentProgram program,
 
 void TranslatorPicker::ShowModels() {
   const AgentChoice choice = translator_->GetChoice();
-  std::vector<std::u16string> names = {
-      l10n_util::GetStringUTF16(IDS_MUNKIN_AI_DEFAULT_MODEL)};
+  std::vector<std::u16string> names;
   size_t selected = 0;
   for (const AgentModel& model : models_) {
     if (model.id == choice.model) {
       selected = names.size();
     }
-    names.push_back(base::UTF8ToUTF16(model.name));
+    names.push_back(model.id.empty()
+                        ? l10n_util::GetStringUTF16(IDS_MUNKIN_AI_DEFAULT_MODEL)
+                        : base::UTF8ToUTF16(model.name));
   }
   SetItems(model_, names, selected);
   model_->SetEnabled(true);
@@ -170,10 +175,9 @@ void TranslatorPicker::ShowModels() {
 
 void TranslatorPicker::ShowEfforts() {
   const AgentChoice choice = translator_->GetChoice();
-  const auto model =
-      std::ranges::find(models_, choice.model, &AgentModel::id);
-  efforts_ = model != models_.end() ? model->efforts
-                                    : std::vector<std::string>();
+  const auto model = std::ranges::find(models_, choice.model, &AgentModel::id);
+  efforts_ =
+      model != models_.end() ? model->efforts : std::vector<std::string>();
   std::vector<std::u16string> names = {
       l10n_util::GetStringUTF16(IDS_MUNKIN_AI_EFFORT_DEFAULT)};
   size_t selected = 0;

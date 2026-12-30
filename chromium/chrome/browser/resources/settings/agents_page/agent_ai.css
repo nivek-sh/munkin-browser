@@ -16,7 +16,7 @@
   padding: 4px var(--cr-section-padding) 16px;
 }
 
-label {
+label:not([hidden]) {
   color: var(--cr-secondary-text-color);
   display: block;
   min-width: 0;

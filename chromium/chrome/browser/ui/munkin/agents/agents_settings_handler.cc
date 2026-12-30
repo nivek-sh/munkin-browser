@@ -217,16 +217,16 @@ void AgentsSettingsHandler::EndSelection(base::DictValue result) {
 }
 
 void AgentsSettingsHandler::GetModels(const base::ListValue& args) {
-  const std::optional<AgentChoice> choice =
-      AgentChoice::FromValue(args[1].GetDict());
+  const std::optional<AgentProgram> program =
+      GetProgramFromId(args[1].GetString());
   AiService* const ai = AiServiceFactory::GetForProfile(service_->profile());
-  if (!choice || !ai) {
+  if (!program || !ai) {
     ResolveJavascriptCallback(args[0], base::ListValue());
     return;
   }
-  ai->GetModels(
-      *choice, base::BindOnce(&AgentsSettingsHandler::OnModels,
-                              weak_factory_.GetWeakPtr(), args[0].GetString()));
+  ai->GetModels(*program, base::BindOnce(&AgentsSettingsHandler::OnModels,
+                                         weak_factory_.GetWeakPtr(),
+                                         args[0].GetString()));
 }
 
 void AgentsSettingsHandler::OnModels(const std::string& callback,

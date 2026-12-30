@@ -9,6 +9,9 @@
 #include <vector>
 
 #include "base/files/file_path.h"
+#include "base/strings/strcat.h"
+#include "base/strings/string_number_conversions.h"
+#include "base/values.h"
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
 
@@ -172,12 +175,17 @@ TEST(AgentProtocolTest, CodexReadsAllThePagesOfItsModels) {
   ASSERT_THAT(lines, SizeIs(1));
   EXPECT_THAT(lines[0], HasSubstr("\"cursor\":\"next\""));
   protocol->Read(
-      R"({"id":2,"result":{"data":[{"model":"b","displayName":"B"}],)"
+      R"({"id":2,"result":{"data":[{"model":"b","displayName":"B",)"
+      R"("defaultReasoningEffort":"high","supportedReasoningEfforts":[)"
+      R"({"reasoningEffort":"low"},{"reasoningEffort":"high"}]}],)"
       R"("nextCursor":null}})");
   const std::vector<AgentModel> models = protocol->TakeModels();
   ASSERT_THAT(models, SizeIs(2));
   EXPECT_EQ("a", models[0].id);
   EXPECT_EQ("b", models[1].id);
+  EXPECT_THAT(models[1].efforts, ElementsAre("low", "high"));
+  EXPECT_EQ("high", models[1].default_effort);
+  EXPECT_TRUE(protocol->is_ready());
 }
 
 TEST(AgentProtocolTest, CodexThatIgnoresTheIsolation) {
@@ -212,7 +220,8 @@ constexpr char kSession[] =
     R"({"id":"mode","currentValue":"munkin"},)"
     R"({"id":"model","currentValue":"a/x","options":[)"
     R"({"value":"a/x","name":"X"},{"value":"a/y","name":"Y"}]},)"
-    R"({"id":"effort","options":[{"value":"default"},{"value":"high"}]}]}})";
+    R"({"id":"effort","category":"thought_level",)"
+    R"("options":[{"value":"default"},{"value":"high"}]}]}})";
 
 TEST(AgentProtocolTest, OpenCode) {
   const auto protocol = Create(AgentProgram::kOpenCode, "a/y", "high");
@@ -221,13 +230,6 @@ TEST(AgentProtocolTest, OpenCode) {
   protocol->Ask("Hi");
   protocol->Read(kSession);
   EXPECT_EQ("s1", protocol->conversation());
-  const std::vector<AgentModel> models = protocol->TakeModels();
-  ASSERT_THAT(models, SizeIs(3));
-  EXPECT_EQ("", models[0].id);
-  EXPECT_EQ("X", models[0].name);
-  EXPECT_THAT(models[1].efforts, ElementsAre("high"));
-  EXPECT_THAT(models[2].efforts, IsEmpty());
-
   // The model first, because the efforts depend on it.
   EXPECT_THAT(protocol->TakeLines(), ElementsAre(HasSubstr("\"a/y\"")));
   protocol->Read(R"({"id":3,"result":{}})");
@@ -242,7 +244,7 @@ TEST(AgentProtocolTest, OpenCode) {
                        R"({"method":"session/update","params":{"update":{)"
                        R"("sessionUpdate":"agent_message_chunk",)"
                        R"("content":{"text":"Hello"}}}})",
-                       R"({"id":5,"result":{"stopReason":"end_turn"}})"}));
+                       R"({"id":6,"result":{"stopReason":"end_turn"}})"}));
 }
 
 TEST(AgentProtocolTest, OpenCodeWithAnotherAgent) {
@@ -277,19 +279,126 @@ TEST(AgentProtocolTest, Antigravity) {
                              R"({"agent":"x","permission_mode":"strict"}})"}));
 }
 
-TEST(AgentProtocolTest, ParsesTheListOfModels) {
+// What a program that speaks ACP answers after choosing `model`, with the
+// options of its efforts.
+std::string Chosen(int id,
+                   const std::string& model,
+                   const std::string& levels) {
+  return base::StrCat({R"({"id":)", base::NumberToString(id),
+                       R"(,"result":{"sessionId":"s1","configOptions":[)",
+                       R"({"id":"model","currentValue":")", model,
+                       R"(","options":[)",
+                       R"({"value":"a","name":"A"},{"value":"b","name":"B"},)",
+                       R"({"value":"c","name":"C"}]})", levels, "]}}"});
+}
+
+TEST(AgentProtocolTest, AsksForTheEffortsOfEachModel) {
+  const auto protocol = AgentProtocol::CreateForModels(
+      AgentProgram::kAntigravity, base::FilePath(), "Be brief.");
+  protocol->Start(/*only_models=*/true);
+  protocol->TakeLines();
+  std::vector<AgentModel> models;
+  const auto read = [&](const std::string& line) {
+    protocol->Read(line);
+    MergeModels(models, protocol->TakeModels());
+    return protocol->TakeLines();
+  };
+  EXPECT_THAT(
+      read(Chosen(2, "a",
+                  R"(,{"id":"thought_level","category":"thought_level",)"
+                  R"("currentValue":"high","options":[{"value":"low"},)"
+                  R"({"value":"high"}]})")),
+      ElementsAre(HasSubstr(R"("value":"c")")));
+  EXPECT_FALSE(protocol->is_ready());
+  // This one doesn't have any.
+  EXPECT_THAT(read(Chosen(5, "c", "")),
+              ElementsAre(HasSubstr(R"("value":"b")")));
+  EXPECT_THAT(read(Chosen(5, "b",
+                          R"(,{"id":"x","category":"thought_level",)"
+                          R"("currentValue":"default","options":[)"
+                          R"({"value":"max"},{"value":"default"}]})")),
+              IsEmpty());
+  EXPECT_TRUE(protocol->is_ready());
+
+  ASSERT_THAT(models, SizeIs(4));
+  EXPECT_EQ("", models[0].id);
+  EXPECT_EQ("A", models[0].name);
+  EXPECT_EQ("high", models[0].default_effort);
+  EXPECT_THAT(models[1].efforts, ElementsAre("low", "high"));
+  EXPECT_EQ("high", models[1].default_effort);
+  EXPECT_THAT(models[2].efforts, ElementsAre("max"));
+  EXPECT_EQ("", models[2].default_effort);
+  EXPECT_THAT(models[3].efforts, IsEmpty());
+}
+
+TEST(AgentProtocolTest, GoesOnIfAModelCantBeChosen) {
+  const auto protocol = AgentProtocol::CreateForModels(
+      AgentProgram::kAntigravity, base::FilePath(), "Be brief.");
+  protocol->Start(/*only_models=*/true);
+  protocol->Read(Chosen(2, "a", ""));
+  for (int i = 0; i < 3; ++i) {
+    EXPECT_FALSE(protocol->is_ready());
+    protocol->Read(R"({"id":5,"error":{"message":"No"}})");
+  }
+  EXPECT_TRUE(protocol->is_ready());
+  EXPECT_THAT(protocol->TakeEvents(), IsEmpty());
+}
+
+TEST(AgentProtocolTest, OpenCodeModels) {
+  const auto protocol = AgentProtocol::CreateForModels(
+      AgentProgram::kOpenCode, base::FilePath(), "Be brief.");
+  protocol->Start(/*only_models=*/true);
+  EXPECT_THAT(protocol->TakeLines(), IsEmpty());
+  const std::string list =
+      R"({"data":[{"providerID":"p","id":"a","name":"A","variants":[)"
+      R"({"id":"low"},{"id":"max"}]},{"providerID":"p","id":"b","name":"B",)"
+      R"("variants":[]},{"providerID":"p","id":"c","enabled":false}]})";
+  // It's still starting.
+  protocol->Read(R"({"data":null})");
+  protocol->Read(list);
+  EXPECT_THAT(protocol->TakeModels(), IsEmpty());
+  EXPECT_FALSE(protocol->is_ready());
+
+  protocol->Read(R"({"data":{"providerID":"p","id":"a"}})");
+  protocol->Read(list);
+  std::vector<AgentModel> models = protocol->TakeModels();
+  EXPECT_TRUE(protocol->is_ready());
+  ASSERT_THAT(models, SizeIs(3));
+  EXPECT_EQ("", models[0].id);
+  EXPECT_EQ("A", models[0].name);
+  EXPECT_THAT(models[0].efforts, ElementsAre("low", "max"));
+  EXPECT_EQ("p/a", models[1].id);
+  EXPECT_THAT(models[1].efforts, ElementsAre("low", "max"));
+  EXPECT_EQ("p/b", models[2].id);
+  EXPECT_THAT(models[2].efforts, IsEmpty());
+
+  // The same model from two companies.
+  protocol->Read(R"({"data":[{"providerID":"p","id":"a","name":"A"},)"
+                 R"({"providerID":"q","id":"a","name":"A"}]})");
+  models = protocol->TakeModels();
+  ASSERT_THAT(models, SizeIs(3));
+  EXPECT_EQ("A (p)", models[1].name);
+  EXPECT_EQ("A (q)", models[2].name);
+}
+
+TEST(AgentProtocolTest, ModelsAreKept) {
+  AgentModel model;
+  model.id = "a";
+  model.name = "A";
+  model.efforts = {"low", "high"};
+  model.default_effort = "low";
+  AgentModel bad = model;
+  bad.id = "--bad";
   const std::vector<AgentModel> models =
-      ParseModelList({"Models:", "gemini-4-pro-high\tGemini 4 Pro (High)",
-                      "gemini-4-pro-low\tGemini 4 Pro (Low)",
-                      "gemini-4-pro-medium\tGemini 4 Pro (Medium)",
-                      "other-1\tOther 1", "--bad\tBad"});
-  ASSERT_THAT(models, SizeIs(2));
-  EXPECT_EQ("gemini-4-pro", models[0].id);
-  EXPECT_EQ("Gemini 4 Pro", models[0].name);
-  EXPECT_THAT(models[0].efforts, ElementsAre("low", "medium", "high"));
-  EXPECT_EQ("medium", models[0].default_effort);
-  EXPECT_EQ("other-1", models[1].id);
-  EXPECT_THAT(models[1].efforts, IsEmpty());
+      AgentModel::FromList(base::ListValue()
+                               .Append(model.ToValue())
+                               .Append(bad.ToValue())
+                               .Append("other"));
+  ASSERT_THAT(models, SizeIs(1));
+  EXPECT_EQ("a", models[0].id);
+  EXPECT_EQ("A", models[0].name);
+  EXPECT_THAT(models[0].efforts, ElementsAre("low", "high"));
+  EXPECT_EQ("low", models[0].default_effort);
 }
 
 TEST(AgentProtocolTest, MergingKeepsTheEfforts) {

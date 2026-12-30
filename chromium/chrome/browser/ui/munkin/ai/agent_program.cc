@@ -292,17 +292,25 @@ AgentLaunch GetConversationLaunch(const AgentChoice& choice,
   return launch;
 }
 
-std::optional<AgentLaunch> GetModelsLaunch(AgentProgram program,
+std::vector<AgentLaunch> GetModelsLaunches(AgentProgram program,
                                            const base::FilePath& path,
-                                           const base::FilePath& directory) {
-  if (program != AgentProgram::kAntigravity) {
-    return std::nullopt;
+                                           const base::FilePath& directory,
+                                           const std::string& instructions) {
+  AgentLaunch launch = GetConversationLaunch({.program = program}, path,
+                                             directory, instructions);
+  if (program == AgentProgram::kAntigravity) {
+    // Its own format doesn't tell them, and `agy models` doesn't tell which
+    // model and which effort it uses without any.
+    launch.args = {"acp", "--agent", "munkin"};
+  } else if (program == AgentProgram::kOpenCode) {
+    // In a conversation it only tells the efforts of the model in use, and
+    // trying each one would change the model that the person has.
+    AgentLaunch list = launch;
+    launch.args = {"api", "model.default"};
+    list.args = {"api", "model.list"};
+    return {std::move(launch), std::move(list)};
   }
-  AgentLaunch launch;
-  launch.program = path;
-  launch.directory = directory.AppendASCII(GetProgramId(program));
-  launch.args = {"models"};
-  return launch;
+  return {std::move(launch)};
 }
 
 std::optional<AgentLaunch> GetCleanUpLaunch(AgentProgram program,

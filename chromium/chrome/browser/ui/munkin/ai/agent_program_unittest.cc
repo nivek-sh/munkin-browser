@@ -16,6 +16,7 @@ namespace munkin {
 namespace {
 
 using testing::Contains;
+using testing::ElementsAre;
 using testing::HasSubstr;
 using testing::Not;
 
@@ -84,6 +85,31 @@ TEST(AgentProgramTest, AntigravityTakesTheEffortInTheModel) {
               Contains("gemini-4-pro-low"));
   EXPECT_THAT(Launch({AgentProgram::kAntigravity, "gemini-4-pro", ""}).args,
               Contains("gemini-4-pro"));
+}
+
+TEST(AgentProgramTest, AsksForTheModelsWithoutTools) {
+  for (const AgentProgram program : kAgentPrograms) {
+    const AgentLaunch conversation = Launch({program, "", ""});
+    const std::vector<AgentLaunch> launches =
+        GetModelsLaunches(program, base::FilePath(kPath),
+                          base::FilePath(kDirectory), "Be brief.");
+    ASSERT_FALSE(launches.empty());
+    for (const AgentLaunch& launch : launches) {
+      // With the same files, that take the tools away.
+      EXPECT_EQ(conversation.files, launch.files);
+      EXPECT_EQ(conversation.directory, launch.directory);
+    }
+    if (program == AgentProgram::kAntigravity) {
+      EXPECT_THAT(launches[0].args, Contains("acp"));
+    } else if (program == AgentProgram::kOpenCode) {
+      // Only what doesn't change anything.
+      ASSERT_EQ(2u, launches.size());
+      EXPECT_THAT(launches[0].args, ElementsAre("api", "model.default"));
+      EXPECT_THAT(launches[1].args, ElementsAre("api", "model.list"));
+    } else {
+      EXPECT_EQ(conversation.args, launches[0].args);
+    }
+  }
 }
 
 TEST(AgentProgramTest, OnlyCleansUpOneConversation) {

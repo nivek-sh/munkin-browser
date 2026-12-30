@@ -214,9 +214,9 @@ export class MunkinAiAppElement extends MunkinAiAppElementBase {
     if (this.menu_ !== 'choice') {
       return;
     }
-    const choice = this.state_!.choice;
-    browser.getModels(choice).then(models => {
-      if (choice.program === this.state_!.choice.program) {
+    const {program} = this.state_!.choice;
+    browser.getModels(program).then(models => {
+      if (program === this.state_!.choice.program) {
         this.models_ = models;
       }
     });

@@ -36,9 +36,10 @@ constexpr base::FilePath::CharType kConversationsFile[] =
     FILE_PATH_LITERAL("conversations.json");
 constexpr size_t kMaxFileSize = 64 * 1024 * 1024;
 constexpr base::TimeDelta kMaxTimeForModels = base::Seconds(20);
-// Antigravity takes 3 seconds, but sometimes it gets stuck and tells nothing.
-// Asking it again is faster than waiting.
+// Antigravity takes 2 seconds, but sometimes it waits for its server much
+// longer. Asking it again is faster.
 constexpr base::TimeDelta kMaxTimeForFirstTry = base::Seconds(6);
+constexpr base::TimeDelta kTimeBetweenTries = base::Milliseconds(500);
 constexpr base::TimeDelta kMaxTimeToCleanUp = base::Seconds(20);
 constexpr int kDefaultColumnWidth = 340;
 
@@ -64,48 +65,66 @@ std::optional<base::DictValue> ReadConversations(const base::FilePath& path) {
 // Runs a program only to know its models.
 class AiService::ModelsRequest {
  public:
-  ModelsRequest(const AgentChoice& choice,
+  ModelsRequest(AgentProgram program,
                 const base::FilePath& path,
                 const base::FilePath& directory,
                 base::OnceCallback<void(ModelsRequest*)> on_done)
-      : choice_(choice),
-        second_try_(GetModelsLaunch(choice.program, path, directory)),
+      : program_(program),
+        path_(path),
+        directory_(directory),
         on_done_(std::move(on_done)) {
-    if (second_try_) {
-      Launch(*second_try_, kMaxTimeForFirstTry);
-      return;
-    }
-    AgentLaunch launch =
-        GetConversationLaunch(choice, path, directory, GetAiInstructions());
-    protocol_ =
-        AgentProtocol::Create(choice, launch.directory, GetAiInstructions());
-    Launch(std::move(launch), kMaxTimeForModels);
-    protocol_->Start(/*only_models=*/true);
-    process_->Write(protocol_->TakeLines());
+    Start(program == AgentProgram::kAntigravity ? kMaxTimeForFirstTry
+                                                : kMaxTimeForModels);
   }
 
-  ~ModelsRequest() { AgentProcess::CloseSoon(std::move(process_)); }
+  ~ModelsRequest() {
+    if (process_) {
+      AgentProcess::CloseSoon(std::move(process_));
+    }
+  }
 
-  const AgentChoice& choice() const { return choice_; }
+  AgentProgram program() const { return program_; }
+  // Whether the program has told everything about them.
+  bool is_complete() const { return !models_.empty() && protocol_->is_ready(); }
   std::vector<AgentModel> TakeModels() { return std::move(models_); }
-  std::string GetConversation() const {
-    return protocol_ ? protocol_->conversation() : std::string();
+  const std::string& GetConversation() const {
+    return protocol_->conversation();
   }
   std::vector<ModelsCallback>& callbacks() { return callbacks_; }
 
  private:
-  void Launch(AgentLaunch launch, base::TimeDelta max_time) {
+  void Start(base::TimeDelta max_time) {
+    launches_ =
+        GetModelsLaunches(program_, path_, directory_, GetAiInstructions());
+    next_launch_ = 0;
+    protocol_ = AgentProtocol::CreateForModels(program_, launches_[0].directory,
+                                               GetAiInstructions());
+    protocol_->Start(/*only_models=*/true);
+    timer_.Start(FROM_HERE, max_time, this, &ModelsRequest::OnTimeout);
+    Launch();
+  }
+  void Launch() {
     process_ = std::make_unique<AgentProcess>(
-        std::move(launch),
+        launches_[next_launch_++],
         base::BindRepeating(&ModelsRequest::OnLine, base::Unretained(this)),
         base::BindOnce(&ModelsRequest::OnExit, base::Unretained(this)));
-    timer_.Start(FROM_HERE, max_time, this, &ModelsRequest::Finish);
+    process_->Write(protocol_->TakeLines());
   }
-  void OnLine(const std::string& line) {
-    if (!protocol_) {
-      lines_.push_back(line);
+  void OnExit() {
+    if (launches_.size() == 1) {
+      Finish();
       return;
     }
+    AgentProcess::CloseSoon(std::move(process_));
+    if (next_launch_ < launches_.size()) {
+      Launch();
+      return;
+    }
+    // It isn't ready yet.
+    next_launch_ = 0;
+    pause_.Start(FROM_HERE, kTimeBetweenTries, this, &ModelsRequest::Launch);
+  }
+  void OnLine(const std::string& line) {
     protocol_->Read(line);
     process_->Write(protocol_->TakeLines());
     MergeModels(models_, protocol_->TakeModels());
@@ -113,42 +132,40 @@ class AiService::ModelsRequest {
         std::ranges::any_of(protocol_->TakeEvents(), [](const auto& event) {
           return event.type != AgentEvent::Type::kText;
         });
-    const bool is_complete =
-        !models_.empty() &&
-        (choice_.program != AgentProgram::kOpenCode || protocol_->is_ready());
-    if (has_failed || is_complete) {
+    if (has_failed || is_complete()) {
       Finish();
     }
   }
-  void OnExit() {
-    if (!protocol_) {
-      models_ = ParseModelList(lines_);
-    }
-    Finish();
-  }
-  void Finish() {
-    if (models_.empty() && second_try_) {
-      AgentProcess::CloseSoon(std::move(process_));
-      lines_.clear();
-      Launch(*std::exchange(second_try_, std::nullopt), kMaxTimeForModels);
+  void OnTimeout() {
+    if (!models_.empty() || program_ != AgentProgram::kAntigravity ||
+        std::exchange(has_tried_again_, true)) {
+      Finish();
       return;
     }
+    AgentProcess::CloseSoon(std::move(process_));
+    Start(kMaxTimeForModels);
+  }
+  void Finish() {
+    timer_.Stop();
     // It destroys this.
     if (on_done_) {
       std::move(on_done_).Run(this);
     }
   }
 
-  const AgentChoice choice_;
-  // Only for the programs that have a command to tell their models.
-  std::optional<AgentLaunch> second_try_;
+  const AgentProgram program_;
+  const base::FilePath path_;
+  const base::FilePath directory_;
   base::OnceCallback<void(ModelsRequest*)> on_done_;
   std::vector<ModelsCallback> callbacks_;
   std::unique_ptr<AgentProtocol> protocol_;
+  std::vector<AgentLaunch> launches_;
+  size_t next_launch_ = 0;
   std::unique_ptr<AgentProcess> process_;
-  std::vector<std::string> lines_;
   std::vector<AgentModel> models_;
+  bool has_tried_again_ = false;
   base::OneShotTimer timer_;
+  base::OneShotTimer pause_;
 };
 
 AiService::AiService(Profile* profile)
@@ -167,6 +184,12 @@ AiService::AiService(Profile* profile)
                             }
                           },
                           base::Unretained(this)));
+  for (const auto [id, list] : profile->GetPrefs()->GetDict(kAiModelsPref)) {
+    const std::optional<AgentProgram> program = GetProgramFromId(id);
+    if (program && list.is_list()) {
+      models_[*program] = AgentModel::FromList(list.GetList());
+    }
+  }
   base::ThreadPool::PostTaskAndReplyWithResult(
       FROM_HERE, {base::MayBlock(), base::TaskPriority::USER_VISIBLE},
       base::BindOnce(&FindPrograms),
@@ -225,40 +248,36 @@ AgentChoice AiService::GetAvailable(const AgentChoice& choice) const {
   return {.program = programs_.begin()->first};
 }
 
-void AiService::GetModels(const AgentChoice& choice, ModelsCallback callback) {
-  const auto known = models_.find(choice.program);
-  if (known != models_.end() &&
-      (choice.program != AgentProgram::kOpenCode || choice.model.empty() ||
-       models_with_efforts_.contains(choice.model))) {
-    std::move(callback).Run(known->second);
-    return;
-  }
-  const base::FilePath path = GetPath(choice.program);
+void AiService::GetModels(AgentProgram program, ModelsCallback callback) {
+  const base::FilePath path = GetPath(program);
   if (path.empty()) {
     std::move(callback).Run({});
     return;
   }
-  for (const auto& request : models_requests_) {
-    if (request->choice().program == choice.program &&
-        request->choice().model == choice.model) {
-      request->callbacks().push_back(std::move(callback));
-      return;
-    }
+  // The ones of the last time are good while the program tells them again.
+  const std::vector<AgentModel> known = models_[program];
+  auto request =
+      std::ranges::find(models_requests_, program,
+                        [](const auto& request) { return request->program(); });
+  if (request == models_requests_.end() &&
+      !programs_with_new_models_.contains(program)) {
+    request = models_requests_
+                  .insert(std::make_unique<ModelsRequest>(
+                      program, path, directory_,
+                      base::BindOnce(&AiService::OnModelsRequested,
+                                     base::Unretained(this))))
+                  .first;
   }
-  auto request = std::make_unique<ModelsRequest>(
-      choice, path, directory_,
-      base::BindOnce(&AiService::OnModelsRequested, base::Unretained(this)));
-  request->callbacks().push_back(std::move(callback));
-  models_requests_.insert(std::move(request));
+  if (known.empty() && request != models_requests_.end()) {
+    (*request)->callbacks().push_back(std::move(callback));
+  } else {
+    std::move(callback).Run(known);
+  }
 }
 
-void AiService::AddModels(const AgentChoice& choice,
+void AiService::AddModels(AgentProgram program,
                           std::vector<AgentModel> models) {
-  if (models.empty()) {
-    return;
-  }
-  MergeModels(models_[choice.program], std::move(models));
-  models_with_efforts_.insert(choice.model);
+  MergeModels(models_[program], std::move(models));
 }
 
 Conversation& AiService::GetConversation(const std::string& space) {
@@ -283,13 +302,20 @@ void AiService::CleanUp(AgentProgram program, const std::string& conversation) {
   if (!launch) {
     return;
   }
-  ScopedDictPrefUpdate(pref_registrar_.prefs(), kAiLeftoversPref)
-      ->Remove(conversation);
+  // If the browser closes before, it's deleted the next time.
+  SetNeedsCleanUp(program, conversation);
   // After the program has closed, and it goes away on its own.
   base::SequencedTaskRunner::GetCurrentDefault()->PostDelayedTask(
       FROM_HERE,
       base::BindOnce(
-          [](AgentLaunch launch) {
+          [](base::WeakPtr<AiService> service, const std::string& conversation,
+             AgentLaunch launch) {
+            if (!service || !service->pref_registrar_.prefs()) {
+              return;
+            }
+            ScopedDictPrefUpdate(service->pref_registrar_.prefs(),
+                                 kAiLeftoversPref)
+                ->Remove(conversation);
             auto process = std::make_unique<AgentProcess>(
                 std::move(launch), base::DoNothing(), base::DoNothing());
             base::SequencedTaskRunner::GetCurrentDefault()->PostDelayedTask(
@@ -298,7 +324,7 @@ void AiService::CleanUp(AgentProgram program, const std::string& conversation) {
                                std::move(process)),
                 kMaxTimeToCleanUp);
           },
-          std::move(*launch)),
+          weak_factory_.GetWeakPtr(), conversation, std::move(*launch)),
       base::Seconds(5));
 }
 
@@ -358,12 +384,22 @@ void AiService::OnModelsRequested(ModelsRequest* request) {
   const auto found = models_requests_.find(request);
   std::unique_ptr<ModelsRequest> done =
       std::move(models_requests_.extract(found).value());
-  AddModels(done->choice(), done->TakeModels());
-  CleanUp(done->choice().program, done->GetConversation());
-  const std::vector<AgentModel> models = models_[done->choice().program];
-  if (models.empty()) {
-    // To try again the next time.
-    models_.erase(done->choice().program);
+  const AgentProgram program = done->program();
+  CleanUp(program, done->GetConversation());
+  if (done->is_complete()) {
+    models_[program] = done->TakeModels();
+    programs_with_new_models_.insert(program);
+  } else {
+    AddModels(program, done->TakeModels());
+  }
+  const std::vector<AgentModel> models = models_[program];
+  if (!models.empty()) {
+    base::ListValue list;
+    for (const AgentModel& model : models) {
+      list.Append(model.ToValue());
+    }
+    ScopedDictPrefUpdate(pref_registrar_.prefs(), kAiModelsPref)
+        ->Set(GetProgramId(program), std::move(list));
   }
   for (ModelsCallback& callback : done->callbacks()) {
     std::move(callback).Run(models);
@@ -429,6 +465,7 @@ void AiServiceFactory::RegisterProfilePrefs(
     user_prefs::PrefRegistrySyncable* registry) {
   registry->RegisterBooleanPref(kAiPref, true);
   registry->RegisterDictionaryPref(kAiChoicePref);
+  registry->RegisterDictionaryPref(kAiModelsPref);
   registry->RegisterDictionaryPref(kAiLeftoversPref);
   registry->RegisterIntegerPref(kAiColumnWidthPref, kDefaultColumnWidth);
 }

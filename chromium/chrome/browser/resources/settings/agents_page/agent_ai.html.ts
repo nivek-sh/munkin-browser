@@ -32,7 +32,7 @@ export function getHtml(this: AgentAiElement) {
     `)}
   </select>
 </label>
-<label>
+<label ?hidden="${!!this.models_ && !this.hasEfforts_()}">
   $i18n{agentsEffort}
   <select id="effort" class="md-select" ?disabled="${!this.hasEfforts_()}"
       @change="${this.onEffortChange_}">

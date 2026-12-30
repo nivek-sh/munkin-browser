@@ -128,13 +128,13 @@ void AiPageHandler::HandleGetState(const base::ListValue& args) {
 
 void AiPageHandler::HandleGetModels(const base::ListValue& args) {
   AllowJavascript();
-  const std::optional<AgentChoice> choice =
-      AgentChoice::FromValue(args[1].GetDict());
+  const std::optional<AgentProgram> program =
+      GetProgramFromId(args[1].GetString());
   AiService* const service = GetService();
-  if (choice && service) {
-    service->GetModels(*choice, base::BindOnce(&AiPageHandler::SendModels,
-                                               weak_factory_.GetWeakPtr(),
-                                               args[0].GetString()));
+  if (program && service) {
+    service->GetModels(*program, base::BindOnce(&AiPageHandler::SendModels,
+                                                weak_factory_.GetWeakPtr(),
+                                                args[0].GetString()));
   }
 }
 
@@ -298,15 +298,7 @@ void AiPageHandler::SendModels(const std::string& callback,
                                const std::vector<AgentModel>& models) {
   base::ListValue list;
   for (const AgentModel& model : models) {
-    base::ListValue efforts;
-    for (const std::string& effort : model.efforts) {
-      efforts.Append(effort);
-    }
-    list.Append(base::DictValue()
-                    .Set("id", model.id)
-                    .Set("name", model.name)
-                    .Set("efforts", std::move(efforts))
-                    .Set("defaultEffort", model.default_effort));
+    list.Append(model.ToValue());
   }
   ResolveJavascriptCallback(base::Value(callback), list);
 }

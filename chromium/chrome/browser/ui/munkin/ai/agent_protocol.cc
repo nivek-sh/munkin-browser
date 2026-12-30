@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <optional>
+#include <set>
 #include <utility>
 
 #include "base/json/json_reader.h"
@@ -13,7 +14,6 @@
 #include "base/no_destructor.h"
 #include "base/notreached.h"
 #include "base/strings/strcat.h"
-#include "base/strings/string_split.h"
 #include "base/strings/string_util.h"
 
 namespace munkin {
@@ -44,6 +44,9 @@ void AddModel(std::vector<AgentModel>& models, AgentModel model) {
   }
   std::erase_if(model.efforts,
                 [](const std::string& effort) { return !IsSafeId(effort); });
+  if (!std::ranges::contains(model.efforts, model.default_effort)) {
+    model.default_effort.clear();
+  }
   if (model.name.empty()) {
     model.name = model.id;
   }
@@ -188,6 +191,7 @@ class CodexProtocol : public RpcProtocol {
 
   // AgentProtocol:
   void Start(bool only_models) override {
+    only_models_ = only_models;
     Request(kInitialize, "initialize",
             base::DictValue()
                 .Set("clientInfo", base::DictValue()
@@ -262,23 +266,25 @@ class CodexProtocol : public RpcProtocol {
           }
         }
         if (dict->FindBool("isDefault").value_or(false)) {
+          // Without its effort, that the settings of the person may change.
           AgentModel own = model;
           own.id.clear();
           AddModel(listed_models_, std::move(own));
         }
+        model.default_effort = GetText(*dict, "defaultReasoningEffort");
         AddModel(listed_models_, std::move(model));
       }
       const std::string_view next = GetText(result, "nextCursor");
       if (!next.empty() && ++pages_ < kMaxPages) {
         Request(kModels, "model/list", base::DictValue().Set("cursor", next));
       } else {
-        models_ = std::move(listed_models_);
+        SetModels();
       }
     }
   }
   void OnFailure(int id, std::string_view error) override {
     if (id == kModels) {
-      models_ = std::move(listed_models_);
+      SetModels();
     } else {
       AddError(error);
     }
@@ -298,15 +304,24 @@ class CodexProtocol : public RpcProtocol {
     }
   }
 
+  void SetModels() {
+    models_ = std::move(listed_models_);
+    if (only_models_) {
+      SetReady();
+    }
+  }
+
   const AgentChoice choice_;
   const base::FilePath directory_;
   const std::string instructions_;
+  bool only_models_ = false;
   // The ones of the pages of the list that have arrived.
   std::vector<AgentModel> listed_models_;
   int pages_ = 0;
 };
 
-// The Agent Client Protocol, that OpenCode speaks.
+// The Agent Client Protocol. OpenCode speaks it, and Antigravity uses it to
+// tell its models.
 class AcpProtocol : public RpcProtocol {
  public:
   AcpProtocol(const AgentChoice& choice, const base::FilePath& directory)
@@ -339,6 +354,7 @@ class AcpProtocol : public RpcProtocol {
     kSession,
     kModel,
     kEffort,
+    kListedModel,
     kPrompt,
   };
 
@@ -356,16 +372,32 @@ class AcpProtocol : public RpcProtocol {
       case kSession:
         conversation_ = GetText(result, "sessionId");
         // It's in the agent without tools only if it has read its settings.
-        if (GetText(FindOption(result, "mode"), "currentValue") != "munkin") {
+        // Antigravity doesn't tell it, but nobody asks it anything here.
+        if (choice_.program == AgentProgram::kOpenCode &&
+            GetText(FindOption(result, "id", "mode"), "currentValue") !=
+                "munkin") {
           AddError("", AgentEvent::Type::kNotIsolated);
           return;
         }
-        ReadModels(result, /*is_own=*/true);
-        Choose(kModel);
+        if (only_models_) {
+          ReadModels(result, /*is_own=*/true);
+          for (const AgentModel& model : models_) {
+            // The efforts of the one in use are already known.
+            if (!model.id.empty() && model.efforts.empty()) {
+              unlisted_.push_back(model.id);
+            }
+          }
+          ListNextModel();
+        } else {
+          Choose(kModel);
+        }
+        break;
+      case kListedModel:
+        ReadModels(result, /*is_own=*/false);
+        ListNextModel();
         break;
       case kModel:
-        // The efforts are now the ones of this model.
-        ReadModels(result, /*is_own=*/false);
+        // The efforts depend on the model.
         Choose(kEffort);
         break;
       case kEffort:
@@ -376,7 +408,13 @@ class AcpProtocol : public RpcProtocol {
         break;
     }
   }
-  void OnFailure(int id, std::string_view error) override { AddError(error); }
+  void OnFailure(int id, std::string_view error) override {
+    if (id == kListedModel) {
+      ListNextModel();
+    } else {
+      AddError(error);
+    }
+  }
   void OnNotification(std::string_view method,
                       const base::DictValue& params) override {
     if (method == "session/update" &&
@@ -386,10 +424,11 @@ class AcpProtocol : public RpcProtocol {
   }
 
   static const base::DictValue& FindOption(const base::DictValue& result,
-                                           std::string_view id) {
+                                           std::string_view key,
+                                           std::string_view value) {
     static const base::NoDestructor<base::DictValue> kEmpty;
     for (const base::Value& option : GetList(result, "configOptions")) {
-      if (option.is_dict() && GetText(option.GetDict(), "id") == id) {
+      if (option.is_dict() && GetText(option.GetDict(), key) == value) {
         return option.GetDict();
       }
     }
@@ -400,14 +439,18 @@ class AcpProtocol : public RpcProtocol {
   // its own.
   void ReadModels(const base::DictValue& result, bool is_own) {
     // It only tells the efforts of the model in use.
-    const base::DictValue& models = FindOption(result, "model");
+    const base::DictValue& models = FindOption(result, "id", "model");
+    // Each program gives it another id.
+    const base::DictValue& levels =
+        FindOption(result, "category", "thought_level");
+    constexpr std::string_view kNone = "default";
     std::vector<std::string> efforts;
-    for (const base::Value& option :
-         GetList(FindOption(result, "effort"), "options")) {
-      if (option.is_dict() && GetText(option.GetDict(), "value") != "default") {
+    for (const base::Value& option : GetList(levels, "options")) {
+      if (option.is_dict() && GetText(option.GetDict(), "value") != kNone) {
         efforts.emplace_back(GetText(option.GetDict(), "value"));
       }
     }
+    const std::string_view effort = GetText(levels, "currentValue");
     for (const base::Value& option : GetList(models, "options")) {
       if (!option.is_dict()) {
         continue;
@@ -417,6 +460,9 @@ class AcpProtocol : public RpcProtocol {
       model.name = GetText(option.GetDict(), "name");
       if (model.id == GetText(models, "currentValue")) {
         model.efforts = efforts;
+        if (effort != kNone) {
+          model.default_effort = effort;
+        }
         if (is_own) {
           AgentModel own = model;
           own.id.clear();
@@ -427,23 +473,107 @@ class AcpProtocol : public RpcProtocol {
     }
   }
 
+  // Uses each model for a moment, to know its efforts.
+  void ListNextModel() {
+    if (unlisted_.empty()) {
+      SetReady();
+      return;
+    }
+    const std::string model = std::move(unlisted_.back());
+    unlisted_.pop_back();
+    SetOption(kListedModel, "model", model);
+  }
+
   // Chooses the model or the effort, or goes on if there's nothing to choose.
   void Choose(RequestId id) {
     const std::string& value = id == kModel ? choice_.model : choice_.effort;
-    if (!IsSafeId(value) || (id == kEffort && only_models_)) {
+    if (IsSafeId(value)) {
+      SetOption(id, id == kModel ? "model" : "effort", value);
+    } else {
       OnResult(id, base::DictValue());
-      return;
     }
+  }
+
+  void SetOption(RequestId id,
+                 std::string_view option,
+                 const std::string& value) {
     Request(id, "session/set_config_option",
             base::DictValue()
                 .Set("sessionId", conversation_)
-                .Set("configId", id == kModel ? "model" : "effort")
+                .Set("configId", option)
                 .Set("value", value));
   }
 
   const AgentChoice choice_;
   const base::FilePath directory_;
   bool only_models_ = false;
+  // The models whose efforts aren't known yet.
+  std::vector<std::string> unlisted_;
+};
+
+// What the server of OpenCode tells about its models. It's not a conversation.
+class OpenCodeModelsProtocol : public AgentProtocol {
+ public:
+  // AgentProtocol:
+  void Start(bool only_models) override {}
+
+ private:
+  static std::string GetId(const base::DictValue& model) {
+    return base::StrCat(
+        {GetText(model, "providerID"), "/", GetText(model, "id")});
+  }
+
+  // AgentProtocol:
+  void Send(const std::string& text) override {}
+  void OnMessage(const base::DictValue& message) override {
+    if (const base::DictValue* const own = message.FindDict("data")) {
+      own_model_ = GetId(*own);
+      return;
+    }
+    // While it doesn't use any it's still starting, and the list has models
+    // that the person can't use.
+    if (own_model_.empty()) {
+      return;
+    }
+    const base::ListValue& list = GetList(message, "data");
+    std::set<std::string_view> providers;
+    for (const base::Value& item : list) {
+      if (item.is_dict()) {
+        providers.insert(GetText(item.GetDict(), "providerID"));
+      }
+    }
+    for (const base::Value& item : list) {
+      if (!item.is_dict() ||
+          !item.GetDict().FindBool("enabled").value_or(true)) {
+        continue;
+      }
+      const base::DictValue& dict = item.GetDict();
+      AgentModel model;
+      model.id = GetId(dict);
+      model.name = GetText(dict, "name");
+      // Several of them can have the same model.
+      if (providers.size() > 1 && !model.name.empty()) {
+        base::StrAppend(&model.name, {" (", GetText(dict, "providerID"), ")"});
+      }
+      for (const base::Value& variant : GetList(dict, "variants")) {
+        if (variant.is_dict()) {
+          model.efforts.emplace_back(GetText(variant.GetDict(), "id"));
+        }
+      }
+      if (model.id == own_model_) {
+        AgentModel own = model;
+        own.id.clear();
+        AddModel(models_, std::move(own));
+      }
+      AddModel(models_, std::move(model));
+    }
+    if (!models_.empty()) {
+      SetReady();
+    }
+  }
+
+  // The one that it uses on its own.
+  std::string own_model_;
 };
 
 // Antigravity, with its own format.
@@ -492,6 +622,40 @@ AgentModel& AgentModel::operator=(AgentModel&&) = default;
 AgentModel::~AgentModel() = default;
 
 // static
+std::vector<AgentModel> AgentModel::FromList(const base::ListValue& list) {
+  std::vector<AgentModel> models;
+  for (const base::Value& item : list) {
+    if (!item.is_dict()) {
+      continue;
+    }
+    const base::DictValue& dict = item.GetDict();
+    AgentModel model;
+    model.id = GetText(dict, "id");
+    model.name = GetText(dict, "name");
+    for (const base::Value& effort : GetList(dict, "efforts")) {
+      if (effort.is_string()) {
+        model.efforts.push_back(effort.GetString());
+      }
+    }
+    model.default_effort = GetText(dict, "defaultEffort");
+    AddModel(models, std::move(model));
+  }
+  return models;
+}
+
+base::DictValue AgentModel::ToValue() const {
+  base::ListValue effort_list;
+  for (const std::string& effort : efforts) {
+    effort_list.Append(effort);
+  }
+  return base::DictValue()
+      .Set("id", id)
+      .Set("name", name)
+      .Set("efforts", std::move(effort_list))
+      .Set("defaultEffort", default_effort);
+}
+
+// static
 std::unique_ptr<AgentProtocol> AgentProtocol::Create(
     const AgentChoice& choice,
     const base::FilePath& directory,
@@ -507,6 +671,21 @@ std::unique_ptr<AgentProtocol> AgentProtocol::Create(
       return std::make_unique<AcpProtocol>(choice, directory);
   }
   NOTREACHED();
+}
+
+// static
+std::unique_ptr<AgentProtocol> AgentProtocol::CreateForModels(
+    AgentProgram program,
+    const base::FilePath& directory,
+    const std::string& instructions) {
+  const AgentChoice choice = {.program = program};
+  if (program == AgentProgram::kAntigravity) {
+    return std::make_unique<AcpProtocol>(choice, directory);
+  }
+  if (program == AgentProgram::kOpenCode) {
+    return std::make_unique<OpenCodeModelsProtocol>();
+  }
+  return Create(choice, directory, instructions);
 }
 
 AgentProtocol::AgentProtocol() = default;
@@ -586,53 +765,13 @@ void MergeModels(std::vector<AgentModel>& known,
     if (same != models.end()) {
       if (same->efforts.empty()) {
         same->efforts = old.efforts;
+        same->default_effort = old.default_effort;
       }
     } else if (old.id.empty()) {
       models.insert(models.begin(), old);
     }
   }
   known = std::move(models);
-}
-
-std::vector<AgentModel> ParseModelList(const std::vector<std::string>& lines) {
-  std::vector<AgentModel> models;
-  for (const std::string& line : lines) {
-    const auto parts = base::SplitStringOnce(line, '\t');
-    if (!parts) {
-      continue;
-    }
-    AgentModel model;
-    model.id = base::TrimWhitespaceASCII(parts->first, base::TRIM_ALL);
-    model.name = base::TrimWhitespaceASCII(parts->second, base::TRIM_ALL);
-    const auto id = base::RSplitStringOnce(model.id, '-');
-    const auto name = base::RSplitStringOnce(model.name, '(');
-    if (id && name &&
-        base::EqualsCaseInsensitiveASCII(base::StrCat({id->second, ")"}),
-                                         name->second)) {
-      const std::string effort(id->second);
-      model.name = base::TrimWhitespaceASCII(name->first, base::TRIM_ALL);
-      model.id = std::string(id->first);
-      const auto same = std::ranges::find(models, model.id, &AgentModel::id);
-      if (same != models.end()) {
-        same->efforts.push_back(effort);
-        if (effort == "medium") {
-          same->default_effort = effort;
-        }
-        continue;
-      }
-      model.efforts.push_back(effort);
-      model.default_effort = effort;
-    }
-    AddModel(models, std::move(model));
-  }
-  constexpr auto kOrder = std::to_array<std::string_view>(
-      {"none", "low", "medium", "high", "xhigh", "max"});
-  for (AgentModel& model : models) {
-    std::ranges::stable_sort(model.efforts, {}, [&](const std::string& effort) {
-      return std::ranges::find(kOrder, effort) - kOrder.begin();
-    });
-  }
-  return models;
 }
 
 }  // namespace munkin

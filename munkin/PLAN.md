@@ -434,8 +434,21 @@ la IA, igual de aislados: sin herramientas, en su carpeta y sin guardar la conve
   | --- | --- | --- |
   | Claude | `initialize` de `claude -p`: Opus 5.6 y 5.5, Fable, Sonnet, Haiku… | `--effort`: low, medium, high, xhigh, max |
   | Codex | `model/list` de `codex app-server`. Depende del plan: con el gratuito, solo Luna | `effort` en cada turno, los que diga cada modelo |
-  | Antigravity | `agy models`: Neon, Carbon, Helium, Hydrogen, Claude… | Va en el nombre del modelo: `gemini-4-neon-low` |
-  | OpenCode | Las opciones de `opencode acp`, según las cuentas conectadas | Las variantes de cada modelo, que se saben al elegirlo |
+  | Antigravity | `session/new` de `agy acp`: Neon, Carbon, Helium, Hydrogen, Claude… | Va en el nombre del modelo: `gemini-4-neon-low` |
+  | OpenCode | `opencode api model.list` y `model.default`, según las cuentas conectadas | Las variantes de cada modelo |
+
+- **Las mismas vías que T3 Code** (visto en su código el 2026-12-30): Claude Code por `stream-json`, que es lo que
+  usa su SDK; Codex por `app-server`; Antigravity por `agy acp`; OpenCode por su API.
+  Las listas ya van así en los cuatro. Las conversaciones de Antigravity siguen con `agy -p`, porque confirma que
+  no tiene herramientas y `acp` no lo dice, y las de OpenCode con `opencode acp`.
+- **Antigravity** solo dice los niveles del modelo en uso, así que Munkin los recorre todos en la misma
+  conexión, unos 10 ms cada uno, sin preguntar nada ni cambiar el que usa la persona.
+- **OpenCode no se puede recorrer así:** recuerda el último modelo elegido y lo usa después en todas partes. Su
+  API solo lee. Recién arrancado da una lista provisional, sin modelo por defecto, y hay que volver a pedirla.
+- Un modelo sin niveles no enseña esa lista.
+- **La última lista se guarda** y sale al momento mientras el programa la vuelve a decir, como en T3 Code.
+  Antigravity a veces espera a los servidores de Google 15 s o más, también fuera de Munkin. La primera vez,
+  sin lista guardada, se le pregunta de nuevo a los 6 s.
 
 - **T3 Code añade un catálogo suyo**, descargado de GitHub, con nombres, modelos antiguos y velocidad. No lo
   copiamos: hoy los programas ya dicen lo que hace falta, y sería otra lista que mantener.

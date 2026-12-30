@@ -11,6 +11,8 @@ namespace munkin {
 inline constexpr char kAiPref[] = "munkin.ai.enabled";
 // The program, the model and the effort of the new conversations.
 inline constexpr char kAiChoicePref[] = "munkin.ai.choice";
+// The models that each program told the last time.
+inline constexpr char kAiModelsPref[] = "munkin.ai.models";
 // The conversations that some programs still have to delete, by their ids.
 inline constexpr char kAiLeftoversPref[] = "munkin.ai.leftovers";
 inline constexpr char kAiColumnWidthPref[] = "munkin.ai.column_width";

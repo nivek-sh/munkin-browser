@@ -70,13 +70,13 @@ class AiService : public KeyedService,
   // Returns `choice`, or another one if its program isn't installed.
   AgentChoice GetAvailable(const AgentChoice& choice) const;
 
-  // Runs `callback` with the models of the program in `choice`, and at least
-  // the efforts of its model. There are none if it doesn't tell them.
+  // Runs `callback` with the models of `program`. They may be the ones of the
+  // last time, and there are none if it has never told them.
   using ModelsCallback =
       base::OnceCallback<void(const std::vector<AgentModel>&)>;
-  void GetModels(const AgentChoice& choice, ModelsCallback callback);
-  // Keeps the ones that a program has told while using `choice`.
-  void AddModels(const AgentChoice& choice, std::vector<AgentModel> models);
+  void GetModels(AgentProgram program, ModelsCallback callback);
+  // Keeps the ones that a program has told in a conversation.
+  void AddModels(AgentProgram program, std::vector<AgentModel> models);
 
   // Returns the one of the space with the id `space`.
   Conversation& GetConversation(const std::string& space);
@@ -108,9 +108,8 @@ class AiService : public KeyedService,
   const base::FilePath directory_;
   Programs programs_;
   std::map<AgentProgram, std::vector<AgentModel>> models_;
-  // The models whose efforts are known, from the programs that only tell the
-  // ones of the model in use.
-  std::set<std::string> models_with_efforts_;
+  // The programs that have told all their models since the browser started.
+  std::set<AgentProgram> programs_with_new_models_;
   std::set<std::unique_ptr<ModelsRequest>, base::UniquePtrComparator>
       models_requests_;
   std::map<std::string, std::unique_ptr<Conversation>> conversations_;

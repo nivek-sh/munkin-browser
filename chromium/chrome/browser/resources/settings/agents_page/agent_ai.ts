@@ -55,22 +55,20 @@ export class AgentAiElement extends CrLitElement {
   override updated(changedProperties: PropertyValues<this>) {
     super.updated(changedProperties);
 
-    // Some programs only tell the efforts of a model after choosing it.
-    const last = changedProperties.get('choice');
     if (changedProperties.has('choice') &&
-        (last?.program !== this.choice.program ||
-         last.model !== this.choice.model)) {
+        changedProperties.get('choice')?.program !== this.choice.program) {
       this.loadModels_();
     }
   }
 
   private async loadModels_() {
-    const choice = this.choice;
-    if (!choice.program) {
+    const {program} = this.choice;
+    if (!program) {
       return;
     }
-    const models = await AgentsBrowserProxyImpl.getInstance().getModels(choice);
-    if (choice.program === this.choice.program) {
+    const models =
+        await AgentsBrowserProxyImpl.getInstance().getModels(program);
+    if (program === this.choice.program) {
       this.models_ = models;
     }
   }
@@ -116,6 +114,7 @@ export class AgentAiElement extends CrLitElement {
     ];
   }
 
+  // Some models don't have any.
   protected hasEfforts_(): boolean {
     return !!this.getModel_()?.efforts.length;
   }

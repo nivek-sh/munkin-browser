@@ -23,6 +23,10 @@ struct AgentModel {
   AgentModel& operator=(AgentModel&&);
   ~AgentModel();
 
+  // For the ones that are kept, without those that can't be asked for.
+  static std::vector<AgentModel> FromList(const base::ListValue& list);
+  base::DictValue ToValue() const;
+
   // Empty for the one that the program uses on its own.
   std::string id;
   std::string name;
@@ -56,13 +60,18 @@ class AgentProtocol {
   static std::unique_ptr<AgentProtocol> Create(const AgentChoice& choice,
                                                const base::FilePath& directory,
                                                const std::string& instructions);
+  // The same only to know the models, that some programs tell in another way.
+  static std::unique_ptr<AgentProtocol> CreateForModels(
+      AgentProgram program,
+      const base::FilePath& directory,
+      const std::string& instructions);
 
   AgentProtocol(const AgentProtocol&) = delete;
   AgentProtocol& operator=(const AgentProtocol&) = delete;
   virtual ~AgentProtocol();
 
   // Starts the conversation. If it's only to know the models, there won't be
-  // anything else.
+  // anything else, and it's ready when it has told all of them.
   virtual void Start(bool only_models) = 0;
   // Asks something, that may have to wait until the program is ready.
   void Ask(const std::string& text);
@@ -74,9 +83,9 @@ class AgentProtocol {
   std::vector<AgentEvent> TakeEvents();
 
   // Empty if the program hasn't told anything new about them. Some of them only
-  // tell the efforts of the model in use.
+  // tell the efforts of the model in use, see `MergeModels()`.
   std::vector<AgentModel> TakeModels();
-  // Whether it can answer.
+  // Whether it can answer, or has told all the models.
   bool is_ready() const { return is_ready_; }
   // The id that the program has given to the conversation, or an empty string.
   const std::string& conversation() const { return conversation_; }
@@ -112,10 +121,6 @@ class AgentProtocol {
 // Puts `models` in the place of `known`, that keeps what they don't tell.
 void MergeModels(std::vector<AgentModel>& known,
                  std::vector<AgentModel> models);
-
-// Reads the models of a program that writes one in each line, with its id and
-// its name. The ids that only change in the effort are the same model.
-std::vector<AgentModel> ParseModelList(const std::vector<std::string>& lines);
 
 }  // namespace munkin
 

@@ -303,7 +303,7 @@ void Conversation::Flush() {
 
 void Conversation::OnLine(const std::string& line) {
   protocol_->Read(line);
-  service_->AddModels(open_choice_, protocol_->TakeModels());
+  service_->AddModels(open_choice_.program, protocol_->TakeModels());
   if (!has_told_id_ && !protocol_->conversation().empty()) {
     has_told_id_ = true;
     service_->SetNeedsCleanUp(open_choice_.program, protocol_->conversation());
