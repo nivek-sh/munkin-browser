@@ -13,6 +13,7 @@
 #include <vector>
 
 #include "base/files/file_path.h"
+#include "base/values.h"
 
 namespace munkin {
 
@@ -25,6 +26,10 @@ inline constexpr std::array kAgentPrograms = {
     AgentProgram::kOpenCode};
 
 struct AgentChoice {
+  // Returns nothing if `value` doesn't have a known program.
+  static std::optional<AgentChoice> FromValue(const base::DictValue& value);
+  base::DictValue ToValue() const;
+
   friend bool operator==(const AgentChoice&, const AgentChoice&) = default;
 
   AgentProgram program = AgentProgram::kClaude;

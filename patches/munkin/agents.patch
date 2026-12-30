@@ -75,10 +75,12 @@
  #endif  // BUILDFLAG(IS_CHROMEOS)
 --- a/chrome/browser/resources/settings/BUILD.gn
 +++ b/chrome/browser/resources/settings/BUILD.gn
-@@ -138,6 +138,28 @@
+@@ -138,6 +138,30 @@
      "appearance_page/appearance_browser_proxy.ts",
      "appearance_page/appearance_fonts_page.html.ts",
      "appearance_page/appearance_fonts_page.ts",
++    "agents_page/agent_ai.html.ts",
++    "agents_page/agent_ai.ts",
 +    "agents_page/agent_choice.html.ts",
 +    "agents_page/agent_choice.ts",
 +    "agents_page/agent_connect_dialog.html.ts",
@@ -104,10 +106,11 @@
      "appearance_page/appearance_layout_page.html.ts",
      "appearance_page/appearance_layout_page.ts",
      "appearance_page/appearance_page.html.ts",
-@@ -612,6 +634,16 @@
+@@ -612,6 +636,17 @@
      "a11y_page/live_translate.css",
      "about_page/about_page.css",
      "appearance_page/appearance_fonts_page.css",
++    "agents_page/agent_ai.css",
 +    "agents_page/agent_choice.css",
 +    "agents_page/agent_connect_dialog.css",
 +    "agents_page/agent_files_dialog.css",

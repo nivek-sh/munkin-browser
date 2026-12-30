@@ -36,9 +36,9 @@ export function getHtml(this: AgentConnectDialogElement) {
       ` : ''}
     ` : html`
       <div class="field">
-        <div aria-hidden="true">$i18n{agentsWhichProgram}</div>
+        <div aria-hidden="true">$i18n{agentsProvider}</div>
         <select id="kind" class="md-select"
-            aria-label="$i18n{agentsWhichProgram}" autofocus
+            aria-label="$i18n{agentsProvider}" autofocus
             ?disabled="${this.isConnecting_}" .value="${this.kind_}"
             @change="${this.onKindChange_}">
           ${this.state!.installed.map(program => html`
@@ -75,6 +75,7 @@ export function getHtml(this: AgentConnectDialogElement) {
       ${this.isProfileEmpty_() ? html`
         <p class="cr-secondary-text">$i18n{agentsProfileIsEmpty}</p>
       ` : ''}
+      <p class="cr-secondary-text">$i18n{agentsModelInProgram}</p>
       <p class="cr-secondary-text">$i18n{agentsSends}</p>
       <div role="status">
         ${this.isConnecting_ ? this.getConnectingText_() : ''}

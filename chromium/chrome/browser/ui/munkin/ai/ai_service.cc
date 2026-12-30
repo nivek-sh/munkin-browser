@@ -11,6 +11,7 @@
 #include "base/functional/bind.h"
 #include "base/json/json_reader.h"
 #include "base/json/json_writer.h"
+#include "base/strings/utf_string_conversions.h"
 #include "base/task/thread_pool.h"
 #include "base/time/time.h"
 #include "base/timer/timer.h"
@@ -19,9 +20,11 @@
 #include "chrome/browser/ui/munkin/ai/ai_prefs.h"
 #include "chrome/browser/ui/munkin/ai/conversation.h"
 #include "chrome/browser/ui/munkin/spaces/spaces_service.h"
+#include "chrome/grit/generated_resources.h"
 #include "components/pref_registry/pref_registry_syncable.h"
 #include "components/prefs/pref_service.h"
 #include "components/prefs/scoped_user_pref_update.h"
+#include "ui/base/l10n/l10n_util.h"
 
 namespace munkin {
 
@@ -33,6 +36,9 @@ constexpr base::FilePath::CharType kConversationsFile[] =
     FILE_PATH_LITERAL("conversations.json");
 constexpr size_t kMaxFileSize = 64 * 1024 * 1024;
 constexpr base::TimeDelta kMaxTimeForModels = base::Seconds(20);
+// Antigravity takes 3 seconds, but sometimes it gets stuck and tells nothing.
+// Asking it again is faster than waiting.
+constexpr base::TimeDelta kMaxTimeForFirstTry = base::Seconds(6);
 constexpr base::TimeDelta kMaxTimeToCleanUp = base::Seconds(20);
 constexpr int kDefaultColumnWidth = 340;
 
@@ -62,24 +68,20 @@ class AiService::ModelsRequest {
                 const base::FilePath& path,
                 const base::FilePath& directory,
                 base::OnceCallback<void(ModelsRequest*)> on_done)
-      : choice_(choice), on_done_(std::move(on_done)) {
-    std::optional<AgentLaunch> launch =
-        GetModelsLaunch(choice.program, path, directory);
-    if (!launch) {
-      launch =
-          GetConversationLaunch(choice, path, directory, GetAiInstructions());
-      protocol_ =
-          AgentProtocol::Create(choice, launch->directory, GetAiInstructions());
+      : choice_(choice),
+        second_try_(GetModelsLaunch(choice.program, path, directory)),
+        on_done_(std::move(on_done)) {
+    if (second_try_) {
+      Launch(*second_try_, kMaxTimeForFirstTry);
+      return;
     }
-    process_ = std::make_unique<AgentProcess>(
-        std::move(*launch),
-        base::BindRepeating(&ModelsRequest::OnLine, base::Unretained(this)),
-        base::BindOnce(&ModelsRequest::OnExit, base::Unretained(this)));
-    if (protocol_) {
-      protocol_->Start(/*only_models=*/true);
-      process_->Write(protocol_->TakeLines());
-    }
-    timer_.Start(FROM_HERE, kMaxTimeForModels, this, &ModelsRequest::Finish);
+    AgentLaunch launch =
+        GetConversationLaunch(choice, path, directory, GetAiInstructions());
+    protocol_ =
+        AgentProtocol::Create(choice, launch.directory, GetAiInstructions());
+    Launch(std::move(launch), kMaxTimeForModels);
+    protocol_->Start(/*only_models=*/true);
+    process_->Write(protocol_->TakeLines());
   }
 
   ~ModelsRequest() { AgentProcess::CloseSoon(std::move(process_)); }
@@ -92,6 +94,13 @@ class AiService::ModelsRequest {
   std::vector<ModelsCallback>& callbacks() { return callbacks_; }
 
  private:
+  void Launch(AgentLaunch launch, base::TimeDelta max_time) {
+    process_ = std::make_unique<AgentProcess>(
+        std::move(launch),
+        base::BindRepeating(&ModelsRequest::OnLine, base::Unretained(this)),
+        base::BindOnce(&ModelsRequest::OnExit, base::Unretained(this)));
+    timer_.Start(FROM_HERE, max_time, this, &ModelsRequest::Finish);
+  }
   void OnLine(const std::string& line) {
     if (!protocol_) {
       lines_.push_back(line);
@@ -118,6 +127,12 @@ class AiService::ModelsRequest {
     Finish();
   }
   void Finish() {
+    if (models_.empty() && second_try_) {
+      AgentProcess::CloseSoon(std::move(process_));
+      lines_.clear();
+      Launch(*std::exchange(second_try_, std::nullopt), kMaxTimeForModels);
+      return;
+    }
     // It destroys this.
     if (on_done_) {
       std::move(on_done_).Run(this);
@@ -125,6 +140,8 @@ class AiService::ModelsRequest {
   }
 
   const AgentChoice choice_;
+  // Only for the programs that have a command to tell their models.
+  std::optional<AgentLaunch> second_try_;
   base::OnceCallback<void(ModelsRequest*)> on_done_;
   std::vector<ModelsCallback> callbacks_;
   std::unique_ptr<AgentProtocol> protocol_;
@@ -192,25 +209,13 @@ const base::FilePath& AiService::GetProgramsDirectory() const {
 }
 
 AgentChoice AiService::GetDefaultChoice() const {
-  const base::DictValue& pref = pref_registrar_.prefs()->GetDict(kAiChoicePref);
-  AgentChoice choice;
-  const std::string* const program = pref.FindString("program");
-  if (const auto found = GetProgramFromId(program ? *program : std::string())) {
-    choice.program = *found;
-    const std::string* const model = pref.FindString("model");
-    const std::string* const effort = pref.FindString("effort");
-    choice.model = model ? *model : std::string();
-    choice.effort = effort ? *effort : std::string();
-  }
-  return GetAvailable(choice);
+  return GetAvailable(
+      AgentChoice::FromValue(pref_registrar_.prefs()->GetDict(kAiChoicePref))
+          .value_or(AgentChoice()));
 }
 
 void AiService::SetDefaultChoice(const AgentChoice& choice) {
-  pref_registrar_.prefs()->SetDict(
-      kAiChoicePref, base::DictValue()
-                         .Set("program", GetProgramId(choice.program))
-                         .Set("model", choice.model)
-                         .Set("effort", choice.effort));
+  pref_registrar_.prefs()->SetDict(kAiChoicePref, choice.ToValue());
 }
 
 AgentChoice AiService::GetAvailable(const AgentChoice& choice) const {
@@ -376,6 +381,23 @@ std::optional<std::string> AiService::SerializeData() {
     }
   }
   return base::WriteJson(data);
+}
+
+std::u16string DescribeEffort(const std::string& effort) {
+  static constexpr std::pair<std::string_view, int> kNames[] = {
+      {"none", IDS_MUNKIN_AI_EFFORT_NONE},
+      {"minimal", IDS_MUNKIN_AI_EFFORT_MINIMAL},
+      {"low", IDS_MUNKIN_AI_EFFORT_LOW},
+      {"medium", IDS_MUNKIN_AI_EFFORT_MEDIUM},
+      {"high", IDS_MUNKIN_AI_EFFORT_HIGH},
+      {"xhigh", IDS_MUNKIN_AI_EFFORT_XHIGH},
+      {"max", IDS_MUNKIN_AI_EFFORT_MAX}};
+  for (const auto& [id, name] : kNames) {
+    if (id == effort) {
+      return l10n_util::GetStringUTF16(name);
+    }
+  }
+  return base::UTF8ToUTF16(effort);
 }
 
 // static

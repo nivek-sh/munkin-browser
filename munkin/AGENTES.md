@@ -410,12 +410,20 @@ se añade solo.
 **Quién elige el perfil.** La persona, antes de lanzar:
 
 - Cada programa autorizado tiene un perfil de siempre y, si se quiere, otros que también puede usar.
-- En la columna de la IA se elige junto al programa y el modelo.
+- En la columna de la IA se elige el perfil, que ya trae su proveedor, modelo y razonamiento.
 - En un programa de fuera va en el puente (`--profile=Compras`). Si se pide uno que no está entre los suyos,
   no se conecta.
 - El agente ve el nombre del perfil y sus límites, para no chocar con ellos, pero no tiene ninguna
   herramienta para cambiarlo. Un programa con terminal sí podría reescribir su configuración y pedir otro
   de los suyos: a cada programa hay que darle solo los perfiles que se le confiarían sin mirar.
+
+**Con qué IA.** Cada perfil tiene su proveedor, su modelo y su razonamiento, como en T3 Code (pedido el
+2026-12-30). Las listas salen de cada programa, igual que en la columna. Mientras no se elija, usa la de la
+columna de la IA.
+
+- Es la que usa Munkin cuando lanza él al agente, en la 7.6.
+- Un programa que se conecta desde fuera ya viene con su modelo: el protocolo no deja que un servidor lo elija,
+  ni que lo sepa. Por eso «Conectar un programa» solo pregunta el proveedor y dice dónde se elige lo demás.
 
 **Cambios en marcha.** Cambiar un perfil afecta en el acto a los agentes que lo usan. Si un sitio deja de
 estar permitido, sus páginas ahí se cierran.
@@ -702,7 +710,8 @@ Con la A:
   propuestas que se aceptan.
 - Hay que repetir con esta configuración la prueba del archivo señuelo del 2026-12-27, programa por
   programa. Si alguno no se puede dejar con solo nuestras herramientas, ese no ofrece el modo.
-- El perfil se elige al lado del programa y el modelo, y se recuerda por espacio. Sin ninguno preparado se
+- Se elige el perfil, y con él su proveedor, modelo y razonamiento, que se pueden cambiar ahí mismo para esa vez.
+  Se recuerda por espacio. Sin ninguno preparado se
   ofrece «Solo este espacio, preguntar cada sitio».
 - Los mismos permisos, preguntas y registro. No hay un camino aparte.
 
@@ -1029,7 +1038,7 @@ Resultado, el 2026-12-30, en `build/pruebas/agentes`:
 
 **7.6 Modo agente en la columna** (depende de 7.3 y 7.4)
 
-- Alcance: lanzar cada programa con solo nuestro servidor, elegir el perfil de agente, y lo
+- Alcance: lanzar cada programa con solo nuestro servidor y con la IA del perfil (5.1), elegir el perfil, y lo
   que hace a la vista en la columna.
 - Archivos: `ai/agent_program.*` y `ai/agent_protocol.*`, nuestros.
 - Pruebas: la del archivo señuelo, con los cuatro. La de órdenes escondidas de la traducción, ahora con

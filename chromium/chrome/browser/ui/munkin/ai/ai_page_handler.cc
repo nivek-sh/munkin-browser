@@ -39,28 +39,6 @@ base::DictValue DescribeTab(tabs::TabInterface* tab) {
       .Set("url", contents->GetLastCommittedURL().spec());
 }
 
-base::DictValue DescribeChoice(const AgentChoice& choice) {
-  return base::DictValue()
-      .Set("program", GetProgramId(choice.program))
-      .Set("model", choice.model)
-      .Set("effort", choice.effort);
-}
-
-std::optional<AgentChoice> ReadChoice(const base::Value& value) {
-  const base::DictValue* const dict = value.GetIfDict();
-  const std::string* const id = dict ? dict->FindString("program") : nullptr;
-  const std::optional<AgentProgram> program =
-      GetProgramFromId(id ? *id : std::string());
-  if (!program) {
-    return std::nullopt;
-  }
-  const std::string* const model = dict->FindString("model");
-  const std::string* const effort = dict->FindString("effort");
-  return AgentChoice{.program = *program,
-                     .model = model ? *model : std::string(),
-                     .effort = effort ? *effort : std::string()};
-}
-
 }  // namespace
 
 AiPageHandler::AiPageHandler() = default;
@@ -150,7 +128,8 @@ void AiPageHandler::HandleGetState(const base::ListValue& args) {
 
 void AiPageHandler::HandleGetModels(const base::ListValue& args) {
   AllowJavascript();
-  const std::optional<AgentChoice> choice = ReadChoice(args[1]);
+  const std::optional<AgentChoice> choice =
+      AgentChoice::FromValue(args[1].GetDict());
   AiService* const service = GetService();
   if (choice && service) {
     service->GetModels(*choice, base::BindOnce(&AiPageHandler::SendModels,
@@ -207,7 +186,8 @@ void AiPageHandler::HandleClear(const base::ListValue& args) {
 }
 
 void AiPageHandler::HandleSetChoice(const base::ListValue& args) {
-  const std::optional<AgentChoice> choice = ReadChoice(args[0]);
+  const std::optional<AgentChoice> choice =
+      AgentChoice::FromValue(args[0].GetDict());
   Conversation* const conversation = GetConversation();
   if (!choice || !conversation) {
     return;
@@ -291,8 +271,8 @@ base::DictValue AiPageHandler::GetState() {
       .Set("messages", conversation->messages().Clone())
       .Set("isBusy", conversation->is_busy())
       .Set("programs", std::move(programs))
-      .Set("choice", DescribeChoice(conversation->GetChoice()))
-      .Set("defaultChoice", DescribeChoice(service->GetDefaultChoice()))
+      .Set("choice", conversation->GetChoice().ToValue())
+      .Set("defaultChoice", service->GetDefaultChoice().ToValue())
       .Set("page", GetPage())
       .Set("roundness", GetCornerRadius(100) / 100.0);
 }

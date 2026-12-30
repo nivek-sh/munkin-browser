@@ -120,6 +120,9 @@ class AiService : public KeyedService,
   base::WeakPtrFactory<AiService> weak_factory_{this};
 };
 
+// Returns the name to show of an effort, like "Low".
+std::u16string DescribeEffort(const std::string& effort);
+
 class AiServiceFactory : public ProfileKeyedServiceFactory {
  public:
   // Returns null for incognito and guest profiles.

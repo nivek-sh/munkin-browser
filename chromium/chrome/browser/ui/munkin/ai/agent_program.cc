@@ -16,7 +16,6 @@
 #include "base/strings/string_split.h"
 #include "base/strings/string_util.h"
 #include "base/strings/utf_string_conversions.h"
-#include "base/values.h"
 #include "build/build_config.h"
 
 namespace munkin {
@@ -38,7 +37,7 @@ struct ProgramInfo {
 
 const ProgramInfo& GetInfo(AgentProgram program) {
   static constexpr auto kInfo = std::to_array<ProgramInfo>({
-      {"claude", "Claude", "claude",
+      {"claude", "Claude Code", "claude",
        "node_modules/@anthropic-ai/claude-code/bin/claude.exe"},
       {"codex", "Codex", "codex",
        "node_modules/@openai/codex/node_modules/@openai/codex-win32-x64/vendor/"
@@ -98,6 +97,29 @@ std::string ToJson(const base::DictValue& value) {
 }
 
 }  // namespace
+
+// static
+std::optional<AgentChoice> AgentChoice::FromValue(
+    const base::DictValue& value) {
+  const std::string* const id = value.FindString("program");
+  const std::optional<AgentProgram> program =
+      GetProgramFromId(id ? *id : std::string());
+  if (!program) {
+    return std::nullopt;
+  }
+  const std::string* const model = value.FindString("model");
+  const std::string* const effort = value.FindString("effort");
+  return AgentChoice{.program = *program,
+                     .model = model ? *model : std::string(),
+                     .effort = effort ? *effort : std::string()};
+}
+
+base::DictValue AgentChoice::ToValue() const {
+  return base::DictValue()
+      .Set("program", GetProgramId(program))
+      .Set("model", model)
+      .Set("effort", effort);
+}
 
 AgentLaunch::AgentLaunch() = default;
 AgentLaunch::AgentLaunch(const AgentLaunch&) = default;

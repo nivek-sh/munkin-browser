@@ -43,10 +43,8 @@ constexpr Names<FileAccess, 3> kFileNames = {{
 // The first one is for what it doesn't know.
 template <typename T, size_t kSize>
 T FromName(const Names<T, kSize>& names, const std::string* name) {
-  const auto found =
-      std::ranges::find_if(names, [&](const auto& pair) {
-        return name && pair.second == *name;
-      });
+  const auto found = std::ranges::find_if(
+      names, [&](const auto& pair) { return name && pair.second == *name; });
   return found == names.end() ? names.front().first : found->first;
 }
 
@@ -171,6 +169,15 @@ std::optional<AgentProfile> AgentProfile::FromValue(
   profile.takes_tabs = value.FindBool("takes_tabs").value_or(false);
   profile.max_pages =
       std::clamp(value.FindInt("max_pages").value_or(1), 1, kMaxPages);
+  if (const base::DictValue* const ai = value.FindDict("ai")) {
+    profile.ai = AgentChoice::FromValue(*ai);
+    if (profile.ai && !IsSafeId(profile.ai->model)) {
+      profile.ai->model.clear();
+    }
+    if (profile.ai && !IsSafeId(profile.ai->effort)) {
+      profile.ai->effort.clear();
+    }
+  }
   return profile;
 }
 
@@ -183,17 +190,21 @@ base::DictValue AgentProfile::ToValue() const {
   for (const base::FilePath& file : files) {
     all_files.Append(base::FilePathToValue(file));
   }
-  return base::DictValue()
-      .Set("id", id)
-      .Set("name", name)
-      .Set("spaces", std::move(all_spaces))
-      .Set("asks_by_default", asks_by_default)
-      .Set("uploads", ToName(kFileNames, uploads))
-      .Set("files", std::move(all_files))
-      .Set("asks_to_download", asks_to_download)
-      .Set("asks_to_send_forms", asks_to_send_forms)
-      .Set("takes_tabs", takes_tabs)
-      .Set("max_pages", max_pages);
+  base::DictValue value = base::DictValue()
+                              .Set("id", id)
+                              .Set("name", name)
+                              .Set("spaces", std::move(all_spaces))
+                              .Set("asks_by_default", asks_by_default)
+                              .Set("uploads", ToName(kFileNames, uploads))
+                              .Set("files", std::move(all_files))
+                              .Set("asks_to_download", asks_to_download)
+                              .Set("asks_to_send_forms", asks_to_send_forms)
+                              .Set("takes_tabs", takes_tabs)
+                              .Set("max_pages", max_pages);
+  if (ai) {
+    value.Set("ai", ai->ToValue());
+  }
+  return value;
 }
 
 SiteDecision DecideSite(const GURL& url,
@@ -228,8 +239,7 @@ std::optional<SiteDecision> DecideTab(
 }
 
 bool CanListPath(const base::FilePath& path) {
-  if (!path.IsAbsolute() || path.ReferencesParent() ||
-      path == path.DirName()) {
+  if (!path.IsAbsolute() || path.ReferencesParent() || path == path.DirName()) {
     return false;
   }
   std::vector<base::FilePath> places;

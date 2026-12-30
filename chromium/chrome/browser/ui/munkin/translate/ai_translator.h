@@ -77,9 +77,6 @@ class AiTranslatorFactory : public ProfileKeyedServiceFactory {
       user_prefs::PrefRegistrySyncable* registry) override;
 };
 
-// Returns the name to show of an effort, like "Low".
-std::u16string DescribeEffort(const std::string& effort);
-
 // Returns the message that says which company gets what is translated.
 std::u16string GetDestination(AgentProgram program);
 

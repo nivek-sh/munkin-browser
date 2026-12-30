@@ -3513,8 +3513,8 @@
   {
     "name": "IDS_MUNKIN_AI_PROGRAM",
     "source": "chrome/app/munkin_strings.grdp",
-    "context": "Name of the list to choose the program that answers, for screen readers.",
-    "message": "Program"
+    "context": "Label of the list to choose who provides the AI: Claude Code, Codex…",
+    "message": "Provider"
   },
   {
     "name": "IDS_MUNKIN_AI_REMOVE",
@@ -4591,10 +4591,10 @@
     "message": "<ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> can’t use Munkin anymore."
   },
   {
-    "name": "IDS_MUNKIN_AGENTS_WHICH_PROGRAM",
+    "name": "IDS_MUNKIN_AGENTS_MODEL_IN_PROGRAM",
     "source": "chrome/app/munkin_strings.grdp",
-    "context": "Label of the list to choose the program to connect.",
-    "message": "Program"
+    "context": "Note in the dialog to connect a program, about the AI model and its amount of reasoning.",
+    "message": "The model and its reasoning are chosen in that program."
   },
   {
     "name": "IDS_MUNKIN_AGENTS_OTHER_PROGRAM",
@@ -4853,6 +4853,24 @@
     "source": "chrome/app/munkin_strings.grdp",
     "context": "Button that creates an agent profile.",
     "message": "Create"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_AI",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Title of the part of an agent profile with the AI that runs it.",
+    "message": "AI of this profile"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_AI_HELP",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Explains which AI runs an agent.",
+    "message": "The one that Munkin uses when it runs the agent. The programs that you connect use the model that you choose in them."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_AI_MISSING",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Shown instead of the choice of AI if there are no programs for it.",
+    "message": "There’s no AI program in this computer."
   },
   {
     "name": "IDS_MUNKIN_AGENTS_SPACES",

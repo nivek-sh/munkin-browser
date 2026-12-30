@@ -67,7 +67,19 @@ export function getHtml(this: AgentProfilesElement) {
     ` : ''}
   </div>
 
-  <h2>$i18n{agentsSpaces}</h2>
+  <h2>$i18n{agentsAi}</h2>
+  <div class="help cr-secondary-text">
+    ${this.state!.installed.length ? html`$i18n{agentsAiHelp}` :
+                                     html`$i18n{agentsAiMissing}`}
+  </div>
+  ${this.state!.installed.length ? html`
+    <settings-agent-ai .choice="${this.getAi_()}"
+        .installed="${this.state!.installed}"
+        @ai-changed="${this.onAiChanged_}">
+    </settings-agent-ai>
+  ` : ''}
+
+  <h2 id="spaces">$i18n{agentsSpaces}</h2>
   <div class="help cr-secondary-text">$i18n{agentsSpacesHelp}</div>
   ${this.state!.spaces.map(space => html`
     <div class="cr-row space">

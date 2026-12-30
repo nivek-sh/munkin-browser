@@ -58,9 +58,9 @@ AgentChoice GetFastChoice(AgentProgram program) {
   }
 }
 
-// Returns the language that `request` is from. If the page doesn't tell it, it's
-// a guess, that is never the language to translate to: someone asked for the
-// translation, so there's something to translate.
+// Returns the language that `request` is from. If the page doesn't tell it,
+// it's a guess, that is never the language to translate to: someone asked for
+// the translation, so there's something to translate.
 std::string GetSourceLanguage(const translate::TranslationRequest& request) {
   if (request.source_lang != "auto") {
     return request.source_lang;
@@ -88,9 +88,8 @@ class AiTranslator::Session : public translate::TranslationSession {
   void Translate(const translate::TranslationRequest& request,
                  TranslateCallback callback) override {
     if (!translator_ || !translator_->IsAvailable()) {
-      std::move(callback).Run(
-          std::nullopt, request.source_lang,
-          translate::TranslateErrors::INITIALIZATION_ERROR);
+      std::move(callback).Run(std::nullopt, request.source_lang,
+                              translate::TranslateErrors::INITIALIZATION_ERROR);
       return;
     }
     // The page asks for one batch at a time, so there's nothing to wait for.
@@ -153,26 +152,15 @@ AiTranslator::AiTranslator(PrefService* prefs, AiService* ai)
 AiTranslator::~AiTranslator() = default;
 
 AgentChoice AiTranslator::GetChoice() const {
-  const base::DictValue& pref = prefs_->GetDict(kTranslateChoicePref);
-  const std::string* const id = pref.FindString("program");
-  const std::optional<AgentProgram> program =
-      GetProgramFromId(id ? *id : std::string());
-  if (!program || ai_->GetPath(*program).empty()) {
-    return GetFastChoice(ai_->GetDefaultChoice().program);
-  }
-  const std::string* const model = pref.FindString("model");
-  const std::string* const effort = pref.FindString("effort");
-  return {.program = *program,
-          .model = model ? *model : std::string(),
-          .effort = effort ? *effort : std::string()};
+  const std::optional<AgentChoice> choice =
+      AgentChoice::FromValue(prefs_->GetDict(kTranslateChoicePref));
+  return choice && !ai_->GetPath(choice->program).empty()
+             ? *choice
+             : GetFastChoice(ai_->GetDefaultChoice().program);
 }
 
 void AiTranslator::SetChoice(const AgentChoice& choice) {
-  prefs_->SetDict(kTranslateChoicePref,
-                  base::DictValue()
-                      .Set("program", GetProgramId(choice.program))
-                      .Set("model", choice.model)
-                      .Set("effort", choice.effort));
+  prefs_->SetDict(kTranslateChoicePref, choice.ToValue());
 }
 
 std::string AiTranslator::GetId() const {
@@ -235,23 +223,6 @@ AiTranslatorFactory::BuildServiceInstanceForBrowserContext(
 void AiTranslatorFactory::RegisterProfilePrefs(
     user_prefs::PrefRegistrySyncable* registry) {
   registry->RegisterDictionaryPref(kTranslateChoicePref);
-}
-
-std::u16string DescribeEffort(const std::string& effort) {
-  static constexpr std::pair<std::string_view, int> kNames[] = {
-      {"none", IDS_MUNKIN_AI_EFFORT_NONE},
-      {"minimal", IDS_MUNKIN_AI_EFFORT_MINIMAL},
-      {"low", IDS_MUNKIN_AI_EFFORT_LOW},
-      {"medium", IDS_MUNKIN_AI_EFFORT_MEDIUM},
-      {"high", IDS_MUNKIN_AI_EFFORT_HIGH},
-      {"xhigh", IDS_MUNKIN_AI_EFFORT_XHIGH},
-      {"max", IDS_MUNKIN_AI_EFFORT_MAX}};
-  for (const auto& [id, name] : kNames) {
-    if (id == effort) {
-      return l10n_util::GetStringUTF16(name);
-    }
-  }
-  return base::UTF8ToUTF16(effort);
 }
 
 std::u16string GetDestination(AgentProgram program) {

@@ -30,7 +30,7 @@ void AddAgentsStrings(content::WebUIDataSource* source, Profile* profile) {
       {"agentsOpenedBy", IDS_MUNKIN_AGENTS_OPENED_BY},
       {"agentsRemoveProgram", IDS_MUNKIN_AGENTS_REMOVE_PROGRAM},
       {"agentsProgramRemoved", IDS_MUNKIN_AGENTS_PROGRAM_REMOVED},
-      {"agentsWhichProgram", IDS_MUNKIN_AGENTS_WHICH_PROGRAM},
+      {"agentsModelInProgram", IDS_MUNKIN_AGENTS_MODEL_IN_PROGRAM},
       {"agentsOtherProgram", IDS_MUNKIN_AGENTS_OTHER_PROGRAM},
       {"agentsSends", IDS_MUNKIN_AGENTS_SENDS},
       {"agentsProfileIsEmpty", IDS_MUNKIN_AGENTS_PROFILE_IS_EMPTY},
@@ -74,6 +74,9 @@ void AddAgentsStrings(content::WebUIDataSource* source, Profile* profile) {
       {"agentsFirstListDescription", IDS_MUNKIN_AGENTS_FIRST_LIST_DESCRIPTION},
       {"agentsNewProfileNote", IDS_MUNKIN_AGENTS_NEW_PROFILE_NOTE},
       {"agentsCreate", IDS_MUNKIN_AGENTS_CREATE},
+      {"agentsAi", IDS_MUNKIN_AGENTS_AI},
+      {"agentsAiHelp", IDS_MUNKIN_AGENTS_AI_HELP},
+      {"agentsAiMissing", IDS_MUNKIN_AGENTS_AI_MISSING},
       {"agentsSpaces", IDS_MUNKIN_AGENTS_SPACES},
       {"agentsSpacesHelp", IDS_MUNKIN_AGENTS_SPACES_HELP},
       {"agentsAccessNo", IDS_MUNKIN_AGENTS_ACCESS_NO},
@@ -157,6 +160,14 @@ void AddAgentsStrings(content::WebUIDataSource* source, Profile* profile) {
       {"agentsFilesWhere", IDS_MUNKIN_AGENTS_FILES_WHERE},
       {"agentsFilesRisk", IDS_MUNKIN_AGENTS_FILES_RISK},
       {"agentsFileNotAllowed", IDS_MUNKIN_AGENTS_FILE_NOT_ALLOWED},
+      // The same as in the column of the AI.
+      {"agentsProvider", IDS_MUNKIN_AI_PROGRAM},
+      {"agentsModel", IDS_MUNKIN_AI_MODEL},
+      {"agentsEffort", IDS_MUNKIN_AI_EFFORT},
+      {"agentsOwnModel", IDS_MUNKIN_AI_DEFAULT_MODEL},
+      {"agentsOwnEffort", IDS_MUNKIN_AI_EFFORT_DEFAULT},
+      {"agentsByDefault", IDS_MUNKIN_AI_BY_DEFAULT},
+      {"agentsLoadingModels", IDS_MUNKIN_AI_LOADING_MODELS},
   };
   source->AddLocalizedStrings(kStrings);
   source->AddBoolean("agentsAvailable",

@@ -23,6 +23,7 @@
 #include "chrome/browser/munkin/agents/program_setup.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/munkin/ai/agent_program.h"
+#include "chrome/browser/ui/munkin/ai/agent_protocol.h"
 #include "chrome/browser/ui/munkin/ai/ai_service.h"
 #include "chrome/browser/ui/munkin/spaces/space_container.h"
 #include "chrome/browser/ui/munkin/spaces/spaces_service.h"
@@ -100,12 +101,12 @@ AgentsSettingsHandler::~AgentsSettingsHandler() {
 }
 
 void AgentsSettingsHandler::RegisterMessages() {
-  const auto add = [&](std::string_view name,
-                       void (AgentsSettingsHandler::*method)(
-                           const base::ListValue&)) {
-    web_ui()->RegisterMessageCallback(
-        name, base::BindRepeating(method, base::Unretained(this)));
-  };
+  const auto add =
+      [&](std::string_view name,
+          void (AgentsSettingsHandler::*method)(const base::ListValue&)) {
+        web_ui()->RegisterMessageCallback(
+            name, base::BindRepeating(method, base::Unretained(this)));
+      };
   add("getAgents", &AgentsSettingsHandler::GetState);
   add("setAgentsOn", &AgentsSettingsHandler::SetOn);
   add("saveAgentProfile", &AgentsSettingsHandler::SaveProfile);
@@ -113,6 +114,7 @@ void AgentsSettingsHandler::RegisterMessages() {
   add("parseAgentSites", &AgentsSettingsHandler::ParseSites);
   add("setAgentBlockedSites", &AgentsSettingsHandler::SetBlockedSites);
   add("selectAgentFile", &AgentsSettingsHandler::SelectFile);
+  add("getAgentModels", &AgentsSettingsHandler::GetModels);
   add("connectAgentProgram", &AgentsSettingsHandler::ConnectProgram);
   add("editAgentProgram", &AgentsSettingsHandler::EditProgram);
   add("removeAgentProgram", &AgentsSettingsHandler::RemoveProgram);
@@ -214,6 +216,38 @@ void AgentsSettingsHandler::EndSelection(base::DictValue result) {
   }
 }
 
+void AgentsSettingsHandler::GetModels(const base::ListValue& args) {
+  const std::optional<AgentChoice> choice =
+      AgentChoice::FromValue(args[1].GetDict());
+  AiService* const ai = AiServiceFactory::GetForProfile(service_->profile());
+  if (!choice || !ai) {
+    ResolveJavascriptCallback(args[0], base::ListValue());
+    return;
+  }
+  ai->GetModels(
+      *choice, base::BindOnce(&AgentsSettingsHandler::OnModels,
+                              weak_factory_.GetWeakPtr(), args[0].GetString()));
+}
+
+void AgentsSettingsHandler::OnModels(const std::string& callback,
+                                     const std::vector<AgentModel>& models) {
+  base::ListValue list;
+  for (const AgentModel& model : models) {
+    base::ListValue efforts;
+    for (const std::string& effort : model.efforts) {
+      efforts.Append(base::DictValue()
+                         .Set("id", effort)
+                         .Set("name", DescribeEffort(effort)));
+    }
+    list.Append(base::DictValue()
+                    .Set("id", model.id)
+                    .Set("name", model.name)
+                    .Set("efforts", std::move(efforts))
+                    .Set("defaultEffort", model.default_effort));
+  }
+  ResolveJavascriptCallback(base::Value(callback), list);
+}
+
 void AgentsSettingsHandler::ConnectProgram(const base::ListValue& args) {
   const std::string& callback = args[0].GetString();
   const std::string& kind = args[1].GetString();
@@ -233,19 +267,19 @@ void AgentsSettingsHandler::ConnectProgram(const base::ListValue& args) {
   const base::FilePath path =
       program && ai ? ai->GetPath(*program) : base::FilePath();
   if (path.empty()) {
-    ResolveJavascriptCallback(
-        args[0], base::DictValue()
-                     .Set("wasAdded", false)
-                     .Set("command", GetBridgeCommand(bridge, key))
-                     .Set("json", GetBridgeJson(bridge, key)));
+    ResolveJavascriptCallback(args[0],
+                              base::DictValue()
+                                  .Set("wasAdded", false)
+                                  .Set("command", GetBridgeCommand(bridge, key))
+                                  .Set("json", GetBridgeJson(bridge, key)));
     return;
   }
   // What to run by hand if it can't be done.
   std::string command = path.BaseName().RemoveExtension().AsUTF8Unsafe();
   for (const std::string& arg : GetArgumentsToAdd(*program, bridge, key)) {
     const bool has_spaces = arg.find(' ') != std::string::npos;
-    base::StrAppend(&command, {has_spaces ? " \"" : " ", arg,
-                               has_spaces ? "\"" : ""});
+    base::StrAppend(&command,
+                    {has_spaces ? " \"" : " ", arg, has_spaces ? "\"" : ""});
   }
   AddBridge(*program, path, key,
             base::BindOnce(&AgentsSettingsHandler::OnBridgeAdded,
@@ -320,13 +354,13 @@ base::DictValue AgentsSettingsHandler::Describe() const {
             .Set("name", each.name)
             .Set("profile", each.profile)
             .Set("otherProfiles", ToList(each.other_profiles))
-            .Set("lastUsed", each.last_used.is_null()
-                                 ? std::u16string()
-                                 : ui::TimeFormat::Simple(
-                                       ui::TimeFormat::FORMAT_ELAPSED,
-                                       ui::TimeFormat::LENGTH_LONG,
-                                       std::max(now - each.last_used,
-                                                base::TimeDelta())))
+            .Set("lastUsed",
+                 each.last_used.is_null()
+                     ? std::u16string()
+                     : ui::TimeFormat::Simple(
+                           ui::TimeFormat::FORMAT_ELAPSED,
+                           ui::TimeFormat::LENGTH_LONG,
+                           std::max(now - each.last_used, base::TimeDelta())))
             .Set("openers", std::move(openers)));
   }
 
@@ -335,18 +369,21 @@ base::DictValue AgentsSettingsHandler::Describe() const {
           SpacesServiceFactory::GetForProfile(profile)) {
     for (size_t i = 0; i < service->spaces().size(); ++i) {
       const Space& space = service->spaces()[i];
-      spaces.Append(base::DictValue()
-                        .Set("id", space.id)
-                        .Set("name", service->GetDisplayName(i))
-                        .Set("color", space.theme && !space.theme->colors.empty()
-                                          ? FormatColor(space.theme->colors[0])
-                                          : std::string())
-                        .Set("container", GetContainer(profile, space)));
+      spaces.Append(
+          base::DictValue()
+              .Set("id", space.id)
+              .Set("name", service->GetDisplayName(i))
+              .Set("color", space.theme && !space.theme->colors.empty()
+                                ? FormatColor(space.theme->colors[0])
+                                : std::string())
+              .Set("container", GetContainer(profile, space)));
     }
   }
 
   base::ListValue installed;
+  AgentChoice default_ai;
   if (const AiService* const ai = AiServiceFactory::GetForProfile(profile)) {
+    default_ai = ai->GetDefaultChoice();
     for (const AgentProgram program : ai->GetPrograms()) {
       installed.Append(base::DictValue()
                            .Set("id", GetProgramId(program))
@@ -360,6 +397,7 @@ base::DictValue AgentsSettingsHandler::Describe() const {
       .Set("programs", std::move(programs))
       .Set("spaces", std::move(spaces))
       .Set("installed", std::move(installed))
+      .Set("defaultAi", default_ai.ToValue())
       .Set("blockedSites", ToList(settings.blocked_sites()))
       .Set("labels", std::move(labels));
 }

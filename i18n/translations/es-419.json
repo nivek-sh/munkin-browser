@@ -1436,8 +1436,8 @@
   },
   {
     "name": "IDS_MUNKIN_AI_PROGRAM",
-    "source": "Program",
-    "message": "Programa"
+    "source": "Provider",
+    "message": "Proveedor"
   },
   {
     "name": "IDS_MUNKIN_AI_REMOVE",
@@ -4161,9 +4161,9 @@
     "message": "<ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> ya no puede usar Munkin."
   },
   {
-    "name": "IDS_MUNKIN_AGENTS_WHICH_PROGRAM",
-    "source": "Program",
-    "message": "Programa"
+    "name": "IDS_MUNKIN_AGENTS_MODEL_IN_PROGRAM",
+    "source": "The model and its reasoning are chosen in that program.",
+    "message": "El modelo y el razonamiento se eligen en ese programa."
   },
   {
     "name": "IDS_MUNKIN_AGENTS_OTHER_PROGRAM",
@@ -4379,6 +4379,21 @@
     "name": "IDS_MUNKIN_AGENTS_CREATE",
     "source": "Create",
     "message": "Crear"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_AI",
+    "source": "AI of this profile",
+    "message": "IA de este perfil"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_AI_HELP",
+    "source": "The one that Munkin uses when it runs the agent. The programs that you connect use the model that you choose in them.",
+    "message": "La que usa Munkin cuando lanza él al agente. Los programas que conectes usan el modelo que elijas en ellos."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_AI_MISSING",
+    "source": "There’s no AI program in this computer.",
+    "message": "No hay ningún programa de IA en este equipo."
   },
   {
     "name": "IDS_MUNKIN_AGENTS_SPACES",

@@ -697,8 +697,8 @@
   <message name="IDS_MUNKIN_AI_PLACEHOLDER" desc="Text field to ask the AI. Typing @ shows the list of tabs.">
     Ask something, or type @ for a tab
   </message>
-  <message name="IDS_MUNKIN_AI_PROGRAM" desc="Name of the list to choose the program that answers, for screen readers.">
-    Program
+  <message name="IDS_MUNKIN_AI_PROGRAM" desc="Label of the list to choose who provides the AI: Claude Code, Codex…">
+    Provider
   </message>
   <message name="IDS_MUNKIN_AI_REMOVE" desc="Tooltip of the button that removes something from the question for the AI.">
     Don’t share
@@ -1237,8 +1237,8 @@
   <message name="IDS_MUNKIN_AGENTS_PROGRAM_REMOVED" desc="Shown after removing a program.">
     <ph name="PROGRAM">$1<ex>Claude</ex></ph> can’t use Munkin anymore.
   </message>
-  <message name="IDS_MUNKIN_AGENTS_WHICH_PROGRAM" desc="Label of the list to choose the program to connect.">
-    Program
+  <message name="IDS_MUNKIN_AGENTS_MODEL_IN_PROGRAM" desc="Note in the dialog to connect a program, about the AI model and its amount of reasoning.">
+    The model and its reasoning are chosen in that program.
   </message>
   <message name="IDS_MUNKIN_AGENTS_OTHER_PROGRAM" desc="Item of the list of programs, for one that isn’t in it.">
     Another program
@@ -1368,6 +1368,15 @@
   </message>
   <message name="IDS_MUNKIN_AGENTS_CREATE" desc="Button that creates an agent profile.">
     Create
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_AI" desc="Title of the part of an agent profile with the AI that runs it.">
+    AI of this profile
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_AI_HELP" desc="Explains which AI runs an agent.">
+    The one that Munkin uses when it runs the agent. The programs that you connect use the model that you choose in them.
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_AI_MISSING" desc="Shown instead of the choice of AI if there are no programs for it.">
+    There’s no AI program in this computer.
   </message>
   <message name="IDS_MUNKIN_AGENTS_SPACES" desc="Title of the list of spaces of an agent profile. A space is a set of tabs.">
     Spaces

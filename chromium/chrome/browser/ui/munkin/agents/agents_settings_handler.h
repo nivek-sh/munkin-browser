@@ -6,6 +6,7 @@
 #define CHROME_BROWSER_UI_MUNKIN_AGENTS_AGENTS_SETTINGS_HANDLER_H_
 
 #include <string>
+#include <vector>
 
 #include "base/callback_list.h"
 #include "base/memory/raw_ref.h"
@@ -18,6 +19,7 @@
 namespace munkin {
 
 class AgentsService;
+struct AgentModel;
 
 // Does what the page of the settings about agents asks for. The page has a copy
 // of everything, and gets it again after each change.
@@ -47,10 +49,13 @@ class AgentsSettingsHandler : public content::WebUIMessageHandler,
   void ParseSites(const base::ListValue& args);
   void SetBlockedSites(const base::ListValue& args);
   void SelectFile(const base::ListValue& args);
+  void GetModels(const base::ListValue& args);
   void ConnectProgram(const base::ListValue& args);
   void EditProgram(const base::ListValue& args);
   void RemoveProgram(const base::ListValue& args);
 
+  void OnModels(const std::string& callback,
+                const std::vector<AgentModel>& models);
   void OnBridgeAdded(const std::string& callback,
                      const std::string& command,
                      bool was_added);

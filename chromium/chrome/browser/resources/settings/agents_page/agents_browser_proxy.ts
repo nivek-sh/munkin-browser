@@ -18,6 +18,27 @@ export interface SpacePermissions {
   requires_container: boolean;
 }
 
+export interface AiChoice {
+  program: string;
+  // Empty for the ones that the program uses on its own.
+  model: string;
+  effort: string;
+}
+
+export interface AiEffort {
+  id: string;
+  name: string;
+}
+
+export interface AiModel {
+  // Empty for the one that the program uses on its own.
+  id: string;
+  name: string;
+  efforts: AiEffort[];
+  // Empty if the model can go without one.
+  defaultEffort: string;
+}
+
 export interface AgentProfile {
   id: string;
   name: string;
@@ -31,6 +52,8 @@ export interface AgentProfile {
   asks_to_send_forms: boolean;
   takes_tabs: boolean;
   max_pages: number;
+  // AgentsState.defaultAi if it isn't here.
+  ai?: AiChoice;
 }
 
 export interface AgentProgram {
@@ -65,6 +88,8 @@ export interface AgentsState {
   programs: AgentProgram[];
   spaces: AgentSpace[];
   installed: InstalledProgram[];
+  // The one of the column of the AI.
+  defaultAi: AiChoice;
   // The sites where no agent goes.
   blockedSites: string[];
   // How to show some of the sites, if it isn't as they are.
@@ -101,6 +126,8 @@ export interface AgentsBrowserProxy {
   parseSites(texts: string[], isAllowed: boolean): Promise<ParsedSite[]>;
   setBlockedSites(sites: string[]): Promise<boolean>;
   selectFile(isFolder: boolean): Promise<SelectedFile>;
+  // At least with the efforts of the model of `choice`.
+  getModels(choice: AiChoice): Promise<AiModel[]>;
   connectProgram(kind: string, name: string, profile: string):
       Promise<ConnectResult>;
   editProgram(
@@ -136,6 +163,10 @@ export class AgentsBrowserProxyImpl implements AgentsBrowserProxy {
 
   selectFile(isFolder: boolean) {
     return sendWithPromise<SelectedFile>('selectAgentFile', isFolder);
+  }
+
+  getModels(choice: AiChoice) {
+    return sendWithPromise<AiModel[]>('getAgentModels', choice);
   }
 
   connectProgram(kind: string, name: string, profile: string) {

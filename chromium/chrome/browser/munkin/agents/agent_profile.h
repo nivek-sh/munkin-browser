@@ -13,6 +13,7 @@
 
 #include "base/files/file_path.h"
 #include "base/values.h"
+#include "chrome/browser/ui/munkin/ai/agent_program.h"
 
 class GURL;
 
@@ -93,6 +94,9 @@ struct AgentProfile {
   // Whether the person can give it their tabs.
   bool takes_tabs = false;
   int max_pages = 6;
+  // What runs it when Munkin does it. If it isn't here, it's the same as in the
+  // column of the AI. The programs that connect on their own choose theirs.
+  std::optional<AgentChoice> ai;
 };
 
 // From the least strict one.

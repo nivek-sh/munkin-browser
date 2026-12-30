@@ -8,6 +8,7 @@ import 'chrome://resources/cr_elements/cr_input/cr_input.js';
 import 'chrome://resources/cr_elements/cr_toggle/cr_toggle.js';
 import 'chrome://resources/cr_elements/icons.html.js';
 import '../settings_page/settings_section.js';
+import './agent_ai.js';
 import './agent_choice.js';
 import './agent_files_dialog.js';
 import './agent_new_profile_dialog.js';
@@ -22,7 +23,7 @@ import type {AgentChoiceOption} from './agent_choice.js';
 import {getNameError, getPermissions, getSharingSpaces, joinNames, lacksContainer, shortenList} from './agent_permissions.js';
 import {getCss} from './agent_profiles.css.js';
 import {getHtml} from './agent_profiles.html.js';
-import type {AgentProfile, AgentSpace, AgentsState, SpaceAccess, SpacePermissions} from './agents_browser_proxy.js';
+import type {AgentProfile, AgentSpace, AgentsState, AiChoice, SpaceAccess, SpacePermissions} from './agents_browser_proxy.js';
 import {AgentsBrowserProxyImpl, MAX_PAGES} from './agents_browser_proxy.js';
 
 // A piece of the text that sums up a space.
@@ -179,6 +180,20 @@ export class AgentProfilesElement extends CrLitElement {
         space ? `.summary[data-space="${CSS.escape(space.id)}"]` : '#files')!;
     target.focus();
     target.scrollIntoView({block: 'nearest'});
+  }
+
+  // What runs it.
+
+  protected getAi_(): AiChoice {
+    const {ai} = this.getProfile_();
+    const {installed, defaultAi} = this.state!;
+    return ai && installed.some(program => program.id === ai.program) ?
+        ai :
+        defaultAi;
+  }
+
+  protected onAiChanged_(e: CustomEvent<AiChoice>) {
+    this.change_({ai: e.detail});
   }
 
   // The spaces.

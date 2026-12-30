@@ -44,6 +44,9 @@ TEST(AgentProfileTest, KeepsEverything) {
   profile.takes_tabs = true;
   profile.max_pages = 3;
   EXPECT_EQ(AgentProfile::FromValue(profile.ToValue()), profile);
+  profile.ai = {
+      .program = AgentProgram::kCodex, .model = "gpt-6.1", .effort = "high"};
+  EXPECT_EQ(AgentProfile::FromValue(profile.ToValue()), profile);
 }
 
 TEST(AgentProfileTest, IsStrictWithWhatItDoesNotUnderstand) {
@@ -57,16 +60,19 @@ TEST(AgentProfileTest, IsStrictWithWhatItDoesNotUnderstand) {
           .Set("name", " a ")
           .Set("max_pages", 1000)
           .Set("uploads", "everything")
-          .Set("spaces",
-               base::DictValue().Set(
-                   "x", base::DictValue()
-                            .Set("access", "all")
-                            .Set("allowed", base::ListValue()
-                                                .Append("com")
-                                                .Append(1)
-                                                .Append("a.com")
-                                                .Append("a.com")
-                                                .Append("a.com/b"))))
+          .Set("ai", base::DictValue()
+                         .Set("program", "claude")
+                         .Set("model", "--dangerous")
+                         .Set("effort", "low"))
+          .Set("spaces", base::DictValue().Set(
+                             "x", base::DictValue()
+                                      .Set("access", "all")
+                                      .Set("allowed", base::ListValue()
+                                                          .Append("com")
+                                                          .Append(1)
+                                                          .Append("a.com")
+                                                          .Append("a.com")
+                                                          .Append("a.com/b"))))
           .Set("files", base::ListValue().Append("relative").Append("C:\\")));
   ASSERT_TRUE(profile);
   EXPECT_EQ(profile->name, "a");
@@ -74,6 +80,7 @@ TEST(AgentProfileTest, IsStrictWithWhatItDoesNotUnderstand) {
   EXPECT_EQ(profile->uploads, FileAccess::kNone);
   EXPECT_FALSE(profile->asks_to_download);
   EXPECT_FALSE(profile->takes_tabs);
+  EXPECT_EQ(profile->ai, (AgentChoice{.effort = "low"}));
   EXPECT_TRUE(profile->files.empty());
   const SpacePermissions& space = profile->spaces.at("x");
   EXPECT_EQ(space.access, SpaceAccess::kNone);
@@ -83,9 +90,8 @@ TEST(AgentProfileTest, IsStrictWithWhatItDoesNotUnderstand) {
 }
 
 TEST(AgentProfileTest, DecidesAboutSites) {
-  const SpacePermissions read =
-      Permissions(SpaceAccess::kRead, {"google.com", "bank.com"},
-                  {"mail.google.com"});
+  const SpacePermissions read = Permissions(
+      SpaceAccess::kRead, {"google.com", "bank.com"}, {"mail.google.com"});
   const std::vector<std::string> everywhere = {"bank.com"};
   const auto decide = [&](const char* url) {
     return DecideSite(GURL(url), read, everywhere);
@@ -120,8 +126,7 @@ TEST(AgentProfileTest, DecidesAboutTabs) {
 
   // The ones that are pinned in all the spaces.
   EXPECT_EQ(DecideTab(url, "", profile, {}), SiteDecision::kAllowed);
-  profile.spaces["shop"] =
-      Permissions(SpaceAccess::kAct, {}, {"google.com"});
+  profile.spaces["shop"] = Permissions(SpaceAccess::kAct, {}, {"google.com"});
   EXPECT_EQ(DecideTab(url, "", profile, {}), SiteDecision::kBlocked);
   EXPECT_FALSE(DecideTab(url, "", AgentProfile(), {}));
 }
