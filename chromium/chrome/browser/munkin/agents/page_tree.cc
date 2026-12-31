@@ -96,6 +96,35 @@ std::string GetAriaRole(const pb::ContentAttributes& attributes) {
   return std::ranges::contains(kUseful, role) ? role : std::string();
 }
 
+// Whether it's a secret that isn't a password: the number of a card, or a code
+// that a bank asks for.
+bool IsForCard(const pb::ContentAttributes& attributes) {
+  return IsSecret(attributes) &&
+         attributes.form_control_data().form_control_type() !=
+             pb::FORM_CONTROL_TYPE_INPUT_PASSWORD;
+}
+
+bool SendsForm(pb::FormControlType type) {
+  return type == pb::FORM_CONTROL_TYPE_BUTTON_SUBMIT ||
+         type == pb::FORM_CONTROL_TYPE_INPUT_SUBMIT ||
+         type == pb::FORM_CONTROL_TYPE_INPUT_IMAGE;
+}
+
+PageElement::Use GetUse(std::string_view role) {
+  using Use = PageElement::Use;
+  if (role == "link") {
+    return Use::kLink;
+  }
+  static constexpr auto kButtons =
+      std::to_array<std::string_view>({"button", "menuitem", "togglebutton"});
+  static constexpr auto kFields = std::to_array<std::string_view>(
+      {"textbox", "searchbox", "combobox", "listbox", "checkbox", "radio",
+       "slider", "spinbutton", "file", "option", "switch", "tab"});
+  return std::ranges::contains(kButtons, role)  ? Use::kButton
+         : std::ranges::contains(kFields, role) ? Use::kField
+                                                : Use::kOther;
+}
+
 struct Control {
   std::string_view role;
   // Whether what it has inside is its name, and not its value.
@@ -320,6 +349,16 @@ class PageTree::Builder {
   void Build(const pb::AnnotatedPageContent& content) {
     FindLabels(content.root_node(),
                content.main_frame_data().document_identifier(), 0);
+    const pb::PageInteractionInfo& interaction =
+        content.page_interaction_info();
+    if (interaction.focused_node_id() > 0) {
+      focused_ = {interaction.focused_frame().serialized_token().empty()
+                      ? content.main_frame_data()
+                            .document_identifier()
+                            .serialized_token()
+                      : interaction.focused_frame().serialized_token(),
+                  interaction.focused_node_id()};
+    }
     AddDocument(content.root_node(), content.main_frame_data(), *tree_->root_,
                 0);
   }
@@ -330,6 +369,8 @@ class PageTree::Builder {
     // Whether an element above has the text in its name already.
     bool is_named = false;
     bool is_in_control = false;
+    // As in PageElement.
+    int form = -1;
   };
 
   void FindLabels(const pb::ContentNode& node,
@@ -372,7 +413,10 @@ class PageTree::Builder {
     AddChildren(root, {.document = id}, parent, depth);
   }
 
-  void AddFrame(const pb::ContentNode& node, Item& parent, int depth) {
+  void AddFrame(const pb::ContentNode& node,
+                const std::string& parent_document,
+                Item& parent,
+                int depth) {
     const pb::ContentAttributes& attributes = node.content_attributes();
     const pb::FrameData& data = attributes.iframe_data().frame_data();
     const auto document =
@@ -391,10 +435,28 @@ class PageTree::Builder {
         return;
       }
     } else {
-      frame.state += " (not allowed: you can't see or use what it has)";
-      if (const gfx::Rect bounds =
-              ToRect(attributes.geometry().visible_bounding_box());
-          !bounds.IsEmpty()) {
+      const gfx::Rect bounds =
+          ToRect(attributes.geometry().visible_bounding_box());
+      if (is_known && document->second.is_captcha) {
+        frame.state +=
+            " (it checks that there's a person: only they can do it. Use "
+            "user_help)";
+        tree_->has_captcha_ |= !bounds.IsEmpty();
+      } else if (is_known && document->second.can_ask &&
+                 attributes.common_ancestor_dom_node_id() > 0) {
+        PageElement element{
+            .node = {parent_document, attributes.common_ancestor_dom_node_id()},
+            .label = base::StrCat({"iframe ", site}),
+            .site = site,
+            .bounds = bounds};
+        frame.ref = refs_->GetOrAdd(element.node);
+        tree_->elements_.insert_or_assign(frame.ref, std::move(element));
+        frame.state +=
+            " (you can't see what it has yet: click it to ask the person)";
+      } else {
+        frame.state += " (not allowed: you can't see or use what it has)";
+      }
+      if (!bounds.IsEmpty()) {
         tree_->hidden_bounds_.push_back(bounds);
       }
     }
@@ -469,7 +531,11 @@ class PageTree::Builder {
     PageElement element{
         .node = {place.document, attributes.common_ancestor_dom_node_id()},
         .label = item.role,
+        .name = name,
+        .use = GetUse(item.role),
+        .form = place.form,
         .is_secret = IsSecret(attributes),
+        .is_disabled = interaction.is_disabled(),
         .bounds = ToRect(attributes.geometry().visible_bounding_box())};
     if (!item.text.empty()) {
       // All of it, and not only what fits.
@@ -489,6 +555,9 @@ class PageTree::Builder {
     }
     if (element.node.id > 0) {
       item.ref = refs_->GetOrAdd(element.node);
+      if (element.node == focused_) {
+        tree_->focused_ = item.ref;
+      }
       tree_->elements_.insert_or_assign(item.ref, std::move(element));
     }
     parent.children.push_back(std::move(item));
@@ -514,6 +583,15 @@ class PageTree::Builder {
     if (name.empty()) {
       name =
           placeholder.empty() ? CleanPageText(data.field_name()) : placeholder;
+    }
+    if (IsForCard(attributes)) {
+      tree_->has_card_ = true;
+      if (place.form >= 0) {
+        tree_->forms_[place.form].has_card = true;
+      }
+    }
+    if (place.form >= 0 && SendsForm(data.form_control_type())) {
+      tree_->forms_[place.form].buttons.push_back(name);
     }
     Item& item =
         AddElement(node, place, role.empty() ? std::string(control.role) : role,
@@ -541,10 +619,12 @@ class PageTree::Builder {
         !is_secret) {
       AddChildren(node, place, item, depth);
     } else if (control.is_named_inside) {
-      AddChildren(
-          node,
-          {.document = place.document, .is_named = true, .is_in_control = true},
-          item, depth);
+      AddChildren(node,
+                  {.document = place.document,
+                   .is_named = true,
+                   .is_in_control = true,
+                   .form = place.form},
+                  item, depth);
     }
   }
 
@@ -584,6 +664,15 @@ class PageTree::Builder {
            const Place& place,
            Item& parent,
            int depth) {
+    if (node.content_attributes().attribute_type() ==
+            pb::CONTENT_ATTRIBUTE_FORM &&
+        place.form < 0) {
+      Place inside = place;
+      inside.form = static_cast<int>(tree_->forms_.size());
+      tree_->forms_.emplace_back();
+      Add(node, inside, parent, depth);
+      return;
+    }
     const pb::ContentAttributes& attributes = node.content_attributes();
     if (depth > kMaxDepth || Contains(attributes.annotated_roles(),
                                       pb::ANNOTATED_ROLE_CONTENT_HIDDEN)) {
@@ -591,7 +680,7 @@ class PageTree::Builder {
     }
     switch (attributes.attribute_type()) {
       case pb::CONTENT_ATTRIBUTE_IFRAME:
-        AddFrame(node, parent, depth);
+        AddFrame(node, place.document, parent, depth);
         return;
       case pb::CONTENT_ATTRIBUTE_FORM_CONTROL: {
         const Control control =
@@ -686,8 +775,10 @@ class PageTree::Builder {
     if (!fits) {
       item.text.clear();
     }
-    AddChildren(node, {.document = place.document, .is_named = fits}, item,
-                depth);
+    AddChildren(
+        node,
+        {.document = place.document, .is_named = fits, .form = place.form},
+        item, depth);
     parent.children[position] = std::move(item);
     return parent.children[position];
   }
@@ -716,8 +807,10 @@ class PageTree::Builder {
     Item item{.role = "heading",
               .text = GetText(node),
               .is_in_view = IsInView(node.content_attributes())};
-    AddChildren(node, {.document = place.document, .is_named = true}, item,
-                depth);
+    AddChildren(
+        node,
+        {.document = place.document, .is_named = true, .form = place.form},
+        item, depth);
     if (!item.text.empty() || !item.children.empty()) {
       parent.children.push_back(std::move(item));
     }
@@ -771,6 +864,8 @@ class PageTree::Builder {
   const raw_ref<PageRefs> refs_;
   std::map<PageNode, std::string> labels_;
   std::set<PageNode> controls_;
+  // It has no document if nothing has the focus.
+  PageNode focused_;
 };
 
 PageTree::PageTree(const pb::AnnotatedPageContent& content,
@@ -909,6 +1004,15 @@ std::optional<std::string> PageTree::Describe(const PageTextOptions& options,
 const PageElement* PageTree::Find(int ref) const {
   const auto it = elements_.find(ref);
   return it == elements_.end() ? nullptr : &it->second;
+}
+
+const PageElement* PageTree::FindFocused() const {
+  return Find(focused_);
+}
+
+const PageForm* PageTree::FindForm(int form) const {
+  return form >= 0 && form < static_cast<int>(forms_.size()) ? &forms_[form]
+                                                             : nullptr;
 }
 
 bool PageTree::HasText(std::string_view text) const {

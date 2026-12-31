@@ -4712,13 +4712,13 @@
   },
   {
     "name": "IDS_MUNKIN_AGENTS_FORMS",
-    "source": "Send forms",
-    "message": "Enviar formularios"
+    "source": "Buy, send, publish or delete",
+    "message": "Comprar, enviar, publicar o borrar"
   },
   {
     "name": "IDS_MUNKIN_AGENTS_FORMS_DESCRIPTION",
-    "source": "Only the ones that change the page can be noticed",
-    "message": "Solo se notan los que cambian de página"
+    "source": "Munkin knows them by the names of the buttons and by the forms, so some can go unnoticed",
+    "message": "Munkin los reconoce por el nombre de los botones y por los formularios, así que alguno puede pasar sin que se note"
   },
   {
     "name": "IDS_MUNKIN_AGENTS_GIVEN_TABS",
@@ -4799,5 +4799,220 @@
     "name": "IDS_MUNKIN_AGENTS_FILE_NOT_ALLOWED",
     "source": "A whole disk, your user folder, or the ones of Windows and of the data of programs can’t be here. Choose a folder inside yours.",
     "message": "No se admite un disco entero, tu carpeta de usuario ni las de Windows y los datos de los programas. Elige una carpeta de dentro de la tuya."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_HEADER",
+    "source": "<ph name=\"PROGRAM\">$1<ex>Claude</ex></ph>, profile <ph name=\"PROFILE\">$2<ex>Shopping</ex></ph>",
+    "message": "<ph name=\"PROGRAM\">$1<ex>Claude</ex></ph>, perfil <ph name=\"PROFILE\">$2<ex>Shopping</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_TITLE",
+    "source": "An agent asks you something",
+    "message": "Un agente te pregunta algo"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_BUTTON",
+    "source": "An agent waits for your answer",
+    "message": "Un agente espera tu respuesta"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_VISIT",
+    "source": "It wants to go to <ph name=\"SITE\">$1<ex>github.com</ex></ph>, in the space <ph name=\"SPACES\">$2<ex>Shopping</ex></ph>.",
+    "message": "Quiere entrar en <ph name=\"SITE\">$1<ex>github.com</ex></ph>, en el espacio <ph name=\"SPACES\">$2<ex>Compras</ex></ph>."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_FRAME",
+    "source": "It wants to use a part of the page that is from <ph name=\"SITE\">$1<ex>github.com</ex></ph>.",
+    "message": "Quiere usar una parte de la página que es de <ph name=\"SITE\">$1<ex>github.com</ex></ph>."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_READ",
+    "source": "It wants to read your tab “<ph name=\"TITLE\">$1<ex>Inbox</ex></ph>”, from <ph name=\"SITE\">$2<ex>github.com</ex></ph>.",
+    "message": "Quiere leer tu pestaña «<ph name=\"TITLE\">$1<ex>Bandeja de entrada</ex></ph>», de <ph name=\"SITE\">$2<ex>github.com</ex></ph>."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_CLICK",
+    "source": "It’s going to press “<ph name=\"BUTTON\">$1<ex>Buy now</ex></ph>” in <ph name=\"SITE\">$2<ex>github.com</ex></ph>.",
+    "message": "Va a pulsar «<ph name=\"BUTTON\">$1<ex>Comprar ahora</ex></ph>» en <ph name=\"SITE\">$2<ex>github.com</ex></ph>."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_USE",
+    "source": "It’s going to use “<ph name=\"FIELD\">$1<ex>Message</ex></ph>” in <ph name=\"SITE\">$2<ex>github.com</ex></ph>, and that may send it.",
+    "message": "Va a usar «<ph name=\"FIELD\">$1<ex>Mensaje</ex></ph>» en <ph name=\"SITE\">$2<ex>github.com</ex></ph>, y eso puede enviarlo."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_NAMELESS",
+    "source": "It’s going to use something without a name in <ph name=\"SITE\">$1<ex>github.com</ex></ph>.",
+    "message": "Va a usar algo sin nombre en <ph name=\"SITE\">$1<ex>github.com</ex></ph>."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_SEND",
+    "source": "It wants to send a form to <ph name=\"SITE\">$1<ex>github.com</ex></ph>.",
+    "message": "Quiere enviar un formulario a <ph name=\"SITE\">$1<ex>github.com</ex></ph>."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_DIALOG",
+    "source": "The page of <ph name=\"SITE\">$1<ex>github.com</ex></ph> asks:",
+    "message": "La página de <ph name=\"SITE\">$1<ex>github.com</ex></ph> pregunta:"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_DOWNLOAD",
+    "source": "It wants to download this file from <ph name=\"SITE\">$1<ex>github.com</ex></ph>.",
+    "message": "Quiere descargar este archivo de <ph name=\"SITE\">$1<ex>github.com</ex></ph>."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_UPLOAD",
+    "source": "It wants to upload this file to <ph name=\"SITE\">$1<ex>github.com</ex></ph>.",
+    "message": "Quiere subir este archivo a <ph name=\"SITE\">$1<ex>github.com</ex></ph>."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_UPLOAD_ANY",
+    "source": "It wants to upload a file to <ph name=\"SITE\">$1<ex>github.com</ex></ph>. Choose which one.",
+    "message": "Quiere subir un archivo a <ph name=\"SITE\">$1<ex>github.com</ex></ph>. Elige cuál."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_HELP",
+    "source": "It needs you to do something.",
+    "message": "Necesita que hagas algo."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_HELP_IN",
+    "source": "It needs you to do something in <ph name=\"SITE\">$1<ex>github.com</ex></ph>.",
+    "message": "Necesita que hagas algo en <ph name=\"SITE\">$1<ex>github.com</ex></ph>."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_PAUSED",
+    "source": "It’s paused, because you have said no to it several times.",
+    "message": "Está en pausa, porque le has dicho que no varias veces."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_REASON",
+    "source": "The agent says: “<ph name=\"REASON\">$1<ex>to compare the price</ex></ph>”",
+    "message": "El agente dice: «<ph name=\"REASON\">$1<ex>para comparar el precio</ex></ph>»"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_QUOTE",
+    "source": "“<ph name=\"TEXT\">$1<ex>Delete it?</ex></ph>”",
+    "message": "«<ph name=\"TEXT\">$1<ex>¿Borrarlo?</ex></ph>»"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_FORM_TOO",
+    "source": "It also sends a form to it.",
+    "message": "Además le envía un formulario."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_LOCAL",
+    "source": "It’s in this computer or in your network, not on the Internet.",
+    "message": "Está en este equipo o en tu red, no en Internet."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_ADDRESS",
+    "source": "The address carries data. Check that there’s nothing of yours: <ph name=\"ADDRESS\">$1<ex>https://a.com/?name=Ana</ex></ph>",
+    "message": "La dirección lleva datos. Mira que no haya nada tuyo: <ph name=\"ADDRESS\">$1<ex>https://a.com/?nombre=Ana</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_FILE_TO",
+    "source": "<ph name=\"SIZE\">$1<ex>212 KB</ex></ph>, to your downloads",
+    "message": "<ph name=\"SIZE\">$1<ex>212 KB</ex></ph>, a tus descargas"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_FILE_TO_UNKNOWN",
+    "source": "To your downloads",
+    "message": "A tus descargas"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_FILE_IN",
+    "source": "In <ph name=\"FOLDER\">$1<ex>C:\\Documents</ex></ph>",
+    "message": "En <ph name=\"FOLDER\">$1<ex>C:\\Documentos</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_FILE_IN_SIZE",
+    "source": "<ph name=\"SIZE\">$1<ex>212 KB</ex></ph>, in <ph name=\"FOLDER\">$2<ex>C:\\Documents</ex></ph>",
+    "message": "<ph name=\"SIZE\">$1<ex>212 KB</ex></ph>, en <ph name=\"FOLDER\">$2<ex>C:\\Documentos</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_WHILE_CONNECTED",
+    "source": "While it’s connected",
+    "message": "Mientras siga conectado"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_ONCE",
+    "source": "Only this time",
+    "message": "Solo esta vez"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_NO",
+    "source": "No",
+    "message": "No"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_ALLOW",
+    "source": "Allow this time",
+    "message": "Permitir esta vez"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_ACCEPT",
+    "source": "Accept",
+    "message": "Aceptar"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_DO_DOWNLOAD",
+    "source": "Download",
+    "message": "Descargar"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_DO_UPLOAD",
+    "source": "Upload",
+    "message": "Subir"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_CHOOSE",
+    "source": "Choose a file",
+    "message": "Elegir archivo"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_CHOOSE_OTHER",
+    "source": "Choose another",
+    "message": "Elegir otro"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_DONE",
+    "source": "Done",
+    "message": "Listo"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_OPEN",
+    "source": "Open the page",
+    "message": "Abrir la página"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_GO_ON",
+    "source": "Let it go on",
+    "message": "Que siga"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_LEAVE",
+    "source": "Leave it paused",
+    "message": "Dejarlo en pausa"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_ALWAYS",
+    "source": "Always: add it to the profile <ph name=\"PROFILE\">$1<ex>Shopping</ex></ph>",
+    "message": "Siempre: añadirlo al perfil <ph name=\"PROFILE\">$1<ex>Shopping</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_NEVER",
+    "source": "Never: don’t let it ask again",
+    "message": "Nunca: que no vuelva a preguntar"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_ALWAYS_FILE",
+    "source": "Always this file, without asking",
+    "message": "Siempre este archivo, sin preguntar"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_ALWAYS_FOLDER",
+    "source": "Always what is in <ph name=\"FOLDER\">$1<ex>Invoices</ex></ph>, without asking",
+    "message": "Siempre lo que haya en <ph name=\"FOLDER\">$1<ex>Facturas</ex></ph>, sin preguntar"
   }
 ]

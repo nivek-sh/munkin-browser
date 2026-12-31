@@ -27,6 +27,12 @@ void ChooseJsonFile(BrowserWindowInterface* browser,
                     const std::u16string& name,
                     base::OnceCallback<void(const base::FilePath&)> chosen);
 
+// Asks for any file that is there, starting from the folder that the person
+// used last.
+void ChooseFile(BrowserWindowInterface* browser,
+                int title,
+                base::OnceCallback<void(const base::FilePath&)> chosen);
+
 }  // namespace munkin
 
 #endif  // CHROME_BROWSER_UI_MUNKIN_DIALOGS_FILE_CHOOSER_H_

@@ -14,6 +14,7 @@
 #include "base/values.h"
 #include "chrome/browser/munkin/agents/agent_page_tools.h"
 #include "chrome/browser/munkin/agents/agent_profile.h"
+#include "chrome/browser/munkin/agents/agent_questions.h"
 #include "chrome/common/munkin/agents.mojom.h"
 #include "mojo/public/cpp/bindings/pending_remote.h"
 #include "mojo/public/cpp/bindings/receiver.h"
@@ -56,12 +57,18 @@ class Agent : public mojom::AgentHost {
   // Closes its pages that can't be where they are anymore.
   void OnSettingsChanged() { page_tools_.pages().CloseNotAllowed(); }
 
+  AgentQuestions& questions() { return questions_; }
+  const AgentQuestions& questions() const { return questions_; }
+
   // mojom::AgentHost:
   void CallTool(const std::string& tool,
                 base::DictValue arguments,
                 CallToolCallback callback) override;
 
  private:
+  // Does what the answer of the person means for the next times.
+  void OnReplied(const AgentQuestion& question, const AgentAnswer& answer);
+
   void ListSpaces(const AgentProfile& profile, ToolAnswer answer);
   void ListTabs(const AgentProfile& profile,
                 const base::DictValue& arguments,
@@ -72,6 +79,7 @@ class Agent : public mojom::AgentHost {
   const std::string profile_;
   const std::string client_;
   base::FilePath opener_;
+  AgentQuestions questions_;
   AgentPageTools page_tools_;
   mojo::Receiver<mojom::AgentHost> receiver_{this};
   base::WeakPtrFactory<Agent> weak_factory_{this};

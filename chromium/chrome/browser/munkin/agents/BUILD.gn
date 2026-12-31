@@ -13,10 +13,9 @@ source_set("settings") {
     "agent_profile.h",
     "agent_settings.cc",
     "agent_settings.h",
-    "agent_sites.cc",
-    "agent_sites.h",
   ]
   public_deps = [
+    ":sites",
     "//base",
     "//chrome/browser/ui/munkin/ai:protocol",
     "//url",
@@ -25,9 +24,42 @@ source_set("settings") {
     "//chrome/common:constants",
     "//chrome/common/munkin:agent_key",
     "//components/prefs",
-    "//components/url_formatter",
     "//crypto",
+  ]
+}
+
+source_set("sites") {
+  sources = [
+    "agent_sites.cc",
+    "agent_sites.h",
+  ]
+  public_deps = [ "//base" ]
+  deps = [
+    "//components/url_formatter",
     "//net",
+    "//url",
+  ]
+}
+
+# What the person has to allow, and the files that they let go.
+source_set("questions") {
+  sources = [
+    "agent_files.cc",
+    "agent_files.h",
+    "agent_questions.cc",
+    "agent_questions.h",
+    "sensitive_actions.cc",
+    "sensitive_actions.h",
+  ]
+  public_deps = [
+    "//base",
+    "//url",
+  ]
+  deps = [
+    ":page_tree",
+    ":settings",
+    "//base:i18n",
+    "//third_party/icu",
   ]
 }
 
@@ -56,10 +88,15 @@ source_set("page_guard") {
     "page_guard.h",
   ]
   public_deps = [
+    ":sites",
     "//base",
     "//content/public/browser",
   ]
-  deps = [ "//url" ]
+  deps = [
+    "//components/download/public/common:public",
+    "//net",
+    "//url",
+  ]
 }
 
 source_set("agents") {
@@ -85,7 +122,9 @@ source_set("agents") {
     "tool_answer.h",
   ]
   public_deps = [
+    ":page_guard",
     ":page_tree",
+    ":questions",
     ":settings",
     "//base",
     "//chrome/browser/profiles:profile",
@@ -100,7 +139,6 @@ source_set("agents") {
     "//url",
   ]
   deps = [
-    ":page_guard",
     "//base:i18n",
     "//chrome/app:generated_resources",
     "//chrome/browser/lifetime:termination_notification",
@@ -148,16 +186,21 @@ source_set("program_setup") {
 
 test("munkin_agents_unittests") {
   sources = [
+    "agent_files_unittest.cc",
     "agent_profile_unittest.cc",
+    "agent_questions_unittest.cc",
     "agent_settings_unittest.cc",
     "agent_sites_unittest.cc",
     "page_tree_unittest.cc",
     "program_setup_unittest.cc",
+    "sensitive_actions_unittest.cc",
   ]
   deps = [
     ":page_tree",
     ":program_setup",
+    ":questions",
     ":settings",
+    ":sites",
     "//base",
     "//base/test:run_all_unittests",
     "//base/test:test_support",

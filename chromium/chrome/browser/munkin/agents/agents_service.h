@@ -5,17 +5,21 @@
 #ifndef CHROME_BROWSER_MUNKIN_AGENTS_AGENTS_SERVICE_H_
 #define CHROME_BROWSER_MUNKIN_AGENTS_AGENTS_SERVICE_H_
 
+#include <map>
 #include <memory>
 #include <string>
 #include <vector>
 
 #include "base/callback_list.h"
 #include "base/feature_list.h"
+#include "base/files/file_path.h"
 #include "base/functional/callback.h"
+#include "base/memory/raw_ptr.h"
 #include "base/memory/raw_ref.h"
 #include "base/memory/weak_ptr.h"
 #include "base/no_destructor.h"
 #include "chrome/browser/munkin/agents/agent_log.h"
+#include "chrome/browser/munkin/agents/agent_questions.h"
 #include "chrome/browser/munkin/agents/agent_settings.h"
 #include "chrome/browser/profiles/profile_keyed_service_factory.h"
 #include "chrome/common/munkin/agents.mojom.h"
@@ -48,10 +52,27 @@ class AgentsService : public KeyedService, public mojom::AgentDoor {
   AgentSettings& settings() { return settings_; }
   AgentLog& log() { return log_; }
 
+  // How much the agents of a program have insisted.
+  AgentPatience& GetPatience(const std::string& program) {
+    return patience_[program];
+  }
+
+  // What the agents ask the person, the oldest first. They are gone after any
+  // change.
+  struct Question {
+    raw_ptr<Agent> agent;
+    raw_ptr<const AgentQuestion> question;
+  };
+  std::vector<Question> GetQuestions() const;
+  // The person has answered the question with the id `id`, if it's still there.
+  void Reply(int id, AgentReply reply, const base::FilePath& file = {});
+  // Agents call it when they have another question, or none.
+  void OnQuestionsChanged();
+
   // The programs that are using it.
   const std::vector<std::unique_ptr<Agent>>& agents() const { return agents_; }
 
-  // Runs `callback` when the settings or the agents change.
+  // Runs `callback` when the settings, the agents or their questions change.
   base::CallbackListSubscription RegisterChanged(
       base::RepeatingClosure callback);
 
@@ -78,6 +99,8 @@ class AgentsService : public KeyedService, public mojom::AgentDoor {
   AgentLog log_;
   std::unique_ptr<named_mojo_ipc_server::NamedMojoIpcServer<mojom::AgentDoor>>
       server_;
+  // By the id of the program.
+  std::map<std::string, AgentPatience> patience_;
   std::vector<std::unique_ptr<Agent>> agents_;
   base::RepeatingClosureList changed_callbacks_;
   base::CallbackListSubscription settings_subscription_;

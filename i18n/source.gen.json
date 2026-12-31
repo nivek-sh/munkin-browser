@@ -5254,13 +5254,13 @@
     "name": "IDS_MUNKIN_AGENTS_FORMS",
     "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of the setting about sending forms.",
-    "message": "Send forms"
+    "message": "Buy, send, publish or delete"
   },
   {
     "name": "IDS_MUNKIN_AGENTS_FORMS_DESCRIPTION",
     "source": "chrome/app/munkin_strings.grdp",
     "context": "Description of the setting about sending forms.",
-    "message": "Only the ones that change the page can be noticed"
+    "message": "Munkin knows them by the names of the buttons and by the forms, so some can go unnoticed"
   },
   {
     "name": "IDS_MUNKIN_AGENTS_GIVEN_TABS",
@@ -5357,6 +5357,264 @@
     "source": "chrome/app/munkin_strings.grdp",
     "context": "Error after choosing a folder that is too important to give it to an agent.",
     "message": "A whole disk, your user folder, or the ones of Windows and of the data of programs can’t be here. Choose a folder inside yours."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_HEADER",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Who asks the person something, on top of the question.",
+    "message": "<ph name=\"PROGRAM\">$1<ex>Claude</ex></ph>, profile <ph name=\"PROFILE\">$2<ex>Shopping</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_TITLE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Accessible title of the bubble where AI programs ask the person something.",
+    "message": "An agent asks you something"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_BUTTON",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Tooltip and accessible name of the button of the AI when an AI program waits for an answer.",
+    "message": "An agent waits for your answer"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_VISIT",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "What an AI program wants to do. Its name goes before, on another line.",
+    "message": "It wants to go to <ph name=\"SITE\">$1<ex>github.com</ex></ph>, in the space <ph name=\"SPACES\">$2<ex>Shopping</ex></ph>."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_FRAME",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "What an AI program wants to do. Its name goes before, on another line.",
+    "message": "It wants to use a part of the page that is from <ph name=\"SITE\">$1<ex>github.com</ex></ph>."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_READ",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "What an AI program wants to do. Its name goes before, on another line.",
+    "message": "It wants to read your tab “<ph name=\"TITLE\">$1<ex>Inbox</ex></ph>”, from <ph name=\"SITE\">$2<ex>github.com</ex></ph>."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_CLICK",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "What an AI program wants to do. Its name goes before, on another line.",
+    "message": "It’s going to press “<ph name=\"BUTTON\">$1<ex>Buy now</ex></ph>” in <ph name=\"SITE\">$2<ex>github.com</ex></ph>."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_USE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "What an AI program wants to do with a field or a list of a page. Its name goes before, on another line.",
+    "message": "It’s going to use “<ph name=\"FIELD\">$1<ex>Message</ex></ph>” in <ph name=\"SITE\">$2<ex>github.com</ex></ph>, and that may send it."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_NAMELESS",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "What an AI program wants to do. Its name goes before, on another line.",
+    "message": "It’s going to use something without a name in <ph name=\"SITE\">$1<ex>github.com</ex></ph>."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_SEND",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "What an AI program wants to do. Its name goes before, on another line.",
+    "message": "It wants to send a form to <ph name=\"SITE\">$1<ex>github.com</ex></ph>."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_DIALOG",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "A page that an AI program is using asks something, which goes below.",
+    "message": "The page of <ph name=\"SITE\">$1<ex>github.com</ex></ph> asks:"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_DOWNLOAD",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "What an AI program wants to do. The file goes below.",
+    "message": "It wants to download this file from <ph name=\"SITE\">$1<ex>github.com</ex></ph>."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_UPLOAD",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "What an AI program wants to do. The file goes below.",
+    "message": "It wants to upload this file to <ph name=\"SITE\">$1<ex>github.com</ex></ph>."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_UPLOAD_ANY",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "What an AI program wants to do. It doesn’t know which file.",
+    "message": "It wants to upload a file to <ph name=\"SITE\">$1<ex>github.com</ex></ph>. Choose which one."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_HELP",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "An AI program needs that the person does something, which goes below.",
+    "message": "It needs you to do something."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_HELP_IN",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "An AI program needs that the person does something, which goes below.",
+    "message": "It needs you to do something in <ph name=\"SITE\">$1<ex>github.com</ex></ph>."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_PAUSED",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "An AI program can’t do anything until the person lets it.",
+    "message": "It’s paused, because you have said no to it several times."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_REASON",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "What an AI program says that it wants something for. It has to be clear that it’s the program who says it.",
+    "message": "The agent says: “<ph name=\"REASON\">$1<ex>to compare the price</ex></ph>”"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_QUOTE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "What a page asks.",
+    "message": "“<ph name=\"TEXT\">$1<ex>Delete it?</ex></ph>”"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_FORM_TOO",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Warning about going to a site.",
+    "message": "It also sends a form to it."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_LOCAL",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Warning about going to a site.",
+    "message": "It’s in this computer or in your network, not on the Internet."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_ADDRESS",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Warning about going to an address that carries data.",
+    "message": "The address carries data. Check that there’s nothing of yours: <ph name=\"ADDRESS\">$1<ex>https://a.com/?name=Ana</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_FILE_TO",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Details of a file to download.",
+    "message": "<ph name=\"SIZE\">$1<ex>212 KB</ex></ph>, to your downloads"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_FILE_TO_UNKNOWN",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Details of a file to download, if its size isn’t known.",
+    "message": "To your downloads"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_FILE_IN",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Details of a file to upload.",
+    "message": "In <ph name=\"FOLDER\">$1<ex>C:\\Documents</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_FILE_IN_SIZE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Details of a file to upload.",
+    "message": "<ph name=\"SIZE\">$1<ex>212 KB</ex></ph>, in <ph name=\"FOLDER\">$2<ex>C:\\Documents</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_WHILE_CONNECTED",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button that allows something until the AI program closes.",
+    "message": "While it’s connected"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_ONCE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button that allows something only this time.",
+    "message": "Only this time"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_NO",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button that doesn’t allow something.",
+    "message": "No"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_ALLOW",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button that allows an action only this time.",
+    "message": "Allow this time"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_ACCEPT",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button that says yes to what a page asks.",
+    "message": "Accept"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_DO_DOWNLOAD",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button that allows a download.",
+    "message": "Download"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_DO_UPLOAD",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button that allows to upload a file.",
+    "message": "Upload"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_CHOOSE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button that opens the dialog to choose the file to upload.",
+    "message": "Choose a file"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_CHOOSE_OTHER",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button that opens the dialog to choose another file to upload.",
+    "message": "Choose another"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_DONE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button to tell an AI program that the person has done what it needed.",
+    "message": "Done"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_OPEN",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button that opens a page in a tab.",
+    "message": "Open the page"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_GO_ON",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button that lets an AI program that is paused go on.",
+    "message": "Let it go on"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_LEAVE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button that leaves an AI program paused.",
+    "message": "Leave it paused"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_ALWAYS",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button that allows a site from now on.",
+    "message": "Always: add it to the profile <ph name=\"PROFILE\">$1<ex>Shopping</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_NEVER",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button that blocks a site from now on.",
+    "message": "Never: don’t let it ask again"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_ALWAYS_FILE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button that allows to upload a file from now on.",
+    "message": "Always this file, without asking"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_ALWAYS_FOLDER",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button that allows to upload the files of a folder from now on.",
+    "message": "Always what is in <ph name=\"FOLDER\">$1<ex>Invoices</ex></ph>, without asking"
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_PAGE_TITLE",

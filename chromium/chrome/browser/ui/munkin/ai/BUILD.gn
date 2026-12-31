@@ -133,6 +133,12 @@ source_set("views") {
     "//ui/webui",
     "//url",
   ]
+  if (is_win) {
+    deps += [
+      "//chrome/browser/munkin/agents",
+      "//chrome/browser/ui/munkin/agents:question_bubble",
+    ]
+  }
 }
 
 test("munkin_ai_unittests") {

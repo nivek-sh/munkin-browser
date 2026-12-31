@@ -8,12 +8,18 @@
 #include <memory>
 #include <string>
 #include <string_view>
+#include <vector>
 
+#include "base/files/file_path.h"
+#include "base/functional/callback.h"
 #include "base/functional/callback_helpers.h"
 #include "base/memory/raw_ref.h"
 #include "base/memory/weak_ptr.h"
+#include "base/time/time.h"
+#include "base/timer/timer.h"
 #include "base/values.h"
 #include "chrome/browser/munkin/agents/page_driver.h"
+#include "chrome/browser/munkin/agents/page_guard.h"
 #include "content/public/browser/javascript_dialog_manager.h"
 #include "content/public/browser/web_contents_delegate.h"
 #include "content/public/browser/web_contents_observer.h"
@@ -32,11 +38,19 @@ class AgentPage : public content::WebContentsDelegate,
                   public content::JavaScriptDialogManager,
                   public content::WebContentsObserver {
  public:
-  class Owner {
+  class Owner : public PageGuard::Delegate {
    public:
-    // Whether a page in `space` can be at `url`.
-    virtual bool CanVisit(const std::string& space, const GURL& url) = 0;
     virtual bool CanAddPage() = 0;
+    // Whether the person can allow a download.
+    virtual bool CanAskToDownload() = 0;
+    // Asks the person what `page` asks, and runs `callback` with whether they
+    // say yes.
+    virtual void AskAboutDialog(
+        AgentPage& page,
+        const std::string& text,
+        PageGuard::Delegate::AnswerCallback callback) = 0;
+    // Forgets what the person hasn't answered about `page`.
+    virtual void ForgetQuestions(const AgentPage& page) = 0;
     // Takes a page that `opener` has opened, and returns its id.
     virtual std::string AddOpenedPage(
         const AgentPage& opener,
@@ -45,7 +59,7 @@ class AgentPage : public content::WebContentsDelegate,
     virtual void ClosePage(AgentPage* page) = 0;
 
    protected:
-    virtual ~Owner() = default;
+    ~Owner() override = default;
   };
 
   // `owner` has to live longer, and so do the ones that the contents open.
@@ -69,10 +83,31 @@ class AgentPage : public content::WebContentsDelegate,
   // Returns what has happened since the last time, for the agent.
   base::ListValue TakeEvents();
 
-  // Where it has last tried to go without being allowed, if it's after the last
-  // call to ForgetBlockedUrl().
+  // Something in the page waits for the person until the result is gone. In the
+  // meantime it can't do anything else.
+  base::ScopedClosureRunner Hold();
+  bool is_held() const { return holds_ > 0; }
+  // Runs `callback` once nothing waits for the person, or after a while.
+  void WaitUntilFree(base::OnceClosure callback);
+
+  // Where it has last tried to go without being allowed, and whether it has
+  // tried to download something, after the last call to StartWatching().
   const GURL& blocked_url() const { return blocked_url_; }
-  void ForgetBlockedUrl() { blocked_url_ = GURL(); }
+  bool has_downloaded() const { return has_downloaded_; }
+  void StartWatching();
+  void OnBlocked(const GURL& url, bool is_form);
+  void OnDownload(const GURL& url,
+                  const base::FilePath& name,
+                  std::string_view result);
+
+  // The person has just allowed something here, which can send a form.
+  void SetApproved() { approval_time_ = base::TimeTicks::Now(); }
+  bool IsApproved() const;
+
+  // Gives `file` to the page if it asks for one. Returns whether it has, when
+  // it stops waiting for it.
+  void ExpectFileChooser(const base::FilePath& file);
+  bool StopExpectingFileChooser();
 
   // content::WebContentsDelegate:
   content::WebContents* OpenURLFromTab(
@@ -145,7 +180,8 @@ class AgentPage : public content::WebContentsDelegate,
   class HiddenWindow;
 
   void AddEvent(std::string_view type, base::DictValue details = {});
-  void OnBlocked(const GURL& url);
+  void Release();
+  void OnDialogAnswered(const std::string& text, bool is_accepted);
 
   const raw_ref<Owner> owner_;
   const std::string id_;
@@ -157,8 +193,27 @@ class AgentPage : public content::WebContentsDelegate,
   std::unique_ptr<PageDriver> driver_;
   base::ListValue events_;
   GURL blocked_url_;
+  bool has_downloaded_ = false;
+  base::TimeTicks approval_time_;
+
+  // How many things wait for the person.
+  int holds_ = 0;
+  // To end what the agent is doing if they take long.
+  base::OneShotTimer hold_timer_;
+  std::vector<base::OnceClosure> waiters_;
+  // Until the question about a download that is starting is there.
+  base::ScopedClosureRunner download_hold_;
+  base::OneShotTimer download_timer_;
+
+  // Null if no dialog waits for the person.
+  DialogClosedCallback dialog_callback_;
+  base::FilePath expected_file_;
+  bool has_given_file_ = false;
   base::WeakPtrFactory<AgentPage> weak_factory_{this};
 };
+
+// Why the agent can't go on while a page waits for the person.
+PageError MakeHeldError();
 
 }  // namespace munkin
 

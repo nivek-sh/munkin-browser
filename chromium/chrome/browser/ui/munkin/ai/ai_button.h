@@ -20,12 +20,14 @@ class AiColumn;
 
 // The button of the toolbar that opens and closes the column with the AI. It's
 // at the end where the column is, and only shows if there's some program that
-// can answer.
+// can answer. It's also where the agents ask the person what they need.
 class AiButton : public ToolbarButton, public AiService::Observer {
   METADATA_HEADER(AiButton, ToolbarButton)
 
  public:
-  AiButton(AiColumn* column, AiService* service);
+  AiButton(BrowserWindowInterface* browser,
+           AiColumn* column,
+           AiService* service);
   ~AiButton() override;
 
   // Adds one to `toolbar`, unless its window has no column.
@@ -38,14 +40,22 @@ class AiButton : public ToolbarButton, public AiService::Observer {
   // AiService::Observer:
   void OnAvailabilityChanged() override;
 
+  // ToolbarButton:
+  void PaintButtonContents(gfx::Canvas* canvas) override;
+
   void OnPressed();
   void OnOpenChanged();
+  // Shows whether some agent waits for an answer.
+  void OnQuestionsChanged();
 
+  const raw_ref<BrowserWindowInterface> browser_;
   const raw_ref<AiColumn> column_;
   const raw_ref<AiService> service_;
   base::CallbackListSubscription open_subscription_;
   base::ScopedObservation<AiService, AiService::Observer> service_observation_{
       this};
+  bool has_questions_ = false;
+  base::CallbackListSubscription questions_subscription_;
 };
 
 }  // namespace munkin

@@ -11,6 +11,7 @@
 #include "base/memory/raw_ptr.h"
 #include "base/strings/strcat.h"
 #include "base/strings/string_number_conversions.h"
+#include "chrome/browser/munkin/agents/sensitive_actions.h"
 #include "components/optimization_guide/proto/features/common_quality_data.pb.h"
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
@@ -283,6 +284,59 @@ TEST_F(PageTreeTest, FindsTextInSeveralElements) {
   const PageTree tree = MakeTree();
   EXPECT_TRUE(tree.HasText("order  sent"));
   EXPECT_FALSE(tree.HasText("cancelled"));
+}
+
+TEST_F(PageTreeTest, OffersToAskForFrames) {
+  AddText(AddFrame(), "Hidden");
+  documents_[std::string(kFrame)].can_ask = true;
+  EXPECT_THAT(Describe(), AllOf(HasSubstr("[ref=e1]"), HasSubstr("ask"),
+                                Not(HasSubstr("Hidden"))));
+  const PageTree tree = MakeTree();
+  ASSERT_TRUE(tree.Find(1));
+  EXPECT_EQ(tree.Find(1)->site, "two.test");
+  EXPECT_FALSE(tree.has_captcha());
+}
+
+TEST_F(PageTreeTest, NeverOffersCaptchas) {
+  AddText(AddFrame(), "I'm not a robot");
+  documents_[std::string(kFrame)].can_ask = true;
+  documents_[std::string(kFrame)].is_captcha = true;
+  EXPECT_THAT(Describe(), AllOf(HasSubstr("user_help"), Not(HasSubstr("robot")),
+                                Not(HasSubstr("[ref="))));
+  EXPECT_TRUE(MakeTree().has_captcha());
+}
+
+TEST_F(PageTreeTest, KnowsWhatFormsAreFor) {
+  pb::ContentNode* const form = Add(root_, pb::CONTENT_ATTRIBUTE_FORM);
+  AddField(form, 5, pb::FORM_CONTROL_TYPE_INPUT_TEXT, "");
+  GetControl(AddButton(form, 6, "Pay"))
+      ->set_form_control_type(pb::FORM_CONTROL_TYPE_BUTTON_SUBMIT);
+  AddButton(form, 7, "Help");
+  AddButton(root_, 8, "Menu");
+  const PageTree tree = MakeTree();
+  EXPECT_EQ(tree.FindForm(-1), nullptr);
+  const PageForm* const found = tree.FindForm(tree.Find(1)->form);
+  ASSERT_TRUE(found);
+  EXPECT_THAT(found->buttons, testing::ElementsAre("Pay"));
+  EXPECT_FALSE(found->has_card);
+  EXPECT_EQ(tree.Find(4)->form, -1);
+  EXPECT_EQ(tree.Find(2)->name, "Pay");
+  EXPECT_EQ(tree.Find(2)->use, PageElement::Use::kButton);
+
+  EXPECT_TRUE(IsSensitiveToSubmit(tree, *tree.Find(1)));
+  EXPECT_FALSE(IsSensitiveToClick(tree, *tree.Find(1)));
+  EXPECT_TRUE(IsSensitiveToClick(tree, *tree.Find(2)));
+  EXPECT_FALSE(IsSensitiveToClick(tree, *tree.Find(3)));
+}
+
+TEST_F(PageTreeTest, KnowsWhatHasTheFocus) {
+  AddField(root_, 5, pb::FORM_CONTROL_TYPE_INPUT_TEXT, "");
+  AddButton(root_, 6, "Send");
+  EXPECT_EQ(MakeTree().FindFocused(), nullptr);
+  content_.mutable_page_interaction_info()->set_focused_node_id(6);
+  const PageTree tree = MakeTree();
+  ASSERT_TRUE(tree.FindFocused());
+  EXPECT_EQ(tree.FindFocused()->name, "Send");
 }
 
 TEST(PageTreeTextTest, CleansWhatNobodySees) {

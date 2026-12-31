@@ -12,7 +12,7 @@
 #include "base/strings/string_util.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/task/sequenced_task_runner.h"
-#include "chrome/browser/munkin/agents/page_guard.h"
+#include "chrome/browser/munkin/agents/agent_questions.h"
 #include "chrome/browser/munkin/agents/page_tree.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/munkin/spaces/space_container.h"
@@ -46,13 +46,23 @@ constexpr size_t kMaxDialogSize = 500;
 constexpr gfx::Rect kWindowBounds(40, 40, 1536, 864);
 constexpr gfx::Rect kPageBounds(248, 56, 1280, 800);
 
-// Everything that contents need before they load anything.
+// How long a tool waits for the person. The programs give up on the ones that
+// take longer.
+constexpr base::TimeDelta kTimeToHold = AgentQuestions::kTimeToWait;
+// How long a download can take to say what it is.
+constexpr base::TimeDelta kTimeToDownload = base::Seconds(8);
+// How long after the person allows something the page can send a form for it.
+constexpr base::TimeDelta kTimeToSend = base::Seconds(10);
+
+// Everything that contents need before they load anything. `opener` is the page
+// that opens them, or null.
 void PrepareContents(AgentPage::Owner* owner,
                      const std::string& space,
+                     content::WebContents* opener,
                      content::WebContents* contents) {
   PageGuard::CreateForWebContents(
-      contents, base::BindRepeating(&AgentPage::Owner::CanVisit,
-                                    base::Unretained(owner), space));
+      contents, owner, space,
+      opener ? PageGuard::FromWebContents(opener) : nullptr);
   // The fonts and the languages, for example.
   PrefsTabHelper::CreateForWebContents(contents);
   contents->SetAudioMuted(true);
@@ -121,9 +131,6 @@ AgentPage::AgentPage(Owner* owner,
       space_(std::move(space)),
       contents_(std::move(contents)) {
   contents_->SetDelegate(this);
-  PageGuard::FromWebContents(contents_.get())
-      ->set_blocked_callback(
-          base::BindRepeating(&AgentPage::OnBlocked, base::Unretained(this)));
   capturer_ = contents_->IncrementCapturerCount(
       gfx::Size(), /*stay_hidden=*/false, /*stay_awake=*/false,
       /*is_activity=*/true);
@@ -132,10 +139,19 @@ AgentPage::AgentPage(Owner* owner,
   contents_->UpdateWebContentsVisibility(content::Visibility::VISIBLE);
   driver_ = std::make_unique<PageDriver>(
       contents_.get(),
-      base::BindRepeating(&Owner::CanVisit, base::Unretained(owner), space_));
+      base::BindRepeating(
+          [](const PageGuard* guard, const GURL& url) {
+            return guard->delegate().DecideVisit(*guard, url);
+          },
+          // It's of the contents, and the driver goes before them.
+          base::Unretained(PageGuard::FromWebContents(contents_.get()))));
 }
 
 AgentPage::~AgentPage() {
+  weak_factory_.InvalidateWeakPtrs();
+  if (dialog_callback_) {
+    std::move(dialog_callback_).Run(/*success=*/false, std::u16string());
+  }
   driver_.reset();
   capturer_.RunAndReset();
   Observe(nullptr);
@@ -156,7 +172,7 @@ AgentPage::CreateContents(Owner* owner, Profile* profile, const Space& space) {
   params.enable_wake_locks = false;
   std::unique_ptr<content::WebContents> contents =
       content::WebContents::Create(params);
-  PrepareContents(owner, space.id, contents.get());
+  PrepareContents(owner, space.id, /*opener=*/nullptr, contents.get());
   return contents;
 }
 
@@ -171,9 +187,83 @@ void AgentPage::AddEvent(std::string_view type, base::DictValue details) {
   }
 }
 
-void AgentPage::OnBlocked(const GURL& url) {
-  blocked_url_ = url;
-  AddEvent("blocked", base::DictValue().Set("site", GetPlace(url)));
+base::ScopedClosureRunner AgentPage::Hold() {
+  if (++holds_ == 1) {
+    driver_->SetHeld(true);
+    hold_timer_.Start(
+        FROM_HERE, kTimeToHold,
+        base::BindOnce(&PageDriver::Interrupt, base::Unretained(driver_.get()),
+                       MakeHeldError()));
+  }
+  return base::ScopedClosureRunner(
+      base::BindOnce(&AgentPage::Release, weak_factory_.GetWeakPtr()));
+}
+
+void AgentPage::Release() {
+  if (--holds_) {
+    return;
+  }
+  hold_timer_.Stop();
+  driver_->SetHeld(false);
+  for (base::OnceClosure& waiter : std::exchange(waiters_, {})) {
+    // Later, because what was waiting for the person goes on now.
+    base::SequencedTaskRunner::GetCurrentDefault()->PostTask(FROM_HERE,
+                                                             std::move(waiter));
+  }
+}
+
+void AgentPage::WaitUntilFree(base::OnceClosure callback) {
+  auto [first, second] = base::SplitOnceCallback(std::move(callback));
+  if (!is_held()) {
+    std::move(first).Run();
+    return;
+  }
+  waiters_.push_back(std::move(first));
+  base::SequencedTaskRunner::GetCurrentDefault()->PostDelayedTask(
+      FROM_HERE, std::move(second), kTimeToHold);
+}
+
+void AgentPage::StartWatching() {
+  blocked_url_ = GURL();
+  has_downloaded_ = false;
+}
+
+void AgentPage::OnBlocked(const GURL& url, bool is_form) {
+  base::DictValue details = base::DictValue().Set("site", GetPlace(url));
+  if (is_form) {
+    details.Set("reason", "form");
+  } else {
+    blocked_url_ = url;
+  }
+  AddEvent("blocked", std::move(details));
+}
+
+void AgentPage::OnDownload(const GURL& url,
+                           const base::FilePath& name,
+                           std::string_view result) {
+  has_downloaded_ = true;
+  download_hold_.RunAndReset();
+  base::DictValue details =
+      base::DictValue().Set("site", GetPlace(url)).Set("result", result);
+  if (!name.empty()) {
+    details.Set("file", name.BaseName().AsUTF8Unsafe());
+  }
+  AddEvent("download", std::move(details));
+}
+
+bool AgentPage::IsApproved() const {
+  return !approval_time_.is_null() &&
+         base::TimeTicks::Now() - approval_time_ < kTimeToSend;
+}
+
+void AgentPage::ExpectFileChooser(const base::FilePath& file) {
+  expected_file_ = file;
+  has_given_file_ = false;
+}
+
+bool AgentPage::StopExpectingFileChooser() {
+  expected_file_.clear();
+  return std::exchange(has_given_file_, false);
 }
 
 content::WebContents* AgentPage::OpenURLFromTab(
@@ -201,9 +291,11 @@ bool AgentPage::IsWebContentsCreationOverridden(
     const GURL& target_url) {
   // If it's overridden, there's no page. Without an address, the opener writes
   // it, or goes somewhere else later.
+  // The person can allow it once it's there.
   if (!target_url.is_empty() && !target_url.IsAboutBlank() &&
-      !owner_->CanVisit(space_, target_url)) {
-    OnBlocked(target_url);
+      owner_->DecideVisit(*PageGuard::FromWebContents(contents_.get()),
+                          target_url) == SiteDecision::kBlocked) {
+    OnBlocked(target_url, /*is_form=*/false);
     return true;
   }
   if (!owner_->CanAddPage()) {
@@ -220,7 +312,7 @@ void AgentPage::WebContentsCreated(
     const std::string& frame_name,
     const GURL& target_url,
     content::WebContents* new_contents) {
-  PrepareContents(&*owner_, space_, new_contents);
+  PrepareContents(&*owner_, space_, source_contents, new_contents);
 }
 
 content::WebContents* AgentPage::AddNewContents(
@@ -264,10 +356,18 @@ bool AgentPage::TakeFocus(content::WebContents* source, bool reverse) {
 void AgentPage::CanDownload(const GURL& url,
                             const std::string& request_method,
                             base::OnceCallback<void(bool)> callback) {
-  AddEvent("download", base::DictValue()
-                           .Set("site", GetPlace(url))
-                           .Set("result", "not_allowed"));
-  std::move(callback).Run(false);
+  if (!owner_->CanAskToDownload()) {
+    OnDownload(url, base::FilePath(), "not_allowed");
+    std::move(callback).Run(false);
+    return;
+  }
+  // PageGuard asks once it's known what it is.
+  has_downloaded_ = true;
+  download_hold_ = Hold();
+  download_timer_.Start(FROM_HERE, kTimeToDownload,
+                        base::BindOnce(&base::ScopedClosureRunner::RunAndReset,
+                                       base::Unretained(&download_hold_)));
+  std::move(callback).Run(true);
 }
 
 bool AgentPage::HandleContextMenu(content::RenderFrameHost& render_frame_host,
@@ -284,8 +384,26 @@ void AgentPage::RunFileChooser(
     content::RenderFrameHost* render_frame_host,
     scoped_refptr<content::FileSelectListener> listener,
     const blink::mojom::FileChooserParams& params) {
-  AddEvent("file_chooser", base::DictValue().Set("result", "cancelled"));
-  listener->FileSelectionCanceled();
+  using Mode = blink::mojom::FileChooserParams::Mode;
+  if (expected_file_.empty() ||
+      (params.mode != Mode::kOpen && params.mode != Mode::kOpenMultiple)) {
+    AddEvent("file_chooser",
+             base::DictValue()
+                 .Set("result", "cancelled")
+                 .Set("hint", "Use upload_file with the same element."));
+    listener->FileSelectionCanceled();
+    return;
+  }
+  has_given_file_ = true;
+  const base::FilePath file = std::exchange(expected_file_, base::FilePath());
+  std::vector<blink::mojom::FileChooserFileInfoPtr> files;
+  files.push_back(blink::mojom::FileChooserFileInfo::NewNativeFile(
+      blink::mojom::NativeFileInfo::New(file, file.BaseName().AsUTF16Unsafe(),
+                                        std::vector<std::u16string>())));
+  AddEvent("file_chooser", base::DictValue()
+                               .Set("result", "given")
+                               .Set("file", file.BaseName().AsUTF8Unsafe()));
+  listener->FileSelected(std::move(files), base::FilePath(), params.mode);
 }
 
 void AgentPage::EnumerateDirectory(
@@ -313,14 +431,29 @@ void AgentPage::RunJavaScriptDialog(content::WebContents* web_contents,
                                     const std::u16string& default_prompt_text,
                                     DialogClosedCallback callback,
                                     bool* did_suppress_message) {
-  const bool is_alert = dialog_type == content::JAVASCRIPT_DIALOG_TYPE_ALERT;
-  AddEvent("dialog",
-           base::DictValue()
-               .Set("text", base::TruncateUTF8ToByteSize(
-                                CleanPageText(base::UTF16ToUTF8(message_text)),
-                                kMaxDialogSize))
-               .Set("answer", is_alert ? "accepted" : "cancelled"));
-  std::move(callback).Run(/*success=*/is_alert, std::u16string());
+  const std::string text(base::TruncateUTF8ToByteSize(
+      CleanPageText(base::UTF16ToUTF8(message_text)), kMaxDialogSize));
+  dialog_callback_ = std::move(callback);
+  if (dialog_type != content::JAVASCRIPT_DIALOG_TYPE_CONFIRM) {
+    // There's nothing to decide in an alert, and what a prompt asks for can be
+    // anything.
+    OnDialogAnswered(text,
+                     dialog_type == content::JAVASCRIPT_DIALOG_TYPE_ALERT);
+    return;
+  }
+  owner_->AskAboutDialog(*this, text,
+                         base::BindOnce(&AgentPage::OnDialogAnswered,
+                                        weak_factory_.GetWeakPtr(), text));
+}
+
+void AgentPage::OnDialogAnswered(const std::string& text, bool is_accepted) {
+  if (dialog_callback_) {
+    AddEvent("dialog",
+             base::DictValue()
+                 .Set("text", text)
+                 .Set("answer", is_accepted ? "accepted" : "cancelled"));
+    std::move(dialog_callback_).Run(is_accepted, std::u16string());
+  }
 }
 
 void AgentPage::RunBeforeUnloadDialog(
@@ -338,7 +471,14 @@ void AgentPage::RunBeforeUnloadDialog(
 }
 
 void AgentPage::CancelDialogs(content::WebContents* web_contents,
-                              bool reset_state) {}
+                              bool reset_state) {
+  if (dialog_callback_) {
+    owner_->ForgetQuestions(*this);
+  }
+  if (dialog_callback_) {
+    std::move(dialog_callback_).Run(/*success=*/false, std::u16string());
+  }
+}
 
 void AgentPage::DidFinishNavigation(content::NavigationHandle* navigation) {
   if (navigation->IsInPrimaryMainFrame() && navigation->HasCommitted()) {
@@ -350,6 +490,13 @@ void AgentPage::DidFinishNavigation(content::NavigationHandle* navigation) {
 void AgentPage::PrimaryMainFrameRenderProcessGone(
     base::TerminationStatus status) {
   AddEvent("crashed");
+}
+
+PageError MakeHeldError() {
+  return {"pending_approval",
+          "The page is waiting for the person to answer about what it's doing. "
+          "It goes on by itself if they allow it, so don't do the same again. "
+          "Use page_snapshot to wait for it, or go on with something else."};
 }
 
 }  // namespace munkin

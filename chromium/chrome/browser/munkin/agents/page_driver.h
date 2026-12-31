@@ -19,6 +19,7 @@
 #include "base/functional/callback_helpers.h"
 #include "base/memory/weak_ptr.h"
 #include "base/timer/timer.h"
+#include "chrome/browser/munkin/agents/agent_sites.h"
 #include "chrome/browser/munkin/agents/page_tree.h"
 #include "components/actor/public/mojom/actor_types.mojom-shared.h"
 #include "components/optimization_guide/content/browser/page_content_proto_provider.h"
@@ -97,8 +98,9 @@ using PageAction = std::variant<ClickAction,
 // goes away, the callbacks may not run.
 class PageDriver : public content::WebContentsObserver {
  public:
-  // Whether the agent can see and use what a page or a frame at a URL has.
-  using IsAllowedCallback = base::RepeatingCallback<bool(const GURL& url)>;
+  // Returns whether the agent can see and use what a page or a frame at a URL
+  // has.
+  using DecideCallback = base::RepeatingCallback<SiteDecision(const GURL& url)>;
   using DescribeCallback = base::OnceCallback<void(std::optional<PageTree>)>;
   // Without an error, it has worked.
   using DoneCallback = base::OnceCallback<void(std::optional<PageError>)>;
@@ -106,10 +108,14 @@ class PageDriver : public content::WebContentsObserver {
   using PictureCallback =
       base::OnceCallback<void(std::optional<std::vector<uint8_t>>)>;
 
-  PageDriver(content::WebContents* contents, IsAllowedCallback is_allowed);
+  PageDriver(content::WebContents* contents, DecideCallback decide);
   PageDriver(const PageDriver&) = delete;
   PageDriver& operator=(const PageDriver&) = delete;
   ~PageDriver() override;
+
+  // Returns the site that a document of the last description is from, or an
+  // empty one if it's gone.
+  GURL GetSite(const std::string& document) const;
 
   PageRefs& refs() { return refs_; }
 
@@ -145,6 +151,13 @@ class PageDriver : public content::WebContentsObserver {
                    std::vector<gfx::Rect> hidden,
                    PictureCallback callback);
 
+  // While it's held, the page waits for the person, and it can take as long as
+  // they do.
+  void SetHeld(bool is_held);
+  // Ends what the agent is doing with `error`, if there's something. The page
+  // may go on.
+  void Interrupt(const PageError& error);
+
   // content::WebContentsObserver:
   void DidFinishNavigation(content::NavigationHandle* navigation) override;
   void RenderFrameHostChanged(content::RenderFrameHost* old_host,
@@ -169,6 +182,8 @@ class PageDriver : public content::WebContentsObserver {
   // worked.
   void OnActed(actor::mojom::ActionResultCode code, bool has_done_something);
   void OnFrameGone(content::GlobalRenderFrameHostId host);
+  void StartActionTimer();
+  void StartNavigationTimer();
 
   void PressKey(std::string_view name, DoneCallback callback);
   void Focus();
@@ -184,11 +199,12 @@ class PageDriver : public content::WebContentsObserver {
                    PictureCallback callback,
                    std::optional<bool> is_drawn);
 
-  const IsAllowedCallback is_allowed_;
+  const DecideCallback decide_;
   PageRefs refs_;
   std::map<std::string, content::WeakDocumentPtr, std::less<>> documents_;
   base::circular_deque<Task> tasks_;
   bool is_busy_ = false;
+  bool is_held_ = false;
 
   DoneCallback navigation_callback_;
   base::OneShotTimer navigation_timer_;

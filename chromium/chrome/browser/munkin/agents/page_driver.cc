@@ -12,8 +12,10 @@
 #include "base/notreached.h"
 #include "base/strings/strcat.h"
 #include "base/task/bind_post_task.h"
+#include "base/task/sequenced_task_runner.h"
 #include "base/task/thread_pool.h"
 #include "base/time/time.h"
+#include "chrome/browser/munkin/agents/sensitive_actions.h"
 #include "chrome/browser/munkin/agents/timed_callback.h"
 #include "chrome/common/actor.mojom.h"
 #include "chrome/common/actor/actor_constants.h"
@@ -268,10 +270,8 @@ struct PageDriver::Invocation {
   base::OneShotTimer timer;
 };
 
-PageDriver::PageDriver(content::WebContents* contents,
-                       IsAllowedCallback is_allowed)
-    : content::WebContentsObserver(contents),
-      is_allowed_(std::move(is_allowed)) {}
+PageDriver::PageDriver(content::WebContents* contents, DecideCallback decide)
+    : content::WebContentsObserver(contents), decide_(std::move(decide)) {}
 
 PageDriver::~PageDriver() = default;
 
@@ -301,11 +301,20 @@ void PageDriver::RunNextTask() {
 bool PageDriver::IsAllowed(content::RenderFrameHost* host) const {
   // What's inside of something that isn't allowed isn't either.
   for (; host; host = host->GetParentOrOuterDocument()) {
-    if (!is_allowed_.Run(GetSiteUrl(host))) {
+    if (decide_.Run(GetSiteUrl(host)) != SiteDecision::kAllowed ||
+        (host->GetParentOrOuterDocument() &&
+         IsCaptcha(host->GetLastCommittedURL()))) {
       return false;
     }
   }
   return true;
+}
+
+GURL PageDriver::GetSite(const std::string& document) const {
+  const auto it = documents_.find(document);
+  content::RenderFrameHost* const host =
+      it == documents_.end() ? nullptr : it->second.AsRenderFrameHostIfValid();
+  return host ? GetSiteUrl(host) : GURL();
 }
 
 void PageDriver::Describe(DescribeCallback callback) {
@@ -339,8 +348,14 @@ void PageDriver::OnDescribed(
     if (content::RenderFrameHost* const host =
             document.AsRenderFrameHostIfValid()) {
       documents_.insert_or_assign(id, document);
-      documents[id] = {.site = std::string(GetSiteUrl(host).host()),
-                       .is_allowed = IsAllowed(host)};
+      content::RenderFrameHost* const parent = host->GetParentOrOuterDocument();
+      const GURL site = GetSiteUrl(host);
+      documents[id] = {
+          .site = std::string(site.host()),
+          .is_allowed = IsAllowed(host),
+          .can_ask = parent && IsAllowed(parent) &&
+                     decide_.Run(site) == SiteDecision::kAsk,
+          .is_captcha = parent && IsCaptcha(host->GetLastCommittedURL())};
     }
   }
   PageTree tree(result->proto, documents, refs_);
@@ -404,6 +419,13 @@ void PageDriver::StartToNavigate(DoneCallback callback) {
   // close then.
   navigation_callback_ =
       base::BindPostTaskToCurrentDefault(std::move(callback));
+  StartNavigationTimer();
+}
+
+void PageDriver::StartNavigationTimer() {
+  if (is_held_) {
+    return;
+  }
   navigation_timer_.Start(
       FROM_HERE, kTimeToLoad,
       base::BindOnce(
@@ -411,6 +433,34 @@ void PageDriver::StartToNavigate(DoneCallback callback) {
           PageError{"timeout",
                     "The page is taking too long to load. Use page_snapshot "
                     "later to see if it has."}));
+}
+
+void PageDriver::SetHeld(bool is_held) {
+  is_held_ = is_held;
+  if (is_held) {
+    navigation_timer_.Stop();
+    if (invocation_) {
+      invocation_->timer.Stop();
+    }
+    return;
+  }
+  if (navigation_callback_) {
+    StartNavigationTimer();
+  }
+  if (invocation_) {
+    StartActionTimer();
+  }
+}
+
+void PageDriver::Interrupt(const PageError& error) {
+  if (navigation_callback_) {
+    FinishNavigation(error);
+  }
+  if (invocation_) {
+    const std::unique_ptr<Invocation> interrupted = std::move(invocation_);
+    base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+        FROM_HERE, base::BindOnce(std::move(interrupted->callback), error));
+  }
 }
 
 void PageDriver::CheckNavigation() {
@@ -472,11 +522,7 @@ void PageDriver::Act(const PageNode* node,
   invocation_->callback = std::move(callback);
   invocation_->host = host->GetGlobalId();
   invocation_->settling = PrepareToSettle(host);
-  invocation_->timer.Start(
-      FROM_HERE, kTimeToAct,
-      base::BindOnce(&PageDriver::OnActed, base::Unretained(this),
-                     actor::mojom::ActionResultCode::kToolTimeout,
-                     /*has_done_something=*/false));
+  StartActionTimer();
   host->GetRemoteAssociatedInterfaces()->GetInterface(&invocation_->frame);
   invocation_->frame.set_disconnect_handler(base::BindOnce(
       &PageDriver::OnFrameGone, base::Unretained(this), invocation_->host));
@@ -493,6 +539,17 @@ void PageDriver::Act(const PageNode* node,
           },
           // It owns the pipe.
           base::Unretained(this)));
+}
+
+void PageDriver::StartActionTimer() {
+  if (is_held_) {
+    return;
+  }
+  invocation_->timer.Start(
+      FROM_HERE, kTimeToAct,
+      base::BindOnce(&PageDriver::OnActed, base::Unretained(this),
+                     actor::mojom::ActionResultCode::kToolTimeout,
+                     /*has_done_something=*/false));
 }
 
 void PageDriver::OnActed(actor::mojom::ActionResultCode code,

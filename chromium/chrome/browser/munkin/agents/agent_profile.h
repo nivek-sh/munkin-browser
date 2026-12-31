@@ -13,6 +13,7 @@
 
 #include "base/files/file_path.h"
 #include "base/values.h"
+#include "chrome/browser/munkin/agents/agent_sites.h"
 #include "chrome/browser/ui/munkin/ai/agent_program.h"
 
 class GURL;
@@ -99,9 +100,6 @@ struct AgentProfile {
   std::optional<AgentChoice> ai;
 };
 
-// From the least strict one.
-enum class SiteDecision { kAllowed, kAsk, kBlocked };
-
 // Returns whether an agent with `permissions` in a space can be in the page at
 // `url`. `blocked_everywhere` are the sites where no agent goes.
 SiteDecision DecideSite(const GURL& url,
@@ -117,6 +115,9 @@ std::optional<SiteDecision> DecideTab(
     const std::string& space,
     const AgentProfile& permissions,
     const std::vector<std::string>& blocked_everywhere);
+
+// Whether `inner` is `outer` or something inside it.
+bool IsPathInside(const base::FilePath& outer, const base::FilePath& inner);
 
 // Whether files in `path` can be sent without asking. It can't have the files
 // of the programs of the person, nor all the ones that they have.

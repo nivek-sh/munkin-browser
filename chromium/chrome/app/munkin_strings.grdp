@@ -1568,10 +1568,10 @@
     They go to your folder of downloads, and are never opened
   </message>
   <message name="IDS_MUNKIN_AGENTS_FORMS" desc="Name of the setting about sending forms.">
-    Send forms
+    Buy, send, publish or delete
   </message>
   <message name="IDS_MUNKIN_AGENTS_FORMS_DESCRIPTION" desc="Description of the setting about sending forms.">
-    Only the ones that change the page can be noticed
+    Munkin knows them by the names of the buttons and by the forms, so some can go unnoticed
   </message>
   <message name="IDS_MUNKIN_AGENTS_GIVEN_TABS" desc="Name of the switch that lets the person give their tabs to an agent.">
     Give it tabs of yours
@@ -1620,5 +1620,134 @@
   </message>
   <message name="IDS_MUNKIN_AGENTS_FILE_NOT_ALLOWED" desc="Error after choosing a folder that is too important to give it to an agent.">
     A whole disk, your user folder, or the ones of Windows and of the data of programs can’t be here. Choose a folder inside yours.
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_ASK_HEADER" desc="Who asks the person something, on top of the question.">
+    <ph name="PROGRAM">$1<ex>Claude</ex></ph>, profile <ph name="PROFILE">$2<ex>Shopping</ex></ph>
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_ASK_TITLE" desc="Accessible title of the bubble where AI programs ask the person something.">
+    An agent asks you something
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_ASK_BUTTON" desc="Tooltip and accessible name of the button of the AI when an AI program waits for an answer.">
+    An agent waits for your answer
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_ASK_VISIT" desc="What an AI program wants to do. Its name goes before, on another line.">
+    It wants to go to <ph name="SITE">$1<ex>github.com</ex></ph>, in the space <ph name="SPACES">$2<ex>Shopping</ex></ph>.
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_ASK_FRAME" desc="What an AI program wants to do. Its name goes before, on another line.">
+    It wants to use a part of the page that is from <ph name="SITE">$1<ex>github.com</ex></ph>.
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_ASK_READ" desc="What an AI program wants to do. Its name goes before, on another line.">
+    It wants to read your tab “<ph name="TITLE">$1<ex>Inbox</ex></ph>”, from <ph name="SITE">$2<ex>github.com</ex></ph>.
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_ASK_CLICK" desc="What an AI program wants to do. Its name goes before, on another line.">
+    It’s going to press “<ph name="BUTTON">$1<ex>Buy now</ex></ph>” in <ph name="SITE">$2<ex>github.com</ex></ph>.
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_ASK_USE" desc="What an AI program wants to do with a field or a list of a page. Its name goes before, on another line.">
+    It’s going to use “<ph name="FIELD">$1<ex>Message</ex></ph>” in <ph name="SITE">$2<ex>github.com</ex></ph>, and that may send it.
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_ASK_NAMELESS" desc="What an AI program wants to do. Its name goes before, on another line.">
+    It’s going to use something without a name in <ph name="SITE">$1<ex>github.com</ex></ph>.
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_ASK_SEND" desc="What an AI program wants to do. Its name goes before, on another line.">
+    It wants to send a form to <ph name="SITE">$1<ex>github.com</ex></ph>.
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_ASK_DIALOG" desc="A page that an AI program is using asks something, which goes below.">
+    The page of <ph name="SITE">$1<ex>github.com</ex></ph> asks:
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_ASK_DOWNLOAD" desc="What an AI program wants to do. The file goes below.">
+    It wants to download this file from <ph name="SITE">$1<ex>github.com</ex></ph>.
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_ASK_UPLOAD" desc="What an AI program wants to do. The file goes below.">
+    It wants to upload this file to <ph name="SITE">$1<ex>github.com</ex></ph>.
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_ASK_UPLOAD_ANY" desc="What an AI program wants to do. It doesn’t know which file.">
+    It wants to upload a file to <ph name="SITE">$1<ex>github.com</ex></ph>. Choose which one.
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_ASK_HELP" desc="An AI program needs that the person does something, which goes below.">
+    It needs you to do something.
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_ASK_HELP_IN" desc="An AI program needs that the person does something, which goes below.">
+    It needs you to do something in <ph name="SITE">$1<ex>github.com</ex></ph>.
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_ASK_PAUSED" desc="An AI program can’t do anything until the person lets it.">
+    It’s paused, because you have said no to it several times.
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_ASK_REASON" desc="What an AI program says that it wants something for. It has to be clear that it’s the program who says it.">
+    The agent says: “<ph name="REASON">$1<ex>to compare the price</ex></ph>”
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_ASK_QUOTE" desc="What a page asks.">
+    “<ph name="TEXT">$1<ex>Delete it?</ex></ph>”
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_ASK_FORM_TOO" desc="Warning about going to a site.">
+    It also sends a form to it.
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_ASK_LOCAL" desc="Warning about going to a site.">
+    It’s in this computer or in your network, not on the Internet.
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_ASK_ADDRESS" desc="Warning about going to an address that carries data.">
+    The address carries data. Check that there’s nothing of yours: <ph name="ADDRESS">$1<ex>https://a.com/?name=Ana</ex></ph>
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_ASK_FILE_TO" desc="Details of a file to download.">
+    <ph name="SIZE">$1<ex>212 KB</ex></ph>, to your downloads
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_ASK_FILE_TO_UNKNOWN" desc="Details of a file to download, if its size isn’t known.">
+    To your downloads
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_ASK_FILE_IN" desc="Details of a file to upload.">
+    In <ph name="FOLDER">$1<ex>C:\Documents</ex></ph>
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_ASK_FILE_IN_SIZE" desc="Details of a file to upload.">
+    <ph name="SIZE">$1<ex>212 KB</ex></ph>, in <ph name="FOLDER">$2<ex>C:\Documents</ex></ph>
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_ASK_WHILE_CONNECTED" desc="Button that allows something until the AI program closes.">
+    While it’s connected
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_ASK_ONCE" desc="Button that allows something only this time.">
+    Only this time
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_ASK_NO" desc="Button that doesn’t allow something.">
+    No
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_ASK_ALLOW" desc="Button that allows an action only this time.">
+    Allow this time
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_ASK_ACCEPT" desc="Button that says yes to what a page asks.">
+    Accept
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_ASK_DO_DOWNLOAD" desc="Button that allows a download.">
+    Download
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_ASK_DO_UPLOAD" desc="Button that allows to upload a file.">
+    Upload
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_ASK_CHOOSE" desc="Button that opens the dialog to choose the file to upload.">
+    Choose a file
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_ASK_CHOOSE_OTHER" desc="Button that opens the dialog to choose another file to upload.">
+    Choose another
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_ASK_DONE" desc="Button to tell an AI program that the person has done what it needed.">
+    Done
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_ASK_OPEN" desc="Button that opens a page in a tab.">
+    Open the page
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_ASK_GO_ON" desc="Button that lets an AI program that is paused go on.">
+    Let it go on
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_ASK_LEAVE" desc="Button that leaves an AI program paused.">
+    Leave it paused
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_ASK_ALWAYS" desc="Button that allows a site from now on.">
+    Always: add it to the profile <ph name="PROFILE">$1<ex>Shopping</ex></ph>
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_ASK_NEVER" desc="Button that blocks a site from now on.">
+    Never: don’t let it ask again
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_ASK_ALWAYS_FILE" desc="Button that allows to upload a file from now on.">
+    Always this file, without asking
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_ASK_ALWAYS_FOLDER" desc="Button that allows to upload the files of a folder from now on.">
+    Always what is in <ph name="FOLDER">$1<ex>Invoices</ex></ph>, without asking
   </message>
 </grit-part>

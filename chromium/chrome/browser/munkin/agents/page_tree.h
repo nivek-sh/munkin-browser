@@ -27,6 +27,10 @@ struct PageDocument {
   std::string site;
   // Whether the agent can see what it has.
   bool is_allowed = false;
+  // Whether the person can allow it.
+  bool can_ask = false;
+  // Whether it's there to check that there's a person.
+  bool is_captcha = false;
 };
 
 // By the id that the description of the page has for each one.
@@ -43,14 +47,39 @@ struct PageNode {
 
 // Something that the agent can use in a page.
 struct PageElement {
+  enum class Use {
+    kButton,
+    kLink,
+    // Something to type in, or to choose with.
+    kField,
+    // A frame that the person hasn't allowed yet, or anything else.
+    kOther,
+  };
+
   PageNode node;
   // What the agent knows it by, like `button "Send"`. If it changes, it isn't
   // what the agent has chosen anymore.
   std::string label;
+  // What it's called, without anything else.
+  std::string name;
+  Use use = Use::kOther;
+  // For PageTree::FindForm(), or -1 if it isn't in any.
+  int form = -1;
   // Whether it's for a password, a card or a code. Agents don't touch them.
   bool is_secret = false;
+  bool is_disabled = false;
+  // Only for the frames that the person hasn't allowed yet: what to ask them.
+  std::string site;
   // From the corner of the page that is in view.
   gfx::Rect bounds;
+};
+
+// What matters of a form before sending it.
+struct PageForm {
+  // Whether it has a field for a card.
+  bool has_card = false;
+  // What the buttons that send it say.
+  std::vector<std::string> buttons;
 };
 
 // The numbers that an agent uses for the elements of a page. An element keeps
@@ -117,6 +146,14 @@ class PageTree {
 
   // Returns the element, or null if it isn't there anymore.
   const PageElement* Find(int ref) const;
+  // Returns the element with the focus, or null.
+  const PageElement* FindFocused() const;
+
+  // Returns null for -1.
+  const PageForm* FindForm(int form) const;
+  bool has_card() const { return has_card_; }
+  // Whether something in view asks to check that there's a person.
+  bool has_captcha() const { return has_captcha_; }
 
   // Whether the page has `text`, even if it's in several elements, and without
   // looking at the case or the spaces.
@@ -140,6 +177,11 @@ class PageTree {
 
   std::unique_ptr<Item> root_;
   std::map<int, PageElement> elements_;
+  // 0 if none that the agent can use has it.
+  int focused_ = 0;
+  std::vector<PageForm> forms_;
+  bool has_card_ = false;
+  bool has_captcha_ = false;
   std::vector<gfx::Rect> hidden_bounds_;
   // Of all the page, with its spaces collapsed and in lower case.
   std::u16string text_;

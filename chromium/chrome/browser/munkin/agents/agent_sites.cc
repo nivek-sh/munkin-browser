@@ -10,7 +10,9 @@
 #include "base/strings/string_util.h"
 #include "base/strings/utf_string_conversions.h"
 #include "components/url_formatter/url_formatter.h"
+#include "net/base/ip_address.h"
 #include "net/base/registry_controlled_domains/registry_controlled_domain.h"
+#include "net/base/url_util.h"
 #include "url/gurl.h"
 #include "url/url_constants.h"
 
@@ -109,6 +111,30 @@ bool MatchesAnyAgentSite(const std::vector<std::string>& sites,
   return std::ranges::any_of(sites, [&](const std::string& site) {
     return MatchesAgentSite(site, url);
   });
+}
+
+std::string GetAgentSiteOf(const GURL& url) {
+  const std::string host(url.host());
+  const auto site =
+      ParseAgentSite(base::UTF8ToUTF16(host), /*is_allowed=*/true);
+  return site.has_value() ? *site
+                          : base::StrCat({std::string(1, kExact), host});
+}
+
+bool IsLocalPlace(const GURL& url) {
+  if (url.HostIsIPAddress()) {
+    net::IPAddress address;
+    return !address.AssignFromIPLiteral(url.HostNoBrackets()) ||
+           !address.IsPubliclyRoutable();
+  }
+  std::string_view host = url.host();
+  if (host.ends_with('.')) {
+    host.remove_suffix(1);
+  }
+  // Only networks have names without a dot.
+  return net::IsLocalhost(url) || host.find('.') == std::string_view::npos ||
+         host.ends_with(".local") || host.ends_with(".lan") ||
+         host.ends_with(".internal") || host.ends_with(".home.arpa");
 }
 
 std::u16string GetAgentSiteForDisplay(std::string_view site) {

@@ -40,15 +40,21 @@ class FileChooser : public ui::SelectFileDialog::Listener {
   FileChooser(const FileChooser&) = delete;
   FileChooser& operator=(const FileChooser&) = delete;
 
+  // `extension` is the one of the files that it shows, or empty for all.
   void Show(ui::SelectFileDialog::Type type,
             int title,
             const base::FilePath& name,
+            const base::FilePath::StringType& extension,
             gfx::NativeWindow window) {
-    ui::SelectFileDialog::FileTypeInfo file_types({kExtension});
+    ui::SelectFileDialog::FileTypeInfo file_types;
+    if (!extension.empty()) {
+      file_types = ui::SelectFileDialog::FileTypeInfo({extension});
+    }
     file_types.include_all_files = true;
-    dialog_->SelectFile(type, l10n_util::GetStringUTF16(title),
-                        profile_->last_selected_directory().Append(name),
-                        &file_types, /*file_type_index=*/1, kExtension, window);
+    dialog_->SelectFile(
+        type, l10n_util::GetStringUTF16(title),
+        profile_->last_selected_directory().Append(name), &file_types,
+        /*file_type_index=*/extension.empty() ? 0 : 1, extension, window);
   }
 
  private:
@@ -83,7 +89,16 @@ void ChooseJsonFile(BrowserWindowInterface* browser,
     file = base::FilePath::FromUTF16Unsafe(valid_name).AddExtension(kExtension);
   }
   (new FileChooser(browser, std::move(chosen)))
-      ->Show(type, title, file, browser->GetWindow()->GetNativeWindow());
+      ->Show(type, title, file, kExtension,
+             browser->GetWindow()->GetNativeWindow());
+}
+
+void ChooseFile(BrowserWindowInterface* browser,
+                int title,
+                base::OnceCallback<void(const base::FilePath&)> chosen) {
+  (new FileChooser(browser, std::move(chosen)))
+      ->Show(ui::SelectFileDialog::SELECT_OPEN_FILE, title, base::FilePath(),
+             /*extension=*/{}, browser->GetWindow()->GetNativeWindow());
 }
 
 }  // namespace munkin

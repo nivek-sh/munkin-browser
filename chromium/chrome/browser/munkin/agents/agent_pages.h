@@ -5,6 +5,7 @@
 #ifndef CHROME_BROWSER_MUNKIN_AGENTS_AGENT_PAGES_H_
 #define CHROME_BROWSER_MUNKIN_AGENTS_AGENT_PAGES_H_
 
+#include <map>
 #include <memory>
 #include <optional>
 #include <string>
@@ -12,9 +13,13 @@
 #include <vector>
 
 #include "base/functional/callback.h"
+#include "base/functional/callback_helpers.h"
 #include "base/memory/raw_ref.h"
+#include "base/memory/weak_ptr.h"
 #include "base/types/expected.h"
 #include "chrome/browser/munkin/agents/agent_page.h"
+#include "chrome/browser/munkin/agents/agent_questions.h"
+#include "chrome/browser/munkin/agents/agent_sites.h"
 #include "chrome/browser/munkin/agents/page_driver.h"
 
 class GURL;
@@ -31,7 +36,10 @@ class AgentPages : public AgentPage::Owner {
   // Returns what the agent can do now, or null if it's nothing.
   using GetPermissionsCallback = base::RepeatingCallback<const AgentProfile*()>;
 
-  AgentPages(AgentsService* service, GetPermissionsCallback get_permissions);
+  // `questions` has to live longer.
+  AgentPages(AgentsService* service,
+             AgentQuestions* questions,
+             GetPermissionsCallback get_permissions);
   AgentPages(const AgentPages&) = delete;
   AgentPages& operator=(const AgentPages&) = delete;
   ~AgentPages() override;
@@ -42,9 +50,17 @@ class AgentPages : public AgentPage::Owner {
   AgentPage* Find(std::string_view id);
 
   // Returns why the agent can't open pages in `space`, or go to `url` with one
-  // of them.
+  // of them, even if the person allows it.
   std::optional<PageError> CheckSpace(const std::string& space);
   std::optional<PageError> CheckUrl(const std::string& space, const GURL& url);
+
+  // Whether a page in `space` can be at `url`. `page` is the one, or null if
+  // it's for a new one.
+  SiteDecision Decide(const std::string& space,
+                      const GURL& url,
+                      const AgentPage* page) const;
+  // The person lets the agent go to `site` in `space` until it closes.
+  void AllowSite(const std::string& space, const std::string& site);
 
   // Returns a new page in `space`, with nothing in it yet.
   base::expected<AgentPage*, PageError> Open(const std::string& space);
@@ -52,28 +68,65 @@ class AgentPages : public AgentPage::Owner {
   // Closes the ones that can't be where they are anymore.
   void CloseNotAllowed();
 
+  // PageGuard::Delegate:
+  SiteDecision DecideVisit(const PageGuard& page, const GURL& url) override;
+  SiteDecision DecideForm(const PageGuard& page, const GURL& url) override;
+  void AskToVisit(PageGuard& page,
+                  const GURL& url,
+                  bool sends_form,
+                  AnswerCallback callback) override;
+  void AskToSendForm(PageGuard& page,
+                     const GURL& url,
+                     AnswerCallback callback) override;
+  void AskToDownload(PageGuard& page,
+                     const GURL& url,
+                     const base::FilePath& name,
+                     int64_t size,
+                     AnswerCallback callback) override;
+  void OnBlocked(PageGuard& page, const GURL& url, bool is_form) override;
+
   // AgentPage::Owner:
-  bool CanVisit(const std::string& space, const GURL& url) override;
   bool CanAddPage() override;
+  bool CanAskToDownload() override;
+  void AskAboutDialog(AgentPage& page,
+                      const std::string& text,
+                      AnswerCallback callback) override;
+  void ForgetQuestions(const AgentPage& page) override;
   std::string AddOpenedPage(
       const AgentPage& opener,
       std::unique_ptr<content::WebContents> contents) override;
   void ClosePage(AgentPage* page) override;
 
  private:
+  SiteDecision Decide(const std::string& space,
+                      const GURL& url,
+                      const std::vector<std::string>& allowed_once) const;
+  // Returns null if it isn't open.
+  AgentPage* Find(const PageGuard& guard);
+  // Asks the person while `page`, which can be null, waits. `callback` runs
+  // before the page goes on.
+  void Ask(AgentPage* page,
+           AgentQuestion question,
+           base::OnceCallback<void(const AgentAnswer&)> callback);
+
   // Returns null if the space doesn't exist for the agent.
   const SpacePermissions* GetPermissions(const std::string& space) const;
   AgentPage* Add(const std::string& space,
                  std::unique_ptr<content::WebContents> contents);
 
   const raw_ref<AgentsService> service_;
+  const raw_ref<AgentQuestions> questions_;
   const GetPermissionsCallback get_permissions_;
+  // The ones of AllowSite(), by the id of their space.
+  std::map<std::string, std::vector<std::string>> allowed_sites_;
   int last_id_ = 0;
   std::vector<std::unique_ptr<AgentPage>> pages_;
+  base::WeakPtrFactory<AgentPages> weak_factory_{this};
 };
 
 // Why an agent can't use `site`.
 PageError MakeSiteError(std::string_view site);
+PageError MakeTooManyPagesError();
 
 }  // namespace munkin
 

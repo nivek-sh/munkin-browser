@@ -290,6 +290,109 @@
    callback =
        glic::WrapClipboardCopyAllowedCallback(source, data, std::move(callback));
  
+--- a/chrome/browser/download/BUILD.gn
++++ b/chrome/browser/download/BUILD.gn
+@@ -238,6 +238,10 @@
+     "//url",
+   ]
+ 
++  if (is_win) {
++    deps += [ "//chrome/browser/munkin/agents:page_guard" ]
++  }
++
+   if (is_android) {
+     sources += [
+       "android/dangerous_download_dialog_bridge.cc",
+--- a/chrome/browser/download/chrome_download_manager_delegate.cc
++++ b/chrome/browser/download/chrome_download_manager_delegate.cc
+@@ -49,6 +49,7 @@
+ #include "chrome/browser/download/save_package_file_picker.h"
+ #include "chrome/browser/enterprise/connectors/common.h"
+ #include "chrome/browser/history/history_service_factory.h"
++#include "chrome/browser/munkin/agents/page_guard.h"
+ #include "chrome/browser/platform_util.h"
+ #include "chrome/browser/policy/chrome_policy_blocklist_service_factory.h"
+ #include "chrome/browser/profiles/profile.h"
+@@ -876,6 +877,27 @@
+ bool ChromeDownloadManagerDelegate::DetermineDownloadTarget(
+     DownloadItem* download,
+     download::DownloadTargetCallback* callback) {
++#if BUILDFLAG(IS_WIN)
++  if (munkin::PageGuard::MustHoldDownload(download)) {
++    munkin::PageGuard::HoldDownload(
++        download,
++        base::BindOnce(
++            [](base::WeakPtr<ChromeDownloadManagerDelegate> delegate,
++               uint32_t id, download::DownloadTargetCallback callback) {
++              DownloadItem* const item =
++                  delegate && delegate->download_manager_
++                      ? delegate->download_manager_->GetDownload(id)
++                      : nullptr;
++              if (item) {
++                delegate->DetermineDownloadTarget(item, &callback);
++              }
++            },
++            weak_ptr_factory_.GetWeakPtr(), download->GetId(),
++            std::move(*callback)));
++    return true;
++  }
++#endif
++
+   if (download->GetTargetFilePath().empty() &&
+       download->GetMimeType() == pdf::kPDFMimeType &&
+       !download->HasUserGesture()) {
+@@ -936,6 +958,12 @@
+   if (path.Extension().empty()) {
+     return false;
+   }
++#if BUILDFLAG(IS_WIN)
++  if (download_manager_ &&
++      munkin::PageGuard::IsAgentDownload(download_manager_, path)) {
++    return false;
++  }
++#endif
+ #if BUILDFLAG(ENABLE_EXTENSIONS_CORE)
+   // TODO(crbug.com/40129365): This determination is done based on |path|, while
+   // ShouldOpenDownload() detects extension downloads based on the
+@@ -1665,6 +1693,15 @@
+     DownloadTargetDeterminerDelegate::ConfirmationCallback callback) {
+   CHECK_CURRENTLY_ON(BrowserThread::UI, base::NotFatalUntil::M161);
+   CHECK(!download->IsTransient(), base::NotFatalUntil::M161);
++
++#if BUILDFLAG(IS_WIN)
++  // The person can't tell where the window would come from.
++  if (munkin::PageGuard::IsAgentDownload(download)) {
++    std::move(callback).Run(DownloadConfirmationResult::CANCELED,
++                            ui::SelectedFileInfo());
++    return;
++  }
++#endif
+ 
+ // TODO(xingliu): We should abstract a DownloadFilePicker interface and make all
+ // platform use it.
+--- a/chrome/browser/download/download_target_determiner.cc
++++ b/chrome/browser/download/download_target_determiner.cc
+@@ -26,6 +26,7 @@
+ #include "chrome/browser/download/download_prefs.h"
+ #include "chrome/browser/download/download_stats.h"
+ #include "chrome/browser/history/history_service_factory.h"
++#include "chrome/browser/munkin/agents/page_guard.h"
+ #include "chrome/browser/profiles/profile.h"
+ #include "chrome/browser/safe_browsing/metrics_collector/safe_browsing_metrics_collector_factory.h"
+ #include "chrome/browser/supervised_user/supervised_user_url_filtering_service_factory.h"
+@@ -1245,6 +1246,12 @@
+   if (download_->IsTransient())
+     return DownloadConfirmationReason::NONE;
+ 
++#if BUILDFLAG(IS_WIN)
++  // The person has already allowed it, and it goes to the usual folder.
++  if (munkin::PageGuard::IsAgentDownload(download_))
++    return DownloadConfirmationReason::NONE;
++#endif
++
+   if (is_resumption_) {
+     // For resumed downloads, if the target disposition or prefs require
+     // prompting, the user has already been prompted. Try to respect the user's
 --- a/chrome/browser/webshare/BUILD.gn
 +++ b/chrome/browser/webshare/BUILD.gn
 @@ -107,6 +107,7 @@

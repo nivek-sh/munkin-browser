@@ -16,6 +16,7 @@
 #include "chrome/browser/munkin/agents/agent_log.h"
 #include "chrome/browser/munkin/agents/agent_page.h"
 #include "chrome/browser/munkin/agents/agent_settings.h"
+#include "chrome/browser/munkin/agents/agent_sites.h"
 #include "chrome/browser/munkin/agents/agent_tabs.h"
 #include "chrome/browser/munkin/agents/agents_service.h"
 #include "chrome/browser/munkin/agents/page_tree.h"
@@ -45,8 +46,13 @@ Agent::Agent(AgentsService* service,
       program_(std::move(program)),
       profile_(std::move(profile)),
       client_(std::move(client)),
+      questions_(service->GetPatience(program_),
+                 base::BindRepeating(&Agent::OnReplied, base::Unretained(this)),
+                 base::BindRepeating(&AgentsService::OnQuestionsChanged,
+                                     base::Unretained(service))),
       page_tools_(
           service,
+          &questions_,
           base::BindRepeating(&Agent::GetProfile, base::Unretained(this))) {}
 
 Agent::~Agent() {
@@ -95,6 +101,10 @@ void Agent::CallTool(const std::string& tool,
                 "The person has changed what this program can do in Munkin.");
     return;
   }
+  if (questions_.is_paused()) {
+    answer.Fail("paused", kPausedMessage);
+    return;
+  }
   if (now - program->last_used > kTimeBetweenUses) {
     settings.SetUsed(program_, now);
   }
@@ -105,6 +115,63 @@ void Agent::CallTool(const std::string& tool,
     ListTabs(*profile, arguments, std::move(answer));
   } else {
     page_tools_.Call(tool, arguments, std::move(answer));
+  }
+}
+
+void Agent::OnReplied(const AgentQuestion& question,
+                      const AgentAnswer& answer) {
+  using Kind = AgentQuestion::Kind;
+  const AgentProfile* const current = GetProfile();
+  if (!current) {
+    return;
+  }
+  const bool is_site = question.kind == Kind::kVisit ||
+                       question.kind == Kind::kFrame ||
+                       question.kind == Kind::kRead;
+  const std::string site =
+      is_site ? GetAgentSiteOf(question.url) : std::string();
+  if (is_site && answer.reply == AgentReply::kWhileConnected) {
+    if (question.kind == Kind::kRead) {
+      page_tools_.AllowToRead(question.space, site);
+    } else {
+      page_tools_.pages().AllowSite(question.space, site);
+    }
+    return;
+  }
+
+  AgentProfile profile = *current;
+  if (is_site && (answer.reply == AgentReply::kAlways ||
+                  answer.reply == AgentReply::kNever)) {
+    for (auto& [space, permissions] : profile.spaces) {
+      // A tab that is pinned in all the spaces is in none.
+      if (permissions.access == SpaceAccess::kNone ||
+          (!question.space.empty() && question.space != space)) {
+        continue;
+      }
+      std::vector<std::string>& sites = answer.reply == AgentReply::kAlways
+                                            ? permissions.allowed_sites
+                                            : permissions.blocked_sites;
+      if (!std::ranges::contains(sites, site)) {
+        sites.push_back(site);
+      }
+    }
+  } else if (question.kind == Kind::kUpload &&
+             (answer.reply == AgentReply::kAlways ||
+              answer.reply == AgentReply::kAlwaysFolder)) {
+    const base::FilePath path = answer.reply == AgentReply::kAlways
+                                    ? answer.file
+                                    : answer.file.DirName();
+    if (!CanListPath(path)) {
+      return;
+    }
+    profile.uploads = FileAccess::kListed;
+    if (!std::ranges::contains(profile.files, path)) {
+      profile.files.push_back(path);
+    }
+  }
+  if (profile != *current) {
+    // This may not be here after it.
+    service_->settings().SaveProfile(profile);
   }
 }
 
@@ -134,8 +201,9 @@ void Agent::ListSpaces(const AgentProfile& profile, ToolAnswer answer) {
                     .Set("access", GetAccessName(permissions->second.access))
                     .Set("tabs", static_cast<int>(count))
                     .Set("allowed_sites", std::move(sites))
-                    // There's no way to ask the person yet.
-                    .Set("other_sites", "blocked"));
+                    .Set("other_sites", permissions->second.asks_for_others
+                                            ? "ask"
+                                            : "blocked"));
   }
   answer.Succeed(base::DictValue()
                      .Set("profile", profile.name)
@@ -165,15 +233,20 @@ void Agent::ListTabs(const AgentProfile& profile,
     if (space && !tab.space.empty() && tab.space != *space) {
       continue;
     }
-    base::DictValue value = base::DictValue().Set(
-        "id", FormatTabId(tab.tab->GetHandle().raw_value()));
+    const std::string id = FormatTabId(tab.tab->GetHandle().raw_value());
+    base::DictValue value = base::DictValue().Set("id", id);
     if (tab.space.empty()) {
       value.Set("pinned_in_all_spaces", true);
     } else {
       value.Set("space", tab.space);
     }
-    const bool is_allowed = tab.decision == SiteDecision::kAllowed;
+    const SiteDecision decision =
+        page_tools_.DecideToRead(id, tab.space, tab.url);
+    const bool is_allowed = decision == SiteDecision::kAllowed;
     value.Set("allowed", is_allowed);
+    if (decision == SiteDecision::kAsk) {
+      value.Set("can_ask", true);
+    }
     if (is_allowed) {
       value.Set(
           "title",

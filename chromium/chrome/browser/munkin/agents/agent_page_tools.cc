@@ -5,22 +5,31 @@
 #include "chrome/browser/munkin/agents/agent_page_tools.h"
 
 #include <algorithm>
+#include <array>
 #include <memory>
 #include <string_view>
 #include <utility>
 #include <variant>
 
+#include "base/files/file_path.h"
 #include "base/functional/bind.h"
+#include "base/i18n/time_formatting.h"
+#include "base/numerics/safe_conversions.h"
 #include "base/strings/strcat.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/task/sequenced_task_runner.h"
+#include "base/task/thread_pool.h"
 #include "base/third_party/icu/icu_utf.h"
+#include "base/time/time.h"
+#include "chrome/browser/munkin/agents/agent_files.h"
 #include "chrome/browser/munkin/agents/agent_page.h"
 #include "chrome/browser/munkin/agents/agent_profile.h"
 #include "chrome/browser/munkin/agents/agent_settings.h"
 #include "chrome/browser/munkin/agents/agent_tabs.h"
 #include "chrome/browser/munkin/agents/agents_service.h"
+#include "chrome/browser/munkin/agents/page_guard.h"
+#include "chrome/browser/munkin/agents/sensitive_actions.h"
 #include "chrome/browser/munkin/agents/timed_callback.h"
 #include "chrome/browser/ui/munkin/spaces/tab_spaces.h"
 #include "components/content_extraction/content/browser/inner_text.h"
@@ -32,6 +41,9 @@
 namespace munkin {
 
 namespace {
+
+constexpr auto kReadingTools = std::to_array<std::string_view>(
+    {"page_snapshot", "page_text", "page_screenshot", "wait_for"});
 
 constexpr base::TimeDelta kTimeToRead = base::Seconds(5);
 constexpr base::TimeDelta kTimeBetweenLooks = base::Milliseconds(500);
@@ -49,10 +61,118 @@ PageError MakeTimeoutError() {
   return {"timeout", "The page isn't answering. Try again later."};
 }
 
+PageError MakeNoFilesError() {
+  return {"file_not_allowed",
+          "The person doesn't let you upload files. Leave it for them, and say "
+          "so."};
+}
+
 PageError MakeStaleError() {
   return {"stale_ref",
           "There's no element with this ref in the page anymore. Use "
           "page_snapshot to see what there is now."};
+}
+
+PageError MakePendingError() {
+  return {
+      "pending_approval",
+      "The person hasn't answered yet, and they have ten minutes. Go on "
+      "with something else in the meantime, or call the tool again with the "
+      "same arguments to wait for them."};
+}
+
+// Returns why the agent can't do what it has asked with `question`.
+PageError GetRefusal(const AgentQuestion& question, const AgentAnswer& answer) {
+  using Kind = AgentQuestion::Kind;
+  using State = AgentAnswer::State;
+  switch (answer.state) {
+    case State::kWaiting:
+      return MakePendingError();
+    case State::kBusy:
+      return {"pending_approval",
+              "The person has another question of yours to answer first. Try "
+              "again once they have."};
+    case State::kPaused:
+      return {"paused", std::string(kPausedMessage)};
+    case State::kExpired:
+      return {"pending_approval",
+              "Nobody has answered, and the question is gone."};
+    case State::kAnswered:
+      break;
+  }
+  switch (question.kind) {
+    case Kind::kVisit:
+    case Kind::kFrame:
+    case Kind::kRead:
+      return MakeSiteError(question.url.host());
+    case Kind::kUpload:
+      return {"file_not_allowed",
+              "The person has said no. Don't ask for it again."};
+    case Kind::kHelp:
+      return {"action_not_allowed",
+              "The person isn't going to do it. Go on without it, or say that "
+              "you can't."};
+    default:
+      return {"action_not_allowed",
+              "The person has said no. Don't look for another way to do it."};
+  }
+}
+
+// Whether `action` is one of the ones that the person has to allow. `element`
+// is the one that it's on, or null.
+bool IsSensitive(const PageTree& tree,
+                 const PageElement* element,
+                 const PageAction& action) {
+  const auto is_submit = [&] {
+    // Without an element, the agent can't know where it is.
+    return element ? IsSensitiveToSubmit(tree, *element) : tree.has_card();
+  };
+  if (const auto* const click = std::get_if<ClickAction>(&action)) {
+    return !click->is_right && element && IsSensitiveToClick(tree, *element);
+  }
+  if (const auto* const type = std::get_if<TypeAction>(&action)) {
+    return (type->submits ||
+            type->text.find_first_of("\r\n") != std::string::npos) &&
+           is_submit();
+  }
+  if (const auto* const key = std::get_if<KeyAction>(&action)) {
+    return key->key == "Enter" ||
+                   (key->key == "Space" &&
+                    !(element && element->use == PageElement::Use::kField))
+               ? is_submit()
+               : false;
+  }
+  return false;
+}
+
+// What an agent asks to upload.
+struct FoundFile {
+  AgentFile file;
+  // Whether the person lets it go without asking.
+  bool is_listed = false;
+};
+
+// `text` is a name from ListAgentFiles(), or a path.
+std::optional<FoundFile> FindFile(const std::string& text,
+                                  const std::vector<base::FilePath>& listed) {
+  const base::FilePath path = ParseAgentPath(text);
+  if (!path.empty()) {
+    std::optional<AgentFile> file = FindAgentFile(path);
+    if (!file || !CanListPath(file->path)) {
+      return std::nullopt;
+    }
+    const bool is_listed = IsFileAllowed(*file, listed);
+    return FoundFile{.file = *std::move(file), .is_listed = is_listed};
+  }
+  const base::FilePath name =
+      base::FilePath::FromUTF8Unsafe(text).NormalizePathSeparators();
+  for (AgentFile& file : ListAgentFiles(listed, base::FilePath())) {
+    if (base::FilePath::CompareEqualIgnoreCase(file.name.value(),
+                                               name.value())) {
+      return FoundFile{.file = std::move(file), .is_listed = true};
+    }
+  }
+  return std::nullopt;
 }
 
 PageError MakeArgumentsError(std::string message) {
@@ -86,6 +206,15 @@ struct AgentPageTools::Action {
   // Empty if it has nothing to do with one.
   std::string ref;
   PageAction action;
+  // What the agent says that it does, if it thinks that the person has to know.
+  std::string reason;
+  // The label of the element that the person has allowed to use. It's empty if
+  // there's none, and there's no value if nobody has allowed anything.
+  std::optional<std::string> allowed;
+  bool is_upload = false;
+  std::optional<FoundFile> found;
+  // The one to upload.
+  base::FilePath file;
 };
 
 struct AgentPageTools::Wait {
@@ -99,16 +228,120 @@ struct AgentPageTools::Wait {
 
 AgentPageTools::AgentPageTools(
     AgentsService* service,
+    AgentQuestions* questions,
     AgentPages::GetPermissionsCallback get_permissions)
     : service_(*service),
+      questions_(*questions),
       get_permissions_(get_permissions),
-      pages_(service, get_permissions) {}
+      pages_(service, questions, get_permissions) {}
 
 AgentPageTools::~AgentPageTools() = default;
+
+SiteDecision AgentPageTools::DecideToRead(const std::string& tab,
+                                          const std::string& space,
+                                          const GURL& url) const {
+  const AgentProfile* const permissions = get_permissions_.Run();
+  const SiteDecision decision =
+      permissions ? DecideTab(url, space, *permissions,
+                              service_->settings().blocked_sites())
+                        .value_or(SiteDecision::kBlocked)
+                  : SiteDecision::kBlocked;
+  if (decision != SiteDecision::kAsk) {
+    return decision;
+  }
+  const auto sites = readable_sites_.find(space);
+  return (sites != readable_sites_.end() &&
+          MatchesAnyAgentSite(sites->second, url)) ||
+                 readable_tabs_.contains({tab, GetAgentSiteOf(url)})
+             ? SiteDecision::kAllowed
+             : SiteDecision::kAsk;
+}
+
+void AgentPageTools::AllowToRead(const std::string& space,
+                                 const std::string& site) {
+  readable_sites_[space].push_back(site);
+}
 
 void AgentPageTools::Call(const std::string& tool,
                           const base::DictValue& arguments,
                           ToolAnswer answer) {
+  const std::string id = GetString(arguments, "page");
+  AgentPage* const page = pages_.Find(id);
+  if (page && page->is_held() && tool != "page_close") {
+    page->WaitUntilFree(base::BindOnce(&AgentPageTools::CallIfFree,
+                                       weak_factory_.GetWeakPtr(), tool,
+                                       arguments.Clone(), std::move(answer)));
+    return;
+  }
+  const AgentProfile* const permissions = get_permissions_.Run();
+  int handle = 0;
+  if (!page && permissions && id.starts_with('t') &&
+      std::ranges::contains(kReadingTools, tool) &&
+      base::StringToInt(std::string_view(id).substr(1), &handle)) {
+    const std::optional<AgentTab> tab =
+        FindAgentTab(service_->profile(), *permissions,
+                     service_->settings().blocked_sites(), handle);
+    if (tab && DecideToRead(id, tab->space, tab->url) == SiteDecision::kAsk) {
+      answer.SetPlace(tab->space, tab->url);
+      AgentQuestion question(AgentQuestion::Kind::kRead);
+      question.space = tab->space;
+      question.page = id;
+      question.url = tab->url;
+      question.text =
+          CleanPageText(base::UTF16ToUTF8(tab->tab->GetContents()->GetTitle()));
+      Ask(std::move(question), std::move(answer),
+          base::BindOnce(
+              [](base::WeakPtr<AgentPageTools> tools, const std::string& id,
+                 const std::string& site, const std::string& tool,
+                 const base::DictValue& arguments, const AgentAnswer& reply,
+                 ToolAnswer answer) {
+                if (tools) {
+                  if (reply.reply == AgentReply::kOnce) {
+                    tools->readable_tabs_.emplace(id, site);
+                  }
+                  tools->CallNow(tool, arguments, std::move(answer));
+                }
+              },
+              weak_factory_.GetWeakPtr(), id, GetAgentSiteOf(tab->url), tool,
+              arguments.Clone()));
+      return;
+    }
+  }
+  CallNow(tool, arguments, std::move(answer));
+}
+
+void AgentPageTools::CallIfFree(const std::string& tool,
+                                const base::DictValue& arguments,
+                                ToolAnswer answer) {
+  const AgentPage* const page = pages_.Find(GetString(arguments, "page"));
+  if (page && page->is_held()) {
+    answer.Fail(MakeHeldError());
+    return;
+  }
+  CallNow(tool, arguments, std::move(answer));
+}
+
+void AgentPageTools::Ask(AgentQuestion question,
+                         ToolAnswer answer,
+                         AllowedCallback callback) {
+  AgentQuestion asked = question;
+  questions_->Ask(
+      std::move(question), AgentQuestions::kTimeToWait,
+      base::BindOnce(
+          [](const AgentQuestion& question, ToolAnswer answer,
+             AllowedCallback callback, AgentAnswer reply) {
+            if (reply.IsAllowed()) {
+              std::move(callback).Run(reply, std::move(answer));
+            } else {
+              answer.Fail(GetRefusal(question, reply));
+            }
+          },
+          std::move(asked), std::move(answer), std::move(callback)));
+}
+
+void AgentPageTools::CallNow(const std::string& tool,
+                             const base::DictValue& arguments,
+                             ToolAnswer answer) {
   if (tool == "page_open") {
     Open(arguments, std::move(answer));
   } else if (tool == "page_close") {
@@ -157,6 +390,12 @@ void AgentPageTools::Call(const std::string& tool,
     Act(arguments, HoverAction(), std::move(answer));
   } else if (tool == "wait_for") {
     WaitFor(arguments, std::move(answer));
+  } else if (tool == "files_list") {
+    ListFiles(arguments, std::move(answer));
+  } else if (tool == "upload_file") {
+    Upload(arguments, std::move(answer));
+  } else if (tool == "user_help") {
+    AskForHelp(arguments, std::move(answer));
   } else {
     answer.Fail("unknown_tool", "Munkin doesn't have this tool.");
   }
@@ -221,10 +460,8 @@ std::optional<AgentPageTools::View> AgentPageTools::FindTab(
     return std::nullopt;
   }
   answer.SetPlace(tab->space, tab->url);
-  if (tab->decision != SiteDecision::kAllowed) {
-    answer.Fail("site_not_allowed",
-                "The person doesn't let you read this site. They can add it to "
-                "your agent profile in the settings of Munkin.");
+  if (DecideToRead(id, tab->space, tab->url) != SiteDecision::kAllowed) {
+    answer.Fail(MakeSiteError(tab->url.host()));
     return std::nullopt;
   }
   content::WebContents* const contents = tab->tab->GetContents();
@@ -252,14 +489,15 @@ PageDriver* AgentPageTools::GetTabDriver(content::WebContents* contents) {
         base::BindRepeating(
             [](AgentPageTools* tools, content::WebContents* contents,
                const GURL& url) {
-              const AgentProfile* const permissions =
-                  tools->get_permissions_.Run();
               tabs::TabInterface* const tab =
                   tabs::TabInterface::MaybeGetFromContents(contents);
-              return permissions && tab &&
-                     DecideTab(url, TabSpaces::GetSpace(tab), *permissions,
-                               tools->service_->settings().blocked_sites()) ==
-                         SiteDecision::kAllowed;
+              // There's no way to ask for a frame of a tab.
+              return tab && tools->DecideToRead(
+                                FormatTabId(tab->GetHandle().raw_value()),
+                                TabSpaces::GetSpace(tab),
+                                url) == SiteDecision::kAllowed
+                         ? SiteDecision::kAllowed
+                         : SiteDecision::kBlocked;
             },
             // The driver doesn't use them after either of them is gone.
             base::Unretained(this), base::Unretained(contents)));
@@ -291,14 +529,47 @@ void AgentPageTools::Open(const base::DictValue& arguments, ToolAnswer answer) {
   if (!error) {
     error = pages_.CheckUrl(space, url);
   }
+  if (!error && !pages_.CanAddPage()) {
+    error = MakeTooManyPagesError();
+  }
   if (error) {
     answer.Fail(*error);
     return;
   }
+  if (pages_.Decide(space, url, /*page=*/nullptr) == SiteDecision::kAllowed) {
+    OpenNow(space, url, /*is_allowed_once=*/false, std::move(answer));
+    return;
+  }
+  AgentQuestion question(AgentQuestion::Kind::kVisit);
+  question.space = space;
+  question.url = url;
+  question.reason = CleanPageText(GetString(arguments, "reason"));
+  Ask(std::move(question), std::move(answer),
+      base::BindOnce(
+          [](base::WeakPtr<AgentPageTools> tools, const std::string& space,
+             const GURL& url, const AgentAnswer& reply, ToolAnswer answer) {
+            if (tools) {
+              tools->OpenNow(
+                  space, url,
+                  /*is_allowed_once=*/reply.reply == AgentReply::kOnce,
+                  std::move(answer));
+            }
+          },
+          weak_factory_.GetWeakPtr(), space, url));
+}
+
+void AgentPageTools::OpenNow(const std::string& space,
+                             const GURL& url,
+                             bool is_allowed_once,
+                             ToolAnswer answer) {
   const base::expected<AgentPage*, PageError> page = pages_.Open(space);
   if (!page.has_value()) {
     answer.Fail(page.error());
     return;
+  }
+  if (is_allowed_once) {
+    PageGuard::FromWebContents(page.value()->web_contents())
+        ->AllowSite(GetAgentSiteOf(url));
   }
   PageDriver& driver = page.value()->driver();
   driver.Enqueue(base::BindOnce(
@@ -327,31 +598,69 @@ void AgentPageTools::Navigate(const base::DictValue& arguments,
     answer.Fail(MakeArgumentsError("Use either url or action."));
     return;
   }
-  const GURL url(address ? *address : std::string());
-  if (address) {
-    if (const std::optional<PageError> error =
-            pages_.CheckUrl(page->space(), url)) {
-      answer.Fail(*error);
-      return;
-    }
+  if (!address) {
+    NavigateNow(page->id(), GURL(),
+                action == "back"      ? -1
+                : action == "forward" ? 1
+                                      : 0,
+                std::move(answer));
+    return;
   }
-  const int offset = action == "back" ? -1 : action == "forward" ? 1 : 0;
+  const GURL url(*address);
+  if (const std::optional<PageError> error =
+          pages_.CheckUrl(page->space(), url)) {
+    answer.Fail(*error);
+    return;
+  }
+  if (pages_.Decide(page->space(), url, page) == SiteDecision::kAllowed) {
+    NavigateNow(page->id(), url, /*offset=*/0, std::move(answer));
+    return;
+  }
+  AgentQuestion question(AgentQuestion::Kind::kVisit);
+  question.space = page->space();
+  question.page = page->id();
+  question.url = url;
+  question.reason = CleanPageText(GetString(arguments, "reason"));
+  Ask(std::move(question), std::move(answer),
+      base::BindOnce(
+          [](base::WeakPtr<AgentPageTools> tools, const std::string& id,
+             const GURL& url, const AgentAnswer& reply, ToolAnswer answer) {
+            AgentPage* const page = tools ? tools->pages_.Find(id) : nullptr;
+            if (page && reply.reply == AgentReply::kOnce) {
+              PageGuard::FromWebContents(page->web_contents())
+                  ->AllowSite(GetAgentSiteOf(url));
+            }
+            if (tools) {
+              tools->NavigateNow(id, url, /*offset=*/0, std::move(answer));
+            }
+          },
+          weak_factory_.GetWeakPtr(), page->id(), url));
+}
+
+void AgentPageTools::NavigateNow(const std::string& id,
+                                 const GURL& url,
+                                 int offset,
+                                 ToolAnswer answer) {
+  AgentPage* const page = FindPage(id, answer);
+  if (!page) {
+    return;
+  }
   page->driver().Enqueue(base::BindOnce(
-      [](AgentPage* page, bool has_url, const GURL& url, int offset,
+      [](AgentPage* page, const GURL& url, int offset,
          base::OnceCallback<void(base::ScopedClosureRunner,
                                  std::optional<PageError>)> on_navigated,
          base::ScopedClosureRunner done) {
-        page->ForgetBlockedUrl();
+        page->StartWatching();
         PageDriver::DoneCallback callback =
             base::BindOnce(std::move(on_navigated), std::move(done));
-        if (has_url) {
+        if (!url.is_empty()) {
           page->driver().Navigate(url, std::move(callback));
         } else {
           page->driver().Navigate(offset, std::move(callback));
         }
       },
       // It owns the driver, which is the one that runs it.
-      base::Unretained(page), !!address, url, offset,
+      base::Unretained(page), url, offset,
       base::BindOnce(&AgentPageTools::OnNavigated, weak_factory_.GetWeakPtr(),
                      page->id(), /*is_new=*/false, std::move(answer))));
 }
@@ -365,6 +674,28 @@ void AgentPageTools::OnNavigated(const std::string& id,
   if (!page) {
     return;
   }
+  const bool was_interrupted = error && error->code == MakeHeldError().code;
+  if (page->is_held() && !was_interrupted) {
+    // If it's still waiting after this, it's the same as if it had been
+    // interrupted.
+    page->WaitUntilFree(base::BindOnce(
+        [](base::WeakPtr<AgentPageTools> tools, const std::string& id,
+           bool is_new, ToolAnswer answer, base::ScopedClosureRunner done,
+           std::optional<PageError> error) {
+          const AgentPage* const page =
+              tools ? tools->pages_.Find(id) : nullptr;
+          if (page && page->is_held()) {
+            error = MakeHeldError();
+          }
+          if (tools) {
+            tools->OnNavigated(id, is_new, std::move(answer), std::move(done),
+                               std::move(error));
+          }
+        },
+        weak_factory_.GetWeakPtr(), id, is_new, std::move(answer),
+        std::move(done), std::move(error)));
+    return;
+  }
   if (!error) {
     DescribeNow(id, {.max_chars = kMaxFirstChars}, std::move(answer),
                 std::move(done));
@@ -372,15 +703,22 @@ void AgentPageTools::OnNavigated(const std::string& id,
   }
   const GURL blocked = page->blocked_url();
   if (error->code == "not_loaded" && !blocked.is_empty()) {
+    // The page has sent it there.
     answer.SetPlace(page->space(), blocked);
-    // The page has sent it there. The person may have just allowed it.
-    if (std::optional<PageError> not_allowed =
-            pages_.CheckUrl(page->space(), blocked)) {
-      error = std::move(not_allowed);
-    }
+    const std::optional<PageError> not_allowed =
+        pages_.CheckUrl(page->space(), blocked);
+    error = not_allowed ? *not_allowed : MakeSiteError(blocked.host());
+  } else if (error->code == "not_loaded" && page->has_downloaded()) {
+    // There's nothing else to load. What has happened with it is in the events.
+    answer.Succeed(GetAbout({.id = id,
+                             .space = page->space(),
+                             .contents = page->web_contents(),
+                             .driver = &page->driver(),
+                             .page = page}));
+    return;
   }
-  // With a timeout, there may be something to see anyway.
-  if (is_new && error->code != "timeout") {
+  // With these, there may be something to see anyway.
+  if (is_new && error->code != "timeout" && !was_interrupted) {
     pages_.ClosePage(page);
   } else if (is_new) {
     error->message += base::StrCat({" The page is ", id, "."});
@@ -452,7 +790,13 @@ void AgentPageTools::OnDescribed(const std::string& id,
     answer.Fail(MakeStaleError());
     return;
   }
-  answer.Succeed(GetAbout(*view), std::move(text));
+  base::DictValue about = GetAbout(*view);
+  if (tree->has_captcha() && view->page) {
+    about.Set("needs_person",
+              "The page checks that there's a person. Don't try to do it: use "
+              "user_help.");
+  }
+  answer.Succeed(about, std::move(text));
 }
 
 void AgentPageTools::ReadText(const base::DictValue& arguments,
@@ -606,6 +950,19 @@ void AgentPageTools::Act(const base::DictValue& arguments,
     answer.Fail(MakeArgumentsError("It needs ref."));
     return;
   }
+  DescribeToAct(
+      Action{.page = page->id(),
+             .ref = std::move(ref),
+             .action = std::move(page_action),
+             .reason = CleanPageText(GetString(arguments, "sensitive"))},
+      std::move(answer));
+}
+
+void AgentPageTools::DescribeToAct(Action action, ToolAnswer answer) {
+  AgentPage* const page = FindPage(action.page, answer);
+  if (!page) {
+    return;
+  }
   page->driver().Enqueue(base::BindOnce(
       [](PageDriver* driver,
          base::OnceCallback<void(base::ScopedClosureRunner,
@@ -617,10 +974,7 @@ void AgentPageTools::Act(const base::DictValue& arguments,
       // It's the one that runs it.
       base::Unretained(&page->driver()),
       base::BindOnce(&AgentPageTools::OnDescribedToAct,
-                     weak_factory_.GetWeakPtr(),
-                     Action{.page = page->id(),
-                            .ref = std::move(ref),
-                            .action = std::move(page_action)},
+                     weak_factory_.GetWeakPtr(), std::move(action),
                      std::move(answer))));
 }
 
@@ -637,6 +991,10 @@ void AgentPageTools::OnDescribedToAct(Action action,
     return;
   }
   std::optional<PageNode> node;
+  // The one that it's on. A key goes to the one with the focus.
+  const PageElement* used = std::holds_alternative<KeyAction>(action.action)
+                                ? tree->FindFocused()
+                                : nullptr;
   if (!action.ref.empty()) {
     const std::optional<int> ref = ParsePageRef(action.ref);
     const PageElement* const element = ref ? tree->Find(*ref) : nullptr;
@@ -656,6 +1014,10 @@ void AgentPageTools::OnDescribedToAct(Action action,
                         ". If it's still what you want, do it again."}));
       return;
     }
+    if (!element->site.empty()) {
+      AskForFrame(action, *element, std::move(answer));
+      return;
+    }
     if (element->is_secret &&
         !std::holds_alternative<ScrollAction>(action.action)) {
       answer.Fail("password_field",
@@ -664,21 +1026,181 @@ void AgentPageTools::OnDescribedToAct(Action action,
       return;
     }
     node = element->node;
+    used = element;
+  }
+
+  const std::string label = used ? used->label : std::string();
+  if (!action.allowed) {
+    const GURL site = used ? view->driver->GetSite(used->node.document)
+                           : view->contents->GetLastCommittedURL();
+    if (std::optional<AgentQuestion> question =
+            GetQuestion(action, *tree, used, site)) {
+      if (used && used->is_disabled) {
+        // There's nothing to ask, because it can't be done.
+        answer.Fail("not_actionable", "The element is disabled.");
+        return;
+      }
+      if (question->kind == AgentQuestion::Kind::kUse) {
+        const AgentProfile* const permissions = get_permissions_.Run();
+        if (!permissions || !permissions->asks_to_send_forms) {
+          answer.Fail("action_not_allowed",
+                      "The person doesn't let you buy, send, publish or delete "
+                      "anything. Leave it for them, and say so.");
+          return;
+        }
+      }
+      // The rest of the calls for this page can go on.
+      done.RunAndReset();
+      Ask(*std::move(question), std::move(answer),
+          base::BindOnce(
+              [](base::WeakPtr<AgentPageTools> tools, Action action,
+                 std::string label, const AgentAnswer& reply,
+                 ToolAnswer answer) {
+                if (tools) {
+                  action.allowed = std::move(label);
+                  if (!reply.file.empty()) {
+                    action.file = reply.file;
+                  }
+                  tools->DescribeToAct(std::move(action), std::move(answer));
+                }
+              },
+              weak_factory_.GetWeakPtr(), std::move(action), label));
+      return;
+    }
+  } else if (*action.allowed != label) {
+    answer.Fail(
+        "stale_ref",
+        "The page has changed since the person allowed it, and it "
+        "hasn't been done. Use page_snapshot to see what there is now.");
+    return;
+  } else {
+    view->page->SetApproved();
+  }
+
+  if (action.is_upload) {
+    if (action.file.empty()) {
+      answer.Fail("file_not_allowed", "The person hasn't chosen a file.");
+      return;
+    }
+    view->page->ExpectFileChooser(action.file);
   }
   view->driver->Act(
       node ? &*node : nullptr, action.action,
       base::BindOnce(&AgentPageTools::OnActed, weak_factory_.GetWeakPtr(),
-                     action.page, *std::move(tree), std::move(answer),
-                     std::move(done)));
+                     action.page, action.is_upload, *std::move(tree),
+                     std::move(answer), std::move(done)));
+}
+
+void AgentPageTools::AskForFrame(const Action& action,
+                                 const PageElement& frame,
+                                 ToolAnswer answer) {
+  if (!std::holds_alternative<ClickAction>(action.action) || action.is_upload) {
+    answer.Fail("site_not_allowed",
+                base::StrCat({"This part of the page is from ", frame.site,
+                              ". Click it first, to ask the person."}));
+    return;
+  }
+  AgentQuestion question(AgentQuestion::Kind::kFrame);
+  question.space = pages_.Find(action.page)->space();
+  question.page = action.page;
+  question.url = GURL(base::StrCat({"https://", frame.site}));
+  question.reason = action.reason;
+  const std::string site = GetAgentSiteOf(question.url);
+  Ask(std::move(question), std::move(answer),
+      base::BindOnce(
+          [](base::WeakPtr<AgentPageTools> tools, const std::string& id,
+             const std::string& site, const AgentAnswer& reply,
+             ToolAnswer answer) {
+            AgentPage* const page = tools ? tools->pages_.Find(id) : nullptr;
+            if (page && reply.reply == AgentReply::kOnce) {
+              PageGuard::FromWebContents(page->web_contents())->AllowSite(site);
+            }
+            if (tools) {
+              // Now it can see what the frame has.
+              tools->Describe(base::DictValue().Set("page", id),
+                              std::move(answer));
+            }
+          },
+          weak_factory_.GetWeakPtr(), action.page, site));
+}
+
+std::optional<AgentQuestion> AgentPageTools::GetQuestion(
+    Action& action,
+    const PageTree& tree,
+    const PageElement* element,
+    const GURL& site) {
+  AgentPage* const page = pages_.Find(action.page);
+  AgentQuestion question(AgentQuestion::Kind::kUse);
+  if (action.is_upload) {
+    if (action.found) {
+      action.file = action.found->file.path;
+    }
+    // What the agent chooses on its own only goes where the person has said
+    // beforehand.
+    const AgentProfile* const permissions = get_permissions_.Run();
+    if (action.found && action.found->is_listed && permissions &&
+        permissions->uploads == FileAccess::kListed) {
+      const auto space = permissions->spaces.find(page->space());
+      const auto is_chosen = [&](const GURL& url) {
+        return DecideSite(url, space->second,
+                          service_->settings().blocked_sites()) ==
+               SiteDecision::kAllowed;
+      };
+      if (space != permissions->spaces.end() && is_chosen(site) &&
+          is_chosen(page->web_contents()->GetLastCommittedURL())) {
+        return std::nullopt;
+      }
+    }
+    question.kind = AgentQuestion::Kind::kUpload;
+    if (action.found) {
+      question.file = action.found->file.path;
+      question.size = action.found->file.size;
+    }
+  } else if (action.reason.empty() &&
+             !IsSensitive(tree, element, action.action)) {
+    return std::nullopt;
+  } else {
+    question.text = element ? element->name : std::string();
+    question.is_click = std::holds_alternative<ClickAction>(action.action);
+  }
+  question.space = page->space();
+  question.page = page->id();
+  question.url = site;
+  question.reason = action.reason;
+  return question;
 }
 
 void AgentPageTools::OnActed(const std::string& id,
+                             bool is_upload,
                              PageTree before,
                              ToolAnswer answer,
                              base::ScopedClosureRunner done,
                              std::optional<PageError> error) {
+  AgentPage* const page = pages_.Find(id);
+  if (page && is_upload && !page->StopExpectingFileChooser() && !error) {
+    error = PageError{"not_actionable",
+                      "This element hasn't asked for a file, so nothing has "
+                      "been uploaded. Use the one that does."};
+  }
   if (error) {
     answer.Fail(*error);
+    return;
+  }
+  if (page && page->is_held()) {
+    page->WaitUntilFree(base::BindOnce(
+        [](base::WeakPtr<AgentPageTools> tools, const std::string& id,
+           PageTree before, ToolAnswer answer, base::ScopedClosureRunner done) {
+          const AgentPage* const page =
+              tools ? tools->pages_.Find(id) : nullptr;
+          if (page && page->is_held()) {
+            answer.Fail(MakeHeldError());
+          } else if (tools) {
+            tools->OnActed(id, /*is_upload=*/false, std::move(before),
+                           std::move(answer), std::move(done), std::nullopt);
+          }
+        },
+        weak_factory_.GetWeakPtr(), id, std::move(before), std::move(answer),
+        std::move(done)));
     return;
   }
   if (const std::optional<View> view = FindView(id, answer)) {
@@ -703,6 +1225,100 @@ void AgentPageTools::OnDescribedAfter(const std::string& id,
     about.Set("changed_lines", after->CountChanges(before));
   }
   answer.Succeed(about);
+}
+
+void AgentPageTools::ListFiles(const base::DictValue& arguments,
+                               ToolAnswer answer) {
+  const AgentProfile* const permissions = get_permissions_.Run();
+  if (!permissions || permissions->uploads == FileAccess::kNone) {
+    answer.Fail(MakeNoFilesError());
+    return;
+  }
+  if (permissions->uploads == FileAccess::kAsk) {
+    answer.Succeed(
+        base::DictValue()
+            .Set("files", base::ListValue())
+            .Set("note",
+                 "The person chooses the file each time. Use upload_file, with "
+                 "file only if you know its path."));
+    return;
+  }
+  base::ThreadPool::PostTaskAndReplyWithResult(
+      FROM_HERE, {base::MayBlock(), base::TaskPriority::USER_VISIBLE},
+      base::BindOnce(
+          &ListAgentFiles, permissions->files,
+          base::FilePath::FromUTF8Unsafe(GetString(arguments, "folder"))
+              .NormalizePathSeparators()
+              .StripTrailingSeparators()),
+      base::BindOnce(
+          [](ToolAnswer answer, std::vector<AgentFile> files) {
+            base::ListValue list;
+            for (const AgentFile& file : files) {
+              list.Append(
+                  base::DictValue()
+                      .Set("file", file.name.AsUTF8Unsafe())
+                      .Set("bytes", base::saturated_cast<int>(file.size))
+                      .Set("modified",
+                           base::TimeFormatAsIso8601(file.modified)));
+            }
+            answer.Succeed(base::DictValue().Set("files", std::move(list)));
+          },
+          std::move(answer)));
+}
+
+void AgentPageTools::Upload(const base::DictValue& arguments,
+                            ToolAnswer answer) {
+  AgentPage* const page = FindPage(GetString(arguments, "page"), answer);
+  if (!page) {
+    return;
+  }
+  const AgentProfile* const permissions = get_permissions_.Run();
+  if (!permissions || permissions->uploads == FileAccess::kNone) {
+    answer.Fail(MakeNoFilesError());
+    return;
+  }
+  Action action{.page = page->id(),
+                .ref = GetString(arguments, "ref"),
+                .action = ClickAction(),
+                .reason = CleanPageText(GetString(arguments, "reason")),
+                .is_upload = true};
+  base::ThreadPool::PostTaskAndReplyWithResult(
+      FROM_HERE, {base::MayBlock(), base::TaskPriority::USER_VISIBLE},
+      base::BindOnce(&FindFile, GetString(arguments, "file"),
+                     permissions->uploads == FileAccess::kListed
+                         ? permissions->files
+                         : std::vector<base::FilePath>()),
+      base::BindOnce(
+          [](base::WeakPtr<AgentPageTools> tools, Action action,
+             ToolAnswer answer, std::optional<FoundFile> found) {
+            if (tools) {
+              // If there's none, the person chooses another one. It isn't for
+              // the agent to know.
+              action.found = std::move(found);
+              tools->DescribeToAct(std::move(action), std::move(answer));
+            }
+          },
+          weak_factory_.GetWeakPtr(), std::move(action), std::move(answer)));
+}
+
+void AgentPageTools::AskForHelp(const base::DictValue& arguments,
+                                ToolAnswer answer) {
+  AgentQuestion question(AgentQuestion::Kind::kHelp);
+  question.reason = CleanPageText(GetString(arguments, "reason"));
+  if (arguments.contains("page")) {
+    const AgentPage* const page =
+        FindPage(GetString(arguments, "page"), answer);
+    if (!page) {
+      return;
+    }
+    question.space = page->space();
+    question.page = page->id();
+    question.url = page->web_contents()->GetLastCommittedURL();
+  }
+  Ask(std::move(question), std::move(answer),
+      base::BindOnce([](const AgentAnswer& reply, ToolAnswer answer) {
+        answer.Succeed(base::DictValue().Set("answer", "done"));
+      }));
 }
 
 void AgentPageTools::WaitFor(const base::DictValue& arguments,

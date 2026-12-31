@@ -14,7 +14,6 @@
 #include "base/strings/string_util.h"
 #include "base/strings/utf_string_conversions.h"
 #include "build/build_config.h"
-#include "chrome/browser/munkin/agents/agent_sites.h"
 #include "chrome/common/chrome_paths.h"
 #include "url/gurl.h"
 
@@ -98,19 +97,6 @@ base::DictValue WritePermissions(const SpacePermissions& permissions) {
       .Set("blocked", WriteSites(permissions.blocked_sites))
       .Set("asks", permissions.asks_for_others)
       .Set("requires_container", permissions.requires_container);
-}
-
-// Whether `inner` is `outer` or something inside it.
-bool Contains(const base::FilePath& outer, const base::FilePath& inner) {
-#if BUILDFLAG(IS_WIN)
-  const auto to_lower = [](const base::FilePath& path) {
-    return base::FilePath(base::ToLowerASCII(path.value()));
-  };
-  return to_lower(outer) == to_lower(inner) ||
-         to_lower(outer).IsParent(to_lower(inner));
-#else
-  return outer == inner || outer.IsParent(inner);
-#endif
 }
 
 }  // namespace
@@ -238,6 +224,18 @@ std::optional<SiteDecision> DecideTab(
   return strictest;
 }
 
+bool IsPathInside(const base::FilePath& outer, const base::FilePath& inner) {
+#if BUILDFLAG(IS_WIN)
+  const auto to_lower = [](const base::FilePath& path) {
+    return base::FilePath(base::ToLowerASCII(path.value()));
+  };
+  return to_lower(outer) == to_lower(inner) ||
+         to_lower(outer).IsParent(to_lower(inner));
+#else
+  return outer == inner || outer.IsParent(inner);
+#endif
+}
+
 bool CanListPath(const base::FilePath& path) {
   if (!path.IsAbsolute() || path.ReferencesParent() || path == path.DirName()) {
     return false;
@@ -255,13 +253,13 @@ bool CanListPath(const base::FilePath& path) {
 #endif
   add(chrome::DIR_USER_DATA);
   if (std::ranges::any_of(places, [&](const base::FilePath& place) {
-        return Contains(place, path) || Contains(path, place);
+        return IsPathInside(place, path) || IsPathInside(path, place);
       })) {
     return false;
   }
   base::FilePath home;
   return !base::PathService::Get(base::DIR_HOME, &home) ||
-         !Contains(path, home);
+         !IsPathInside(path, home);
 }
 
 }  // namespace munkin

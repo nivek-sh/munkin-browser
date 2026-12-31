@@ -20,13 +20,23 @@
 namespace munkin {
 
 AgentPages::AgentPages(AgentsService* service,
+                       AgentQuestions* questions,
                        GetPermissionsCallback get_permissions)
-    : service_(*service), get_permissions_(std::move(get_permissions)) {}
+    : service_(*service),
+      questions_(*questions),
+      get_permissions_(std::move(get_permissions)) {}
 
 AgentPages::~AgentPages() = default;
 
 AgentPage* AgentPages::Find(std::string_view id) {
   const auto page = std::ranges::find(pages_, id, &AgentPage::id);
+  return page == pages_.end() ? nullptr : page->get();
+}
+
+AgentPage* AgentPages::Find(const PageGuard& guard) {
+  const auto page = std::ranges::find_if(pages_, [&](const auto& each) {
+    return PageGuard::FromWebContents(each->web_contents()) == &guard;
+  });
   return page == pages_.end() ? nullptr : page->get();
 }
 
@@ -68,8 +78,9 @@ std::optional<PageError> AgentPages::CheckUrl(const std::string& space,
                      "You can only go to addresses that start with https:// or "
                      "http://."};
   }
-  return CanVisit(space, url) ? std::nullopt
-                              : std::make_optional(MakeSiteError(url.host()));
+  return Decide(space, url, /*page=*/nullptr) == SiteDecision::kBlocked
+             ? std::make_optional(MakeSiteError(url.host()))
+             : std::nullopt;
 }
 
 base::expected<AgentPage*, PageError> AgentPages::Open(
@@ -78,9 +89,7 @@ base::expected<AgentPage*, PageError> AgentPages::Open(
     return base::unexpected(*std::move(error));
   }
   if (!CanAddPage()) {
-    return base::unexpected(PageError{
-        "too_many_pages",
-        "You can't have more pages open. Close one with page_close first."});
+    return base::unexpected(MakeTooManyPagesError());
   }
   const SpacesService* const spaces =
       SpacesServiceFactory::GetForProfile(service_->profile());
@@ -94,7 +103,8 @@ void AgentPages::CloseNotAllowed() {
   for (const std::unique_ptr<AgentPage>& page : pages_) {
     const GURL& url = page->web_contents()->GetLastCommittedURL();
     if (CheckSpace(page->space()) ||
-        (url.SchemeIsHTTPOrHTTPS() && !CanVisit(page->space(), url))) {
+        (url.SchemeIsHTTPOrHTTPS() &&
+         Decide(page->space(), url, page.get()) != SiteDecision::kAllowed)) {
       closed.push_back(page.get());
     }
   }
@@ -103,12 +113,195 @@ void AgentPages::CloseNotAllowed() {
   }
 }
 
-bool AgentPages::CanVisit(const std::string& space, const GURL& url) {
+SiteDecision AgentPages::Decide(const std::string& space,
+                                const GURL& url,
+                                const AgentPage* page) const {
+  return Decide(
+      space, url,
+      page ? PageGuard::FromWebContents(page->web_contents())->allowed_sites()
+           : std::vector<std::string>());
+}
+
+SiteDecision AgentPages::Decide(
+    const std::string& space,
+    const GURL& url,
+    const std::vector<std::string>& allowed_once) const {
   const SpacePermissions* const permissions = GetPermissions(space);
-  // There's no way to ask the person yet.
-  return permissions && permissions->access == SpaceAccess::kAct &&
-         DecideSite(url, *permissions, service_->settings().blocked_sites()) ==
-             SiteDecision::kAllowed;
+  if (!permissions || permissions->access != SpaceAccess::kAct) {
+    return SiteDecision::kBlocked;
+  }
+  const SiteDecision decision =
+      DecideSite(url, *permissions, service_->settings().blocked_sites());
+  if (decision != SiteDecision::kAsk) {
+    return decision;
+  }
+  const auto allowed = allowed_sites_.find(space);
+  return MatchesAnyAgentSite(allowed_once, url) ||
+                 (allowed != allowed_sites_.end() &&
+                  MatchesAnyAgentSite(allowed->second, url))
+             ? SiteDecision::kAllowed
+             : SiteDecision::kAsk;
+}
+
+void AgentPages::AllowSite(const std::string& space, const std::string& site) {
+  allowed_sites_[space].push_back(site);
+}
+
+SiteDecision AgentPages::DecideVisit(const PageGuard& page, const GURL& url) {
+  return Decide(page.space(), url, page.allowed_sites());
+}
+
+SiteDecision AgentPages::DecideForm(const PageGuard& page, const GURL& url) {
+  const AgentProfile* const profile = get_permissions_.Run();
+  if (!profile || !profile->asks_to_send_forms) {
+    return SiteDecision::kBlocked;
+  }
+  // The person allowed the site only once, and maybe not for this.
+  const AgentPage* const sender = Find(page);
+  return MatchesAnyAgentSite(page.allowed_sites(), url) &&
+                 Decide(page.space(), url, /*page=*/nullptr) !=
+                     SiteDecision::kAllowed &&
+                 !(sender && sender->IsApproved())
+             ? SiteDecision::kAsk
+             : SiteDecision::kAllowed;
+}
+
+void AgentPages::Ask(AgentPage* page,
+                     AgentQuestion question,
+                     base::OnceCallback<void(const AgentAnswer&)> callback) {
+  if (!page) {
+    std::move(callback).Run(AgentAnswer());
+    return;
+  }
+  question.space = page->space();
+  question.page = page->id();
+  questions_->Ask(std::move(question), AgentQuestions::kTimeToAnswer,
+                  base::BindOnce(
+                      [](base::OnceCallback<void(const AgentAnswer&)> callback,
+                         base::ScopedClosureRunner hold, AgentAnswer answer) {
+                        std::move(callback).Run(answer);
+                      },
+                      std::move(callback), page->Hold()));
+}
+
+void AgentPages::AskToVisit(PageGuard& page,
+                            const GURL& url,
+                            bool sends_form,
+                            AnswerCallback callback) {
+  AgentPage* const visitor = Find(page);
+  AgentQuestion question(AgentQuestion::Kind::kVisit);
+  question.url = url;
+  question.sends_form = sends_form;
+  Ask(visitor, std::move(question),
+      base::BindOnce(
+          [](base::WeakPtr<AgentPages> pages, const std::string& id,
+             const GURL& url, AnswerCallback callback,
+             const AgentAnswer& answer) {
+            AgentPage* const page = pages ? pages->Find(id) : nullptr;
+            if (page && answer.IsAllowed()) {
+              if (answer.reply == AgentReply::kOnce) {
+                PageGuard::FromWebContents(page->web_contents())
+                    ->AllowSite(GetAgentSiteOf(url));
+              }
+              page->SetApproved();
+            } else if (page) {
+              page->OnBlocked(url, /*is_form=*/false);
+            }
+            std::move(callback).Run(answer.IsAllowed());
+          },
+          weak_factory_.GetWeakPtr(), visitor ? visitor->id() : std::string(),
+          url, std::move(callback)));
+}
+
+void AgentPages::AskToSendForm(PageGuard& page,
+                               const GURL& url,
+                               AnswerCallback callback) {
+  AgentPage* const sender = Find(page);
+  AgentQuestion question(AgentQuestion::Kind::kSend);
+  question.url = url;
+  Ask(sender, std::move(question),
+      base::BindOnce(
+          [](base::WeakPtr<AgentPages> pages, const std::string& id,
+             const GURL& url, AnswerCallback callback,
+             const AgentAnswer& answer) {
+            AgentPage* const page = pages ? pages->Find(id) : nullptr;
+            if (page && answer.IsAllowed()) {
+              page->SetApproved();
+            } else if (page) {
+              page->OnBlocked(url, /*is_form=*/true);
+            }
+            std::move(callback).Run(answer.IsAllowed());
+          },
+          weak_factory_.GetWeakPtr(), sender ? sender->id() : std::string(),
+          url, std::move(callback)));
+}
+
+void AgentPages::AskToDownload(PageGuard& page,
+                               const GURL& url,
+                               const base::FilePath& name,
+                               int64_t size,
+                               AnswerCallback callback) {
+  AgentPage* const starter = Find(page);
+  if (!CanAskToDownload()) {
+    if (starter) {
+      starter->OnDownload(url, name, "not_allowed");
+    }
+    std::move(callback).Run(false);
+    return;
+  }
+  AgentQuestion question(AgentQuestion::Kind::kDownload);
+  question.url = url;
+  question.text = name.AsUTF8Unsafe();
+  if (size >= 0) {
+    question.size = size;
+  }
+  Ask(starter, std::move(question),
+      base::BindOnce(
+          [](base::WeakPtr<AgentPages> pages, const std::string& id,
+             const GURL& url, const base::FilePath& name,
+             AnswerCallback callback, const AgentAnswer& answer) {
+            if (AgentPage* const page = pages ? pages->Find(id) : nullptr) {
+              page->OnDownload(url, name,
+                               answer.IsAllowed() ? "started" : "refused");
+            }
+            std::move(callback).Run(answer.IsAllowed());
+          },
+          weak_factory_.GetWeakPtr(), starter ? starter->id() : std::string(),
+          url, name, std::move(callback)));
+}
+
+void AgentPages::OnBlocked(PageGuard& page, const GURL& url, bool is_form) {
+  if (AgentPage* const blocked = Find(page)) {
+    blocked->OnBlocked(url, is_form);
+  }
+}
+
+bool AgentPages::CanAskToDownload() {
+  const AgentProfile* const profile = get_permissions_.Run();
+  return profile && profile->asks_to_download;
+}
+
+void AgentPages::AskAboutDialog(AgentPage& page,
+                                const std::string& text,
+                                AnswerCallback callback) {
+  const AgentProfile* const profile = get_permissions_.Run();
+  if (!profile || !profile->asks_to_send_forms) {
+    std::move(callback).Run(false);
+    return;
+  }
+  AgentQuestion question(AgentQuestion::Kind::kDialog);
+  question.url = page.web_contents()->GetLastCommittedURL();
+  question.text = text;
+  Ask(&page, std::move(question),
+      base::BindOnce(
+          [](AnswerCallback callback, const AgentAnswer& answer) {
+            std::move(callback).Run(answer.IsAllowed());
+          },
+          std::move(callback)));
+}
+
+void AgentPages::ForgetQuestions(const AgentPage& page) {
+  questions_->ForgetPage(page.id());
 }
 
 bool AgentPages::CanAddPage() {
@@ -130,6 +323,7 @@ void AgentPages::ClosePage(AgentPage* page) {
     // What was waiting for it can look for it when it goes.
     const std::unique_ptr<AgentPage> closed = std::move(*it);
     pages_.erase(it);
+    questions_->ForgetPage(closed->id());
   }
 }
 
@@ -155,11 +349,15 @@ AgentPage* AgentPages::Add(const std::string& space,
   return pages_.back().get();
 }
 
+PageError MakeTooManyPagesError() {
+  return {"too_many_pages",
+          "You can't have more pages open. Close one with page_close first."};
+}
+
 PageError MakeSiteError(std::string_view site) {
   return {"site_not_allowed",
           base::StrCat({"The person doesn't let you use ", site,
-                        ". They can add it to your agent profile in the "
-                        "settings of Munkin."})};
+                        ". Don't look for a way around it."})};
 }
 
 }  // namespace munkin

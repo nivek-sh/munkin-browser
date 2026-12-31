@@ -123,6 +123,40 @@ base::CallbackListSubscription AgentsService::RegisterChanged(
   return changed_callbacks_.Add(std::move(callback));
 }
 
+std::vector<AgentsService::Question> AgentsService::GetQuestions() const {
+  std::vector<Question> questions;
+  for (const std::unique_ptr<Agent>& agent : agents_) {
+    if (const AgentQuestion* const question = agent->questions().pending()) {
+      questions.push_back({agent.get(), question});
+    }
+  }
+  std::ranges::sort(questions, {}, [](const Question& question) {
+    return question.question->id;
+  });
+  return questions;
+}
+
+void AgentsService::Reply(int id,
+                          AgentReply reply,
+                          const base::FilePath& file) {
+  const auto agent = std::ranges::find_if(agents_, [&](const auto& each) {
+    const AgentQuestion* const question = each->questions().pending();
+    return question && question->id == id;
+  });
+  if (agent != agents_.end()) {
+    // It may not be there after it.
+    (*agent)->questions().Reply(id, reply, file);
+  }
+}
+
+void AgentsService::OnQuestionsChanged() {
+  // Only this one changes, unless the program is paused, or isn't anymore.
+  for (const std::unique_ptr<Agent>& agent : agents_) {
+    agent->questions().CheckPaused();
+  }
+  changed_callbacks_.Notify();
+}
+
 void AgentsService::Connect(const std::string& version,
                             const std::string& key,
                             const std::string& profile,
