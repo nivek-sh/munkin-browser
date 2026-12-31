@@ -91,6 +91,7 @@ class AgentPages : public AgentPage::Owner {
   void AskAboutDialog(AgentPage& page,
                       const std::string& text,
                       AnswerCallback callback) override;
+  bool IsAskingInProgram() override;
   void ForgetQuestions(const AgentPage& page) override;
   std::string AddOpenedPage(
       const AgentPage& opener,

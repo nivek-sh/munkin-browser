@@ -300,6 +300,10 @@ void AgentPages::AskAboutDialog(AgentPage& page,
           std::move(callback)));
 }
 
+bool AgentPages::IsAskingInProgram() {
+  return questions_->is_in_program();
+}
+
 void AgentPages::ForgetQuestions(const AgentPage& page) {
   questions_->ForgetPage(page.id());
 }

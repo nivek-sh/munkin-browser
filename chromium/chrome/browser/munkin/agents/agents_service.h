@@ -25,6 +25,7 @@
 #include "chrome/common/munkin/agents.mojom.h"
 #include "components/keyed_service/core/keyed_service.h"
 #include "components/named_mojo_ipc_server/named_mojo_ipc_server.h"
+#include "mojo/public/cpp/bindings/pending_remote.h"
 
 class Profile;
 
@@ -81,6 +82,7 @@ class AgentsService : public KeyedService, public mojom::AgentDoor {
                const std::string& key,
                const std::string& profile,
                const std::string& client,
+               mojo::PendingRemote<mojom::AgentProgram> asker,
                ConnectCallback callback) override;
 
   // KeyedService:

@@ -56,11 +56,19 @@ export interface AgentProfile {
   ai?: AiChoice;
 }
 
+// Where the person can answer what a program asks to do.
+export enum AskPlace {
+  MUNKIN = 'munkin',
+  PROGRAM = 'program',
+  PROGRAM_FOR_ALL = 'program_for_all',
+}
+
 export interface AgentProgram {
   id: string;
   name: string;
   profile: string;
   otherProfiles: string[];
+  askPlace: AskPlace;
   // Such as "2 hours ago". Empty if it's never been used.
   lastUsed: string;
   // The files of the programs that are connected with its key.
@@ -131,8 +139,8 @@ export interface AgentsBrowserProxy {
   connectProgram(kind: string, name: string, profile: string):
       Promise<ConnectResult>;
   editProgram(
-      id: string, name: string, profile: string,
-      otherProfiles: string[]): Promise<boolean>;
+      id: string, name: string, profile: string, otherProfiles: string[],
+      askPlace: AskPlace): Promise<boolean>;
   removeProgram(id: string): Promise<boolean>;
 }
 
@@ -175,9 +183,10 @@ export class AgentsBrowserProxyImpl implements AgentsBrowserProxy {
   }
 
   editProgram(
-      id: string, name: string, profile: string, otherProfiles: string[]) {
+      id: string, name: string, profile: string, otherProfiles: string[],
+      askPlace: AskPlace) {
     return sendWithPromise<boolean>(
-        'editAgentProgram', id, name, profile, otherProfiles);
+        'editAgentProgram', id, name, profile, otherProfiles, askPlace);
   }
 
   removeProgram(id: string) {

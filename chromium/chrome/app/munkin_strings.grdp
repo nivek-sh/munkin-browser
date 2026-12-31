@@ -1228,6 +1228,27 @@
   <message name="IDS_MUNKIN_AGENTS_OTHER_PROFILES_HELP" desc="Explains how a program uses one of its other agent profiles. The text in quotes is part of a command.">
     For one of these, add --profile="Name" to the command that opens the bridge of Munkin in that program. Choose only the ones that you would trust it with.
   </message>
+  <message name="IDS_MUNKIN_AGENTS_PLACE" desc="Label of the list to choose where a program asks the person before it does something.">
+    Where it asks you
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_PLACE_MUNKIN" desc="Item of the list to choose where a program asks the person. Munkin is the name of the browser.">
+    Only in Munkin
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_PLACE_MUNKIN_HELP" desc="Explains the option of asking the person only in the browser.">
+    You answer everything with the button of the AI.
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_PLACE_PROGRAM" desc="Item of the list to choose where a program asks the person.">
+    In the program too
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_PLACE_PROGRAM_HELP" desc="Explains the option of asking the person inside the program too.">
+    You can answer there when it wants to go to a site, read a tab or download a file. For paying, sending, deleting or uploading files, only in Munkin. Some programs can’t ask you.
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_PLACE_ALL" desc="Item of the list to choose where a program asks the person.">
+    Everything in the program too
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_PLACE_ALL_HELP" desc="Warning about the option of asking the person everything inside the program too.">
+    Paying, sending, deleting and uploading files too. The program could say yes for you, without showing you anything.
+  </message>
   <message name="IDS_MUNKIN_AGENTS_OPENED_BY" desc="Where the program that is connected now is.">
     Connected now from <ph name="PATH">$1<ex>C:\Program Files\nodejs\node.exe</ex></ph>
   </message>
@@ -1698,6 +1719,15 @@
   </message>
   <message name="IDS_MUNKIN_AGENTS_ASK_FILE_IN_SIZE" desc="Details of a file to upload.">
     <ph name="SIZE">$1<ex>212 KB</ex></ph>, in <ph name="FOLDER">$2<ex>C:\Documents</ex></ph>
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_ASK_ANSWERS" desc="Label of the ways to say yes to a question, when it is shown inside an AI program.">
+    Allow it
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_ASK_HELP_THERE" desc="Explains how to help an AI program, when it asks for it inside itself. Munkin is the name of the browser.">
+    Do it in Munkin, from the button of the AI, and accept here when it’s done.
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_ASK_ALONE" desc="Note in a question for the person.">
+    The program answered on its own before you could read it, so only what you answer here counts.
   </message>
   <message name="IDS_MUNKIN_AGENTS_ASK_WHILE_CONNECTED" desc="Button that allows something until the AI program closes.">
     While it’s connected

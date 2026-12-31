@@ -114,6 +114,51 @@ TEST_F(AgentQuestionsTest, ForgetsLateAnswers) {
   EXPECT_FALSE(Ask(MakeQuestion("https://a.test/"))->has_value());
 }
 
+TEST_F(AgentQuestionsTest, WaitsWhileTheProgramAsks) {
+  const auto answer = Ask(MakeQuestion("https://a.test/"));
+  questions_.set_is_in_program(true);
+  environment_.FastForwardBy(AgentQuestions::kTimeToWait * 3);
+  EXPECT_FALSE(answer->has_value());
+  // The person has closed it there.
+  questions_.set_is_in_program(false);
+  environment_.FastForwardBy(AgentQuestions::kTimeToWait);
+  EXPECT_EQ((*answer)->state, State::kWaiting);
+
+  questions_.set_is_in_program(true);
+  const auto other = Ask(MakeQuestion("https://a.test/"));
+  environment_.FastForwardBy(AgentQuestions::kTimeToAnswer);
+  EXPECT_EQ((*other)->state, State::kExpired);
+  // Another question isn't there on its own.
+  Ask(MakeQuestion("https://b.test/"));
+  EXPECT_FALSE(questions_.is_in_program());
+}
+
+TEST(CanAskInProgramTest, KeepsWhatIsDelicateInTheBrowser) {
+  const auto get_places = [](const AgentQuestion& question) {
+    std::string places;
+    for (const AskPlace place :
+         {AskPlace::kMunkin, AskPlace::kProgram, AskPlace::kProgramForAll}) {
+      places += CanAskInProgram(question, place) ? "y" : "n";
+    }
+    return places;
+  };
+  for (const Kind kind : {Kind::kVisit, Kind::kFrame, Kind::kRead,
+                          Kind::kDownload, Kind::kHelp}) {
+    EXPECT_EQ(get_places(AgentQuestion(kind)), "nyy");
+  }
+  for (const Kind kind : {Kind::kUse, Kind::kSend, Kind::kDialog}) {
+    EXPECT_EQ(get_places(AgentQuestion(kind)), "nny");
+  }
+  EXPECT_EQ(get_places(AgentQuestion(Kind::kPaused)), "nnn");
+  AgentQuestion form(Kind::kVisit);
+  form.sends_form = true;
+  EXPECT_EQ(get_places(form), "nny");
+  AgentQuestion upload(Kind::kUpload);
+  EXPECT_EQ(get_places(upload), "nnn");
+  upload.file = base::FilePath(FILE_PATH_LITERAL("C:\\a.txt"));
+  EXPECT_EQ(get_places(upload), "nny");
+}
+
 TEST_F(AgentQuestionsTest, HasOneQuestionAtMost) {
   const auto first = Ask(MakeQuestion("https://a.test/"));
   const auto second = Ask(MakeQuestion("https://b.test/"));

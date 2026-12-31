@@ -52,12 +52,12 @@ source_set("questions") {
     "sensitive_actions.h",
   ]
   public_deps = [
+    ":settings",
     "//base",
     "//url",
   ]
   deps = [
     ":page_tree",
-    ":settings",
     "//base:i18n",
     "//third_party/icu",
   ]
@@ -117,6 +117,8 @@ source_set("agents") {
     "agents_service.h",
     "page_driver.cc",
     "page_driver.h",
+    "question_text.cc",
+    "question_text.h",
     "timed_callback.h",
     "tool_answer.cc",
     "tool_answer.h",
@@ -153,6 +155,7 @@ source_set("agents") {
     "//components/page_content_annotations/content/browser",
     "//components/pref_registry",
     "//components/tabs:public",
+    "//components/url_formatter",
     "//components/version_info",
     "//components/viz/common",
     "//net",

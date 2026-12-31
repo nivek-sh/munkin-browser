@@ -39,6 +39,23 @@ export function getHtml(this: AgentProgramDialogElement) {
       `)}
       <p class="cr-secondary-text">$i18n{agentsOtherProfilesHelp}</p>
     ` : ''}
+    <div class="field">
+      <div aria-hidden="true">$i18n{agentsPlace}</div>
+      <select id="askPlace" class="md-select" aria-label="$i18n{agentsPlace}"
+          aria-describedby="askPlaceHelp" .value="${this.askPlace_}"
+          @change="${this.onAskPlaceChange_}">
+        ${this.getAskPlaces_().map(place => html`
+          <option value="${place.value}"
+              ?selected="${place.value === this.askPlace_}">
+            ${place.text}
+          </option>
+        `)}
+      </select>
+    </div>
+    <p id="askPlaceHelp" class="cr-secondary-text"
+        ?warning="${this.isAskPlaceWarning_()}">
+      ${this.getAskPlaceHelp_()}
+    </p>
     ${this.program!.openers.map(opener => html`
       <div class="opener cr-secondary-text">${this.getOpenerText_(opener)}</div>
     `)}

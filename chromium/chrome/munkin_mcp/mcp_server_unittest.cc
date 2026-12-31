@@ -4,7 +4,10 @@
 
 #include "chrome/munkin_mcp/mcp_server.h"
 
+#include <memory>
+#include <optional>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -36,7 +39,7 @@ class McpServerTest : public testing::Test {
   struct Call {
     std::string tool;
     base::DictValue arguments;
-    std::string client;
+    McpClient client;
     McpServer::OutputCallback callback;
   };
 
@@ -52,13 +55,43 @@ class McpServerTest : public testing::Test {
     return answer.FindIntByDottedPath("error.code").value_or(0);
   }
 
+  // Greets it like a program with `capabilities`.
+  void Greet(std::string_view capabilities) {
+    Ask(base::StrCat({R"({"id":0,"method":"initialize","params":)"
+                      R"({"protocolVersion":"2025-11-25","capabilities":)",
+                      capabilities, "}}"}));
+    sent_.clear();
+  }
+
+  // Calls a tool with the id `id`, and `more` in its parameters.
+  void CallTool(std::string_view id, std::string_view more = "") {
+    server_.Read(base::StrCat({R"({"id":)", id,
+                               R"(,"method":"tools/call","params":)"
+                               R"({"name":"spaces_list")",
+                               more, "}}"}));
+  }
+
+  // Asks the person, and returns where the answer is going to be.
+  std::shared_ptr<std::optional<PersonAnswer>> AskPerson(
+      const std::string& message,
+      const std::string& while_connected = "") {
+    auto answer = std::make_shared<std::optional<PersonAnswer>>();
+    server_.Ask({.message = message,
+                 .answers_title = "Allow it",
+                 .once = "Only once",
+                 .while_connected = while_connected},
+                base::BindLambdaForTesting(
+                    [answer](PersonAnswer given) { *answer = given; }));
+    return answer;
+  }
+
   std::vector<Call> calls_;
   std::vector<base::DictValue> sent_;
   McpServer server_{
       "1.2",
       base::BindLambdaForTesting([this](const std::string& tool,
                                         base::DictValue arguments,
-                                        const std::string& client,
+                                        const McpClient& client,
                                         McpServer::OutputCallback callback) {
         calls_.push_back(
             {tool, std::move(arguments), client, std::move(callback)});
@@ -103,16 +136,12 @@ TEST_F(McpServerTest, IgnoresNotifications) {
   EXPECT_THAT(sent_, IsEmpty());
 }
 
-TEST_F(McpServerTest, DiscoversWithoutGreeting) {
+TEST_F(McpServerTest, PrefersAGreeting) {
   const base::DictValue answer = Ask(base::StrCat(
       {R"({"jsonrpc":"2.0","id":"a","method":"server/discover","params":{)",
        kMeta, "}}"}));
   EXPECT_EQ(*answer.FindString("id"), "a");
-  const base::DictValue& result = *answer.FindDict("result");
-  EXPECT_THAT(*result.FindList("supportedVersions"), ElementsAre("2026-07-28"));
-  EXPECT_EQ(*result.FindString("resultType"), "complete");
-  EXPECT_EQ(result.FindInt("ttlMs"), 0);
-  EXPECT_EQ(*result.FindString("cacheScope"), "private");
+  EXPECT_EQ(GetErrorCode(answer), -32601);
 }
 
 TEST_F(McpServerTest, RejectsOtherVersionsInARequest) {
@@ -149,7 +178,8 @@ TEST_F(McpServerTest, CallsATool) {
        kMeta, "}}"}));
   ASSERT_THAT(calls_, SizeIs(1));
   EXPECT_EQ(calls_[0].tool, "page_text");
-  EXPECT_EQ(calls_[0].client, "new 3");
+  EXPECT_EQ(calls_[0].client.name, "new 3");
+  EXPECT_FALSE(calls_[0].client.can_ask);
   EXPECT_EQ(calls_[0].arguments.FindInt("offset"), 5);
   EXPECT_TRUE(server_.is_busy());
 
@@ -277,6 +307,183 @@ TEST_F(McpServerTest, LimitsTheCalls) {
   }
   EXPECT_THAT(calls_, SizeIs(32));
   EXPECT_THAT(sent_, SizeIs(8));
+}
+
+TEST_F(McpServerTest, KnowsWhetherTheProgramCanAsk) {
+  const auto can_ask = [&](std::string_view capabilities) {
+    Greet(capabilities);
+    CallTool("1");
+    const bool can_ask = calls_.back().client.can_ask;
+    std::move(calls_.back().callback).Run(ToolOutput());
+    return can_ask;
+  };
+  EXPECT_FALSE(can_ask("{}"));
+  EXPECT_TRUE(can_ask(R"({"elicitation":{}})"));
+  EXPECT_TRUE(can_ask(R"({"elicitation":{"form":{},"url":{}}})"));
+  EXPECT_FALSE(can_ask(R"({"elicitation":{"url":{}}})"));
+}
+
+TEST_F(McpServerTest, AsksThePersonDuringACall) {
+  Greet(R"({"elicitation":{}})");
+  const auto answer = AskPerson("Go there?", "While connected");
+  // Nobody expects it yet.
+  EXPECT_THAT(sent_, IsEmpty());
+  CallTool("1");
+  ASSERT_THAT(sent_, SizeIs(1));
+  EXPECT_EQ(*sent_[0].FindString("method"), "elicitation/create");
+  const base::DictValue& params = *sent_[0].FindDict("params");
+  EXPECT_EQ(*params.FindString("message"), "Go there?");
+  EXPECT_EQ(*params.FindString("mode"), "form");
+  const base::ListValue& options =
+      *params.FindListByDottedPath("requestedSchema.properties.answer.oneOf");
+  ASSERT_THAT(options, SizeIs(2));
+  EXPECT_EQ(*options[1].GetDict().FindString("const"), "session");
+  EXPECT_EQ(*options[1].GetDict().FindString("title"), "While connected");
+  // More calls don't ask it again.
+  CallTool("2");
+  EXPECT_THAT(sent_, SizeIs(1));
+
+  const std::string id = *sent_[0].FindString("id");
+  server_.Read(R"({"id":"other","result":{"action":"accept"}})");
+  EXPECT_FALSE(answer->has_value());
+  server_.Read(base::StrCat({R"({"id":")", id,
+                             R"(","result":{"action":"accept",)"
+                             R"("content":{"answer":"session"}}})"}));
+  EXPECT_EQ(*answer, PersonAnswer::kWhileConnected);
+  EXPECT_TRUE(server_.is_busy());
+  std::move(calls_[0].callback).Run(ToolOutput(false, {"a"}));
+  EXPECT_EQ(sent_.back().FindInt("id"), 1);
+}
+
+TEST_F(McpServerTest, UnderstandsTheAnswers) {
+  Greet(R"({"elicitation":{}})");
+  CallTool("1");
+  const auto get = [&](const std::string& lasting, std::string_view answer) {
+    const auto place = AskPerson("Really?", lasting);
+    server_.Read(base::StrCat(
+        {R"({"id":")", *sent_.back().FindString("id"), R"(",)", answer, "}"}));
+    return place->value();
+  };
+  EXPECT_EQ(get("", R"("result":{"action":"accept"})"), PersonAnswer::kOnce);
+  EXPECT_EQ(get("", R"("result":{"action":"accept","content":)"
+                    R"({"answer":"session"}})"),
+            PersonAnswer::kOnce);
+  EXPECT_EQ(get("Yes", R"("result":{"action":"accept","content":)"
+                       R"({"answer":"once"}})"),
+            PersonAnswer::kOnce);
+  EXPECT_EQ(get("", R"("result":{"action":"decline"})"), PersonAnswer::kNo);
+  EXPECT_EQ(get("", R"("result":{"action":"cancel"})"), PersonAnswer::kNone);
+  EXPECT_EQ(get("", R"("result":{"action":"whatever"})"), PersonAnswer::kNone);
+  EXPECT_EQ(get("", R"("result":3)"), PersonAnswer::kNone);
+  EXPECT_EQ(get("", R"("error":{"code":-32601,"message":"No"})"),
+            PersonAnswer::kNone);
+}
+
+TEST_F(McpServerTest, TakesAQuestionAway) {
+  Greet(R"({"elicitation":{}})");
+  CallTool("1");
+  const auto first = AskPerson("One?");
+  const std::string id = *sent_.back().FindString("id");
+  const auto second = AskPerson("Two?");
+  ASSERT_THAT(sent_, SizeIs(3));
+  EXPECT_EQ(*sent_[1].FindString("method"), "notifications/cancelled");
+  EXPECT_EQ(*sent_[1].FindStringByDottedPath("params.requestId"), id);
+  EXPECT_FALSE(sent_[1].contains("id"));
+  // The answer to the first one isn't for the second one.
+  server_.Read(
+      base::StrCat({R"({"id":")", id, R"(","result":{"action":"accept"}})"}));
+  EXPECT_FALSE(first->has_value());
+  EXPECT_FALSE(second->has_value());
+  server_.Forget();
+  EXPECT_THAT(sent_, SizeIs(4));
+  server_.Forget();
+  EXPECT_THAT(sent_, SizeIs(4));
+}
+
+class ModernMcpServerTest : public McpServerTest {
+ protected:
+  // The answer of a call that asks for something. Returns what it needs to go
+  // on.
+  std::string GetState() {
+    const base::DictValue& result = *sent_.back().FindDict("result");
+    EXPECT_EQ(*result.FindString("resultType"), "input_required");
+    EXPECT_EQ(*result.FindStringByDottedPath("inputRequests.munkin.method"),
+              "elicitation/create");
+    return *result.FindString("requestState");
+  }
+
+  static std::string Resume(std::string_view state, std::string_view response) {
+    return base::StrCat({kAsker, R"(,"requestState":")", state,
+                         R"(","inputResponses":{"munkin":)", response, "}"});
+  }
+
+  static constexpr char kAsker[] =
+      R"(,"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28",)"
+      R"("io.modelcontextprotocol/clientCapabilities":{"elicitation":{}}})";
+};
+
+TEST_F(ModernMcpServerTest, AsksWithTheAnswerOfACall) {
+  CallTool("1", kAsker);
+  EXPECT_TRUE(calls_[0].client.can_ask);
+  const auto answer = AskPerson("Go there?", "While connected");
+  ASSERT_THAT(sent_, SizeIs(1));
+  EXPECT_EQ(sent_[0].FindInt("id"), 1);
+  const std::string state = GetState();
+  EXPECT_FALSE(server_.is_busy());
+
+  CallTool("2", Resume(state, R"({"action":"accept","content":)"
+                              R"({"answer":"session"}})"));
+  EXPECT_EQ(*answer, PersonAnswer::kWhileConnected);
+  // The tool hasn't been called again.
+  EXPECT_THAT(calls_, SizeIs(1));
+  EXPECT_THAT(sent_, SizeIs(1));
+  std::move(calls_[0].callback).Run(ToolOutput(false, {"a"}));
+  ASSERT_THAT(sent_, SizeIs(2));
+  EXPECT_EQ(sent_[1].FindInt("id"), 2);
+  EXPECT_EQ(*sent_[1].FindStringByDottedPath("result.resultType"), "complete");
+
+  // The state is only for once.
+  CallTool("3", Resume(state, R"({"action":"accept"})"));
+  EXPECT_EQ(GetErrorCode(sent_.back()), -32602);
+  EXPECT_THAT(calls_, SizeIs(1));
+}
+
+TEST_F(ModernMcpServerTest, KeepsWhatTheToolGivesInTheMeantime) {
+  CallTool("1", kAsker);
+  const auto answer = AskPerson("Go there?");
+  const std::string state = GetState();
+  // The person answers in the browser.
+  server_.Forget();
+  std::move(calls_[0].callback).Run(ToolOutput(false, {"a"}));
+  EXPECT_THAT(sent_, SizeIs(1));
+  CallTool("2", Resume(state, R"({"action":"decline"})"));
+  EXPECT_FALSE(answer->has_value());
+  ASSERT_THAT(sent_, SizeIs(2));
+  EXPECT_EQ(sent_[1].FindInt("id"), 2);
+  EXPECT_FALSE(server_.is_busy());
+}
+
+TEST_F(ModernMcpServerTest, OnlyTheSameCallGoesOn) {
+  CallTool("1", kAsker);
+  const auto answer = AskPerson("Go there?");
+  const std::string state = GetState();
+  const std::string yes = R"({"action":"accept"})";
+  CallTool("2", Resume("made up", yes));
+  EXPECT_EQ(GetErrorCode(sent_.back()), -32602);
+  CallTool("3", Resume("", yes));
+  EXPECT_EQ(GetErrorCode(sent_.back()), -32602);
+  CallTool("4", base::StrCat({R"(,"arguments":{"a":1})", Resume(state, yes)}));
+  EXPECT_EQ(GetErrorCode(sent_.back()), -32602);
+  EXPECT_FALSE(answer->has_value());
+  EXPECT_THAT(calls_, SizeIs(1));
+  CallTool("5", Resume(state, yes));
+  EXPECT_EQ(*answer, PersonAnswer::kOnce);
+}
+
+TEST_F(ModernMcpServerTest, DoesNotAskAProgramThatCannot) {
+  CallTool("1", base::StrCat({",", kMeta}));
+  AskPerson("Go there?");
+  EXPECT_THAT(sent_, IsEmpty());
 }
 
 TEST(LineReaderTest, SplitsLines) {

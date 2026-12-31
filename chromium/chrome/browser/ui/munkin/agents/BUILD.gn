@@ -19,7 +19,6 @@ source_set("question_bubble") {
     "//chrome/browser/ui/munkin/dialogs",
     "//chrome/browser/ui/munkin/spaces",
     "//chrome/browser/ui/navigator",
-    "//components/url_formatter",
     "//components/vector_icons",
     "//content/public/browser",
     "//ui/base",

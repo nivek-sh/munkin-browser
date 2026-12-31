@@ -13,7 +13,9 @@
 #include "base/json/json_reader.h"
 #include "base/json/json_writer.h"
 #include "base/strings/strcat.h"
+#include "base/strings/string_number_conversions.h"
 #include "base/strings/string_util.h"
+#include "base/unguessable_token.h"
 #include "chrome/munkin_mcp/tools.h"
 
 namespace munkin {
@@ -29,7 +31,8 @@ constexpr auto kGreetingVersions = std::to_array<std::string_view>(
 constexpr std::string_view kMetaVersion =
     "io.modelcontextprotocol/protocolVersion";
 constexpr std::string_view kMetaClient = "io.modelcontextprotocol/clientInfo";
-constexpr std::string_view kMetaServer = "io.modelcontextprotocol/serverInfo";
+constexpr std::string_view kMetaCapabilities =
+    "io.modelcontextprotocol/clientCapabilities";
 
 constexpr int kParseError = -32700;
 constexpr int kInvalidRequest = -32600;
@@ -39,6 +42,18 @@ constexpr int kUnsupportedVersion = -32022;
 
 constexpr size_t kMaxCalls = 32;
 constexpr size_t kMaxClientSize = 80;
+
+// How long a call waits for the program to make it again. It's what the browser
+// waits for the person.
+constexpr base::TimeDelta kTimeToResume = base::Minutes(10);
+
+constexpr std::string_view kAskMethod = "elicitation/create";
+// The names of the question and of its answers. Programs know these answers,
+// and T3 Code makes buttons with them.
+constexpr std::string_view kQuestionName = "munkin";
+constexpr std::string_view kAnswerName = "answer";
+constexpr std::string_view kOnce = "once";
+constexpr std::string_view kSession = "session";
 
 std::string GetClient(const base::DictValue& info) {
   const std::string* name = info.FindString("title");
@@ -51,6 +66,57 @@ std::string GetClient(const base::DictValue& info) {
   const std::string* const version = info.FindString("version");
   return std::string(base::TruncateUTF8ToByteSize(
       version ? base::StrCat({*name, " ", *version}) : *name, kMaxClientSize));
+}
+
+// Whether a program with `capabilities` can ask the person something with a
+// form. It's what it means if it doesn't say how.
+bool CanAsk(const base::DictValue* capabilities) {
+  const base::DictValue* const ways =
+      capabilities ? capabilities->FindDict("elicitation") : nullptr;
+  return ways && (ways->empty() || ways->contains("form"));
+}
+
+base::DictValue DescribeQuestion(const PersonQuestion& question) {
+  base::DictValue schema = base::DictValue()
+                               .Set("type", "object")
+                               .Set("properties", base::DictValue());
+  if (!question.while_connected.empty()) {
+    const auto describe = [](std::string_view value, const std::string& title) {
+      return base::DictValue().Set("const", value).Set("title", title);
+    };
+    schema.FindDict("properties")
+        ->Set(kAnswerName,
+              base::DictValue()
+                  .Set("type", "string")
+                  .Set("title", question.answers_title)
+                  .Set("oneOf", base::ListValue()
+                                    .Append(describe(kOnce, question.once))
+                                    .Append(describe(kSession,
+                                                     question.while_connected)))
+                  .Set("default", kOnce));
+    schema.Set("required", base::ListValue().Append(kAnswerName));
+  }
+  return base::DictValue()
+      .Set("mode", "form")
+      .Set("message", question.message)
+      .Set("requestedSchema", std::move(schema));
+}
+
+PersonAnswer ReadAnswer(const PersonQuestion& question,
+                        const base::DictValue& response) {
+  const std::string* const action = response.FindString("action");
+  if (action && *action == "decline") {
+    return PersonAnswer::kNo;
+  }
+  if (!action || *action != "accept") {
+    return PersonAnswer::kNone;
+  }
+  const base::DictValue* const content = response.FindDict("content");
+  const std::string* const answer =
+      content ? content->FindString(kAnswerName) : nullptr;
+  return answer && *answer == kSession && !question.while_connected.empty()
+             ? PersonAnswer::kWhileConnected
+             : PersonAnswer::kOnce;
 }
 
 base::DictValue GetCapabilities() {
@@ -112,9 +178,10 @@ void McpServer::Read(std::string_view line) {
   const std::string* const method = dict->FindString("method");
   const base::Value* const id = dict->Find("id");
   if (!method) {
-    // An answer has no method, but this never asks for anything.
     if (!dict->contains("result") && !dict->contains("error")) {
       SendError(base::Value(), kInvalidRequest, "There's no method.");
+    } else if (id && id->is_string()) {
+      OnAnswered(id->GetString(), dict->FindDict("result"));
     }
     return;
   }
@@ -129,7 +196,8 @@ void McpServer::Read(std::string_view line) {
       if (const base::Value* const cancelled = params->Find("requestId")) {
         // Its answer isn't expected anymore.
         std::erase_if(calls_, [&](const auto& call) {
-          return call.second.id == *cancelled;
+          return call.second.state.empty() &&
+                 call.second.request.id == *cancelled;
         });
       }
     }
@@ -141,7 +209,7 @@ void McpServer::Read(std::string_view line) {
     return;
   }
 
-  Request request{.id = id->Clone()};
+  Request request{.id = id->Clone(), .can_ask = client_.can_ask};
   const base::DictValue* const meta = params->FindDict("_meta");
   if (const base::Value* const version =
           meta ? meta->Find(kMetaVersion) : nullptr) {
@@ -155,8 +223,10 @@ void McpServer::Read(std::string_view line) {
     }
     request.is_modern = true;
     if (const base::DictValue* const client = meta->FindDict(kMetaClient)) {
-      client_ = GetClient(*client);
+      client_.name = GetClient(*client);
     }
+    request.can_ask = CanAsk(meta->FindDict(kMetaCapabilities));
+    client_.can_ask = request.can_ask;
   }
 
   const auto get_server_info = [&] {
@@ -167,8 +237,9 @@ void McpServer::Read(std::string_view line) {
   };
   if (*method == "initialize") {
     if (const base::DictValue* const client = params->FindDict("clientInfo")) {
-      client_ = GetClient(*client);
+      client_.name = GetClient(*client);
     }
+    client_.can_ask = CanAsk(params->FindDict("capabilities"));
     const std::string* const version = params->FindString("protocolVersion");
     const auto known =
         std::ranges::find(kGreetingVersions, version ? *version : "");
@@ -181,15 +252,10 @@ void McpServer::Read(std::string_view line) {
                    .Set("serverInfo", get_server_info())
                    .Set("instructions", GetToolInstructions()));
   } else if (*method == "server/discover") {
-    base::DictValue result =
-        base::DictValue()
-            .Set("supportedVersions", base::ListValue().Append(kModernVersion))
-            .Set("capabilities", GetCapabilities())
-            .Set("instructions", GetToolInstructions())
-            .Set("_meta",
-                 base::DictValue().Set(kMetaServer, get_server_info()));
-    SetNotCacheable(result);
-    SendResult(request, std::move(result));
+    // So that the programs that know both kinds of versions use a greeting: in
+    // the others a question can't be taken away once the person has answered it
+    // in the browser, and the program waits for them again.
+    SendError(std::move(request.id), kMethodNotFound, "Method not found");
   } else if (*method == "ping") {
     SendResult(request, base::DictValue());
   } else if (*method == "tools/list") {
@@ -225,23 +291,30 @@ void McpServer::CallTool(Request request, const base::DictValue& params) {
     return;
   }
   if (std::ranges::any_of(calls_, [&](const auto& call) {
-        return call.second.id == request.id;
+        return call.second.state.empty() &&
+               call.second.request.id == request.id;
       })) {
     SendError(std::move(request.id), kInvalidRequest,
               "There's already a request with this id.");
     return;
   }
+  base::DictValue checked =
+      arguments ? arguments->GetDict().Clone() : base::DictValue();
+  if (const std::string* const state = params.FindString("requestState")) {
+    ResumeCall(std::move(request), *state, *name, checked, params);
+    return;
+  }
 
   const int call = next_call_++;
   const bool is_full = calls_.size() >= kMaxCalls;
-  calls_.emplace(call, std::move(request));
+  calls_.emplace(call, Call{.request = std::move(request),
+                            .tool = *name,
+                            .arguments = checked.Clone()});
   if (is_full) {
     OnToolCalled(call, ToolOutput(true, {"too_many_calls: Wait for the answers "
                                          "of the other calls first."}));
     return;
   }
-  base::DictValue checked =
-      arguments ? arguments->GetDict().Clone() : base::DictValue();
   if (const std::optional<std::string> error = CheckArguments(*tool, checked)) {
     // The AI can read it and try again, unlike the errors of the protocol.
     OnToolCalled(
@@ -252,14 +325,132 @@ void McpServer::CallTool(Request request, const base::DictValue& params) {
   call_tool_.Run(*name, std::move(checked), client_,
                  base::BindOnce(&McpServer::OnToolCalled,
                                 weak_factory_.GetWeakPtr(), call));
+  // There may be one from before the call.
+  SendQuestion();
+}
+
+void McpServer::ResumeCall(Request request,
+                           const std::string& state,
+                           const std::string& tool,
+                           const base::DictValue& arguments,
+                           const base::DictValue& params) {
+  const auto it = std::ranges::find_if(calls_, [&](const auto& call) {
+    return !state.empty() && call.second.state == state &&
+           call.second.tool == tool && call.second.arguments == arguments;
+  });
+  if (it == calls_.end()) {
+    SendError(std::move(request.id), kInvalidParams,
+              "This call doesn't wait for anything anymore. Make it again "
+              "without requestState.");
+    return;
+  }
+  const int id = it->first;
+  Call& call = it->second;
+  call.request = std::move(request);
+  call.state.clear();
+  const base::DictValue* const responses = params.FindDict("inputResponses");
+  OnAnswered(state, responses ? responses->FindDict(kQuestionName) : nullptr);
+  if (call.output) {
+    OnToolCalled(id, *std::exchange(call.output, std::nullopt));
+  } else {
+    SendQuestion();
+  }
+}
+
+void McpServer::Ask(PersonQuestion question, AnswerCallback callback) {
+  Forget();
+  question_.emplace(std::move(question), std::move(callback));
+  SendQuestion();
+}
+
+void McpServer::Forget() {
+  if (!question_) {
+    return;
+  }
+  const Question question = *std::exchange(question_, std::nullopt);
+  // Without one, the call that waits for it goes on when the program makes it
+  // again.
+  if (question.is_request) {
+    Send(base::DictValue()
+             .Set("method", "notifications/cancelled")
+             .Set("params", base::DictValue()
+                                .Set("requestId", question.id)
+                                .Set("reason", "It has an answer already.")));
+  }
+}
+
+void McpServer::SendQuestion() {
+  if (!question_ || !question_->id.empty()) {
+    return;
+  }
+  // The newest call is the most likely to have caused it, but any of them does.
+  const auto it =
+      std::find_if(calls_.rbegin(), calls_.rend(), [](const auto& call) {
+        return call.second.state.empty() && call.second.request.can_ask;
+      });
+  if (it == calls_.rend()) {
+    return;
+  }
+  base::DictValue ask =
+      base::DictValue()
+          .Set("method", kAskMethod)
+          .Set("params", DescribeQuestion(question_->question));
+  if (!it->second.request.is_modern) {
+    question_->id =
+        base::StrCat({"ask-", base::NumberToString(++last_question_)});
+    question_->is_request = true;
+    Send(std::move(ask).Set("id", question_->id));
+    return;
+  }
+
+  const base::TimeTicks now = base::TimeTicks::Now();
+  Call& call = it->second;
+  call.state = base::UnguessableToken::Create().ToString();
+  call.paused_time = now;
+  question_->id = call.state;
+  Send(base::DictValue()
+           .Set("id", call.request.id.Clone())
+           .Set("result",
+                base::DictValue()
+                    .Set("resultType", "input_required")
+                    .Set("inputRequests",
+                         base::DictValue().Set(kQuestionName, std::move(ask)))
+                    .Set("requestState", call.state)));
+  std::erase_if(calls_, [&](const auto& each) {
+    return !each.second.state.empty() &&
+           now - each.second.paused_time > kTimeToResume;
+  });
+}
+
+void McpServer::OnAnswered(std::string_view id,
+                           const base::DictValue* response) {
+  // It can be the answer to one that doesn't matter anymore.
+  if (id.empty() || !question_ || question_->id != id) {
+    return;
+  }
+  Question question = *std::exchange(question_, std::nullopt);
+  std::move(question.callback)
+      .Run(response ? ReadAnswer(question.question, *response)
+                    : PersonAnswer::kNone);
+}
+
+bool McpServer::is_busy() const {
+  return std::ranges::any_of(
+      calls_, [](const auto& call) { return call.second.state.empty(); });
 }
 
 void McpServer::OnToolCalled(int call, ToolOutput output) {
+  const auto it = calls_.find(call);
   // It isn't there if the program has cancelled it.
-  auto node = calls_.extract(call);
-  if (node.empty()) {
+  if (it == calls_.end()) {
     return;
   }
+  if (!it->second.state.empty()) {
+    it->second.output = std::move(output);
+    return;
+  }
+  const Request request = std::move(it->second.request);
+  calls_.erase(it);
   base::ListValue content;
   for (std::string& text : output.texts) {
     content.Append(
@@ -271,9 +462,9 @@ void McpServer::OnToolCalled(int call, ToolOutput output) {
                        .Set("data", base::Base64Encode(*output.picture))
                        .Set("mimeType", "image/jpeg"));
   }
-  SendResult(node.mapped(), base::DictValue()
-                                .Set("content", std::move(content))
-                                .Set("isError", output.is_error));
+  SendResult(request, base::DictValue()
+                          .Set("content", std::move(content))
+                          .Set("isError", output.is_error));
 }
 
 void McpServer::Send(base::DictValue message) {

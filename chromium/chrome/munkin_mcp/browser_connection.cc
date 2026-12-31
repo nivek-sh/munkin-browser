@@ -51,6 +51,19 @@ std::string GetMessage(mojom::ConnectError error) {
   }
 }
 
+mojom::ProgramAnswer ToMojom(PersonAnswer answer) {
+  switch (answer) {
+    case PersonAnswer::kNone:
+      return mojom::ProgramAnswer::kNone;
+    case PersonAnswer::kNo:
+      return mojom::ProgramAnswer::kNo;
+    case PersonAnswer::kOnce:
+      return mojom::ProgramAnswer::kOnce;
+    case PersonAnswer::kWhileConnected:
+      return mojom::ProgramAnswer::kWhileConnected;
+  }
+}
+
 // Returns whether the browser of the folder of this program is at the other
 // end, so that nothing else gets the key.
 bool IsBrowser(const mojo::PlatformChannelEndpoint& endpoint) {
@@ -83,9 +96,15 @@ BrowserConnection::BrowserConnection(AgentKey key,
 
 BrowserConnection::~BrowserConnection() = default;
 
+void BrowserConnection::SetAsker(AskPersonCallback ask,
+                                 base::RepeatingClosure forget) {
+  ask_ = std::move(ask);
+  forget_ = std::move(forget);
+}
+
 void BrowserConnection::CallTool(const std::string& tool,
                                  base::DictValue arguments,
-                                 const std::string& client,
+                                 const McpClient& client,
                                  McpServer::OutputCallback callback) {
   Call call{tool, std::move(arguments), std::move(callback)};
   if (host_) {
@@ -98,7 +117,23 @@ void BrowserConnection::CallTool(const std::string& tool,
   }
 }
 
-void BrowserConnection::Connect(const std::string& client) {
+void BrowserConnection::Ask(mojom::ProgramQuestionPtr question,
+                            AskCallback callback) {
+  ask_.Run({.message = std::move(question->message),
+            .answers_title = std::move(question->answers_title),
+            .once = std::move(question->once),
+            .while_connected =
+                std::move(question->while_connected).value_or(std::string())},
+           mojo::WrapCallbackWithDefaultInvokeIfNotRun(
+               base::BindOnce(&ToMojom).Then(std::move(callback)),
+               PersonAnswer::kNone));
+}
+
+void BrowserConnection::Forget() {
+  forget_.Run();
+}
+
+void BrowserConnection::Connect(const McpClient& client) {
   mojo::PlatformChannelEndpoint endpoint =
       named_mojo_ipc_server::ConnectToServer(GetAgentPipeName(key_.channel));
   if (!endpoint.is_valid() || !IsBrowser(endpoint)) {
@@ -116,8 +151,11 @@ void BrowserConnection::Connect(const std::string& client) {
   door_.set_disconnect_handler(base::BindOnce(&BrowserConnection::Fail,
                                               base::Unretained(this),
                                               std::string(kNotConnected)));
+  receiver_.reset();
   door_->Connect(
-      version_, key_.secret, profile_, client,
+      version_, key_.secret, profile_, client.name,
+      client.can_ask ? receiver_.BindNewPipeAndPassRemote()
+                     : mojo::PendingRemote<mojom::AgentProgram>(),
       base::BindOnce(&BrowserConnection::OnConnected, base::Unretained(this)));
 }
 
@@ -130,7 +168,14 @@ void BrowserConnection::OnConnected(
   }
   door_.reset();
   host_.Bind(std::move(result.value()));
-  host_.reset_on_disconnect();
+  // What it asked goes with it.
+  host_.set_disconnect_handler(base::BindOnce(
+      [](BrowserConnection* connection) {
+        connection->host_.reset();
+        connection->receiver_.reset();
+        connection->forget_.Run();
+      },
+      base::Unretained(this)));
   for (Call& call : std::exchange(waiting_, {})) {
     Send(std::move(call));
   }

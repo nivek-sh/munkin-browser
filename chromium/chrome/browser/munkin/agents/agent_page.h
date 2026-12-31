@@ -5,6 +5,7 @@
 #ifndef CHROME_BROWSER_MUNKIN_AGENTS_AGENT_PAGE_H_
 #define CHROME_BROWSER_MUNKIN_AGENTS_AGENT_PAGE_H_
 
+#include <map>
 #include <memory>
 #include <string>
 #include <string_view>
@@ -49,6 +50,8 @@ class AgentPage : public content::WebContentsDelegate,
         AgentPage& page,
         const std::string& text,
         PageGuard::Delegate::AnswerCallback callback) = 0;
+    // Whether the program is asking the person now, so its tools can wait.
+    virtual bool IsAskingInProgram() = 0;
     // Forgets what the person hasn't answered about `page`.
     virtual void ForgetQuestions(const AgentPage& page) = 0;
     // Takes a page that `opener` has opened, and returns its id.
@@ -181,6 +184,9 @@ class AgentPage : public content::WebContentsDelegate,
 
   void AddEvent(std::string_view type, base::DictValue details = {});
   void Release();
+  // It has been waiting for the person for a while.
+  void OnHeldForLong();
+  void StopWaiting(int waiter);
   void OnDialogAnswered(const std::string& text, bool is_accepted);
 
   const raw_ref<Owner> owner_;
@@ -200,7 +206,9 @@ class AgentPage : public content::WebContentsDelegate,
   int holds_ = 0;
   // To end what the agent is doing if they take long.
   base::OneShotTimer hold_timer_;
-  std::vector<base::OnceClosure> waiters_;
+  // Each one with its id.
+  std::map<int, base::OnceClosure> waiters_;
+  int last_waiter_ = 0;
   // Until the question about a download that is starting is there.
   base::ScopedClosureRunner download_hold_;
   base::OneShotTimer download_timer_;

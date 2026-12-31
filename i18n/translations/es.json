@@ -4182,6 +4182,41 @@
     "message": "Para usar uno de estos, añade --profile=\"Nombre\" a la orden con la que ese programa abre el puente de Munkin. Marca solo los que le confiarías."
   },
   {
+    "name": "IDS_MUNKIN_AGENTS_PLACE",
+    "source": "Where it asks you",
+    "message": "Dónde te pregunta"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_PLACE_MUNKIN",
+    "source": "Only in Munkin",
+    "message": "Solo en Munkin"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_PLACE_MUNKIN_HELP",
+    "source": "You answer everything with the button of the AI.",
+    "message": "Contestas todo desde el botón de la IA."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_PLACE_PROGRAM",
+    "source": "In the program too",
+    "message": "También en el programa"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_PLACE_PROGRAM_HELP",
+    "source": "You can answer there when it wants to go to a site, read a tab or download a file. For paying, sending, deleting or uploading files, only in Munkin. Some programs can’t ask you.",
+    "message": "Puedes contestar allí cuando quiera entrar en un sitio, leer una pestaña o descargar un archivo. Para pagar, enviar, borrar o subir archivos, solo en Munkin. Algunos programas no pueden preguntarte."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_PLACE_ALL",
+    "source": "Everything in the program too",
+    "message": "Todo también en el programa"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_PLACE_ALL_HELP",
+    "source": "Paying, sending, deleting and uploading files too. The program could say yes for you, without showing you anything.",
+    "message": "También pagar, enviar, borrar y subir archivos. El programa podría decir que sí por ti, sin enseñarte nada."
+  },
+  {
     "name": "IDS_MUNKIN_AGENTS_OPENED_BY",
     "source": "Connected now from <ph name=\"PATH\">$1<ex>C:\\Program Files\\nodejs\\node.exe</ex></ph>",
     "message": "Conectado ahora desde <ph name=\"PATH\">$1<ex>C:\\Program Files\\nodejs\\node.exe</ex></ph>"
@@ -4965,6 +5000,21 @@
     "name": "IDS_MUNKIN_AGENTS_ASK_FILE_IN_SIZE",
     "source": "<ph name=\"SIZE\">$1<ex>212 KB</ex></ph>, in <ph name=\"FOLDER\">$2<ex>C:\\Documents</ex></ph>",
     "message": "<ph name=\"SIZE\">$1<ex>212 KB</ex></ph>, en <ph name=\"FOLDER\">$2<ex>C:\\Documentos</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_ANSWERS",
+    "source": "Allow it",
+    "message": "Permitirlo"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_HELP_THERE",
+    "source": "Do it in Munkin, from the button of the AI, and accept here when it’s done.",
+    "message": "Hazlo en Munkin, desde el botón de la IA, y acepta aquí cuando esté listo."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_ALONE",
+    "source": "The program answered on its own before you could read it, so only what you answer here counts.",
+    "message": "El programa ha contestado solo antes de que pudieras leerlo, así que solo vale lo que contestes aquí."
   },
   {
     "name": "IDS_MUNKIN_AGENTS_ASK_WHILE_CONNECTED",

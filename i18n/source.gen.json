@@ -4573,6 +4573,48 @@
     "message": "For one of these, add --profile=\"Name\" to the command that opens the bridge of Munkin in that program. Choose only the ones that you would trust it with."
   },
   {
+    "name": "IDS_MUNKIN_AGENTS_PLACE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Label of the list to choose where a program asks the person before it does something.",
+    "message": "Where it asks you"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_PLACE_MUNKIN",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Item of the list to choose where a program asks the person. Munkin is the name of the browser.",
+    "message": "Only in Munkin"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_PLACE_MUNKIN_HELP",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Explains the option of asking the person only in the browser.",
+    "message": "You answer everything with the button of the AI."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_PLACE_PROGRAM",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Item of the list to choose where a program asks the person.",
+    "message": "In the program too"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_PLACE_PROGRAM_HELP",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Explains the option of asking the person inside the program too.",
+    "message": "You can answer there when it wants to go to a site, read a tab or download a file. For paying, sending, deleting or uploading files, only in Munkin. Some programs can’t ask you."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_PLACE_ALL",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Item of the list to choose where a program asks the person.",
+    "message": "Everything in the program too"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_PLACE_ALL_HELP",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Warning about the option of asking the person everything inside the program too.",
+    "message": "Paying, sending, deleting and uploading files too. The program could say yes for you, without showing you anything."
+  },
+  {
     "name": "IDS_MUNKIN_AGENTS_OPENED_BY",
     "source": "chrome/app/munkin_strings.grdp",
     "context": "Where the program that is connected now is.",
@@ -5513,6 +5555,24 @@
     "source": "chrome/app/munkin_strings.grdp",
     "context": "Details of a file to upload.",
     "message": "<ph name=\"SIZE\">$1<ex>212 KB</ex></ph>, in <ph name=\"FOLDER\">$2<ex>C:\\Documents</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_ANSWERS",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Label of the ways to say yes to a question, when it is shown inside an AI program.",
+    "message": "Allow it"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_HELP_THERE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Explains how to help an AI program, when it asks for it inside itself. Munkin is the name of the browser.",
+    "message": "Do it in Munkin, from the button of the AI, and accept here when it’s done."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_ALONE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Note in a question for the person.",
+    "message": "The program answered on its own before you could read it, so only what you answer here counts."
   },
   {
     "name": "IDS_MUNKIN_AGENTS_ASK_WHILE_CONNECTED",

@@ -35,6 +35,38 @@ bool AgentQuestion::IsSameAs(const AgentQuestion& other) const {
          sends_form == other.sends_form && file == other.file;
 }
 
+bool CanAskInProgram(const AgentQuestion& question, AskPlace place) {
+  using Kind = AgentQuestion::Kind;
+  if (place == AskPlace::kMunkin) {
+    return false;
+  }
+  switch (question.kind) {
+    case Kind::kVisit:
+      return !question.sends_form || place == AskPlace::kProgramForAll;
+    case Kind::kFrame:
+    case Kind::kRead:
+    case Kind::kDownload:
+    case Kind::kHelp:
+      return true;
+    case Kind::kUse:
+    case Kind::kSend:
+    case Kind::kDialog:
+      return place == AskPlace::kProgramForAll;
+    case Kind::kUpload:
+      // Only Munkin can choose one.
+      return !question.file.empty() && place == AskPlace::kProgramForAll;
+    case Kind::kPaused:
+      // It's what stops a program that insists.
+      return false;
+  }
+}
+
+bool CanLastWhileConnected(const AgentQuestion& question) {
+  using Kind = AgentQuestion::Kind;
+  return question.kind == Kind::kVisit || question.kind == Kind::kFrame ||
+         question.kind == Kind::kRead;
+}
+
 AgentQuestions::AgentQuestions(AgentPatience& patience,
                                RepliedCallback on_replied,
                                base::RepeatingClosure on_changed)
@@ -75,6 +107,7 @@ void AgentQuestions::Ask(AgentQuestion question,
   if (is_new) {
     question.id = GetNextId();
     pending_ = std::move(question);
+    is_in_program_ = false;
     expiry_.Start(FROM_HERE, kTimeToAnswer,
                   base::BindOnce(&AgentQuestions::Finish,
                                  base::Unretained(this), AgentAnswer()));
@@ -86,11 +119,7 @@ void AgentQuestions::Ask(AgentQuestion question,
   const int waiter = ++last_waiter_;
   waiters_.push_back({waiter, std::move(callback)});
   if (time_to_wait < kTimeToAnswer) {
-    base::SequencedTaskRunner::GetCurrentDefault()->PostDelayedTask(
-        FROM_HERE,
-        base::BindOnce(&AgentQuestions::StopWaiting, weak_factory_.GetWeakPtr(),
-                       waiter),
-        time_to_wait);
+    StopWaitingLater(waiter, time_to_wait);
   }
   if (is_new) {
     on_changed_.Run();
@@ -117,13 +146,26 @@ void AgentQuestions::CheckPaused() {
   }
 }
 
-void AgentQuestions::StopWaiting(int waiter) {
+void AgentQuestions::StopWaitingLater(int waiter, base::TimeDelta time) {
+  base::SequencedTaskRunner::GetCurrentDefault()->PostDelayedTask(
+      FROM_HERE,
+      base::BindOnce(&AgentQuestions::StopWaiting, weak_factory_.GetWeakPtr(),
+                     waiter, time),
+      time);
+}
+
+void AgentQuestions::StopWaiting(int waiter, base::TimeDelta time) {
   const auto it = std::ranges::find(waiters_, waiter, &Waiter::id);
-  if (it != waiters_.end()) {
-    AnswerCallback callback = std::move(it->callback);
-    waiters_.erase(it);
-    std::move(callback).Run({.state = AgentAnswer::State::kWaiting});
+  if (it == waiters_.end()) {
+    return;
   }
+  if (is_in_program()) {
+    StopWaitingLater(waiter, time);
+    return;
+  }
+  AnswerCallback callback = std::move(it->callback);
+  waiters_.erase(it);
+  std::move(callback).Run({.state = AgentAnswer::State::kWaiting});
 }
 
 void AgentQuestions::ForgetPage(std::string_view page) {

@@ -192,11 +192,20 @@ base::ScopedClosureRunner AgentPage::Hold() {
     driver_->SetHeld(true);
     hold_timer_.Start(
         FROM_HERE, kTimeToHold,
-        base::BindOnce(&PageDriver::Interrupt, base::Unretained(driver_.get()),
-                       MakeHeldError()));
+        base::BindOnce(&AgentPage::OnHeldForLong, base::Unretained(this)));
   }
   return base::ScopedClosureRunner(
       base::BindOnce(&AgentPage::Release, weak_factory_.GetWeakPtr()));
+}
+
+void AgentPage::OnHeldForLong() {
+  if (owner_->IsAskingInProgram()) {
+    hold_timer_.Start(
+        FROM_HERE, kTimeToHold,
+        base::BindOnce(&AgentPage::OnHeldForLong, base::Unretained(this)));
+    return;
+  }
+  driver_->Interrupt(MakeHeldError());
 }
 
 void AgentPage::Release() {
@@ -205,7 +214,7 @@ void AgentPage::Release() {
   }
   hold_timer_.Stop();
   driver_->SetHeld(false);
-  for (base::OnceClosure& waiter : std::exchange(waiters_, {})) {
+  for (auto& [id, waiter] : std::exchange(waiters_, {})) {
     // Later, because what was waiting for the person goes on now.
     base::SequencedTaskRunner::GetCurrentDefault()->PostTask(FROM_HERE,
                                                              std::move(waiter));
@@ -213,14 +222,31 @@ void AgentPage::Release() {
 }
 
 void AgentPage::WaitUntilFree(base::OnceClosure callback) {
-  auto [first, second] = base::SplitOnceCallback(std::move(callback));
   if (!is_held()) {
-    std::move(first).Run();
+    std::move(callback).Run();
     return;
   }
-  waiters_.push_back(std::move(first));
+  const int waiter = ++last_waiter_;
+  waiters_.emplace(waiter, std::move(callback));
   base::SequencedTaskRunner::GetCurrentDefault()->PostDelayedTask(
-      FROM_HERE, std::move(second), kTimeToHold);
+      FROM_HERE,
+      base::BindOnce(&AgentPage::StopWaiting, weak_factory_.GetWeakPtr(),
+                     waiter),
+      kTimeToHold);
+}
+
+void AgentPage::StopWaiting(int waiter) {
+  if (waiters_.contains(waiter) && owner_->IsAskingInProgram()) {
+    base::SequencedTaskRunner::GetCurrentDefault()->PostDelayedTask(
+        FROM_HERE,
+        base::BindOnce(&AgentPage::StopWaiting, weak_factory_.GetWeakPtr(),
+                       waiter),
+        kTimeToHold);
+    return;
+  }
+  if (auto node = waiters_.extract(waiter)) {
+    std::move(node.mapped()).Run();
+  }
 }
 
 void AgentPage::StartWatching() {

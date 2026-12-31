@@ -30,6 +30,14 @@ cr-checkbox {
   min-height: 36px;
 }
 
+#askPlaceHelp {
+  margin-top: 0;
+}
+
+#askPlaceHelp[warning] {
+  color: light-dark(#8a4a00, #ffc27a);
+}
+
 .opener {
   overflow-wrap: anywhere;
 }

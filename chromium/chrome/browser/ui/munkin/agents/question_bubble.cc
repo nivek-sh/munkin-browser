@@ -5,21 +5,18 @@
 #include "chrome/browser/ui/munkin/agents/question_bubble.h"
 
 #include <algorithm>
-#include <cstdint>
 #include <memory>
 #include <optional>
 #include <string>
 #include <utility>
 #include <vector>
 
-#include "base/byte_size.h"
 #include "base/callback_list.h"
 #include "base/files/file_path.h"
 #include "base/functional/bind.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/raw_ref.h"
 #include "base/memory/weak_ptr.h"
-#include "base/strings/strcat.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/task/sequenced_task_runner.h"
 #include "base/time/time.h"
@@ -27,8 +24,8 @@
 #include "chrome/browser/munkin/agents/agent_profile.h"
 #include "chrome/browser/munkin/agents/agent_questions.h"
 #include "chrome/browser/munkin/agents/agent_settings.h"
-#include "chrome/browser/munkin/agents/agent_sites.h"
 #include "chrome/browser/munkin/agents/agents_service.h"
+#include "chrome/browser/munkin/agents/question_text.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/munkin/dialogs/file_chooser.h"
@@ -38,7 +35,6 @@
 #include "chrome/browser/ui/navigator/browser_navigator.h"
 #include "chrome/browser/ui/navigator/browser_navigator_params.h"
 #include "chrome/grit/generated_resources.h"
-#include "components/url_formatter/elide_url.h"
 #include "components/vector_icons/vector_icons.h"
 #include "content/public/browser/storage_partition_config.h"
 #include "ui/base/l10n/l10n_util.h"
@@ -48,13 +44,11 @@
 #include "ui/base/mojom/dialog_button.mojom.h"
 #include "ui/base/mojom/window_open_disposition.mojom.h"
 #include "ui/base/page_transition_types.h"
-#include "ui/base/text/bytes_formatting.h"
 #include "ui/color/color_id.h"
 #include "ui/gfx/geometry/insets.h"
 #include "ui/gfx/geometry/size.h"
 #include "ui/gfx/range/range.h"
 #include "ui/gfx/text_constants.h"
-#include "ui/gfx/text_elider.h"
 #include "ui/views/accessibility/view_accessibility.h"
 #include "ui/views/background.h"
 #include "ui/views/bubble/bubble_border.h"
@@ -82,33 +76,11 @@ constexpr int kSmallSpacing = 8;
 constexpr int kRadius = 8;
 constexpr int kIconSize = 20;
 
-// Pages choose the names of their buttons, and agents what they say.
-constexpr size_t kMaxNameSize = 80;
-constexpr size_t kMaxTextSize = 300;
-
 // The person may be in the middle of a click when there's another question.
 constexpr base::TimeDelta kTimeToRead = base::Milliseconds(500);
 
 std::u16string GetText(int id) {
   return l10n_util::GetStringUTF16(id);
-}
-
-std::u16string Shorten(std::string_view text, size_t size) {
-  return gfx::TruncateString(base::UTF8ToUTF16(text), size, gfx::WORD_BREAK);
-}
-
-// Without the scheme, and in letters that can't be taken for others.
-std::u16string GetSite(const GURL& url) {
-  return url_formatter::FormatUrlForSecurityDisplay(
-      url, url_formatter::SchemeDisplay::OMIT_HTTP_AND_HTTPS);
-}
-
-std::u16string GetSpaceName(Profile* profile, const std::string& id) {
-  const SpacesService* const spaces =
-      SpacesServiceFactory::GetForProfile(profile);
-  const std::optional<size_t> index =
-      spaces ? spaces->GetIndex(id) : std::nullopt;
-  return index ? spaces->GetDisplayName(*index) : std::u16string();
 }
 
 void OpenInSpace(BrowserWindowInterface* browser,
@@ -177,10 +149,10 @@ class QuestionView : public views::BoxLayoutView {
     }
     question_ = *questions.front().question;
     id_ = question_.id;
-    file_ = question_.file;
     program_ = questions.front().agent->program();
     const AgentProfile* const profile = questions.front().agent->GetProfile();
-    profile_ = profile ? base::UTF8ToUTF16(profile->name) : std::u16string();
+    profile_ = profile ? profile->name : std::string();
+    answers_alone_ = questions.front().agent->answers_alone();
     Build();
     if (GetWidget() && GetWidget()->IsActive()) {
       no_button_->RequestFocus();
@@ -195,19 +167,26 @@ class QuestionView : public views::BoxLayoutView {
     RemoveAllChildViews();
     const AuthorizedProgram* const program =
         service_->settings().FindProgram(program_);
-    AddLabel(l10n_util::GetStringFUTF16(
-                 IDS_MUNKIN_AGENTS_ASK_HEADER,
-                 program ? base::UTF8ToUTF16(program->name) : std::u16string(),
-                 profile_),
-             views::style::STYLE_SECONDARY);
-    AddQuestion();
-    AddWarnings();
-    AddFile();
-    if (!question_.reason.empty()) {
-      AddLabel(
-          l10n_util::GetStringFUTF16(IDS_MUNKIN_AGENTS_ASK_REASON,
-                                     Shorten(question_.reason, kMaxTextSize)),
-          views::style::STYLE_SECONDARY);
+    const QuestionText text = DescribeQuestion(service_->profile(), question_);
+    AddLabel(
+        GetQuestionHeader(program ? program->name : std::string(), profile_),
+        views::style::STYLE_SECONDARY);
+    AddSentence(text.sentence, text.parts);
+    if (!text.quote.empty()) {
+      AddLabel(text.quote, views::style::STYLE_PRIMARY);
+    }
+    for (const std::u16string& warning : text.warnings) {
+      AddWarning(warning);
+    }
+    if (!text.file.empty()) {
+      AddFile(text.file, text.file_details);
+    }
+    if (!text.reason.empty()) {
+      AddLabel(text.reason, views::style::STYLE_SECONDARY);
+    }
+    if (answers_alone_) {
+      AddLabel(GetText(IDS_MUNKIN_AGENTS_ASK_ALONE),
+               views::style::STYLE_SECONDARY);
     }
     buttons_ = AddChildView(std::make_unique<views::BoxLayoutView>());
     buttons_->SetBetweenChildSpacing(kSmallSpacing);
@@ -246,79 +225,6 @@ class QuestionView : public views::BoxLayoutView {
     }
   }
 
-  void AddQuestion() {
-    const std::u16string site = GetSite(question_.url);
-    const std::u16string name = Shorten(question_.text, kMaxNameSize);
-    switch (question_.kind) {
-      case Kind::kVisit:
-        AddSentence(IDS_MUNKIN_AGENTS_ASK_VISIT,
-                    {site, GetSpaceName(service_->profile(), question_.space)});
-        break;
-      case Kind::kFrame:
-        AddSentence(IDS_MUNKIN_AGENTS_ASK_FRAME, {site});
-        break;
-      case Kind::kRead:
-        AddSentence(IDS_MUNKIN_AGENTS_ASK_READ, {name, site});
-        break;
-      case Kind::kUse:
-        if (name.empty()) {
-          AddSentence(IDS_MUNKIN_AGENTS_ASK_NAMELESS, {site});
-        } else {
-          AddSentence(question_.is_click ? IDS_MUNKIN_AGENTS_ASK_CLICK
-                                         : IDS_MUNKIN_AGENTS_ASK_USE,
-                      {name, site});
-        }
-        break;
-      case Kind::kSend:
-        AddSentence(IDS_MUNKIN_AGENTS_ASK_SEND, {site});
-        break;
-      case Kind::kDialog:
-        AddSentence(IDS_MUNKIN_AGENTS_ASK_DIALOG, {site});
-        AddLabel(
-            l10n_util::GetStringFUTF16(IDS_MUNKIN_AGENTS_ASK_QUOTE,
-                                       Shorten(question_.text, kMaxTextSize)),
-            views::style::STYLE_PRIMARY);
-        break;
-      case Kind::kDownload:
-        AddSentence(IDS_MUNKIN_AGENTS_ASK_DOWNLOAD, {site});
-        break;
-      case Kind::kUpload:
-        AddSentence(file_.empty() ? IDS_MUNKIN_AGENTS_ASK_UPLOAD_ANY
-                                  : IDS_MUNKIN_AGENTS_ASK_UPLOAD,
-                    {site});
-        break;
-      case Kind::kHelp:
-        if (site.empty()) {
-          AddSentence(IDS_MUNKIN_AGENTS_ASK_HELP, {});
-        } else {
-          AddSentence(IDS_MUNKIN_AGENTS_ASK_HELP_IN, {site});
-        }
-        break;
-      case Kind::kPaused:
-        AddSentence(IDS_MUNKIN_AGENTS_ASK_PAUSED, {});
-        break;
-    }
-  }
-
-  void AddWarnings() {
-    if (question_.kind != Kind::kVisit && question_.kind != Kind::kFrame) {
-      return;
-    }
-    if (IsLocalPlace(question_.url)) {
-      AddWarning(GetText(IDS_MUNKIN_AGENTS_ASK_LOCAL));
-    }
-    if (question_.sends_form) {
-      AddWarning(GetText(IDS_MUNKIN_AGENTS_ASK_FORM_TOO));
-    }
-    // What it knows can go in any part of it.
-    if (question_.url.has_query() || question_.url.has_ref() ||
-        question_.url.path().size() > kMaxNameSize) {
-      AddWarning(l10n_util::GetStringFUTF16(
-          IDS_MUNKIN_AGENTS_ASK_ADDRESS,
-          Shorten(question_.url.spec(), kMaxTextSize)));
-    }
-  }
-
   void AddWarning(const std::u16string& text) {
     auto* const row = AddChildView(std::make_unique<views::BoxLayoutView>());
     row->SetBetweenChildSpacing(kSmallSpacing);
@@ -335,29 +241,7 @@ class QuestionView : public views::BoxLayoutView {
     row->SetFlexForView(label, 1);
   }
 
-  void AddFile() {
-    std::u16string name;
-    std::u16string details;
-    const std::optional<std::u16string> size =
-        question_.size && file_ == question_.file
-            ? std::make_optional(ui::FormatBytes(
-                  base::ByteSize(static_cast<uint64_t>(*question_.size))))
-            : std::nullopt;
-    if (question_.kind == Kind::kDownload) {
-      name = Shorten(question_.text, kMaxNameSize);
-      details = size ? l10n_util::GetStringFUTF16(IDS_MUNKIN_AGENTS_ASK_FILE_TO,
-                                                  *size)
-                     : GetText(IDS_MUNKIN_AGENTS_ASK_FILE_TO_UNKNOWN);
-    } else if (question_.kind == Kind::kUpload && !file_.empty()) {
-      const std::u16string folder = file_.DirName().LossyDisplayName();
-      name = file_.BaseName().LossyDisplayName();
-      details = size ? l10n_util::GetStringFUTF16(
-                           IDS_MUNKIN_AGENTS_ASK_FILE_IN_SIZE, *size, folder)
-                     : l10n_util::GetStringFUTF16(IDS_MUNKIN_AGENTS_ASK_FILE_IN,
-                                                  folder);
-    } else {
-      return;
-    }
+  void AddFile(const std::u16string& name, const std::u16string& details) {
     auto* const box = AddChildView(std::make_unique<views::BoxLayoutView>());
     box->SetInsideBorderInsets(gfx::Insets(kSpacing));
     box->SetBetweenChildSpacing(kSpacing);
@@ -406,12 +290,12 @@ class QuestionView : public views::BoxLayoutView {
             ->SetStyle(ui::ButtonStyle::kTonal);
         break;
       case Kind::kUpload:
-        if (!file_.empty()) {
+        if (!question_.file.empty()) {
           AddReply(IDS_MUNKIN_AGENTS_ASK_DO_UPLOAD, AgentReply::kOnce)
               ->SetStyle(ui::ButtonStyle::kTonal);
         }
-        AddButton(file_.empty() ? IDS_MUNKIN_AGENTS_ASK_CHOOSE
-                                : IDS_MUNKIN_AGENTS_ASK_CHOOSE_OTHER,
+        AddButton(question_.file.empty() ? IDS_MUNKIN_AGENTS_ASK_CHOOSE
+                                         : IDS_MUNKIN_AGENTS_ASK_CHOOSE_OTHER,
                   &QuestionView::ChooseOther);
         break;
       case Kind::kHelp:
@@ -431,18 +315,17 @@ class QuestionView : public views::BoxLayoutView {
 
   // The answers that change the profile.
   void AddLastingAnswers() {
-    if (question_.kind == Kind::kVisit || question_.kind == Kind::kFrame ||
-        question_.kind == Kind::kRead) {
-      AddLink(
-          l10n_util::GetStringFUTF16(IDS_MUNKIN_AGENTS_ASK_ALWAYS, profile_),
-          AgentReply::kAlways);
+    if (CanLastWhileConnected(question_)) {
+      AddLink(l10n_util::GetStringFUTF16(IDS_MUNKIN_AGENTS_ASK_ALWAYS,
+                                         base::UTF8ToUTF16(profile_)),
+              AgentReply::kAlways);
       AddLink(GetText(IDS_MUNKIN_AGENTS_ASK_NEVER), AgentReply::kNever);
-    } else if (question_.kind == Kind::kUpload && !file_.empty()) {
-      if (CanListPath(file_)) {
+    } else if (question_.kind == Kind::kUpload && !question_.file.empty()) {
+      if (CanListPath(question_.file)) {
         AddLink(GetText(IDS_MUNKIN_AGENTS_ASK_ALWAYS_FILE),
                 AgentReply::kAlways);
       }
-      const base::FilePath folder = file_.DirName();
+      const base::FilePath folder = question_.file.DirName();
       if (CanListPath(folder)) {
         AddLink(
             l10n_util::GetStringFUTF16(IDS_MUNKIN_AGENTS_ASK_ALWAYS_FOLDER,
@@ -484,7 +367,7 @@ class QuestionView : public views::BoxLayoutView {
     // Later, because it takes the button away.
     base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
         FROM_HERE, base::BindOnce(&AgentsService::Reply, service_->GetWeakPtr(),
-                                  id_, reply, file_));
+                                  id_, reply, question_.file));
   }
 
   void OpenPage() {
@@ -506,7 +389,8 @@ class QuestionView : public views::BoxLayoutView {
                const base::FilePath& file) {
               if (view && view->id_ == id) {
                 // It shows it before it goes.
-                view->file_ = file;
+                view->question_.file = file;
+                view->question_.size = std::nullopt;
                 view->Build();
               }
             },
@@ -525,12 +409,13 @@ class QuestionView : public views::BoxLayoutView {
   raw_ptr<views::BubbleDialogDelegate> bubble_ = nullptr;
   // The one that is shown, or 0.
   int id_ = 0;
+  // With the file that the person has chosen, if it's another one.
   AgentQuestion question_;
   // The id of the program that asks, and the name of its profile.
   std::string program_;
-  std::u16string profile_;
-  // The one to upload, which the person can change.
-  base::FilePath file_;
+  std::string profile_;
+  // Whether the program has answered on its own.
+  bool answers_alone_ = false;
   std::u16string sentence_;
   base::TimeTicks shown_time_;
   raw_ptr<views::BoxLayoutView> buttons_ = nullptr;

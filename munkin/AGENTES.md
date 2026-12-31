@@ -199,6 +199,10 @@ el protocolo:
   ([versiones](https://modelcontextprotocol.io/specification/versioning),
   [stdio](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio), vistos el
   2026-12-29). Si eso vive en el puente, un cambio del protocolo no toca el navegador.
+- **Se prefiere la que tiene saludo.** El puente entiende las dos, pero contesta a `server/discover` que no lo
+  conoce, y entonces los cuatro programas saludan. En la nueva, una pregunta es el resultado de una llamada y no se
+  puede retirar: si la persona contesta en Munkin, el programa se queda parado hasta que cierre también la suya.
+  Hay que volver a mirarlo si algún programa deja de saludar.
 - **El programa arranca el puente cuando quiere**, quizá con Munkin cerrado. El puente tiene que
   contestar «estas son mis herramientas» igualmente, o el programa lo da por roto.
 - **El navegador recibe llamadas con tipo** (nombre de herramienta y argumentos ya validados), no texto
@@ -206,7 +210,8 @@ el protocolo:
 - **Se prueba solo**, sin compilar ni abrir el navegador.
 
 Reglas del transporte, de la especificación: un mensaje JSON por línea, sin saltos dentro; por la salida
-normal solo mensajes; el servidor no inicia peticiones; se cierra cuando el programa cierra la entrada.
+normal solo mensajes; se cierra cuando el programa cierra la entrada. El servidor solo inicia peticiones en las
+versiones con saludo, y solo para preguntar a la persona (5.2.1).
 
 ### 3.3 El canal
 
@@ -447,9 +452,8 @@ sitio» y «Solo mi lista».
 
 ### 5.2 Cómo se pregunta
 
-- **Siempre en la interfaz de Munkin, nunca por el programa.** El protocolo tiene una forma de pedir
-  datos al usuario a través del cliente; no se usa para permisos, porque la respuesta pasaría por la
-  parte de la que no nos fiamos.
+- **Siempre en la interfaz de Munkin.** También dentro del programa, si sabe preguntar y según lo elegido
+  para él (5.2.1).
 - **El texto lo compone Munkin con sus datos:** el nombre que la persona dio al programa, el sitio
   entero, el tipo de acción y el nombre del elemento tal como lo ve el navegador. Lo que el agente dice
   que quiere hacer va aparte, marcado como «dice el agente». Es la regla de la columna de la IA.
@@ -465,7 +469,32 @@ sitio» y «Solo mi lista».
   programa: volver a conectarse no la borra.
 - **«Solo esta vez»** vale para esa página, mientras siga abierta. Si es una pestaña de la persona, mientras esté en ese sitio.
 - **El agente no puede contestarlas:** son controles nativos, fuera de cualquier página, y sus
-  herramientas solo actúan dentro de páginas suyas.
+  herramientas solo actúan dentro de páginas suyas. Las que salen también en el programa son otra cosa: 5.2.1.
+
+#### 5.2.1 Preguntar también en el programa
+
+Al principio se descartó: la respuesta pasa por la parte de la que no nos fiamos. Se decidió el 2026-12-30,
+porque contestar sin salir del programa es mucho más cómodo, con lo delicado aparte. El protocolo lo llama
+*elicitation*. Se elige por programa, en «Dónde te pregunta»:
+
+| | Entrar en un sitio, leer una pestaña, descargar, pedir ayuda | Pagar, enviar, borrar, diálogos, subir un archivo |
+|---|---|---|
+| Solo en Munkin | Munkin | Munkin |
+| **También en el programa** (de fábrica) | Los dos | Munkin |
+| Todo también en el programa | Los dos | Los dos, con un aviso en Ajustes |
+
+- La misma pregunta está en los dos sitios y vale la primera respuesta. En el programa solo se puede decir «no»,
+  «solo esta vez» y «mientras siga conectado». «Siempre», «Nunca», elegir otro archivo y quitar la pausa, solo en
+  Munkin.
+- Cerrarla en el programa sin contestar no es un «no»: sigue en Munkin.
+- Mientras está a la vista en el programa, la herramienta espera hasta 10 minutos, en vez de 45 segundos.
+- **Un «sí» en menos de un segundo no cuenta**, ni tampoco un «no»: nadie lee tan deprisa. Desde ahí ese programa
+  solo pregunta en Munkin hasta que se vuelva a conectar, y la pregunta lo dice. Hace falta: T3 Code dice que sí
+  por su cuenta a todo lo de Codex cuando está en acceso total.
+- El texto va en líneas que solo pone Munkin: lo que dicen la página y el agente no puede llevar saltos de línea.
+- **Sin cubrir:** un programa que conteste solo y espere más de un segundo, o un agente con terminal propio que
+  abra el puente con la clave y se conteste a sí mismo. Por eso lo delicado no sale de Munkin si no se pide, y por
+  eso está «Solo en Munkin».
 
 ### 5.3 Qué es «delicado» en la práctica
 
@@ -1074,6 +1103,18 @@ Cambios sobre lo previsto:
 - «Solo esta vez» vale también para las ventanas que abra esa página.
 - `agents.patch` toca además tres archivos de descargas, para que el permiso se pida antes de guardar nada.
 - **Sin probar:** OpenCode, y un inicio de sesión con una cuenta real a través de «Abrir la página».
+
+**7.3b Preguntar también en el programa** (depende de 7.3). Se añadió el 2026-12-30. Qué es y qué riesgos tiene: 5.2.1.
+
+Resultado, el mismo día:
+
+- **Claude Code y Codex, los de verdad**, abiertos como los abre T3 Code: la pregunta llega con sus dos botones, y
+  «sí», «mientras siga conectado» y «no» hacen lo que dicen. Si se contesta antes en Munkin, Claude quita la suya y
+  los dos siguen. Falta verlo en la ventana de T3 Code.
+- **Una respuesta automática no cuenta:** con un programa que dice que sí al instante, la página no se abre hasta que
+  se contesta en Munkin.
+- **Sin nadie delante** (`claude -p`, `codex exec`, `agy -p`), los tres la cierran sin contestar, y queda en Munkin
+  como hasta ahora. `opencode run` no la contesta ni la cierra: espera lo que haga falta, hasta 10 minutos.
 
 **7.4 Icono y ventana** (depende de 7.2; se puede hacer a la vez que 7.3)
 

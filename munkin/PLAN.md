@@ -668,6 +668,7 @@ El detalle de cada parte, sus pruebas y las decisiones tomadas están en [`AGENT
       Apagado de fábrica (`MunkinAgents`) hasta que se pueda mirar y parar a un agente, en la 7.4
 - [x] 7.2 Páginas del agente: abrir, describir, pulsar y escribir
 - [x] 7.3 Permisos por sitio, preguntar lo delicado y páginas de ataque
+- [x] 7.3b Contestar las preguntas también en el programa (T3 Code, Claude Code), según lo elegido para cada uno
 - [ ] 7.4 Icono junto al reloj, ventana del agente, tomar el control y parar. Aquí se enciende
 - [ ] 7.5 Registro de lo que hace cada agente y Ajustes
 - [ ] 7.6 Modo agente en la columna de la IA

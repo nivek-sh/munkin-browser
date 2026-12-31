@@ -17,6 +17,7 @@
 #include "base/memory/weak_ptr.h"
 #include "base/time/time.h"
 #include "base/timer/timer.h"
+#include "chrome/browser/munkin/agents/agent_settings.h"
 #include "url/gurl.h"
 
 namespace munkin {
@@ -90,6 +91,13 @@ enum class AgentReply {
   kAlwaysFolder,
 };
 
+// Whether the person can answer `question` inside a program that asks in
+// `place` too.
+bool CanAskInProgram(const AgentQuestion& question, AskPlace place);
+
+// Whether the person can say yes to `question` until the program closes.
+bool CanLastWhileConnected(const AgentQuestion& question);
+
 struct AgentAnswer {
   enum class State {
     kAnswered,
@@ -129,7 +137,8 @@ class AgentQuestions {
   using RepliedCallback =
       base::RepeatingCallback<void(const AgentQuestion&, const AgentAnswer&)>;
 
-  // How long a tool waits. The programs give up on the ones that take longer.
+  // How long a tool waits. The programs give up on the ones that take longer,
+  // unless they are asking the person themselves.
   static constexpr base::TimeDelta kTimeToWait = base::Seconds(45);
   static constexpr base::TimeDelta kTimeToAnswer = base::Minutes(10);
   static constexpr int kMaxRefusals = 3;
@@ -163,6 +172,11 @@ class AgentQuestions {
   }
   bool is_paused() const { return patience_->is_paused; }
 
+  // Whether the question is inside the program too, where the person hasn't
+  // closed it. The tools wait for it in the meantime.
+  bool is_in_program() const { return pending_ && is_in_program_; }
+  void set_is_in_program(bool is_in_program) { is_in_program_ = is_in_program; }
+
   // The person has answered the question with the id `id`, if it's still there.
   void Reply(int id, AgentReply reply, const base::FilePath& file = {});
 
@@ -179,7 +193,8 @@ class AgentQuestions {
   };
 
   void Pause();
-  void StopWaiting(int waiter);
+  void StopWaitingLater(int waiter, base::TimeDelta time);
+  void StopWaiting(int waiter, base::TimeDelta time);
   // Ends the question.
   void Finish(const AgentAnswer& answer);
 
@@ -187,6 +202,7 @@ class AgentQuestions {
   const RepliedCallback on_replied_;
   const base::RepeatingClosure on_changed_;
   std::optional<AgentQuestion> pending_;
+  bool is_in_program_ = false;
   base::OneShotTimer expiry_;
   std::vector<Waiter> waiters_;
   int last_waiter_ = 0;

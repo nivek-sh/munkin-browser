@@ -20,17 +20,24 @@
 #include "chrome/browser/munkin/agents/agent_tabs.h"
 #include "chrome/browser/munkin/agents/agents_service.h"
 #include "chrome/browser/munkin/agents/page_tree.h"
+#include "chrome/browser/munkin/agents/question_text.h"
 #include "chrome/browser/munkin/agents/tool_answer.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/munkin/spaces/spaces_service.h"
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/web_contents.h"
+#include "mojo/public/cpp/bindings/callback_helpers.h"
 
 namespace munkin {
 
 namespace {
 
 constexpr base::TimeDelta kTimeBetweenUses = base::Minutes(1);
+
+// Nobody reads a question and answers it in less. Some programs say yes on
+// their own when the person has let them do anything: T3 Code does it for
+// Codex.
+constexpr base::TimeDelta kTimeToAnswerInProgram = base::Seconds(1);
 
 std::string_view GetAccessName(SpaceAccess access) {
   return access == SpaceAccess::kAct ? "act" : "read";
@@ -41,7 +48,8 @@ std::string_view GetAccessName(SpaceAccess access) {
 Agent::Agent(AgentsService* service,
              std::string program,
              std::string profile,
-             std::string client)
+             std::string client,
+             mojo::PendingRemote<mojom::AgentProgram> asker)
     : service_(*service),
       program_(std::move(program)),
       profile_(std::move(profile)),
@@ -53,7 +61,11 @@ Agent::Agent(AgentsService* service,
       page_tools_(
           service,
           &questions_,
-          base::BindRepeating(&Agent::GetProfile, base::Unretained(this))) {}
+          base::BindRepeating(&Agent::GetProfile, base::Unretained(this))) {
+  if (asker) {
+    asker_.Bind(std::move(asker));
+  }
+}
 
 Agent::~Agent() {
   // The calls that the pages were working on have nobody to answer to.
@@ -80,6 +92,67 @@ const AgentProfile* Agent::GetProfile() const {
   return std::ranges::contains(program->other_profiles, profile_)
              ? settings.FindProfile(profile_)
              : nullptr;
+}
+
+void Agent::OnSettingsChanged() {
+  page_tools_.pages().CloseNotAllowed();
+  ShareQuestion();
+}
+
+void Agent::ShareQuestion() {
+  const AgentQuestion* const question = questions_.pending();
+  const AuthorizedProgram* const program =
+      service_->settings().FindProgram(program_);
+  const AgentProfile* const profile = GetProfile();
+  const bool can_ask = question && program && profile && asker_ &&
+                       !answers_alone_ &&
+                       CanAskInProgram(*question, program->ask_place);
+  const int id = can_ask ? question->id : 0;
+  if (id == shared_question_) {
+    return;
+  }
+  if (shared_question_) {
+    asker_->Forget();
+  }
+  shared_question_ = id;
+  questions_.set_is_in_program(can_ask);
+  if (can_ask) {
+    asker_->Ask(GetQuestionForProgram(service_->profile(), *question,
+                                      program->name, profile->name),
+                mojo::WrapCallbackWithDefaultInvokeIfNotRun(
+                    base::BindOnce(&Agent::OnAnsweredInProgram,
+                                   weak_factory_.GetWeakPtr(), id,
+                                   base::TimeTicks::Now()),
+                    mojom::ProgramAnswer::kNone));
+  }
+}
+
+void Agent::OnAnsweredInProgram(int id,
+                                base::TimeTicks time,
+                                mojom::ProgramAnswer answer) {
+  const AgentQuestion* const question = questions_.pending();
+  if (id != shared_question_ || !question || question->id != id) {
+    return;
+  }
+  // It's still in the browser.
+  questions_.set_is_in_program(false);
+  if (answer == mojom::ProgramAnswer::kNone) {
+    return;
+  }
+  if (base::TimeTicks::Now() - time < kTimeToAnswerInProgram) {
+    answers_alone_ = true;
+    return;
+  }
+  AgentReply reply = AgentReply::kNo;
+  if (answer == mojom::ProgramAnswer::kOnce) {
+    reply = AgentReply::kOnce;
+  } else if (answer == mojom::ProgramAnswer::kWhileConnected) {
+    reply = CanLastWhileConnected(*question) ? AgentReply::kWhileConnected
+                                             : AgentReply::kOnce;
+  }
+  const base::FilePath file = question->file;
+  // This may not be here after it.
+  questions_.Reply(id, reply, file);
 }
 
 void Agent::CallTool(const std::string& tool,
@@ -125,9 +198,8 @@ void Agent::OnReplied(const AgentQuestion& question,
   if (!current) {
     return;
   }
-  const bool is_site = question.kind == Kind::kVisit ||
-                       question.kind == Kind::kFrame ||
-                       question.kind == Kind::kRead;
+  // The answers that last are about the site.
+  const bool is_site = CanLastWhileConnected(question);
   const std::string site =
       is_site ? GetAgentSiteOf(question.url) : std::string();
   if (is_site && answer.reply == AgentReply::kWhileConnected) {

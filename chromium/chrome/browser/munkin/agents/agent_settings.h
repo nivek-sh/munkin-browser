@@ -21,6 +21,15 @@ class PrefService;
 
 namespace munkin {
 
+// Where the person can answer what a program asks to do. They always can in the
+// browser.
+enum class AskPlace {
+  kMunkin,
+  // In the program too, except what can't be undone and what sends something.
+  kProgram,
+  kProgramForAll,
+};
+
 // A program that the person lets use the browser.
 struct AuthorizedProgram {
   AuthorizedProgram();
@@ -41,9 +50,15 @@ struct AuthorizedProgram {
   // for.
   std::string profile;
   std::vector<std::string> other_profiles;
+  AskPlace ask_place = AskPlace::kProgram;
   // Null until it's used.
   base::Time last_used;
 };
+
+// To write them in the preferences and for the page of settings. An unknown
+// name is the usual place.
+std::string_view GetAskPlaceName(AskPlace place);
+AskPlace GetAskPlace(std::string_view name);
 
 // What the person has decided about agents, which stays in the preferences.
 class AgentSettings {
@@ -91,7 +106,8 @@ class AgentSettings {
   bool EditProgram(std::string_view id,
                    const std::string& name,
                    const std::string& profile,
-                   const std::vector<std::string>& other_profiles);
+                   const std::vector<std::string>& other_profiles,
+                   AskPlace ask_place);
   void RemoveProgram(std::string_view id);
   void SetUsed(std::string_view id, base::Time time);
 

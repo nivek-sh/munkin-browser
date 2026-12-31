@@ -153,6 +153,7 @@ void AgentsService::OnQuestionsChanged() {
   // Only this one changes, unless the program is paused, or isn't anymore.
   for (const std::unique_ptr<Agent>& agent : agents_) {
     agent->questions().CheckPaused();
+    agent->ShareQuestion();
   }
   changed_callbacks_.Notify();
 }
@@ -161,6 +162,7 @@ void AgentsService::Connect(const std::string& version,
                             const std::string& key,
                             const std::string& profile,
                             const std::string& client,
+                            mojo::PendingRemote<mojom::AgentProgram> asker,
                             ConnectCallback callback) {
   if (!settings_.is_on()) {
     std::move(callback).Run(base::unexpected(mojom::ConnectError::kOff));
@@ -186,7 +188,8 @@ void AgentsService::Connect(const std::string& version,
       profile.empty() ? nullptr : settings_.FindProfileByName(profile);
   auto agent = std::make_unique<Agent>(
       this, program->id, asked ? asked->id : std::string(),
-      std::string(base::TruncateUTF8ToByteSize(client, kMaxClientSize)));
+      std::string(base::TruncateUTF8ToByteSize(client, kMaxClientSize)),
+      std::move(asker));
   if ((!profile.empty() && !asked) || !agent->GetProfile()) {
     std::move(callback).Run(
         base::unexpected(mojom::ConnectError::kProfileNotAllowed));

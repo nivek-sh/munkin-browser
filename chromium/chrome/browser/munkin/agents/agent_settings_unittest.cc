@@ -16,8 +16,8 @@ namespace munkin {
 namespace {
 
 using ::testing::ElementsAre;
-using ::testing::Not;
 using ::testing::HasSubstr;
+using ::testing::Not;
 using ::testing::SizeIs;
 
 AgentProfile Profile(const std::string& id, const std::string& name) {
@@ -67,7 +67,8 @@ TEST_F(AgentSettingsTest, OnlyRemovesProfilesThatNobodyUses) {
   settings().SaveProfile(Profile("3", "c"));
   settings().AddProgram("Claude", "claude", "1");
   const std::string program = settings().programs()[0].id;
-  EXPECT_TRUE(settings().EditProgram(program, "Claude", "1", {"2", "1", "9"}));
+  EXPECT_TRUE(settings().EditProgram(program, "Claude", "1", {"2", "1", "9"},
+                                     AskPlace::kProgram));
   EXPECT_THAT(settings().programs()[0].other_profiles, ElementsAre("2"));
   EXPECT_FALSE(settings().RemoveProfile("1"));
   EXPECT_FALSE(settings().RemoveProfile("2"));
@@ -101,6 +102,21 @@ TEST_F(AgentSettingsTest, KnowsAProgramByItsKey) {
   settings().RemoveProgram(settings().programs()[0].id);
   EXPECT_FALSE(settings().FindProgramBySecret(first->secret));
   EXPECT_TRUE(settings().FindProgramBySecret(second->secret));
+}
+
+TEST_F(AgentSettingsTest, RemembersWhereToAsk) {
+  settings().SaveProfile(Profile("1", "a"));
+  settings().AddProgram("Claude", "claude", "1");
+  const std::string program = settings().programs()[0].id;
+  EXPECT_EQ(settings().programs()[0].ask_place, AskPlace::kProgram);
+  for (const AskPlace place :
+       {AskPlace::kMunkin, AskPlace::kProgramForAll, AskPlace::kProgram}) {
+    settings().EditProgram(program, "Claude", "1", {}, place);
+    Reopen();
+    EXPECT_EQ(settings().programs()[0].ask_place, place);
+    EXPECT_EQ(GetAskPlace(GetAskPlaceName(place)), place);
+  }
+  EXPECT_EQ(GetAskPlace("other"), AskPlace::kProgram);
 }
 
 TEST_F(AgentSettingsTest, ForgetsSpaces) {

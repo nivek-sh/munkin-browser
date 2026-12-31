@@ -28,6 +28,32 @@ struct ToolResult {
   array<uint8>? picture;
 };
 
+// What the browser asks the person inside the program.
+struct ProgramQuestion {
+  string message;
+  // The ways to say yes. `while_connected` is null if it can only be once.
+  string answers_title;
+  string once;
+  string? while_connected;
+};
+
+enum ProgramAnswer {
+  // The person has closed it without an answer, or nobody has seen it.
+  kNone,
+  kNo,
+  kOnce,
+  kWhileConnected,
+};
+
+// A program that can ask the person things.
+interface AgentProgram {
+  // There's only one question at a time: another one replaces it.
+  Ask(ProgramQuestion question) => (ProgramAnswer answer);
+  // Takes the question away. It doesn't matter anymore, because it has an
+  // answer from another place, for example.
+  Forget();
+};
+
 // The browser, for one program that has been let in. It goes away when either
 // of them does.
 interface AgentHost {
@@ -40,7 +66,9 @@ interface AgentHost {
 interface AgentDoor {
   // `version` is the one of the bridge. `profile` is the name of an agent
   // profile, or empty for the usual one of the program. `client` is how the
-  // program calls itself, which is only to show it.
-  Connect(string version, string key, string profile, string client)
+  // program calls itself, which is only to show it. `program` is null if it
+  // can't ask the person things.
+  Connect(string version, string key, string profile, string client,
+          pending_remote<AgentProgram>? program)
       => result<pending_remote<AgentHost>, ConnectError>;
 };

@@ -298,9 +298,10 @@ void AgentsSettingsHandler::OnBridgeAdded(const std::string& callback,
 
 void AgentsSettingsHandler::EditProgram(const base::ListValue& args) {
   ResolveJavascriptCallback(
-      args[0], service_->settings().EditProgram(
-                   args[1].GetString(), args[2].GetString(),
-                   args[3].GetString(), ToStrings(args[4].GetList())));
+      args[0],
+      service_->settings().EditProgram(
+          args[1].GetString(), args[2].GetString(), args[3].GetString(),
+          ToStrings(args[4].GetList()), GetAskPlace(args[5].GetString())));
 }
 
 void AgentsSettingsHandler::RemoveProgram(const base::ListValue& args) {
@@ -354,6 +355,7 @@ base::DictValue AgentsSettingsHandler::Describe() const {
             .Set("name", each.name)
             .Set("profile", each.profile)
             .Set("otherProfiles", ToList(each.other_profiles))
+            .Set("askPlace", GetAskPlaceName(each.ask_place))
             .Set("lastUsed",
                  each.last_used.is_null()
                      ? std::u16string()

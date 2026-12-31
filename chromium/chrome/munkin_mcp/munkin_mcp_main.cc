@@ -127,8 +127,7 @@ int main() {
 
   const std::string version(version_info::GetVersionNumber());
   munkin::BrowserConnection connection(
-      *key,
-      base::WideToUTF8(command_line.GetSwitchValueNative(kProfileSwitch)),
+      *key, base::WideToUTF8(command_line.GetSwitchValueNative(kProfileSwitch)),
       version);
 
   base::RunLoop run_loop;
@@ -147,6 +146,10 @@ int main() {
             }
           },
           base::Unretained(&output), run_loop.QuitClosure()));
+  connection.SetAsker(
+      base::BindRepeating(&munkin::McpServer::Ask, base::Unretained(&server)),
+      base::BindRepeating(&munkin::McpServer::Forget,
+                          base::Unretained(&server)));
 
   // It can be waiting for something to read forever, so the process ends
   // without waiting for it.
@@ -155,13 +158,10 @@ int main() {
   input_thread.task_runner()->PostTask(
       FROM_HERE,
       base::BindOnce(
-          &ReadInput, GetStandardFile(STD_INPUT_HANDLE),
-          executor.task_runner(),
-          base::BindRepeating(
-              [](munkin::McpServer* server, std::string line) {
-                server->Read(line);
-              },
-              base::Unretained(&server)),
+          &ReadInput, GetStandardFile(STD_INPUT_HANDLE), executor.task_runner(),
+          base::BindRepeating([](munkin::McpServer* server,
+                                 std::string line) { server->Read(line); },
+                              base::Unretained(&server)),
           base::BindRepeating(&munkin::McpServer::RejectLine,
                               base::Unretained(&server)),
           base::BindOnce(

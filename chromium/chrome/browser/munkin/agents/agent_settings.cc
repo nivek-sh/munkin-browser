@@ -68,6 +68,9 @@ std::optional<AuthorizedProgram> ReadProgram(const base::DictValue& value) {
       }
     }
   }
+  if (const std::string* const place = value.FindString("ask_place")) {
+    program.ask_place = GetAskPlace(*place);
+  }
   program.last_used =
       base::ValueToTime(value.Find("last_used")).value_or(base::Time());
   return program;
@@ -85,6 +88,7 @@ base::DictValue WriteProgram(const AuthorizedProgram& program) {
       .Set("key_hash", program.key_hash)
       .Set("profile", program.profile)
       .Set("other_profiles", std::move(others))
+      .Set("ask_place", GetAskPlaceName(program.ask_place))
       .Set("last_used", base::TimeToValue(program.last_used));
 }
 
@@ -97,6 +101,26 @@ AuthorizedProgram& AuthorizedProgram::operator=(const AuthorizedProgram&) =
     default;
 AuthorizedProgram& AuthorizedProgram::operator=(AuthorizedProgram&&) = default;
 AuthorizedProgram::~AuthorizedProgram() = default;
+
+std::string_view GetAskPlaceName(AskPlace place) {
+  switch (place) {
+    case AskPlace::kMunkin:
+      return "munkin";
+    case AskPlace::kProgram:
+      return "program";
+    case AskPlace::kProgramForAll:
+      return "program_for_all";
+  }
+}
+
+AskPlace GetAskPlace(std::string_view name) {
+  for (const AskPlace place : {AskPlace::kMunkin, AskPlace::kProgramForAll}) {
+    if (name == GetAskPlaceName(place)) {
+      return place;
+    }
+  }
+  return AskPlace::kProgram;
+}
 
 AgentSettings::AgentSettings(PrefService* prefs)
     : prefs_(*prefs),
@@ -247,11 +271,11 @@ std::string AgentSettings::AddProgram(const std::string& name,
   return key.ToString();
 }
 
-bool AgentSettings::EditProgram(
-    std::string_view id,
-    const std::string& name,
-    const std::string& profile,
-    const std::vector<std::string>& other_profiles) {
+bool AgentSettings::EditProgram(std::string_view id,
+                                const std::string& name,
+                                const std::string& profile,
+                                const std::vector<std::string>& other_profiles,
+                                AskPlace ask_place) {
   const auto program = std::ranges::find(programs_, id, &AuthorizedProgram::id);
   const std::string clean_name = CleanName(name);
   if (program == programs_.end() || clean_name.empty() ||
@@ -260,6 +284,7 @@ bool AgentSettings::EditProgram(
   }
   program->name = clean_name;
   program->profile = profile;
+  program->ask_place = ask_place;
   program->other_profiles.clear();
   for (const std::string& other : other_profiles) {
     if (other != profile && FindProfile(other) &&
