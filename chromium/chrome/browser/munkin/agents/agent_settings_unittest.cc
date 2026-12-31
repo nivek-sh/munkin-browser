@@ -11,12 +11,14 @@
 #include "components/prefs/testing_pref_service.h"
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
+#include "url/gurl.h"
 
 namespace munkin {
 namespace {
 
 using ::testing::ElementsAre;
 using ::testing::HasSubstr;
+using ::testing::IsEmpty;
 using ::testing::Not;
 using ::testing::SizeIs;
 
@@ -75,6 +77,78 @@ TEST_F(AgentSettingsTest, OnlyRemovesProfilesThatNobodyUses) {
   EXPECT_TRUE(settings().RemoveProfile("3"));
   settings().RemoveProgram(program);
   EXPECT_TRUE(settings().RemoveProfile("2"));
+}
+
+TEST_F(AgentSettingsTest, AddsSites) {
+  AgentProfile profile = Profile("1", "a");
+  profile.spaces["x"].access = SpaceAccess::kAct;
+  profile.spaces["y"].access = SpaceAccess::kRead;
+  profile.spaces["z"].access = SpaceAccess::kNone;
+  settings().SaveProfile(profile);
+  const auto permissions = [&](const std::string& space) {
+    return settings().FindProfile("1")->spaces.at(space);
+  };
+  const GURL url("https://a.com/b");
+  EXPECT_FALSE(settings().AddSite("2", "x", url, /*is_allowed=*/true));
+  EXPECT_TRUE(settings().AddSite("1", "x", url, /*is_allowed=*/true));
+  EXPECT_THAT(permissions("x").allowed_sites, ElementsAre("a.com"));
+  EXPECT_THAT(permissions("y").allowed_sites, IsEmpty());
+
+  // It's only in one of the lists.
+  EXPECT_TRUE(settings().AddSite("1", "", url, /*is_allowed=*/false));
+  EXPECT_THAT(permissions("x").allowed_sites, IsEmpty());
+  EXPECT_THAT(permissions("x").blocked_sites, ElementsAre("a.com"));
+  EXPECT_THAT(permissions("y").blocked_sites, ElementsAre("a.com"));
+  EXPECT_THAT(permissions("z").blocked_sites, IsEmpty());
+
+  // The ones that are blocked win.
+  const GURL inside("https://b.a.com");
+  EXPECT_FALSE(settings().AddSite("1", "x", inside, /*is_allowed=*/true));
+  EXPECT_THAT(permissions("x").allowed_sites, IsEmpty());
+  EXPECT_TRUE(settings().AddSite("1", "x", url, /*is_allowed=*/true));
+  settings().SetBlockedSites({"c.com"});
+  EXPECT_FALSE(settings().AddSite("1", "x", GURL("https://c.com"),
+                                  /*is_allowed=*/true));
+  EXPECT_THAT(permissions("x").allowed_sites, ElementsAre("a.com"));
+}
+
+TEST_F(AgentSettingsTest, ForgetsASite) {
+  AgentProfile profile = Profile("1", "a");
+  for (const char* space : {"x", "y"}) {
+    SpacePermissions& permissions = profile.spaces[space];
+    permissions.access = SpaceAccess::kAct;
+    permissions.allowed_sites = {"a.com", "c.com"};
+    permissions.blocked_sites = {"b.a.com"};
+  }
+  settings().SaveProfile(profile);
+  const GURL url("https://b.a.com");
+  settings().BlockSiteEverywhere(url);
+  settings().BlockSiteEverywhere(url);
+  EXPECT_THAT(settings().blocked_sites(), ElementsAre("b.a.com"));
+
+  // The wider one, which is why it can go, isn't there either.
+  settings().ForgetSite("1", "x", url);
+  const auto& spaces = settings().FindProfile("1")->spaces;
+  EXPECT_THAT(spaces.at("x").allowed_sites, ElementsAre("c.com"));
+  EXPECT_THAT(spaces.at("x").blocked_sites, IsEmpty());
+  EXPECT_THAT(spaces.at("y").allowed_sites, ElementsAre("a.com", "c.com"));
+  EXPECT_THAT(settings().blocked_sites(), IsEmpty());
+
+  // Its profile may not be there anymore.
+  settings().BlockSiteEverywhere(url);
+  settings().ForgetSite("", "x", url);
+  EXPECT_THAT(settings().blocked_sites(), IsEmpty());
+}
+
+TEST_F(AgentSettingsTest, HasLimits) {
+  EXPECT_EQ(settings().max_agents(), 4);
+  EXPECT_EQ(settings().days_to_keep(), 30);
+  settings().SetMaxAgents(0);
+  settings().SetDaysToKeep(-1);
+  EXPECT_EQ(settings().max_agents(), 1);
+  EXPECT_EQ(settings().days_to_keep(), 0);
+  settings().SetMaxAgents(1000);
+  EXPECT_EQ(settings().max_agents(), AgentSettings::kMostAgents);
 }
 
 TEST_F(AgentSettingsTest, KnowsAProgramByItsKey) {

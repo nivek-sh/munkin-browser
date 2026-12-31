@@ -1,0 +1,105 @@
+/* Copyright 2026 The Munkin Authors
+ * You can use, redistribute, and/or modify this source code under
+ * the terms of the GPL-3.0 license that can be found in the LICENSE file. */
+
+/* #css_wrapper_metadata_start
+ * #type=style-lit
+ * #import=../settings_shared_lit.css.js
+ * #import=chrome://resources/cr_elements/md_select_lit.css.js
+ * #include=settings-shared-lit md-select-lit
+ * #css_wrapper_metadata_end */
+
+cr-tabs {
+  --cr-tabs-flex: none;
+  --cr-tabs-font-size: 13px;
+  --cr-tabs-height: 40px;
+  --cr-tabs-tab-inline-padding: 12px;
+  border-bottom: var(--cr-separator-line);
+  padding: 0 8px;
+}
+
+#tools {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 12px var(--cr-section-padding);
+}
+
+.filter {
+  align-items: center;
+  background: var(--cr-hover-background-color);
+  border-radius: 8px;
+  display: flex;
+  max-width: 100%;
+  padding-inline-start: 10px;
+}
+
+.filter span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.filter cr-icon-button {
+  --cr-icon-button-icon-size: 16px;
+  --cr-icon-button-size: 28px;
+  margin: 0;
+}
+
+.none {
+  padding: 32px var(--cr-section-padding);
+  text-align: center;
+}
+
+.working {
+  color: var(--google-green-700);
+  font-weight: 500;
+}
+
+.working::before {
+  background: currentColor;
+  border-radius: 50%;
+  content: '';
+  display: inline-block;
+  height: 8px;
+  margin-inline-end: 6px;
+  width: 8px;
+}
+
+.mark {
+  border: 1.5px solid var(--cr-secondary-text-color);
+  border-radius: 50%;
+  box-sizing: border-box;
+  color: var(--cr-secondary-text-color);
+  display: inline-grid;
+  flex: none;
+  font-size: 11px;
+  font-weight: 700;
+  height: 16px;
+  line-height: 1;
+  place-items: center;
+  width: 16px;
+}
+
+.mark.question {
+  border-color: var(--cr-link-color);
+  color: var(--cr-link-color);
+}
+
+.mark.failure {
+  background: var(--cr-fallback-color-error);
+  border-color: var(--cr-fallback-color-error);
+  color: var(--cr-card-background-color);
+}
+
+.more {
+  border-top: var(--cr-separator-line);
+  padding: 12px var(--cr-section-padding);
+}
+
+@media (prefers-color-scheme: dark) {
+  .working {
+    color: var(--google-green-300);
+  }
+}

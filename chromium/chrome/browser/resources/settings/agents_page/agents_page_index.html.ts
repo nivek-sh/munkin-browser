@@ -23,6 +23,14 @@ export function getHtml(this: SettingsAgentsPageIndexElement) {
       </settings-agent-profiles>
     ` : ''}
   </div>
+  <div slot="view" id="work">
+    ${this.state_ ? html`
+      <settings-agent-work .state="${this.state_}"></settings-agent-work>
+    ` : ''}
+  </div>
+  <settings-agent-history-card slot="view" id="history"
+      .state="${this.state_}">
+  </settings-agent-history-card>
   <div slot="view" id="blocked">
     ${this.state_ ? html`
       <settings-section page-title="$i18n{agentsBlockedSites}">
@@ -37,6 +45,13 @@ export function getHtml(this: SettingsAgentsPageIndexElement) {
       </settings-section>
     ` : ''}
   </div>
+  <settings-agent-history slot="view" id="historyPage"
+      data-parent-view-id="history" .state="${this.state_}"
+      route-path="${this.routes_.AGENTS_HISTORY.path}">
+  </settings-agent-history>
+  <settings-agent-run slot="view" id="runPage" data-parent-view-id="history"
+      .state="${this.state_}" route-path="${this.routes_.AGENTS_RUN.path}">
+  </settings-agent-run>
 </cr-view-manager>
 <!--_html_template_end_-->`;
   // clang-format on

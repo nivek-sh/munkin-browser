@@ -139,6 +139,7 @@ void AgentsPresence::Shutdown() {
   activity_subscription_ = {};
   terminating_subscription_ = {};
   keep_alive_timer_.Stop();
+  StopShortcut::Get().SetCanStop(this, false);
   window_.reset();
   RemoveIcon();
   service_ = nullptr;
@@ -189,6 +190,10 @@ void AgentsPresence::ShowSettings() {
   chrome::ShowSettingsSubPageForProfile(&*profile_, "agents");
 }
 
+void AgentsPresence::ShowHistory() {
+  chrome::ShowSettingsSubPageForProfile(&*profile_, "agents/history");
+}
+
 void AgentsPresence::StopAll() {
   for (Agent* const agent : GetAgents()) {
     if (agent->is_connected()) {
@@ -225,6 +230,10 @@ void AgentsPresence::Update() {
     UpdateMenu();
     UpdateNotice();
   }
+  StopShortcut::Get().SetCanStop(
+      this, std::ranges::any_of(GetAgents(), [](Agent* agent) {
+        return agent->is_connected() && agent->order() != Agent::Order::kStop;
+      }));
   StopKeepingAliveIfDone();
 }
 
@@ -347,6 +356,27 @@ void AgentsPresence::UpdateNotice() {
       l10n_util::GetStringFUTF16(IDS_MUNKIN_AGENTS_WATCH_ASKS,
                                  GetAgentName(*question->agent)),
       sentence, message_center::NotifierId());
+}
+
+void AgentsPresence::TellStopped() {
+  if (icon_) {
+    // There may be nothing else in view that says it.
+    icon_->DisplayBalloon(
+        gfx::ImageSkia(),
+        l10n_util::GetStringUTF16(IDS_MUNKIN_AGENTS_WATCH_ALL_STOPPED),
+        l10n_util::GetStringUTF16(IDS_MUNKIN_AGENTS_WATCH_ALL_STOPPED_BODY),
+        message_center::NotifierId());
+  }
+}
+
+void AgentsPresence::TellTaken() {
+  if (icon_) {
+    icon_->DisplayBalloon(
+        gfx::ImageSkia(),
+        l10n_util::GetStringUTF16(IDS_MUNKIN_AGENTS_WATCH_SHORTCUT_TAKEN),
+        l10n_util::GetStringUTF16(IDS_MUNKIN_AGENTS_WATCH_SHORTCUT_TAKEN_BODY),
+        message_center::NotifierId());
+  }
 }
 
 int AgentsPresence::CountWorking() const {

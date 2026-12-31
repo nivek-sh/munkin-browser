@@ -1,0 +1,83 @@
+/* Copyright 2026 The Munkin Authors
+ * You can use, redistribute, and/or modify this source code under
+ * the terms of the GPL-3.0 license that can be found in the LICENSE file. */
+
+/* #css_wrapper_metadata_start
+ * #type=style-lit
+ * #import=../settings_shared_lit.css.js
+ * #include=settings-shared-lit
+ * #css_wrapper_metadata_end */
+
+#tools {
+  align-items: center;
+  background: var(--cr-card-background-color);
+  border-bottom: var(--cr-separator-line);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  min-height: 40px;
+  padding: 8px var(--cr-section-padding);
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+#search {
+  --cr-search-field-input-width: 200px;
+  margin-inline-start: auto;
+}
+
+.none {
+  padding: 32px var(--cr-section-padding);
+  text-align: center;
+}
+
+.site {
+  align-items: center;
+  border-top: var(--cr-separator-line);
+  display: flex;
+  gap: 10px;
+  min-height: 52px;
+  padding: 4px 12px 4px var(--cr-section-padding);
+}
+
+.site:first-of-type,
+#tools + .site {
+  border-top: none;
+}
+
+.see {
+  background: none;
+  border: none;
+  border-radius: 6px;
+  color: inherit;
+  cursor: pointer;
+  flex: 1;
+  font: inherit;
+  min-width: 0;
+  padding: 2px 4px;
+  text-align: start;
+}
+
+.see:hover {
+  background: var(--cr-hover-background-color);
+}
+
+.see:focus-visible {
+  outline: 2px solid var(--cr-focus-outline-color);
+}
+
+.see > span {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.space::before {
+  background: var(--space-color);
+  border-radius: 50%;
+  content: '';
+  display: inline-block;
+  height: 8px;
+  margin-inline-end: 5px;
+  width: 8px;
+}

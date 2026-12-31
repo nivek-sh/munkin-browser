@@ -52,6 +52,8 @@ class Agent : public mojom::AgentHost {
 
   AgentsService& service() { return *service_; }
   const std::string& program() const { return program_; }
+  // Its name in what is written down.
+  const std::string& log_id() const { return log_id_; }
   // How it calls itself.
   const std::string& client() const { return client_; }
   // The file of the program that has opened the bridge, or empty if it isn't
@@ -141,7 +143,10 @@ class Agent : public mojom::AgentHost {
   void StopWaiting(int call);
   void StopWatching();
 
-  // Does what the answer of the person means for the next times.
+  // Starts something to write down that happens at `time`.
+  AgentLogEntry CreateLogEntry(base::Time time) const;
+
+  // Writes it down, and does what the answer means for the next times.
   void OnReplied(const AgentQuestion& question, const AgentAnswer& answer);
 
   // The answer to the question with the id `id`, which was sent at `time`.
@@ -158,6 +163,7 @@ class Agent : public mojom::AgentHost {
   const std::string program_;
   const std::string profile_;
   const std::string client_;
+  const std::string log_id_;
   base::FilePath opener_;
   Order order_ = Order::kWork;
   // Until the person lets it go on. Each one with its id.

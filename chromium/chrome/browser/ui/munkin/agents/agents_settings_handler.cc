@@ -15,6 +15,7 @@
 #include "base/strings/strcat.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/time/time.h"
+#include "chrome/browser/browser_process.h"
 #include "chrome/browser/munkin/agents/agent.h"
 #include "chrome/browser/munkin/agents/agent_profile.h"
 #include "chrome/browser/munkin/agents/agent_settings.h"
@@ -22,6 +23,7 @@
 #include "chrome/browser/munkin/agents/agents_service.h"
 #include "chrome/browser/munkin/agents/program_setup.h"
 #include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/ui/munkin/agents/stop_shortcut.h"
 #include "chrome/browser/ui/munkin/ai/agent_program.h"
 #include "chrome/browser/ui/munkin/ai/agent_protocol.h"
 #include "chrome/browser/ui/munkin/ai/ai_service.h"
@@ -29,9 +31,11 @@
 #include "chrome/browser/ui/munkin/spaces/spaces_service.h"
 #include "chrome/browser/ui/munkin/themes/theme.h"
 #include "chrome/browser/ui/select_file_policy/chrome_select_file_policy.h"
+#include "components/prefs/pref_service.h"
 #include "content/public/browser/storage_partition_config.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_ui.h"
+#include "ui/base/accelerators/global_accelerator_listener/global_accelerator_listener.h"
 #include "ui/base/l10n/time_format.h"
 #include "ui/shell_dialogs/selected_file_info.h"
 
@@ -110,6 +114,7 @@ AgentsSettingsHandler::AgentsSettingsHandler(AgentsService* service)
     : service_(*service) {}
 
 AgentsSettingsHandler::~AgentsSettingsHandler() {
+  SetTypingShortcut(false);
   if (dialog_) {
     dialog_->ListenerDestroyed();
   }
@@ -134,18 +139,28 @@ void AgentsSettingsHandler::RegisterMessages() {
   add("connectAgentProgram", &AgentsSettingsHandler::ConnectProgram);
   add("editAgentProgram", &AgentsSettingsHandler::EditProgram);
   add("removeAgentProgram", &AgentsSettingsHandler::RemoveProgram);
+  add("setMaxAgents", &AgentsSettingsHandler::SetMaxAgents);
+  add("setAgentsDaysToKeep", &AgentsSettingsHandler::SetDaysToKeep);
+  add("setAgentsStopShortcut", &AgentsSettingsHandler::SetStopShortcut);
+  add("setIsTypingAgentsShortcut", &AgentsSettingsHandler::SetIsTypingShortcut);
 }
 
 void AgentsSettingsHandler::OnJavascriptAllowed() {
-  subscription_ = service_->RegisterChanged(base::BindRepeating(
+  const base::RepeatingClosure tell = base::BindRepeating(
       [](AgentsSettingsHandler* handler) {
         handler->FireWebUIListener("agents-changed", handler->Describe());
       },
-      base::Unretained(this)));
+      base::Unretained(this));
+  subscription_ = service_->RegisterChanged(tell);
+  // It's of all the profiles, so another one can change it.
+  local_state_.Init(g_browser_process->local_state());
+  local_state_.Add(kStopShortcutPref, tell);
 }
 
 void AgentsSettingsHandler::OnJavascriptDisallowed() {
   subscription_ = {};
+  local_state_.Reset();
+  SetTypingShortcut(false);
   weak_factory_.InvalidateWeakPtrs();
 }
 
@@ -350,6 +365,42 @@ void AgentsSettingsHandler::RemoveProgram(const base::ListValue& args) {
   ResolveJavascriptCallback(args[0], true);
 }
 
+void AgentsSettingsHandler::SetMaxAgents(const base::ListValue& args) {
+  service_->settings().SetMaxAgents(args[1].GetInt());
+  ResolveJavascriptCallback(args[0], true);
+}
+
+void AgentsSettingsHandler::SetDaysToKeep(const base::ListValue& args) {
+  service_->settings().SetDaysToKeep(args[1].GetInt());
+  ResolveJavascriptCallback(args[0], true);
+}
+
+void AgentsSettingsHandler::SetStopShortcut(const base::ListValue& args) {
+  // Otherwise it couldn't tell whether another program has it.
+  SetTypingShortcut(false);
+  const StopShortcut::Error error =
+      StopShortcut::Get().SetKeys(args[1].GetString());
+  ResolveJavascriptCallback(args[0],
+                            error == StopShortcut::Error::kTooSimple ? "simple"
+                            : error == StopShortcut::Error::kTaken   ? "taken"
+                                                                     : "");
+}
+
+void AgentsSettingsHandler::SetIsTypingShortcut(const base::ListValue& args) {
+  SetTypingShortcut(args[1].GetBool());
+  ResolveJavascriptCallback(args[0], true);
+}
+
+void AgentsSettingsHandler::SetTypingShortcut(bool is_typing) {
+  if (is_typing_shortcut_ != is_typing) {
+    is_typing_shortcut_ = is_typing;
+    if (ui::GlobalAcceleratorListener* const listener =
+            ui::GlobalAcceleratorListener::GetInstance()) {
+      listener->SetShortcutHandlingSuspended(is_typing);
+    }
+  }
+}
+
 base::DictValue AgentsSettingsHandler::Describe() const {
   AgentSettings& settings = service_->settings();
   Profile* const profile = service_->profile();
@@ -425,6 +476,10 @@ base::DictValue AgentsSettingsHandler::Describe() const {
       .Set("spaces", std::move(spaces))
       .Set("installed", std::move(installed))
       .Set("defaultAi", default_ai.ToValue())
+      .Set("maxAgents", settings.max_agents())
+      .Set("daysToKeep", settings.days_to_keep())
+      .Set("stopShortcut",
+           g_browser_process->local_state()->GetString(kStopShortcutPref))
       .Set("lastWindow", GetLastWindowName(settings.last_window()))
       .Set("blockedSites", ToList(settings.blocked_sites()))
       .Set("labels", std::move(labels));

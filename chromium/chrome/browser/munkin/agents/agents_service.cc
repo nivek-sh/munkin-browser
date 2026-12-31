@@ -39,7 +39,6 @@ namespace {
 
 constexpr base::FilePath::CharType kDirectory[] =
     FILE_PATH_LITERAL("Munkin Agents");
-constexpr int kMaxAgents = 4;
 constexpr size_t kMaxClientSize = 80;
 // How long the pages of a program wait for it after it closes.
 constexpr base::TimeDelta kTimeToComeBack = base::Minutes(1);
@@ -102,7 +101,7 @@ BASE_FEATURE(kMunkinAgents, base::FEATURE_ENABLED_BY_DEFAULT);
 AgentsService::AgentsService(Profile* profile)
     : profile_(*profile),
       settings_(profile->GetPrefs()),
-      log_(profile->GetPath().Append(kDirectory)) {
+      log_(profile->GetPath().Append(kDirectory), settings_.days_to_keep()) {
   if (settings_.profiles().empty()) {
     for (const AgentProfile& first : GetFirstProfiles()) {
       settings_.SaveProfile(first);
@@ -240,7 +239,8 @@ void AgentsService::Connect(const std::string& version,
     Bind(agent, std::move(callback));
     return;
   }
-  if (std::ranges::count_if(agents_, &Agent::is_connected) >= kMaxAgents) {
+  if (std::ranges::count_if(agents_, &Agent::is_connected) >=
+      settings_.max_agents()) {
     std::move(callback).Run(
         base::unexpected(mojom::ConnectError::kTooManyAgents));
     return;
@@ -278,6 +278,13 @@ void AgentsService::Bind(Agent* agent, ConnectCallback callback) {
   OnChanged();
 }
 
+void AgentsService::DeleteHistory(base::Time begin, base::Time end) {
+  // The page that shows it reads it again.
+  log_.DeleteBetween(
+      begin, end,
+      base::BindOnce(&AgentsService::OnActivity, weak_factory_.GetWeakPtr()));
+}
+
 void AgentsService::Shutdown() {
   Stop();
 }
@@ -291,6 +298,7 @@ void AgentsService::Stop() {
 }
 
 void AgentsService::OnSettingsChanged() {
+  log_.SetDaysToKeep(settings_.days_to_keep());
   std::erase_if(agents_, [&](const std::unique_ptr<Agent>& agent) {
     return !agent->GetProfile();
   });

@@ -15,7 +15,7 @@ import {loadTimeData} from '../i18n_setup.js';
 
 import {getCss} from './agent_programs.css.js';
 import {getHtml} from './agent_programs.html.js';
-import type {AgentProgram, AgentsState, LastWindow} from './agents_browser_proxy.js';
+import type {AgentProgram, AgentsState} from './agents_browser_proxy.js';
 import {AgentsBrowserProxyImpl} from './agents_browser_proxy.js';
 
 /** @fileoverview The programs that can use the browser. */
@@ -73,11 +73,6 @@ export class AgentProgramsElement extends CrLitElement {
 
   protected onToggleChange_(e: CustomEvent<boolean>) {
     AgentsBrowserProxyImpl.getInstance().setOn(e.detail);
-  }
-
-  protected onLastWindowChange_(e: Event) {
-    AgentsBrowserProxyImpl.getInstance().setLastWindow(
-        (e.target as HTMLSelectElement).value as LastWindow);
   }
 
   protected onConnectClick_() {

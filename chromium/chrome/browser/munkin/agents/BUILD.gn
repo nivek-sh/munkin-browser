@@ -6,6 +6,10 @@ import("//testing/test.gni")
 
 assert(is_win)
 
+source_set("history_prefs") {
+  sources = [ "agent_history_prefs.h" ]
+}
+
 # What the person lets agents do.
 source_set("settings") {
   sources = [
@@ -21,6 +25,7 @@ source_set("settings") {
     "//url",
   ]
   deps = [
+    ":history_prefs",
     "//chrome/common:constants",
     "//chrome/common/munkin:agent_key",
     "//components/prefs",
@@ -204,6 +209,7 @@ source_set("program_setup") {
 test("munkin_agents_unittests") {
   sources = [
     "agent_files_unittest.cc",
+    "agent_log_unittest.cc",
     "agent_profile_unittest.cc",
     "agent_questions_unittest.cc",
     "agent_settings_unittest.cc",

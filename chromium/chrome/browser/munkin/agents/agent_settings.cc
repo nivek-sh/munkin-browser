@@ -13,12 +13,14 @@
 #include "base/strings/string_util.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/uuid.h"
+#include "chrome/browser/munkin/agents/agent_history_prefs.h"
 #include "chrome/browser/munkin/agents/agent_sites.h"
 #include "chrome/common/munkin/agent_key.h"
 #include "components/prefs/pref_registry_simple.h"
 #include "components/prefs/pref_service.h"
 #include "crypto/secure_util.h"
 #include "crypto/sha2.h"
+#include "url/gurl.h"
 
 namespace munkin {
 
@@ -30,6 +32,8 @@ constexpr char kProfilesPref[] = "munkin.agents.profiles";
 constexpr char kProgramsPref[] = "munkin.agents.programs";
 constexpr char kBlockedSitesPref[] = "munkin.agents.blocked_sites";
 constexpr char kLastWindowPref[] = "munkin.agents.last_window";
+constexpr char kMaxAgentsPref[] = "munkin.agents.max_agents";
+constexpr char kDaysToKeepPref[] = "munkin.agents.days_to_keep";
 
 constexpr size_t kMaxNameSize = 80;
 
@@ -165,6 +169,10 @@ void AgentSettings::RegisterPrefs(PrefRegistrySimple* registry) {
   registry->RegisterListPref(kBlockedSitesPref);
   registry->RegisterIntegerPref(kLastWindowPref,
                                 static_cast<int>(LastWindow::kAsk));
+  registry->RegisterIntegerPref(kMaxAgentsPref, 4);
+  registry->RegisterIntegerPref(kDaysToKeepPref, 30);
+  registry->RegisterBooleanPref(kDeleteAgentHistoryPref, true);
+  registry->RegisterBooleanPref(kDeleteAgentHistoryOnExitPref, false);
 }
 
 base::CallbackListSubscription AgentSettings::RegisterChanged(
@@ -190,6 +198,24 @@ AgentSettings::LastWindow AgentSettings::last_window() const {
 
 void AgentSettings::SetLastWindow(LastWindow last_window) {
   prefs_->SetInteger(kLastWindowPref, static_cast<int>(last_window));
+  changed_callbacks_.Notify();
+}
+
+int AgentSettings::max_agents() const {
+  return std::clamp(prefs_->GetInteger(kMaxAgentsPref), 1, kMostAgents);
+}
+
+void AgentSettings::SetMaxAgents(int max_agents) {
+  prefs_->SetInteger(kMaxAgentsPref, max_agents);
+  changed_callbacks_.Notify();
+}
+
+int AgentSettings::days_to_keep() const {
+  return std::clamp(prefs_->GetInteger(kDaysToKeepPref), 0, 365);
+}
+
+void AgentSettings::SetDaysToKeep(int days) {
+  prefs_->SetInteger(kDaysToKeepPref, days);
   changed_callbacks_.Notify();
 }
 
@@ -236,6 +262,73 @@ bool AgentSettings::RemoveProfile(std::string_view id) {
                 [&](const AgentProfile& profile) { return profile.id == id; });
   SaveProfiles();
   return true;
+}
+
+bool AgentSettings::AddSite(std::string_view id,
+                            std::string_view space,
+                            const GURL& url,
+                            bool is_allowed) {
+  const AgentProfile* const found = FindProfile(id);
+  if (!found) {
+    return false;
+  }
+  const std::string site = GetAgentSiteOf(url);
+  AgentProfile profile = *found;
+  for (auto& [each, permissions] : profile.spaces) {
+    if (permissions.access == SpaceAccess::kNone ||
+        (!space.empty() && space != each)) {
+      continue;
+    }
+    std::vector<std::string>& sites =
+        is_allowed ? permissions.allowed_sites : permissions.blocked_sites;
+    std::vector<std::string>& others =
+        is_allowed ? permissions.blocked_sites : permissions.allowed_sites;
+    if (!std::ranges::contains(sites, site)) {
+      sites.push_back(site);
+    }
+    std::erase(others, site);
+    if (is_allowed && DecideSite(url, permissions, blocked_sites_) !=
+                          SiteDecision::kAllowed) {
+      return false;
+    }
+  }
+  if (profile != *found) {
+    SaveProfile(profile);
+  }
+  return true;
+}
+
+void AgentSettings::ForgetSite(std::string_view id,
+                               std::string_view space,
+                               const GURL& url) {
+  const auto matches = [&](const std::string& site) {
+    return MatchesAgentSite(site, url);
+  };
+  if (const AgentProfile* const found = FindProfile(id)) {
+    AgentProfile profile = *found;
+    for (auto& [each, permissions] : profile.spaces) {
+      if (space.empty() || space == each) {
+        std::erase_if(permissions.allowed_sites, matches);
+        std::erase_if(permissions.blocked_sites, matches);
+      }
+    }
+    if (profile != *found) {
+      SaveProfile(profile);
+    }
+  }
+  std::vector<std::string> blocked = blocked_sites_;
+  if (std::erase_if(blocked, matches)) {
+    SetBlockedSites(blocked);
+  }
+}
+
+void AgentSettings::BlockSiteEverywhere(const GURL& url) {
+  const std::string site = GetAgentSiteOf(url);
+  if (!std::ranges::contains(blocked_sites_, site)) {
+    std::vector<std::string> blocked = blocked_sites_;
+    blocked.push_back(site);
+    SetBlockedSites(blocked);
+  }
 }
 
 void AgentSettings::RemoveSpace(std::string_view space) {

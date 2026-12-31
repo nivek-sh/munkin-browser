@@ -20,6 +20,7 @@
 #include "chrome/browser/profiles/profile_keyed_service_factory.h"
 #include "chrome/browser/status_icons/status_icon_observer.h"
 #include "chrome/browser/ui/munkin/agents/agent_window.h"
+#include "chrome/browser/ui/munkin/agents/stop_shortcut.h"
 #include "components/keyed_service/core/keyed_service.h"
 #include "ui/gfx/geometry/rect.h"
 
@@ -40,6 +41,7 @@ class AgentsService;
 // never comes to the front unless the person asks for it.
 class AgentsPresence : public KeyedService,
                        public AgentWindow::Delegate,
+                       public StopShortcut::Delegate,
                        public StatusIconObserver {
  public:
   AgentsPresence(Profile* profile, AgentsService* service);
@@ -65,7 +67,7 @@ class AgentsPresence : public KeyedService,
   // Shows the question with the id `id`, or the first one if it's gone.
   void ShowQuestion(int id);
   void ShowSettings();
-  void StopAll();
+  void ShowHistory();
 
   // `browser` is about to close. If it's the last one of the profile, and
   // there are agents working, the person decides what happens to them. Returns
@@ -77,6 +79,11 @@ class AgentsPresence : public KeyedService,
   // AgentWindow::Delegate:
   void OnWindowClosed() override;
   void ShowQuestionOf(Agent& agent, views::View* anchor) override;
+
+  // StopShortcut::Delegate:
+  void StopAll() override;
+  void TellStopped() override;
+  void TellTaken() override;
 
   // StatusIconObserver:
   void OnStatusIconClicked() override;

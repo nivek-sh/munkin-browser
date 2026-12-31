@@ -18,6 +18,7 @@
 #include "base/memory/raw_ref.h"
 #include "base/memory/weak_ptr.h"
 #include "base/no_destructor.h"
+#include "base/time/time.h"
 #include "chrome/browser/munkin/agents/agent_log.h"
 #include "chrome/browser/munkin/agents/agent_questions.h"
 #include "chrome/browser/munkin/agents/agent_settings.h"
@@ -52,6 +53,9 @@ class AgentsService : public KeyedService, public mojom::AgentDoor {
   Profile* profile() { return &*profile_; }
   AgentSettings& settings() { return settings_; }
   AgentLog& log() { return log_; }
+  // Deletes what the agents have done from `begin` until before `end`. It does
+  // it even if the browser closes.
+  void DeleteHistory(base::Time begin, base::Time end);
 
   // How much the agents of a program have insisted.
   AgentPatience& GetPatience(const std::string& program) {

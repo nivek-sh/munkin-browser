@@ -273,7 +273,13 @@ struct PageDriver::Invocation {
 PageDriver::PageDriver(content::WebContents* contents, DecideCallback decide)
     : content::WebContentsObserver(contents), decide_(std::move(decide)) {}
 
-PageDriver::~PageDriver() = default;
+PageDriver::~PageDriver() {
+  // The page won't answer anymore. Later, because it's still being closed.
+  for (const auto& [id, answer] : describing_) {
+    base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+        FROM_HERE, base::BindOnce(answer, std::nullopt));
+  }
+}
 
 void PageDriver::Enqueue(Task task) {
   tasks_.push_back(std::move(task));
@@ -329,17 +335,20 @@ void PageDriver::Describe(DescribeCallback callback) {
   options->include_sensitive_payments_for_redaction = true;
   options->include_otps_for_redaction = true;
   const auto answer = AnswerBefore(kTimeToDescribe, std::move(callback));
+  const int description = ++last_description_;
+  describing_.emplace(description, answer);
   optimization_guide::GetAIPageContent(
       web_contents(), std::move(options),
       base::BindOnce(&PageDriver::OnDescribed, weak_factory_.GetWeakPtr(),
-                     answer));
+                     description));
 }
 
 void PageDriver::OnDescribed(
-    DescribeCallback callback,
+    int description,
     optimization_guide::AIPageContentResultOrError result) {
+  const auto callback = std::move(describing_.extract(description).mapped());
   if (!result.has_value()) {
-    std::move(callback).Run(std::nullopt);
+    callback.Run(std::nullopt);
     return;
   }
   documents_.clear();
@@ -360,7 +369,7 @@ void PageDriver::OnDescribed(
   }
   PageTree tree(result->proto, documents, refs_);
   tree.Hide(result->visible_bounding_boxes_for_redaction);
-  std::move(callback).Run(std::move(tree));
+  callback.Run(std::move(tree));
 }
 
 void PageDriver::Find(

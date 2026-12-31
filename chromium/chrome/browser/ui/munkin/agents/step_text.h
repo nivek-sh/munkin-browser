@@ -10,14 +10,16 @@
 namespace munkin {
 
 class Agent;
-struct AgentStep;
+struct AgentLogEntry;
 
 // What a step is, like "Typed in “Subject”".
-std::u16string DescribeStep(const AgentStep& step);
-// What else there's to know about it, or empty.
-std::u16string GetStepDetail(const AgentStep& step);
+std::u16string DescribeStep(const AgentLogEntry& step);
+// What has come out of it, like how much it has typed, or empty.
+std::u16string GetStepResult(const AgentLogEntry& step);
+// Its site and its result, or only one of them, or empty.
+std::u16string GetStepDetail(const AgentLogEntry& step);
 // Why it hasn't worked, or empty if it has.
-std::u16string GetStepError(const AgentStep& step);
+std::u16string GetStepError(const AgentLogEntry& step);
 
 // What the person calls the program of `agent`.
 std::u16string GetAgentName(Agent& agent);

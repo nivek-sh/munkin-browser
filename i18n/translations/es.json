@@ -5520,5 +5520,545 @@
     "name": "IDS_MUNKIN_AGENTS_LAST_WINDOW_STOP",
     "source": "They stop",
     "message": "Se paran"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WORK",
+    "source": "While they work",
+    "message": "Mientras trabajan"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_MAX_AGENTS",
+    "source": "Agents at once",
+    "message": "Agentes a la vez"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_MAX_AGENTS_DESCRIPTION",
+    "source": "Each program that you open counts, even if it isn’t doing anything",
+    "message": "Cada programa que abras cuenta, aunque no esté haciendo nada"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_STOP_SHORTCUT",
+    "source": "Shortcut to stop them all",
+    "message": "Atajo para pararlos a todos"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_STOP_SHORTCUT_DESCRIPTION",
+    "source": "It works from any program, and only while there are agents",
+    "message": "Funciona desde cualquier programa, y solo mientras haya agentes"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_STOP_SHORTCUT_EDIT",
+    "source": "Change the shortcut to stop them all",
+    "message": "Cambiar el atajo para pararlos a todos"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_STOP_SHORTCUT_CLEAR",
+    "source": "Remove the shortcut to stop them all",
+    "message": "Quitar el atajo para pararlos a todos"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_STOP_SHORTCUT_SIMPLE",
+    "source": "It has to be Shift with Ctrl or with Alt, and another key. For example, Ctrl + Shift + X.",
+    "message": "Tiene que ser Shift (Mayús) con Ctrl o con Alt, y otra tecla. Por ejemplo, Ctrl + Shift + X."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_STOP_SHORTCUT_TAKEN",
+    "source": "Another program already uses that shortcut. Choose a different one.",
+    "message": "Otro programa ya usa ese atajo. Elige uno distinto."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY",
+    "source": "Agent history",
+    "message": "Historial de agentes"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_SEE",
+    "source": "See what they have done",
+    "message": "Ver lo que han hecho"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_SEE_DESCRIPTION",
+    "source": "Where they have been, what they have used and what they have asked you",
+    "message": "Dónde han estado, qué han usado y qué te han preguntado"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_EMPTY",
+    "source": "There’s nothing here yet. You’ll see what the agents do: where they go, what they use and what they ask you.",
+    "message": "Todavía no hay nada. Aquí verás lo que hagan los agentes: dónde entran, qué usan y qué te preguntan."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_RUNS",
+    "source": "What they did",
+    "message": "Actividad"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_ALL_SITES",
+    "source": "Where they went",
+    "message": "Sitios"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_NOTABLE_ONLY",
+    "source": "Only with something to look at",
+    "message": "Solo con avisos"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_NO_MATCH",
+    "source": "Nothing matches the filters",
+    "message": "Nada con ese filtro"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_CLEAR",
+    "source": "Remove the filters",
+    "message": "Quitar los filtros"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_ONLY_SITE",
+    "source": "Only <ph name=\"SITE\">$1<ex>github.com</ex></ph>",
+    "message": "Solo <ph name=\"SITE\">$1<ex>github.com</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_EVERY_SITE",
+    "source": "Don’t filter by site",
+    "message": "Quitar el filtro de sitio"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_WORKING",
+    "source": "Working now",
+    "message": "Trabajando ahora"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_DELETE",
+    "source": "Delete history…",
+    "message": "Borrar…"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_DELETE_TITLE",
+    "source": "Delete the history of the agents",
+    "message": "Borrar el historial de agentes"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_DELETE_WHAT",
+    "source": "What to delete",
+    "message": "Qué borrar"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_DELETE_ALL",
+    "source": "All of it",
+    "message": "Todo"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_DELETE_ONE",
+    "source": "Only what <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> did",
+    "message": "Solo lo de <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_DELETE_BODY",
+    "source": "This can’t be undone. The sites that you have added to the lists stay there.",
+    "message": "No se puede deshacer. Los sitios que añadiste a las listas se quedan."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_REST",
+    "source": "See more (<ph name=\"NUMBER\">$1<ex>112</ex></ph> not shown)",
+    "message": "Ver más (<ph name=\"NUMBER\">$1<ex>112</ex></ph> sin mostrar)"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_GONE",
+    "source": "This isn’t in the history anymore.",
+    "message": "Esto ya no está en el historial."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_PROFILE",
+    "source": "Profile “<ph name=\"PROFILE\">$1<ex>Shopping</ex></ph>”",
+    "message": "Perfil «<ph name=\"PROFILE\">$1<ex>Shopping</ex></ph>»"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_OLD_PROFILE",
+    "source": "Profile “<ph name=\"PROFILE\">$1<ex>Shopping</ex></ph>”, which doesn’t exist anymore",
+    "message": "Perfil «<ph name=\"PROFILE\">$1<ex>Shopping</ex></ph>», que ya no existe"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_STEPS",
+    "source": "What it did",
+    "message": "Pasos"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_SITES",
+    "source": "Where it went · <ph name=\"NUMBER\">$1<ex>24</ex></ph>",
+    "message": "Sitios · <ph name=\"NUMBER\">$1<ex>24</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_WHICH",
+    "source": "Which steps to show",
+    "message": "Qué pasos se ven"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_ALL_STEPS",
+    "source": "Everything · <ph name=\"NUMBER\">$1<ex>212</ex></ph>",
+    "message": "Todo · <ph name=\"NUMBER\">$1<ex>212</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_NOTABLE",
+    "source": "What matters · <ph name=\"NUMBER\">$1<ex>11</ex></ph>",
+    "message": "Lo importante · <ph name=\"NUMBER\">$1<ex>11</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_NOTHING_NOTABLE",
+    "source": "Nothing that matters here: it didn’t ask, it didn’t fail and it didn’t move files.",
+    "message": "Nada importante aquí: no preguntó, no falló y no movió archivos."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_NO_SITE",
+    "source": "In Munkin",
+    "message": "En Munkin"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_NO_SITES",
+    "source": "It didn’t go to any site.",
+    "message": "No entró en ningún sitio."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_QUESTION",
+    "source": "Question for you",
+    "message": "Pregunta"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_FAILURE",
+    "source": "Not done",
+    "message": "No salió"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_FILE",
+    "source": "File from this computer",
+    "message": "Archivo"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_STATE_ALLOWED",
+    "source": "Goes without asking",
+    "message": "Entra sin preguntar"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_STATE_BLOCKED",
+    "source": "Never goes there",
+    "message": "No entra"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_STATE_EVERYWHERE",
+    "source": "No agent goes there",
+    "message": "No entra ningún agente"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_ALLOW_EACH",
+    "source": "Let their profiles go without asking",
+    "message": "Dejar que sus perfiles entren sin preguntar"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_NEVER_EACH",
+    "source": "Never let their profiles go",
+    "message": "Que sus perfiles no entren nunca"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_REMOVE",
+    "source": "Take <ph name=\"SITE\">$1<ex>github.com</ex></ph> out of the list",
+    "message": "Quitar <ph name=\"SITE\">$1<ex>github.com</ex></ph> de la lista"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_REMOVE_ALL",
+    "source": "Take them out of their lists",
+    "message": "Quitarlos de sus listas"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_ALLOWED_EACH",
+    "source": "From now on, each profile goes to <ph name=\"SITE\">$1<ex>github.com</ex></ph> without asking.",
+    "message": "Desde ahora, cada perfil entra en <ph name=\"SITE\">$1<ex>github.com</ex></ph> sin preguntar."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_BLOCKED_EACH",
+    "source": "From now on, each profile doesn’t go to <ph name=\"SITE\">$1<ex>github.com</ex></ph>.",
+    "message": "Desde ahora, cada perfil deja de entrar en <ph name=\"SITE\">$1<ex>github.com</ex></ph>."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_REMOVED",
+    "source": "Out of the lists: <ph name=\"SITE\">$1<ex>github.com</ex></ph>.",
+    "message": "Fuera de las listas: <ph name=\"SITE\">$1<ex>github.com</ex></ph>."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_NOT_CHANGED",
+    "source": "Not changed: <ph name=\"LIST\">$1<ex>a.com, b.com</ex></ph>. Their profile doesn’t exist anymore, or they are in a list of sites where it never goes.",
+    "message": "Siguen igual: <ph name=\"LIST\">$1<ex>a.com, b.com</ex></ph>. Su perfil ya no existe, o están en una lista de sitios donde no entra nunca."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_NOT_UNDONE",
+    "source": "The lists have changed since then, so they stay as they are.",
+    "message": "Las listas han cambiado desde entonces, así que se quedan como están."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_CHOOSE_ALL",
+    "source": "Choose them all",
+    "message": "Elegir todos"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_CHOSEN",
+    "source": "Chosen: <ph name=\"NUMBER\">$1<ex>3</ex></ph>",
+    "message": "Elegidos: <ph name=\"NUMBER\">$1<ex>3</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_WITH_CHOSEN",
+    "source": "What to do with them",
+    "message": "Qué hacer con ellos"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_CHOOSE",
+    "source": "Choose <ph name=\"SITE\">$1<ex>github.com</ex></ph>",
+    "message": "Elegir <ph name=\"SITE\">$1<ex>github.com</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_SEARCH",
+    "source": "Search for a site",
+    "message": "Buscar un sitio"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_NOT_FOUND",
+    "source": "No site with “<ph name=\"TEXT\">$1<ex>shop</ex></ph>”",
+    "message": "Ningún sitio con «<ph name=\"TEXT\">$1<ex>shop</ex></ph>»"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_SEE_THERE",
+    "source": "See what was done in <ph name=\"SITE\">$1<ex>github.com</ex></ph>",
+    "message": "Ver lo que se hizo en <ph name=\"SITE\">$1<ex>github.com</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_COUNT_STEPS",
+    "source": "{COUNT, plural, =1 {1 step} other {# steps}}",
+    "message": "{COUNT, plural, =1 {1 paso} other {# pasos}}"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_COUNT_QUESTIONS",
+    "source": "{COUNT, plural, =1 {1 question} other {# questions}}",
+    "message": "{COUNT, plural, =1 {1 pregunta} other {# preguntas}}"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_COUNT_FAILURES",
+    "source": "{COUNT, plural, =1 {1 didn’t work} other {# didn’t work}}",
+    "message": "{COUNT, plural, =1 {1 no salió} other {# no salieron}}"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_COUNT_FILES",
+    "source": "{COUNT, plural, =1 {1 file moved} other {# files moved}}",
+    "message": "{COUNT, plural, =1 {1 archivo} other {# archivos}}"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_COUNT_SITES",
+    "source": "{COUNT, plural, =1 {1 site} other {# sites}}",
+    "message": "{COUNT, plural, =1 {1 sitio} other {# sitios}}"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_COUNT_TIMES",
+    "source": "{COUNT, plural, =1 {1 time} other {# times}}",
+    "message": "{COUNT, plural, =1 {1 vez} other {# veces}}"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_PLACES",
+    "source": "<ph name=\"COUNT\">$1<ex>2 sites</ex></ph>: <ph name=\"NAMES\">$2<ex>github.com, wikipedia.org</ex></ph>",
+    "message": "<ph name=\"COUNT\">$1<ex>2 sites</ex></ph>: <ph name=\"NAMES\">$2<ex>github.com, wikipedia.org</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_LAST",
+    "source": "<ph name=\"TIMES\">$1<ex>3 times</ex></ph> · last one: <ph name=\"DAY\">$2<ex>Today</ex></ph>",
+    "message": "<ph name=\"TIMES\">$1<ex>3 times</ex></ph> · la última: <ph name=\"DAY\">$2<ex>Today</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_AS",
+    "source": "as “<ph name=\"PROFILE\">$1<ex>Shopping</ex></ph>”",
+    "message": "con «<ph name=\"PROFILE\">$1<ex>Shopping</ex></ph>»"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_SPACE_GONE",
+    "source": "a deleted space",
+    "message": "un espacio borrado"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_KEEP",
+    "source": "How long it’s kept",
+    "message": "Cuánto se guarda"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_KEEP_DESCRIPTION",
+    "source": "What they type and read isn’t in it, only how much",
+    "message": "No incluye lo que escriben ni lo que leen, solo cuánto"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_KEEP_OFF",
+    "source": "What there is now is deleted the next time that you open Munkin",
+    "message": "Lo que hay ahora se borra la próxima vez que abras Munkin"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_KEEP_NONE",
+    "source": "Don’t keep it",
+    "message": "No guardarlo"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_KEEP_WEEK",
+    "source": "For 7 days",
+    "message": "7 días"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_KEEP_MONTH",
+    "source": "For 30 days",
+    "message": "30 días"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_KEEP_LONG",
+    "source": "For 90 days",
+    "message": "90 días"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_FILTER",
+    "source": "Which program to show",
+    "message": "Qué programa mostrar"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_ALL",
+    "source": "All the programs",
+    "message": "Todos los programas"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_DELETE_BUTTON",
+    "source": "Delete it",
+    "message": "Borrarlo"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_DELETED",
+    "source": "The history is deleted.",
+    "message": "Historial borrado."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_OLDER",
+    "source": "See older ones",
+    "message": "Ver más antiguos"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_SITE_MENU",
+    "source": "What agents can do in <ph name=\"SITE\">$1<ex>github.com</ex></ph>",
+    "message": "Qué pueden hacer los agentes en <ph name=\"SITE\">$1<ex>github.com</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_ALLOW",
+    "source": "Let “<ph name=\"PROFILE\">$1<ex>Shopping</ex></ph>” go without asking",
+    "message": "Dejar que «<ph name=\"PROFILE\">$1<ex>Shopping</ex></ph>» entre sin preguntar"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_NEVER",
+    "source": "Never let “<ph name=\"PROFILE\">$1<ex>Shopping</ex></ph>” go",
+    "message": "Que «<ph name=\"PROFILE\">$1<ex>Shopping</ex></ph>» no entre nunca"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_EVERYWHERE",
+    "source": "Don’t let any agent go",
+    "message": "Que no entre ningún agente"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_ALLOWED",
+    "source": "From now on, “<ph name=\"PROFILE\">$1<ex>Shopping</ex></ph>” goes to <ph name=\"SITE\">$2<ex>github.com</ex></ph> without asking.",
+    "message": "Desde ahora, «<ph name=\"PROFILE\">$1<ex>Shopping</ex></ph>» entra en <ph name=\"SITE\">$2<ex>github.com</ex></ph> sin preguntar."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_BLOCKED",
+    "source": "From now on, “<ph name=\"PROFILE\">$1<ex>Shopping</ex></ph>” doesn’t go to <ph name=\"SITE\">$2<ex>github.com</ex></ph>.",
+    "message": "Desde ahora, «<ph name=\"PROFILE\">$1<ex>Shopping</ex></ph>» no entra en <ph name=\"SITE\">$2<ex>github.com</ex></ph>."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_BLOCKED_EVERYWHERE",
+    "source": "From now on, no agent goes to <ph name=\"SITE\">$1<ex>github.com</ex></ph>.",
+    "message": "Desde ahora, ningún agente entra en <ph name=\"SITE\">$1<ex>github.com</ex></ph>."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_STILL_BLOCKED",
+    "source": "<ph name=\"SITE\">$1<ex>github.com</ex></ph> is in a list of sites where it never goes. Take it out from there first.",
+    "message": "<ph name=\"SITE\">$1<ex>github.com</ex></ph> está en una lista de sitios donde no entra nunca. Quítalo de ahí primero."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_HISTORY",
+    "source": "Agent history…",
+    "message": "Historial"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_ASKED_VISIT",
+    "source": "Asked to go to <ph name=\"SITE\">$1<ex>github.com</ex></ph>",
+    "message": "Pidió entrar en <ph name=\"SITE\">$1<ex>github.com</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_ASKED_READ",
+    "source": "Asked to read your tab of <ph name=\"SITE\">$1<ex>github.com</ex></ph>",
+    "message": "Pidió leer tu pestaña de <ph name=\"SITE\">$1<ex>github.com</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_ASKED_USE",
+    "source": "Asked to use <ph name=\"ELEMENT\">$1<ex>“Buy”</ex></ph>",
+    "message": "Pidió usar <ph name=\"ELEMENT\">$1<ex>“Buy”</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_ASKED_SEND",
+    "source": "Asked to send a form",
+    "message": "Pidió enviar un formulario"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_ASKED_DIALOG",
+    "source": "The page asked something",
+    "message": "La página preguntó algo"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_ASKED_DOWNLOAD",
+    "source": "Asked to download <ph name=\"FILE\">$1<ex>invoice.pdf</ex></ph>",
+    "message": "Pidió descargar <ph name=\"FILE\">$1<ex>invoice.pdf</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_ASKED_UPLOAD",
+    "source": "Asked to upload <ph name=\"FILE\">$1<ex>invoice.pdf</ex></ph>",
+    "message": "Pidió subir <ph name=\"FILE\">$1<ex>invoice.pdf</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_REPLY_NO",
+    "source": "you said no",
+    "message": "dijiste que no"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_REPLY_NEVER",
+    "source": "you said never",
+    "message": "dijiste que nunca"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_REPLY_ONCE",
+    "source": "you said yes that time",
+    "message": "dijiste que sí esa vez"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_REPLY_CONNECTED",
+    "source": "you said yes while it was connected",
+    "message": "dijiste que sí mientras siguiera conectado"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_REPLY_ALWAYS",
+    "source": "you said always",
+    "message": "dijiste que siempre"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_ALL_STOPPED",
+    "source": "The agents are stopped",
+    "message": "Los agentes están parados"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_ALL_STOPPED_BODY",
+    "source": "They can’t do anything here until you let them, from this icon.",
+    "message": "No pueden hacer nada aquí hasta que los dejes, desde este icono."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_SHORTCUT_TAKEN",
+    "source": "The shortcut to stop the agents doesn’t work",
+    "message": "El atajo para parar los agentes no funciona"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_SHORTCUT_TAKEN_BODY",
+    "source": "Another program is using it. Choose a different one in the settings of the agents.",
+    "message": "Lo está usando otro programa. Elige uno distinto en los ajustes de agentes."
   }
 ]

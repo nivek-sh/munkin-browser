@@ -16,6 +16,7 @@
 #include "base/values.h"
 #include "chrome/browser/munkin/agents/agent_profile.h"
 
+class GURL;
 class PrefRegistrySimple;
 class PrefService;
 
@@ -90,6 +91,18 @@ class AgentSettings {
   bool SaveProfile(const AgentProfile& profile);
   // It can't if some program uses it, or if it's the last one.
   bool RemoveProfile(std::string_view id);
+  // Lets the profile with the id `id` go to the site of `url` without asking,
+  // or never, in `space`, or in all of its spaces if it's empty. Returns
+  // whether it could: a wider site can be blocked.
+  bool AddSite(std::string_view id,
+               std::string_view space,
+               const GURL& url,
+               bool is_allowed);
+  // Takes the site of `url` out of the lists where AddSite() puts it, and out
+  // of the one for all the profiles. The wider sites that it's in go too.
+  void ForgetSite(std::string_view id, std::string_view space, const GURL& url);
+  // Doesn't let any agent go to the site of `url`.
+  void BlockSiteEverywhere(const GURL& url);
   // Forgets a space that doesn't exist anymore.
   void RemoveSpace(std::string_view space);
 
@@ -121,6 +134,15 @@ class AgentSettings {
   };
   LastWindow last_window() const;
   void SetLastWindow(LastWindow last_window);
+
+  static constexpr int kMostAgents = 12;
+  // How many can be connected at once.
+  int max_agents() const;
+  void SetMaxAgents(int max_agents);
+
+  // How long what they do is kept, or 0 for not to keep it.
+  int days_to_keep() const;
+  void SetDaysToKeep(int days);
 
   // The sites where no agent goes, as in agent_sites.h.
   const std::vector<std::string>& blocked_sites() const {

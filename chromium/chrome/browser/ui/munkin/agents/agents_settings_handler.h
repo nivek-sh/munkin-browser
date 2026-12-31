@@ -13,6 +13,7 @@
 #include "base/memory/scoped_refptr.h"
 #include "base/memory/weak_ptr.h"
 #include "base/values.h"
+#include "components/prefs/pref_change_registrar.h"
 #include "content/public/browser/web_ui_message_handler.h"
 #include "ui/shell_dialogs/select_file_dialog.h"
 
@@ -54,7 +55,13 @@ class AgentsSettingsHandler : public content::WebUIMessageHandler,
   void ConnectProgram(const base::ListValue& args);
   void EditProgram(const base::ListValue& args);
   void RemoveProgram(const base::ListValue& args);
+  void SetMaxAgents(const base::ListValue& args);
+  void SetDaysToKeep(const base::ListValue& args);
+  void SetStopShortcut(const base::ListValue& args);
+  void SetIsTypingShortcut(const base::ListValue& args);
 
+  // While it is, the shortcuts of the whole computer don't do anything.
+  void SetTypingShortcut(bool is_typing);
   void OnModels(const std::string& callback,
                 const std::vector<AgentModel>& models);
   void OnBridgeAdded(const std::string& callback,
@@ -67,8 +74,10 @@ class AgentsSettingsHandler : public content::WebUIMessageHandler,
   // It's one of the profile, which the page belongs to.
   const raw_ref<AgentsService> service_;
   base::CallbackListSubscription subscription_;
+  PrefChangeRegistrar local_state_;
   scoped_refptr<ui::SelectFileDialog> dialog_;
   std::string dialog_callback_;
+  bool is_typing_shortcut_ = false;
   base::WeakPtrFactory<AgentsSettingsHandler> weak_factory_{this};
 };
 

@@ -10,6 +10,7 @@
 #include "base/i18n/number_formatting.h"
 #include "base/strings/utf_string_conversions.h"
 #include "chrome/browser/munkin/agents/agent.h"
+#include "chrome/browser/munkin/agents/agent_log.h"
 #include "chrome/browser/munkin/agents/agent_page.h"
 #include "chrome/browser/munkin/agents/agent_settings.h"
 #include "chrome/browser/munkin/agents/agent_steps.h"
@@ -42,7 +43,26 @@ constexpr auto kSentencesWithPart =
         {"upload_file", IDS_MUNKIN_AGENTS_WATCH_STEP_UPLOAD},
     });
 
+// What it asks for. They say what they are on too.
+constexpr auto kQuestions = base::MakeFixedFlatMap<std::string_view, int>({
+    {"download", IDS_MUNKIN_AGENTS_WATCH_ASKED_DOWNLOAD},
+    {"read", IDS_MUNKIN_AGENTS_WATCH_ASKED_READ},
+    {"upload", IDS_MUNKIN_AGENTS_WATCH_ASKED_UPLOAD},
+    {"use", IDS_MUNKIN_AGENTS_WATCH_ASKED_USE},
+    {"visit", IDS_MUNKIN_AGENTS_WATCH_ASKED_VISIT},
+});
+
+constexpr auto kReplies = base::MakeFixedFlatMap<std::string_view, int>({
+    {"always", IDS_MUNKIN_AGENTS_WATCH_REPLY_ALWAYS},
+    {"connected", IDS_MUNKIN_AGENTS_WATCH_REPLY_CONNECTED},
+    {"never", IDS_MUNKIN_AGENTS_WATCH_REPLY_NEVER},
+    {"no", IDS_MUNKIN_AGENTS_WATCH_REPLY_NO},
+    {"once", IDS_MUNKIN_AGENTS_WATCH_REPLY_ONCE},
+});
+
 constexpr auto kSentences = base::MakeFixedFlatMap<std::string_view, int>({
+    {"ask_dialog", IDS_MUNKIN_AGENTS_WATCH_ASKED_DIALOG},
+    {"ask_send", IDS_MUNKIN_AGENTS_WATCH_ASKED_SEND},
     {"files_list", IDS_MUNKIN_AGENTS_WATCH_STEP_FILES},
     {"page_close", IDS_MUNKIN_AGENTS_WATCH_STEP_CLOSE},
     {"page_screenshot", IDS_MUNKIN_AGENTS_WATCH_STEP_PICTURE},
@@ -76,13 +96,45 @@ std::u16string Shorten(std::string_view text) {
                              kMaxNameSize, gfx::WORD_BREAK);
 }
 
+// The name of an element in quotes, or that it has none.
+std::u16string DescribeElement(std::string_view text) {
+  const std::u16string name = Shorten(text);
+  return name.empty()
+             ? l10n_util::GetStringUTF16(IDS_MUNKIN_AGENTS_WATCH_STEP_NAMELESS)
+             : l10n_util::GetStringFUTF16(IDS_MUNKIN_AGENTS_WATCH_STEP_ELEMENT,
+                                          name);
+}
+
+std::u16string DescribeAsked(std::string_view about,
+                             const AgentLogEntry& step) {
+  const auto sentence = kQuestions.find(about);
+  if (sentence == kQuestions.end()) {
+    return base::UTF8ToUTF16(about);
+  }
+  std::u16string part;
+  if (about == "use") {
+    part = DescribeElement(step.element);
+  } else if (about == "download" || about == "upload") {
+    part = Shorten(step.element);
+    if (part.empty()) {
+      part = l10n_util::GetStringUTF16(IDS_MUNKIN_AGENTS_WATCH_STEP_A_FILE);
+    }
+  } else {
+    part = base::UTF8ToUTF16(step.site);
+  }
+  return l10n_util::GetStringFUTF16(sentence->second, part);
+}
+
 }  // namespace
 
-std::u16string DescribeStep(const AgentStep& step) {
-  const std::string& tool = step.entry.tool;
+std::u16string DescribeStep(const AgentLogEntry& step) {
+  const std::string& tool = step.tool;
   if (const auto sentence = kSentences.find(tool);
       sentence != kSentences.end()) {
     return l10n_util::GetStringUTF16(sentence->second);
+  }
+  if (tool.starts_with(kAsked)) {
+    return DescribeAsked(std::string_view(tool).substr(kAsked.size()), step);
   }
   const auto sentence = kSentencesWithPart.find(tool);
   if (sentence == kSentencesWithPart.end()) {
@@ -90,43 +142,50 @@ std::u16string DescribeStep(const AgentStep& step) {
   }
   std::u16string part;
   if (tool == "page_open" || tool == "page_navigate") {
-    part = base::UTF8ToUTF16(step.entry.site);
+    part = base::UTF8ToUTF16(step.site);
   } else if (tool == "press_key" || tool == "upload_file") {
-    part = Shorten(step.entry.detail);
-  } else if (const std::u16string name = Shorten(step.entry.element);
-             !name.empty()) {
-    part =
-        l10n_util::GetStringFUTF16(IDS_MUNKIN_AGENTS_WATCH_STEP_ELEMENT, name);
+    part = Shorten(step.detail);
+  } else {
+    part = DescribeElement(step.element);
   }
   if (part.empty()) {
     part = l10n_util::GetStringUTF16(
         tool == "upload_file" ? IDS_MUNKIN_AGENTS_WATCH_STEP_A_FILE
-        : tool == "page_open" || tool == "page_navigate"
-            ? IDS_MUNKIN_AGENTS_WATCH_STEP_A_PAGE
-            : IDS_MUNKIN_AGENTS_WATCH_STEP_NAMELESS);
+        : tool == "press_key" ? IDS_MUNKIN_AGENTS_WATCH_STEP_NAMELESS
+                              : IDS_MUNKIN_AGENTS_WATCH_STEP_A_PAGE);
   }
   return l10n_util::GetStringFUTF16(sentence->second, part);
 }
 
-std::u16string GetStepDetail(const AgentStep& step) {
-  const std::u16string site = base::UTF8ToUTF16(step.entry.site);
-  if (!step.entry.characters || !step.entry.error.empty()) {
-    return site;
+std::u16string GetStepResult(const AgentLogEntry& step) {
+  if (step.tool.starts_with(kAsked)) {
+    const auto reply = kReplies.find(step.detail);
+    return reply == kReplies.end() ? std::u16string()
+                                   : l10n_util::GetStringUTF16(reply->second);
   }
-  const std::u16string characters = l10n_util::GetStringFUTF16(
-      step.entry.tool == "type" ? IDS_MUNKIN_AGENTS_WATCH_TYPED
-                                : IDS_MUNKIN_AGENTS_WATCH_SENT,
-      base::FormatNumber(*step.entry.characters));
-  return site.empty() ? characters
-                      : l10n_util::GetStringFUTF16(
-                            IDS_MUNKIN_AGENTS_WATCH_DETAIL, site, characters);
+  return step.characters && step.error.empty()
+             ? l10n_util::GetStringFUTF16(step.tool == "type"
+                                              ? IDS_MUNKIN_AGENTS_WATCH_TYPED
+                                              : IDS_MUNKIN_AGENTS_WATCH_SENT,
+                                          base::FormatNumber(*step.characters))
+             : std::u16string();
 }
 
-std::u16string GetStepError(const AgentStep& step) {
-  if (step.entry.error.empty()) {
+std::u16string GetStepDetail(const AgentLogEntry& step) {
+  const std::u16string site = base::UTF8ToUTF16(step.site);
+  const std::u16string detail = GetStepResult(step);
+  if (site.empty() || detail.empty()) {
+    return site.empty() ? detail : site;
+  }
+  return l10n_util::GetStringFUTF16(IDS_MUNKIN_AGENTS_WATCH_DETAIL, site,
+                                    detail);
+}
+
+std::u16string GetStepError(const AgentLogEntry& step) {
+  if (step.error.empty()) {
     return std::u16string();
   }
-  const auto error = kErrors.find(step.entry.error);
+  const auto error = kErrors.find(step.error);
   return l10n_util::GetStringUTF16(error == kErrors.end()
                                        ? IDS_MUNKIN_AGENTS_WATCH_ERROR_OTHER
                                        : error->second);
@@ -163,7 +222,7 @@ std::u16string DescribeNow(Agent& agent) {
             url_formatter::SchemeDisplay::OMIT_HTTP_AND_HTTPS));
   }
   return agent.HasStarted()
-             ? DescribeStep(agent.steps().all().back())
+             ? DescribeStep(agent.steps().all().back().entry)
              : l10n_util::GetStringUTF16(IDS_MUNKIN_AGENTS_WATCH_NOW_IDLE);
 }
 

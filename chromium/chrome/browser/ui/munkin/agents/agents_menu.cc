@@ -82,6 +82,9 @@ AgentsMenu::AgentsMenu(AgentsPresence* presence, base::RepeatingClosure closed)
                                   base::Unretained(presence)));
     }
   }
+  AddText(*this, IDS_MUNKIN_AGENTS_WATCH_HISTORY,
+          base::BindRepeating(&AgentsPresence::ShowHistory,
+                              base::Unretained(presence)));
   AddText(*this, IDS_MUNKIN_AGENTS_WATCH_SETTINGS,
           base::BindRepeating(&AgentsPresence::ShowSettings,
                               base::Unretained(presence)));

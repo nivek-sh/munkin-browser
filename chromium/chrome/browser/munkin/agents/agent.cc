@@ -15,6 +15,7 @@
 #include "base/strings/utf_string_conversions.h"
 #include "base/task/sequenced_task_runner.h"
 #include "base/time/time.h"
+#include "base/uuid.h"
 #include "chrome/browser/munkin/agents/agent_log.h"
 #include "chrome/browser/munkin/agents/agent_page.h"
 #include "chrome/browser/munkin/agents/agent_settings.h"
@@ -52,6 +53,48 @@ PageError MakeStoppedError() {
           "again: tell them where you were."};
 }
 
+// Returns what the question of `kind` is about for what is written down, or
+// empty for the ones that already are there because of their tool.
+std::string_view GetLogName(AgentQuestion::Kind kind) {
+  using Kind = AgentQuestion::Kind;
+  switch (kind) {
+    case Kind::kVisit:
+    case Kind::kFrame:
+      return "visit";
+    case Kind::kRead:
+      return "read";
+    case Kind::kUse:
+      return "use";
+    case Kind::kSend:
+      return "send";
+    case Kind::kDialog:
+      return "dialog";
+    case Kind::kDownload:
+      return "download";
+    case Kind::kUpload:
+      return "upload";
+    case Kind::kHelp:
+    case Kind::kPaused:
+      return std::string_view();
+  }
+}
+
+std::string_view GetLogName(AgentReply reply) {
+  switch (reply) {
+    case AgentReply::kNo:
+      return "no";
+    case AgentReply::kNever:
+      return "never";
+    case AgentReply::kOnce:
+      return "once";
+    case AgentReply::kWhileConnected:
+      return "connected";
+    case AgentReply::kAlways:
+    case AgentReply::kAlwaysFolder:
+      return "always";
+  }
+}
+
 std::string_view GetAccessName(SpaceAccess access) {
   return access == SpaceAccess::kAct ? "act" : "read";
 }
@@ -67,6 +110,7 @@ Agent::Agent(AgentsService* service,
       program_(std::move(program)),
       profile_(std::move(profile)),
       client_(std::move(client)),
+      log_id_(base::Uuid::GenerateRandomV4().AsLowercaseString()),
       steps_(base::BindRepeating(&AgentsService::OnActivity,
                                  base::Unretained(service))),
       questions_(service->GetPatience(program_),
@@ -259,6 +303,18 @@ void Agent::OnAnsweredInProgram(int id,
   questions_.Reply(id, reply, file);
 }
 
+AgentLogEntry Agent::CreateLogEntry(base::Time time) const {
+  const AgentProfile* const profile = GetProfile();
+  const AuthorizedProgram* const program =
+      service_->settings().FindProgram(program_);
+  AgentLogEntry entry;
+  entry.time = time;
+  entry.agent = log_id_;
+  entry.program = program ? program->name : std::string();
+  entry.profile = profile ? profile->name : std::string();
+  return entry;
+}
+
 void Agent::CallTool(const std::string& tool,
                      base::DictValue arguments,
                      CallToolCallback callback) {
@@ -266,10 +322,7 @@ void Agent::CallTool(const std::string& tool,
   const AgentProfile* const profile = GetProfile();
   const AuthorizedProgram* const program = settings.FindProgram(program_);
   const base::Time now = base::Time::Now();
-  AgentLogEntry entry;
-  entry.time = now;
-  entry.program = program ? program->name : std::string();
-  entry.profile = profile ? profile->name : std::string();
+  AgentLogEntry entry = CreateLogEntry(now);
   entry.tool = tool;
   ToolAnswer answer(
       service_->GetWeakPtr(), std::move(entry),
@@ -346,6 +399,23 @@ void Agent::CallNow(const std::string& tool,
 void Agent::OnReplied(const AgentQuestion& question,
                       const AgentAnswer& answer) {
   using Kind = AgentQuestion::Kind;
+  if (const std::string_view name = GetLogName(question.kind); !name.empty()) {
+    AgentLogEntry entry = CreateLogEntry(base::Time::Now());
+    entry.tool = base::StrCat({kAsked, name});
+    entry.space = question.space;
+    entry.site = question.url.host();
+    if (question.kind == Kind::kUpload) {
+      const base::FilePath& file =
+          answer.file.empty() ? question.file : answer.file;
+      entry.element = file.BaseName().AsUTF8Unsafe();
+    } else if (question.kind == Kind::kUse ||
+               question.kind == Kind::kDownload) {
+      // What the others have is the text of a page.
+      entry.element = question.text;
+    }
+    entry.detail = GetLogName(answer.reply);
+    service_->log().Add(std::move(entry));
+  }
   const AgentProfile* const current = GetProfile();
   if (!current) {
     return;
@@ -363,22 +433,12 @@ void Agent::OnReplied(const AgentQuestion& question,
     return;
   }
 
-  AgentProfile profile = *current;
+  // This may not be here after changing the profile.
   if (is_site && (answer.reply == AgentReply::kAlways ||
                   answer.reply == AgentReply::kNever)) {
-    for (auto& [space, permissions] : profile.spaces) {
-      // A tab that is pinned in all the spaces is in none.
-      if (permissions.access == SpaceAccess::kNone ||
-          (!question.space.empty() && question.space != space)) {
-        continue;
-      }
-      std::vector<std::string>& sites = answer.reply == AgentReply::kAlways
-                                            ? permissions.allowed_sites
-                                            : permissions.blocked_sites;
-      if (!std::ranges::contains(sites, site)) {
-        sites.push_back(site);
-      }
-    }
+    // A tab that is pinned in all the spaces is in none.
+    service_->settings().AddSite(current->id, question.space, question.url,
+                                 answer.reply == AgentReply::kAlways);
   } else if (question.kind == Kind::kUpload &&
              (answer.reply == AgentReply::kAlways ||
               answer.reply == AgentReply::kAlwaysFolder)) {
@@ -388,14 +448,14 @@ void Agent::OnReplied(const AgentQuestion& question,
     if (!CanListPath(path)) {
       return;
     }
+    AgentProfile profile = *current;
     profile.uploads = FileAccess::kListed;
     if (!std::ranges::contains(profile.files, path)) {
       profile.files.push_back(path);
     }
-  }
-  if (profile != *current) {
-    // This may not be here after it.
-    service_->settings().SaveProfile(profile);
+    if (profile != *current) {
+      service_->settings().SaveProfile(profile);
+    }
   }
 }
 

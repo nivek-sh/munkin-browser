@@ -94,12 +94,12 @@ class StepsView::Row : public views::Button {
   void Update(const AgentStep& step) {
     time_->SetText(base::TimeFormatTimeOfDayWithHourClockType(
         step.entry.time, base::GetHourClockType(), base::kDropAmPm));
-    const std::u16string sentence = DescribeStep(step);
-    const std::u16string error = GetStepError(step);
+    const std::u16string sentence = DescribeStep(step.entry);
+    const std::u16string error = GetStepError(step.entry);
     sentence_->SetText(sentence);
     error_->SetText(error);
     error_->SetVisible(!error.empty());
-    detail_->SetText(GetStepDetail(step));
+    detail_->SetText(GetStepDetail(step.entry));
     detail_->SetVisible(is_open_ && !detail_->GetText().empty());
     GetViewAccessibility().SetName(error.empty() ? sentence
                                                  : sentence + u". " + error);

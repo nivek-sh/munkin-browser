@@ -1,0 +1,137 @@
+/* Copyright 2026 The Munkin Authors
+ * You can use, redistribute, and/or modify this source code under
+ * the terms of the GPL-3.0 license that can be found in the LICENSE file. */
+
+/* #css_wrapper_metadata_start
+ * #type=style-lit
+ * #import=./agent_history_style.css.js
+ * #include=agent-history-style
+ * #css_wrapper_metadata_end */
+
+#about {
+  /* Under the title, which is after the button to go back. */
+  margin-top: -8px;
+  padding: 0 var(--cr-section-padding) 8px 56px;
+}
+
+#which {
+  border: var(--cr-separator-line);
+  border-radius: 8px;
+  display: flex;
+  overflow: hidden;
+}
+
+#which button {
+  background: none;
+  border: none;
+  color: var(--cr-secondary-text-color);
+  cursor: pointer;
+  font: inherit;
+  padding: 6px 12px;
+}
+
+#which button + button {
+  border-inline-start: var(--cr-separator-line);
+}
+
+#which button[aria-pressed='true'] {
+  background: var(--cr-hover-background-color);
+  color: var(--cr-primary-text-color);
+  font-weight: 500;
+}
+
+#which button:focus-visible {
+  outline: 2px solid var(--cr-focus-outline-color);
+  outline-offset: -2px;
+}
+
+.group {
+  align-items: center;
+  border-top: var(--cr-separator-line);
+  display: flex;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 12px 0 var(--cr-section-padding);
+}
+
+cr-tabs + .group {
+  border-top: none;
+}
+
+h2 {
+  color: var(--cr-primary-text-color);
+  flex: 1;
+  font-size: 13px;
+  font-weight: 500;
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.space {
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.space::before {
+  background: var(--space-color);
+  border-radius: 50%;
+  content: '';
+  display: inline-block;
+  height: 8px;
+  margin-inline: 4px 5px;
+  width: 8px;
+}
+
+ol {
+  list-style: none;
+  margin: 0;
+  padding: 0 var(--cr-section-padding) 10px;
+}
+
+li {
+  align-items: start;
+  display: grid;
+  gap: 0 6px;
+  grid-template-columns: 44px 16px 1fr;
+  padding: 2px 0;
+}
+
+.time {
+  font-variant-numeric: tabular-nums;
+}
+
+.mark {
+  margin-top: 2px;
+}
+
+.what {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.what[question] .text {
+  font-weight: 500;
+}
+
+.result::before {
+  content: '· ';
+}
+
+.what[question] .result,
+.error {
+  display: block;
+}
+
+.what[question] .result::before {
+  content: none;
+}
+
+/* It's a part of a sentence in other places. */
+.what[question] .result::first-letter {
+  text-transform: uppercase;
+}
+
+.error {
+  color: var(--cr-fallback-color-error);
+}

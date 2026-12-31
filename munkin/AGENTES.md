@@ -677,7 +677,9 @@ Textos de ejemplo:
 ### 6.7 Parar
 
 - **Parar uno:** desde el icono, su ventana o Ajustes. Cancela lo que esté en curso y cierra sus páginas.
-- **Parar todos:** en el menú del icono, y con un atajo que se elige en Ajustes, sin valor de fábrica.
+- **Parar todos:** en el menú del icono, y con un atajo que se elige en Ajustes, sin valor de fábrica. Vale desde
+  cualquier programa, y Munkin solo lo reserva mientras haya un agente que parar. Es uno para todos los perfiles
+  del navegador, y para a los agentes de todos.
 - **Cortar del todo:** `--disable-features=MunkinAgents`, o el interruptor de Ajustes, que además
   cierra la tubería.
 - Munkin no puede cerrar el programa de IA, que es de otro. Lo que hace es que deje de poder hacer nada
@@ -711,7 +713,20 @@ qué hizo, sobre qué elemento, resultado y qué se le preguntó a la persona y 
 | B | Todo: lo escrito, lo leído y una captura por acción | Auditoría completa. Es un segundo historial, más sensible que el primero |
 | C | Solo mientras Munkin esté abierto | No sirve al día siguiente |
 
-Se borra con «Borrar historial», a mano, o un agente concreto.
+Se borra a mano, todo o lo de un programa, y con «Borrar datos de navegación», que tiene su casilla. En Ajustes se
+elige cuánto se guarda: nada, 7, 30 o 90 días.
+
+**Cómo se ve** (diseño de Fable, elegido el 2026-12-31). Nada se despliega empujando lo de abajo:
+
+- La página tiene dos pestañas. En **Actividad** hay una fila por tarea: programa y perfil, horas, pasos y sitios, y
+  una línea más solo si hay algo que mirar (no salieron, preguntas, archivos, trabajando ahora). Se filtra por programa,
+  por sitio y con «Solo con avisos».
+- En **Sitios** salen los de todas las tareas, con cuántas veces y cuándo fue la última. Al pulsar uno se ve cuándo
+  estuvieron en él.
+- Cada tarea se abre en **su propia página**: los pasos agrupados por sitio, con la hora solo cuando cambia, y «Lo
+  importante» para dejar solo preguntas, fallos y archivos. En su otra pestaña, los sitios.
+- La lista de sitios es la misma en las dos. Dice si el agente entra sin preguntar, no entra, o no entra ninguno, y lo
+  cambia en un menú. Con más de 3 se eligen varios a la vez, y con más de 8 se buscan. Cada cambio se puede deshacer.
 
 ### 6.10 Ajustes
 
@@ -721,10 +736,10 @@ Una sección «Agentes»:
 - Perfiles de agente: crear, duplicar, editar y borrar (5.1).
 - Programas: nombre, último uso, su perfil de siempre, los otros que puede usar y «Quitar».
 - «Sitios donde ningún agente entra».
-- Límites: agentes y páginas.
+- Límites: agentes a la vez. Las 6 páginas por agente no se eligen.
 - Al cerrar la última ventana.
 - Atajo de «Parar todos».
-- Historial: cuánto se guarda y borrar.
+- Historial: cuánto se guarda, y verlo (6.9).
 
 ### 6.11 Lanzar un agente desde la columna de la IA (decisión 8)
 
@@ -1159,6 +1174,31 @@ Cambios sobre lo previsto:
 - Archivos: `agents/` y la sección de Ajustes. Sin parches nuevos previstos.
 - Pruebas: que «Borrar historial» lo borra, que no guarda lo escrito y que sobrevive a un reinicio.
 - Hecho: al día siguiente se puede decir qué hizo cada agente y dónde.
+
+Resultado, el 2026-12-31, en `build/pruebas/agentes` (`history`, `historymany`, `keys`, `cleardata` y `profiles`):
+
+- **Historial:** en Ajustes y desde el menú de los agentes, como dice 6.9. Probado con pocos sitios y con 24 en una
+  tarea de más de 200 pasos.
+- **Sin datos:** de lo escrito, solo cuántos caracteres. La prueba busca en los archivos lo que se escribió, el motivo
+  del agente y los datos de una dirección, y no están.
+- **Listas desde el historial:** de un sitio o de varios. «Deshacer» no toca nada si las listas han cambiado después
+  por otro lado, y lo dice.
+- **Borrar datos de navegación:** tiene la casilla «Historial de agentes», con el tiempo que se elija, y también al
+  cerrar el navegador.
+- **Límites:** de 1 a 12 agentes a la vez, 4 de fábrica.
+- **Atajo:** para a todos aunque Munkin no esté delante, también con agentes en dos perfiles del navegador.
+- **De la 7.4:** al parar a un agente mientras leía una página, su programa tardaba hasta 6 segundos en saberlo. Ya no.
+
+Cambios sobre lo previsto:
+
+- Una tarea es lo que hace un agente sin descansar más de 15 minutos: los programas siguen conectados durante horas, y
+  por conexión salía todo junto.
+- El atajo tiene que llevar Shift, y Ctrl o Alt. Con menos, le quitaría atajos normales a otros programas.
+- «No guardarlo» deja de escribir al momento, pero lo que había se borra al volver a abrir Munkin.
+- El primer historial se desplegaba en la misma lista, con los sitios como botones. Con más de 3 no se entendía, y se
+  rehízo.
+- Lo que esperaba una respuesta que llegó después ya no sale dos veces: está la pregunta y, detrás, lo que hizo.
+- **Sin probar:** el atajo con una pulsación de verdad del teclado.
 
 **7.6 Modo agente en la columna** (depende de 7.3 y 7.4)
 

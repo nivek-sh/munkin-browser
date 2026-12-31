@@ -179,7 +179,7 @@ class PageDriver : public content::WebContentsObserver {
   void RunNextTask();
 
   bool IsAllowed(content::RenderFrameHost* host) const;
-  void OnDescribed(DescribeCallback callback,
+  void OnDescribed(int description,
                    optimization_guide::AIPageContentResultOrError result);
 
   void StartToNavigate(DoneCallback callback);
@@ -210,6 +210,10 @@ class PageDriver : public content::WebContentsObserver {
   const DecideCallback decide_;
   PageRefs refs_;
   std::map<std::string, content::WeakDocumentPtr, std::less<>> documents_;
+  // Who waits for a description, by its number.
+  std::map<int, base::RepeatingCallback<void(std::optional<PageTree>)>>
+      describing_;
+  int last_description_ = 0;
   base::circular_deque<Task> tasks_;
   bool is_busy_ = false;
   bool is_held_ = false;

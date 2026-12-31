@@ -10,6 +10,41 @@ source_set("exit") {
   public_deps = [ "//base" ]
 }
 
+# What agents do, as text.
+source_set("step_text") {
+  sources = [
+    "step_text.cc",
+    "step_text.h",
+  ]
+  public_deps = [ "//base" ]
+  deps = [
+    "//base:i18n",
+    "//chrome/app:generated_resources",
+    "//chrome/browser/munkin/agents",
+    "//components/url_formatter",
+    "//content/public/browser",
+    "//ui/base",
+    "//ui/gfx",
+    "//url",
+  ]
+}
+
+source_set("stop_shortcut") {
+  sources = [
+    "stop_shortcut.cc",
+    "stop_shortcut.h",
+  ]
+  public_deps = [
+    "//base",
+    "//ui/base",
+    "//ui/base/accelerators/global_accelerator_listener",
+  ]
+  deps = [
+    "//chrome/browser:browser_process",
+    "//components/prefs",
+  ]
+}
+
 # What the person sees of the agents while they use the browser.
 source_set("presence") {
   sources = [
@@ -25,14 +60,13 @@ source_set("presence") {
     "question_bubble.h",
     "space_tabs.cc",
     "space_tabs.h",
-    "step_text.cc",
-    "step_text.h",
     "steps_view.cc",
     "steps_view.h",
     "widget_theme.cc",
     "widget_theme.h",
   ]
   public_deps = [
+    ":stop_shortcut",
     "//base",
     "//chrome/browser/profiles:profile",
     "//chrome/browser/status_icons",
@@ -47,6 +81,7 @@ source_set("presence") {
   ]
   deps = [
     ":exit",
+    ":step_text",
     "//base:i18n",
     "//cc/paint",
     "//chrome/app:generated_resources",
@@ -88,6 +123,8 @@ source_set("presence") {
 # The page of the settings.
 source_set("agents") {
   sources = [
+    "agents_history_handler.cc",
+    "agents_history_handler.h",
     "agents_settings_handler.cc",
     "agents_settings_handler.h",
     "agents_strings.cc",
@@ -95,12 +132,16 @@ source_set("agents") {
   ]
   public_deps = [
     "//base",
+    "//chrome/browser/munkin/agents",
     "//content/public/browser",
     "//ui/shell_dialogs",
   ]
   deps = [
+    ":step_text",
+    ":stop_shortcut",
+    "//base:i18n",
     "//chrome/app:generated_resources",
-    "//chrome/browser/munkin/agents",
+    "//chrome/browser:browser_process",
     "//chrome/browser/munkin/agents:program_setup",
     "//chrome/browser/munkin/agents:settings",
     "//chrome/browser/profiles:profile",
@@ -108,7 +149,9 @@ source_set("agents") {
     "//chrome/browser/ui/munkin/spaces",
     "//chrome/browser/ui/munkin/themes:theme",
     "//chrome/browser/ui/select_file_policy",
+    "//components/prefs",
     "//ui/base",
     "//ui/webui",
+    "//url",
   ]
 }

@@ -2032,4 +2032,328 @@
   <message name="IDS_MUNKIN_AGENTS_LAST_WINDOW_STOP" desc="Item of the list to choose what happens to the agents when the person closes the last window of the browser.">
     They stop
   </message>
+  <message name="IDS_MUNKIN_AGENTS_WORK" desc="Title of the part of the settings about what happens while agents work.">
+    While they work
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_MAX_AGENTS" desc="Name of the setting with how many agents can be connected.">
+    Agents at once
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_MAX_AGENTS_DESCRIPTION" desc="Description of the setting with how many agents can be connected.">
+    Each program that you open counts, even if it isn’t doing anything
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_STOP_SHORTCUT" desc="Name of the setting with the keyboard shortcut that stops all the agents.">
+    Shortcut to stop them all
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_STOP_SHORTCUT_DESCRIPTION" desc="Description of the setting with the keyboard shortcut that stops all the agents.">
+    It works from any program, and only while there are agents
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_STOP_SHORTCUT_EDIT" desc="Accessible name of the button to change the keyboard shortcut that stops all the agents.">
+    Change the shortcut to stop them all
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_STOP_SHORTCUT_CLEAR" desc="Accessible name of the button to remove the keyboard shortcut that stops all the agents.">
+    Remove the shortcut to stop them all
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_STOP_SHORTCUT_SIMPLE" desc="Error after choosing a keyboard shortcut. Shift, Ctrl and Alt are keys.">
+    It has to be Shift with Ctrl or with Alt, and another key. For example, Ctrl + Shift + X.
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_STOP_SHORTCUT_TAKEN" desc="Error after choosing a keyboard shortcut.">
+    Another program already uses that shortcut. Choose a different one.
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY" desc="Title of the list of what agents have done.">
+    Agent history
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_SEE" desc="Row of the settings that opens the list of what agents have done.">
+    See what they have done
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_SEE_DESCRIPTION" desc="Description of the row of the settings that opens the list of what agents have done.">
+    Where they have been, what they have used and what they have asked you
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_EMPTY" desc="Shown when agents haven’t done anything.">
+    There’s nothing here yet. You’ll see what the agents do: where they go, what they use and what they ask you.
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_RUNS" desc="Tab with the list of the times that agents have worked.">
+    What they did
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_ALL_SITES" desc="Tab with the list of the sites where agents have been.">
+    Where they went
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_NOTABLE_ONLY" desc="Checkbox that only leaves the times when an agent has asked something, has failed or has moved files.">
+    Only with something to look at
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_NO_MATCH" desc="Shown when the filters leave nothing in the list of what agents have done.">
+    Nothing matches the filters
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_CLEAR" desc="Button that removes the filters of the list of what agents have done.">
+    Remove the filters
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_ONLY_SITE" desc="A filter: only what agents have done in a site.">
+    Only <ph name="SITE">$1<ex>github.com</ex></ph>
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_EVERY_SITE" desc="Accessible name of the button that removes the filter by site.">
+    Don’t filter by site
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_WORKING" desc="State of an agent.">
+    Working now
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_DELETE" desc="Button that opens the dialog to delete the list of what agents have done.">
+    Delete history…
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_DELETE_TITLE" desc="Title of the dialog to delete the list of what agents have done.">
+    Delete the history of the agents
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_DELETE_WHAT" desc="Label of the list to choose what to delete of what agents have done.">
+    What to delete
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_DELETE_ALL" desc="Item of the list to choose what to delete of what agents have done.">
+    All of it
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_DELETE_ONE" desc="Item of the list to choose what to delete of what agents have done.">
+    Only what <ph name="PROGRAM">$1<ex>Claude</ex></ph> did
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_DELETE_BODY" desc="Text of the dialog to delete the list of what agents have done.">
+    This can’t be undone. The sites that you have added to the lists stay there.
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_REST" desc="Button that shows more of the steps of an agent.">
+    See more (<ph name="NUMBER">$1<ex>112</ex></ph> not shown)
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_GONE" desc="Shown when what an agent did has been deleted.">
+    This isn’t in the history anymore.
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_PROFILE" desc="The agent profile that an agent used.">
+    Profile “<ph name="PROFILE">$1<ex>Shopping</ex></ph>”
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_OLD_PROFILE" desc="The agent profile that an agent used, which has been deleted or has another name.">
+    Profile “<ph name="PROFILE">$1<ex>Shopping</ex></ph>”, which doesn’t exist anymore
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_STEPS" desc="Tab with everything that an agent did.">
+    What it did
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_SITES" desc="Tab with the sites where an agent was.">
+    Where it went · <ph name="NUMBER">$1<ex>24</ex></ph>
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_WHICH" desc="Accessible name of the two buttons to choose which steps of an agent to see.">
+    Which steps to show
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_ALL_STEPS" desc="Button that shows all the steps of an agent.">
+    Everything · <ph name="NUMBER">$1<ex>212</ex></ph>
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_NOTABLE" desc="Button that only shows the steps of an agent where it asked something, failed or moved files.">
+    What matters · <ph name="NUMBER">$1<ex>11</ex></ph>
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_NOTHING_NOTABLE" desc="Shown when an agent has only done usual things in a site.">
+    Nothing that matters here: it didn’t ask, it didn’t fail and it didn’t move files.
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_NO_SITE" desc="Title of the steps of an agent that aren’t in a site. Munkin is the name of the browser.">
+    In Munkin
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_NO_SITES" desc="Shown when an agent hasn’t been in any site.">
+    It didn’t go to any site.
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_QUESTION" desc="Accessible name of an icon next to what an agent asked.">
+    Question for you
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_FAILURE" desc="Accessible name of an icon next to what an agent couldn’t do.">
+    Not done
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_FILE" desc="Accessible name of an icon next to a file that an agent uploaded.">
+    File from this computer
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_STATE_ALLOWED" desc="What agents can do in a site.">
+    Goes without asking
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_STATE_BLOCKED" desc="What agents can do in a site.">
+    Never goes there
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_STATE_EVERYWHERE" desc="What agents can do in a site.">
+    No agent goes there
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_ALLOW_EACH" desc="Menu item about several sites.">
+    Let their profiles go without asking
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_NEVER_EACH" desc="Menu item about several sites.">
+    Never let their profiles go
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_REMOVE" desc="Menu item about a site that is in a list.">
+    Take <ph name="SITE">$1<ex>github.com</ex></ph> out of the list
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_REMOVE_ALL" desc="Menu item about several sites that are in lists.">
+    Take them out of their lists
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_ALLOWED_EACH" desc="Shown after letting several agent profiles go to several sites.">
+    From now on, each profile goes to <ph name="SITE">$1<ex>github.com</ex></ph> without asking.
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_BLOCKED_EACH" desc="Shown after not letting several agent profiles go to several sites.">
+    From now on, each profile doesn’t go to <ph name="SITE">$1<ex>github.com</ex></ph>.
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_REMOVED" desc="Shown after taking one or several sites out of the lists of sites where agents go or not.">
+    Out of the lists: <ph name="SITE">$1<ex>github.com</ex></ph>.
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_NOT_CHANGED" desc="Shown when several sites can’t be allowed or blocked.">
+    Not changed: <ph name="LIST">$1<ex>a.com, b.com</ex></ph>. Their profile doesn’t exist anymore, or they are in a list of sites where it never goes.
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_NOT_UNDONE" desc="Shown when a change of the lists of sites can’t be taken back.">
+    The lists have changed since then, so they stay as they are.
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_CHOOSE_ALL" desc="Checkbox that chooses all the sites of a list.">
+    Choose them all
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_CHOSEN" desc="How many sites of a list are chosen.">
+    Chosen: <ph name="NUMBER">$1<ex>3</ex></ph>
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_WITH_CHOSEN" desc="Button that opens a menu about the sites that are chosen.">
+    What to do with them
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_CHOOSE" desc="Accessible name of the checkbox of a site.">
+    Choose <ph name="SITE">$1<ex>github.com</ex></ph>
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_SEARCH" desc="Label of the field to search in a list of sites.">
+    Search for a site
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_NOT_FOUND" desc="Shown when no site has the text of the search.">
+    No site with “<ph name="TEXT">$1<ex>shop</ex></ph>”
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_SEE_THERE" desc="Accessible name of the button that shows only what agents have done in a site.">
+    See what was done in <ph name="SITE">$1<ex>github.com</ex></ph>
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_COUNT_STEPS" desc="How many things an agent has done.">
+    {COUNT, plural, =1 {1 step} other {# steps}}
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_COUNT_QUESTIONS" desc="How many times an agent has asked the person something.">
+    {COUNT, plural, =1 {1 question} other {# questions}}
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_COUNT_FAILURES" desc="How many things an agent couldn’t do.">
+    {COUNT, plural, =1 {1 didn’t work} other {# didn’t work}}
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_COUNT_FILES" desc="How many files an agent has uploaded or downloaded.">
+    {COUNT, plural, =1 {1 file moved} other {# files moved}}
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_COUNT_SITES" desc="How many sites. It can go inside a sentence like: No agent goes to 3 sites.">
+    {COUNT, plural, =1 {1 site} other {# sites}}
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_COUNT_TIMES" desc="How many times agents have been in a site.">
+    {COUNT, plural, =1 {1 time} other {# times}}
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_PLACES" desc="How many sites, and their names.">
+    <ph name="COUNT">$1<ex>2 sites</ex></ph>: <ph name="NAMES">$2<ex>github.com, wikipedia.org</ex></ph>
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_LAST" desc="How many times agents have been in a site, and the last day.">
+    <ph name="TIMES">$1<ex>3 times</ex></ph> · last one: <ph name="DAY">$2<ex>Today</ex></ph>
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_AS" desc="The agent profile that has been in a site.">
+    as “<ph name="PROFILE">$1<ex>Shopping</ex></ph>”
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_SPACE_GONE" desc="Instead of the name of a space that has been deleted. Spaces are groups of tabs.">
+    a deleted space
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_KEEP" desc="Name of the setting with how long the list of what agents have done is kept.">
+    How long it’s kept
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_KEEP_DESCRIPTION" desc="Description of the setting with how long the list of what agents have done is kept.">
+    What they type and read isn’t in it, only how much
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_KEEP_OFF" desc="Shown when the person has chosen not to keep the list of what agents have done. Munkin is the name of the browser.">
+    What there is now is deleted the next time that you open Munkin
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_KEEP_NONE" desc="Item of the list to choose how long the list of what agents have done is kept.">
+    Don’t keep it
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_KEEP_WEEK" desc="Item of the list to choose how long the list of what agents have done is kept.">
+    For 7 days
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_KEEP_MONTH" desc="Item of the list to choose how long the list of what agents have done is kept.">
+    For 30 days
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_KEEP_LONG" desc="Item of the list to choose how long the list of what agents have done is kept.">
+    For 90 days
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_FILTER" desc="Accessible name of the list to choose the program to see what it has done.">
+    Which program to show
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_ALL" desc="Item of the list to choose the program to see what it has done.">
+    All the programs
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_DELETE_BUTTON" desc="Button of the dialog to delete the list of what agents have done.">
+    Delete it
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_DELETED" desc="Shown after deleting the list of what agents have done.">
+    The history is deleted.
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_OLDER" desc="Button that shows more of the list of what agents have done.">
+    See older ones
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_SITE_MENU" desc="Accessible name of the button of a site. It opens a menu to let agents go there or not.">
+    What agents can do in <ph name="SITE">$1<ex>github.com</ex></ph>
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_ALLOW" desc="Menu item about a site. The name is the one of an agent profile.">
+    Let “<ph name="PROFILE">$1<ex>Shopping</ex></ph>” go without asking
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_NEVER" desc="Menu item about a site. The name is the one of an agent profile.">
+    Never let “<ph name="PROFILE">$1<ex>Shopping</ex></ph>” go
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_EVERYWHERE" desc="Menu item about a site.">
+    Don’t let any agent go
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_ALLOWED" desc="Shown after letting an agent profile go to a site.">
+    From now on, “<ph name="PROFILE">$1<ex>Shopping</ex></ph>” goes to <ph name="SITE">$2<ex>github.com</ex></ph> without asking.
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_BLOCKED" desc="Shown after not letting an agent profile go to a site.">
+    From now on, “<ph name="PROFILE">$1<ex>Shopping</ex></ph>” doesn’t go to <ph name="SITE">$2<ex>github.com</ex></ph>.
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_BLOCKED_EVERYWHERE" desc="Shown after not letting any agent go to a site.">
+    From now on, no agent goes to <ph name="SITE">$1<ex>github.com</ex></ph>.
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_STILL_BLOCKED" desc="Shown when a site can’t be allowed.">
+    <ph name="SITE">$1<ex>github.com</ex></ph> is in a list of sites where it never goes. Take it out from there first.
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_HISTORY" desc="Menu item that opens the list of what agents have done.">
+    Agent history…
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_ASKED_VISIT" desc="A step in the list of what an agent has done, in the past. The answer of the person goes after it.">
+    Asked to go to <ph name="SITE">$1<ex>github.com</ex></ph>
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_ASKED_READ" desc="A step in the list of what an agent has done, in the past. The answer of the person goes after it.">
+    Asked to read your tab of <ph name="SITE">$1<ex>github.com</ex></ph>
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_ASKED_USE" desc="A step in the list of what an agent has done, in the past. The answer of the person goes after it.">
+    Asked to use <ph name="ELEMENT">$1<ex>“Buy”</ex></ph>
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_ASKED_SEND" desc="A step in the list of what an agent has done, in the past. The answer of the person goes after it.">
+    Asked to send a form
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_ASKED_DIALOG" desc="A step in the list of what an agent has done, in the past. The answer of the person goes after it.">
+    The page asked something
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_ASKED_DOWNLOAD" desc="A step in the list of what an agent has done, in the past. The answer of the person goes after it.">
+    Asked to download <ph name="FILE">$1<ex>invoice.pdf</ex></ph>
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_ASKED_UPLOAD" desc="A step in the list of what an agent has done, in the past. The answer of the person goes after it.">
+    Asked to upload <ph name="FILE">$1<ex>invoice.pdf</ex></ph>
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_REPLY_NO" desc="What the person answered to an agent.">
+    you said no
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_REPLY_NEVER" desc="What the person answered to an agent.">
+    you said never
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_REPLY_ONCE" desc="What the person answered to an agent.">
+    you said yes that time
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_REPLY_CONNECTED" desc="What the person answered to an agent.">
+    you said yes while it was connected
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_REPLY_ALWAYS" desc="What the person answered to an agent.">
+    you said always
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_ALL_STOPPED" desc="Title of the notification after stopping all the agents with a keyboard shortcut. Munkin is the name of the browser.">
+    The agents are stopped
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_ALL_STOPPED_BODY" desc="Text of the notification after stopping all the agents with a keyboard shortcut.">
+    They can’t do anything here until you let them, from this icon.
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_SHORTCUT_TAKEN" desc="Title of a notification.">
+    The shortcut to stop the agents doesn’t work
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_SHORTCUT_TAKEN_BODY" desc="Text of the notification about a keyboard shortcut that doesn’t work.">
+    Another program is using it. Choose a different one in the settings of the agents.
+  </message>
 </grit-part>

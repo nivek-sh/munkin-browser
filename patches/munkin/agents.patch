@@ -101,23 +101,26 @@
      "//chrome/browser/ui/munkin/translate:translator",
 --- a/chrome/browser/ui/webui/settings/settings_ui.cc
 +++ b/chrome/browser/ui/webui/settings/settings_ui.cc
-@@ -55,6 +55,9 @@
+@@ -55,6 +55,10 @@
  #include "chrome/browser/ui/hats/hats_service_factory.h"
  #include "chrome/browser/ui/managed_ui.h"
  #include "chrome/browser/ui/passwords/ui_utils.h"
 +#include "chrome/browser/munkin/agents/agents_service.h"
++#include "chrome/browser/ui/munkin/agents/agents_history_handler.h"
 +#include "chrome/browser/ui/munkin/agents/agents_settings_handler.h"
 +#include "chrome/browser/ui/munkin/agents/agents_strings.h"
  #include "chrome/browser/ui/toasts/toast_features.h"
  #include "chrome/browser/ui/ui_features.h"
  #include "chrome/browser/ui/webui/batch_upload_promo/batch_upload_promo_handler.h"
-@@ -276,6 +279,13 @@
+@@ -276,6 +280,15 @@
  
    AddSettingsPageUIHandler(std::make_unique<AppearanceHandler>(web_ui));
  
 +  munkin::AddAgentsStrings(html_source, profile);
 +  if (auto* const agents =
 +          munkin::AgentsServiceFactory::GetForProfile(profile)) {
++    AddSettingsPageUIHandler(
++        std::make_unique<munkin::AgentsHistoryHandler>(agents));
 +    AddSettingsPageUIHandler(
 +        std::make_unique<munkin::AgentsSettingsHandler>(agents));
 +  }
@@ -127,7 +130,7 @@
  #endif  // BUILDFLAG(IS_CHROMEOS)
 --- a/chrome/browser/resources/settings/BUILD.gn
 +++ b/chrome/browser/resources/settings/BUILD.gn
-@@ -138,6 +138,30 @@
+@@ -138,6 +138,44 @@
      "appearance_page/appearance_browser_proxy.ts",
      "appearance_page/appearance_fonts_page.html.ts",
      "appearance_page/appearance_fonts_page.ts",
@@ -139,6 +142,10 @@
 +    "agents_page/agent_connect_dialog.ts",
 +    "agents_page/agent_files_dialog.html.ts",
 +    "agents_page/agent_files_dialog.ts",
++    "agents_page/agent_history.html.ts",
++    "agents_page/agent_history.ts",
++    "agents_page/agent_history_card.html.ts",
++    "agents_page/agent_history_card.ts",
 +    "agents_page/agent_new_profile_dialog.html.ts",
 +    "agents_page/agent_new_profile_dialog.ts",
 +    "agents_page/agent_profiles.html.ts",
@@ -147,10 +154,20 @@
 +    "agents_page/agent_program_dialog.ts",
 +    "agents_page/agent_programs.html.ts",
 +    "agents_page/agent_programs.ts",
++    "agents_page/agent_run.html.ts",
++    "agents_page/agent_run.ts",
 +    "agents_page/agent_site_list.html.ts",
 +    "agents_page/agent_site_list.ts",
++    "agents_page/agent_site_menu.html.ts",
++    "agents_page/agent_site_menu.ts",
++    "agents_page/agent_site_state.html.ts",
++    "agents_page/agent_site_state.ts",
++    "agents_page/agent_sites.html.ts",
++    "agents_page/agent_sites.ts",
 +    "agents_page/agent_space_dialog.html.ts",
 +    "agents_page/agent_space_dialog.ts",
++    "agents_page/agent_work.html.ts",
++    "agents_page/agent_work.ts",
 +    "agents_page/agents_page_index.html.ts",
 +    "agents_page/agents_page_index.ts",
 +    "agents_page/agent_permissions.ts",
@@ -158,7 +175,7 @@
      "appearance_page/appearance_layout_page.html.ts",
      "appearance_page/appearance_layout_page.ts",
      "appearance_page/appearance_page.html.ts",
-@@ -612,6 +636,17 @@
+@@ -612,6 +650,25 @@
      "a11y_page/live_translate.css",
      "about_page/about_page.css",
      "appearance_page/appearance_fonts_page.css",
@@ -166,25 +183,35 @@
 +    "agents_page/agent_choice.css",
 +    "agents_page/agent_connect_dialog.css",
 +    "agents_page/agent_files_dialog.css",
++    "agents_page/agent_history.css",
++    "agents_page/agent_history_card.css",
 +    "agents_page/agent_new_profile_dialog.css",
 +    "agents_page/agent_profiles.css",
 +    "agents_page/agent_program_dialog.css",
 +    "agents_page/agent_programs.css",
++    "agents_page/agent_run.css",
 +    "agents_page/agent_site_list.css",
++    "agents_page/agent_site_menu.css",
++    "agents_page/agent_site_state.css",
++    "agents_page/agent_sites.css",
 +    "agents_page/agent_space_dialog.css",
++    "agents_page/agent_work.css",
 +    "agents_page/agents_page_index.css",
++    "agents_page/agent_history_style.css",
      "appearance_page/appearance_layout_page.css",
      "appearance_page/appearance_page.css",
      "appearance_page/appearance_page_index.css",
 --- a/chrome/browser/resources/settings/route.ts
 +++ b/chrome/browser/resources/settings/route.ts
-@@ -256,6 +256,11 @@
+@@ -256,6 +256,13 @@
      r.FONTS = r.APPEARANCE.createChild('/fonts');
    }
  
 +  if (loadTimeData.getBoolean('agentsAvailable')) {
 +    r.AGENTS = r.BASIC.createSection(
 +        '/agents', 'agents', loadTimeData.getString('agentsTitle'));
++    r.AGENTS_HISTORY = r.AGENTS.createChild('history');
++    r.AGENTS_RUN = r.AGENTS_HISTORY.createChild('run');
 +  }
 +
    if (visibility.privacy !== false) {
@@ -192,11 +219,13 @@
          '/privacy', 'privacy', loadTimeData.getString('privacyPageTitle'));
 --- a/chrome/browser/resources/settings/router.ts
 +++ b/chrome/browser/resources/settings/router.ts
-@@ -21,6 +21,7 @@
+@@ -21,6 +21,9 @@
    AI: Route;
    AI_MODE_SEARCH: Route;
    AI_SUGGESTIONS: Route;
 +  AGENTS: Route;
++  AGENTS_HISTORY: Route;
++  AGENTS_RUN: Route;
    APPEARANCE: Route;
    AUTOFILL: Route;
    BASIC: Route;
@@ -269,28 +298,33 @@
          (!this.pageVisibility_ || this.pageVisibility_.ai !== false);
 --- a/chrome/browser/BUILD.gn
 +++ b/chrome/browser/BUILD.gn
-@@ -1588,6 +1588,10 @@
+@@ -1588,6 +1588,13 @@
        "//chrome/browser/ui/webui/omnibox_popup",
        "//chrome/browser/ui/webui/omnibox_popup/mojom",
      ]
 +
 +    if (is_win) {
-+      public_deps += [ "//chrome/browser/munkin/agents:page_guard" ]
++      public_deps += [
++        "//chrome/browser/munkin/agents:page_guard",
++        "//chrome/browser/ui/munkin/agents:stop_shortcut",
++      ]
 +    }
  
      sources += [
        "chrome_process_singleton.cc",
 --- a/chrome/browser/chrome_content_browser_client.cc
 +++ b/chrome/browser/chrome_content_browser_client.cc
-@@ -497,6 +497,7 @@
+@@ -497,7 +497,9 @@
  #include "base/win/win_util.h"
  #include "base/win/windows_version.h"
  #include "chrome/browser/lifetime/application_lifetime_desktop.h"
 +#include "chrome/browser/munkin/agents/page_guard.h"
  #include "chrome/browser/performance_manager/public/dll_pre_read_policy_win.h"
++#include "chrome/browser/ui/munkin/agents/stop_shortcut.h"
  #include "chrome/browser/tracing/tracing_features.h"
  #include "chrome/browser/tracing/windows_system_tracing_client_win.h"
-@@ -1526,6 +1527,12 @@
+ #include "chrome/common/child_module/child_module_helper.h"
+@@ -1526,6 +1528,12 @@
  
  #if !BUILDFLAG(IS_ANDROID)
  bool IsActorActingOnWebContents(WebContents* web_contents) {
@@ -303,7 +337,17 @@
    auto* actor_service =
        actor::ActorKeyedService::Get(web_contents->GetBrowserContext());
    if (!actor_service) {
-@@ -5884,6 +5891,9 @@
+@@ -1641,6 +1649,9 @@
+ // static
+ void ChromeContentBrowserClient::RegisterLocalStatePrefs(
+     PrefRegistrySimple* registry) {
++#if BUILDFLAG(IS_WIN)
++  munkin::StopShortcut::RegisterLocalStatePrefs(registry);
++#endif
+   registry->RegisterBooleanPref(prefs::kHeliumWidevineConsent, false);
+   registry->RegisterBooleanPref(prefs::kHeliumProtectedContentEnabled, true);
+   registry->RegisterFilePathPref(prefs::kDiskCacheDir, base::FilePath());
+@@ -5884,6 +5895,9 @@
  void ChromeContentBrowserClient::CreateThrottlesForNavigation(
      content::NavigationThrottleRegistry& registry) {
    CreateAndAddChromeThrottlesForNavigation(registry);
@@ -313,7 +357,7 @@
  }
  
  void ChromeContentBrowserClient::CreateThrottlesForCommitWithoutUrlLoader(
-@@ -8413,6 +8423,14 @@
+@@ -8413,6 +8427,14 @@
      content::RenderFrameHost* render_frame_host) {
    CHECK(render_frame_host, base::NotFatalUntil::M163);
  
@@ -328,7 +372,7 @@
    // Standard web pages must hold frame focus to read clipboard data,
    // preventing background tabs and subframes from scraping the clipboard.
    //
-@@ -8535,6 +8553,13 @@
+@@ -8535,6 +8557,13 @@
      const ui::ClipboardMetadata& metadata,
      const ClipboardPasteData& data,
      IsClipboardCopyAllowedCallback callback) {
@@ -565,3 +609,193 @@
      const bool is_custom_password_css =
          text_control_element->HasBeenHeuristicCustomPasswordCSS();
      const bool is_custom_password_js =
+--- a/chrome/browser/browsing_data/BUILD.gn
++++ b/chrome/browser/browsing_data/BUILD.gn
+@@ -181,6 +181,13 @@
+     "//ui/strings:ui_strings__strings_grit",
+   ]
+ 
++  if (is_win) {
++    deps += [
++      "//chrome/browser/munkin/agents",
++      "//chrome/browser/munkin/agents:history_prefs",
++    ]
++  }
++
+   if (is_chromeos) {
+     deps += [
+       "//chrome/browser/ash/net",
+--- a/chrome/browser/browsing_data/chrome_browsing_data_lifetime_manager.cc
++++ b/chrome/browser/browsing_data/chrome_browsing_data_lifetime_manager.cc
+@@ -47,6 +47,11 @@
+ #include "url/gurl.h"
+ #include "url/origin.h"
+ 
++#if BUILDFLAG(IS_WIN)
++#include "chrome/browser/munkin/agents/agent_history_prefs.h"
++#include "chrome/browser/munkin/agents/agents_service.h"
++#endif
++
+ #if !BUILDFLAG(IS_ANDROID)
+ #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"  // nogncheck crbug.com/40147906
+ #include "chrome/browser/ui/browser_window/public/browser_window_interface_iterator.h"
+@@ -382,6 +387,15 @@
+   }
+ 
+   bool cdoe = base::FeatureList::IsEnabled(features::kClearDataOnExit);
++#if BUILDFLAG(IS_WIN)
++  if (cdoe || profile_->GetPrefs()->GetBoolean(
++                  munkin::kDeleteAgentHistoryOnExitPref)) {
++    if (auto* const agents =
++            munkin::AgentsServiceFactory::GetForProfile(profile_)) {
++      agents->DeleteHistory(base::Time(), base::Time::Max());
++    }
++  }
++#endif
+   if (cdoe || (!data_types.empty() &&
+       IsConditionSatisfiedForBrowsingDataRemoval(GetSyncTypesForPolicyPref(
+           profile_, browsing_data::prefs::kClearBrowsingDataOnExitList)))) {
+--- a/chrome/browser/ui/webui/settings/settings_clear_browsing_data_handler.cc
++++ b/chrome/browser/ui/webui/settings/settings_clear_browsing_data_handler.cc
+@@ -23,6 +23,8 @@
+ #include "chrome/browser/browsing_data/counters/browsing_data_counter_factory.h"
+ #include "chrome/browser/browsing_data/counters/browsing_data_counter_utils.h"
+ #include "chrome/browser/history/web_history_service_factory.h"
++#include "chrome/browser/munkin/agents/agent_history_prefs.h"
++#include "chrome/browser/munkin/agents/agents_service.h"
+ #include "chrome/browser/search_engines/template_url_service_factory.h"
+ #include "chrome/browser/signin/identity_manager_factory.h"
+ #include "chrome/browser/sync/sync_service_factory.h"
+@@ -187,6 +189,18 @@
+       Profile::FromWebUI(web_ui()));
+   for (const base::Value& type : data_type_list) {
+     const std::string pref_name = type.GetString();
++#if BUILDFLAG(IS_WIN)
++    if (pref_name == munkin::kDeleteAgentHistoryPref) {
++      if (auto* const agents =
++              munkin::AgentsServiceFactory::GetForProfile(profile_)) {
++        const auto period =
++            static_cast<browsing_data::TimePeriod>(args_list[2].GetInt());
++        agents->DeleteHistory(browsing_data::CalculateBeginDeleteTime(period),
++                              browsing_data::CalculateEndDeleteTime(period));
++      }
++      continue;
++    }
++#endif
+     std::optional<BrowsingDataType> data_type =
+         browsing_data::GetDataTypeFromDeletionPreference(pref_name);
+     CHECK(data_type);
+--- a/chrome/browser/extensions/BUILD.gn
++++ b/chrome/browser/extensions/BUILD.gn
+@@ -981,6 +981,7 @@
+       "//chrome/browser/ui/munkin/glance:prefs",
+       "//chrome/browser/ui/munkin/links",
+       "//chrome/browser/ui/munkin/search",
++      "//chrome/browser/munkin/agents:history_prefs",
+       "//chrome/browser/ui/munkin/strip:prefs",
+       "//chrome/browser/ui/toolbar",
+       "//chrome/browser/ui/translate",
+--- a/chrome/browser/extensions/api/settings_private/prefs_util.cc
++++ b/chrome/browser/extensions/api/settings_private/prefs_util.cc
+@@ -33,6 +33,7 @@
+ #include "chrome/browser/safe_browsing/settings/generated_safe_browsing_pref.h"
+ #include "chrome/browser/ssl/generated_https_first_mode_pref.h"
+ #include "chrome/browser/ui/omnibox/omnibox_everywhere/omnibox_everywhere_prefs.h"
++#include "chrome/browser/munkin/agents/agent_history_prefs.h"
+ #include "chrome/browser/ui/munkin/ai/ai_prefs.h"
+ #include "chrome/browser/ui/munkin/archive/archive_prefs.h"
+ #include "chrome/browser/ui/munkin/bookmarks/bookmark_place.h"
+@@ -249,6 +250,10 @@
+   (*s_allowlist)[::prefs::kHeliumZenModeTopChromePinned] =
+       settings_api::PrefType::kBoolean;
+   (*s_allowlist)[munkin::kAiPref] = settings_api::PrefType::kBoolean;
++  (*s_allowlist)[munkin::kDeleteAgentHistoryPref] =
++      settings_api::PrefType::kBoolean;
++  (*s_allowlist)[munkin::kDeleteAgentHistoryOnExitPref] =
++      settings_api::PrefType::kBoolean;
+   (*s_allowlist)[munkin::kArchiveAfterPref] = settings_api::PrefType::kNumber;
+   (*s_allowlist)[munkin::kAskForSpacePref] = settings_api::PrefType::kBoolean;
+   (*s_allowlist)[munkin::kSleepFolderTabsPref] =
+--- a/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_browser_proxy.ts
++++ b/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_browser_proxy.ts
+@@ -44,6 +44,8 @@
+   HOSTED_APPS_DATA = 7,
+   // TABS = 8, Not used on Desktop.
+   SKILLS = 9,
++  // Of Munkin, which the browser only knows by its pref.
++  AGENTS = 1000,
+ }
+ // LINT.ThenChange(/components/browsing_data/core/browsing_data_utils.h:BrowsingDataType)
+ 
+--- a/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_dialog.ts
++++ b/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_dialog.ts
+@@ -84,6 +84,7 @@
+   BrowsingDataType.SITE_DATA,
+   BrowsingDataType.CACHE,
+   BrowsingDataType.DOWNLOADS,
++  BrowsingDataType.AGENTS,
+   BrowsingDataType.FORM_DATA,
+   BrowsingDataType.SITE_SETTINGS,
+   BrowsingDataType.HOSTED_APPS_DATA,
+@@ -105,6 +106,7 @@
+   BrowsingDataType.SITE_DATA,
+   BrowsingDataType.CACHE,
+   BrowsingDataType.DOWNLOADS,
++  BrowsingDataType.AGENTS,
+   BrowsingDataType.SITE_SETTINGS,
+   BrowsingDataType.HOSTED_APPS_DATA,
+ ];
+@@ -139,6 +141,8 @@
+       return loadTimeData.getString('clearHostedAppData');
+     case BrowsingDataType.SKILLS:
+       return loadTimeData.getString('clearSkills');
++    case BrowsingDataType.AGENTS:
++      return loadTimeData.getString('agentsHistory');
+     default:
+       assertNotReachedCase(datatypes);
+   }
+@@ -162,6 +166,8 @@
+       return 'browser.clear_data.hosted_apps_data';
+     case BrowsingDataType.SKILLS:
+       return 'browser.clear_data.skills';
++    case BrowsingDataType.AGENTS:
++      return 'browser.clear_data.munkin_agents';
+     default:
+       assertNotReachedCase(datatypes);
+   }
+@@ -318,8 +324,16 @@
+         return;
+       }
+ 
++      const isOfAgents = datatype === BrowsingDataType.AGENTS;
++      if (isOfAgents && !loadTimeData.getBoolean('agentsAvailable')) {
++        return;
++      }
++
+       const datatypeOption: BrowsingDataTypeOption = {
+         label: getDataTypeLabel(datatype),
++        subLabel: isOfAgents ?
++            loadTimeData.getString('agentsHistorySeeDescription') :
++            undefined,
+         prefKey: getDataTypePrefName(datatype),
+       };
+ 
+@@ -339,10 +353,14 @@
+ 
+   private setUpOnExitDataTypeOptionList_() {
+     this.onExitBrowsingDataTypeOptionsList_ =
+-        ON_EXIT_BROWSING_DATATYPES_LIST.map(datatype => ({
+-          label: getDataTypeLabel(datatype),
+-          prefKey: getDataTypeOnExitPrefName(datatype),
+-        }));
++        ON_EXIT_BROWSING_DATATYPES_LIST
++            .filter(
++                datatype => datatype !== BrowsingDataType.AGENTS ||
++                    loadTimeData.getBoolean('agentsAvailable'))
++            .map(datatype => ({
++                   label: getDataTypeLabel(datatype),
++                   prefKey: getDataTypeOnExitPrefName(datatype),
++                 }));
+   }
+ 
+   /**
