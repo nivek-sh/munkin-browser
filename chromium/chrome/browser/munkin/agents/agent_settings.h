@@ -111,6 +111,17 @@ class AgentSettings {
   void RemoveProgram(std::string_view id);
   void SetUsed(std::string_view id, base::Time time);
 
+  // What happens to the agents that are working when the person closes the last
+  // window.
+  enum class LastWindow {
+    kAsk,
+    // They go on without it.
+    kKeep,
+    kStop,
+  };
+  LastWindow last_window() const;
+  void SetLastWindow(LastWindow last_window);
+
   // The sites where no agent goes, as in agent_sites.h.
   const std::vector<std::string>& blocked_sites() const {
     return blocked_sites_;

@@ -8,6 +8,7 @@
 #include <optional>
 
 #include "base/functional/bind.h"
+#include "base/functional/callback_helpers.h"
 #include "build/build_config.h"
 #include "cc/paint/paint_flags.h"
 #include "chrome/browser/profiles/profile.h"
@@ -29,6 +30,8 @@
 
 #if BUILDFLAG(IS_WIN)
 #include "chrome/browser/munkin/agents/agents_service.h"
+#include "chrome/browser/ui/munkin/agents/agents_menu.h"
+#include "chrome/browser/ui/munkin/agents/agents_presence.h"
 #include "chrome/browser/ui/munkin/agents/question_bubble.h"
 #endif
 
@@ -133,12 +136,32 @@ void AiButton::PaintButtonContents(gfx::Canvas* canvas) {
   canvas->DrawCircle(center, kDotRadius, flags);
 }
 
+bool AiButton::ShouldShowMenu() {
+#if BUILDFLAG(IS_WIN)
+  const AgentsPresence* const presence =
+      AgentsPresenceFactory::GetForProfile(browser_->GetProfile());
+  return presence && !presence->GetAgents().empty();
+#else
+  return false;
+#endif
+}
+
+void AiButton::ShowDropDownMenu(ui::mojom::MenuSourceType source_type) {
+#if BUILDFLAG(IS_WIN)
+  auto menu = std::make_unique<AgentsMenu>(
+      AgentsPresenceFactory::GetForProfile(browser_->GetProfile()),
+      base::DoNothing());
+  ShowMenuForModel(source_type, menu.get());
+  // After it, because it closes the one before.
+  agents_menu_ = std::move(menu);
+#endif
+}
+
 void AiButton::OnPressed() {
 #if BUILDFLAG(IS_WIN)
   if (has_questions_) {
     ShowQuestionBubble(
-        this, &*browser_,
-        AgentsServiceFactory::GetForProfile(browser_->GetProfile()));
+        this, AgentsServiceFactory::GetForProfile(browser_->GetProfile()));
     return;
   }
 #endif

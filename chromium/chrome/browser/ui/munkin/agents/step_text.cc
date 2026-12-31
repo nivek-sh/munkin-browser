@@ -1,0 +1,170 @@
+// Copyright 2026 The Munkin Authors
+// You can use, redistribute, and/or modify this source code under
+// the terms of the GPL-3.0 license that can be found in the LICENSE file.
+
+#include "chrome/browser/ui/munkin/agents/step_text.h"
+
+#include <string_view>
+
+#include "base/containers/fixed_flat_map.h"
+#include "base/i18n/number_formatting.h"
+#include "base/strings/utf_string_conversions.h"
+#include "chrome/browser/munkin/agents/agent.h"
+#include "chrome/browser/munkin/agents/agent_page.h"
+#include "chrome/browser/munkin/agents/agent_settings.h"
+#include "chrome/browser/munkin/agents/agent_steps.h"
+#include "chrome/browser/munkin/agents/agents_service.h"
+#include "chrome/browser/munkin/agents/page_tree.h"
+#include "chrome/grit/generated_resources.h"
+#include "components/url_formatter/elide_url.h"
+#include "content/public/browser/web_contents.h"
+#include "ui/base/l10n/l10n_util.h"
+#include "ui/gfx/text_elider.h"
+#include "url/gurl.h"
+
+namespace munkin {
+
+namespace {
+
+// Pages choose the names of their elements.
+constexpr size_t kMaxNameSize = 60;
+
+// The ones that say what they are on, or where they go.
+constexpr auto kSentencesWithPart =
+    base::MakeFixedFlatMap<std::string_view, int>({
+        {"click", IDS_MUNKIN_AGENTS_WATCH_STEP_CLICK},
+        {"hover", IDS_MUNKIN_AGENTS_WATCH_STEP_HOVER},
+        {"page_navigate", IDS_MUNKIN_AGENTS_WATCH_STEP_NAVIGATE},
+        {"page_open", IDS_MUNKIN_AGENTS_WATCH_STEP_OPEN},
+        {"press_key", IDS_MUNKIN_AGENTS_WATCH_STEP_KEY},
+        {"select_option", IDS_MUNKIN_AGENTS_WATCH_STEP_SELECT},
+        {"type", IDS_MUNKIN_AGENTS_WATCH_STEP_TYPE},
+        {"upload_file", IDS_MUNKIN_AGENTS_WATCH_STEP_UPLOAD},
+    });
+
+constexpr auto kSentences = base::MakeFixedFlatMap<std::string_view, int>({
+    {"files_list", IDS_MUNKIN_AGENTS_WATCH_STEP_FILES},
+    {"page_close", IDS_MUNKIN_AGENTS_WATCH_STEP_CLOSE},
+    {"page_screenshot", IDS_MUNKIN_AGENTS_WATCH_STEP_PICTURE},
+    {"page_snapshot", IDS_MUNKIN_AGENTS_WATCH_STEP_READ},
+    {"page_text", IDS_MUNKIN_AGENTS_WATCH_STEP_READ},
+    {"scroll", IDS_MUNKIN_AGENTS_WATCH_STEP_SCROLL},
+    {"spaces_list", IDS_MUNKIN_AGENTS_WATCH_STEP_SPACES},
+    {"tabs_list", IDS_MUNKIN_AGENTS_WATCH_STEP_TABS},
+    {"user_help", IDS_MUNKIN_AGENTS_WATCH_STEP_HELP},
+    {"wait_for", IDS_MUNKIN_AGENTS_WATCH_STEP_WAIT},
+});
+
+constexpr auto kErrors = base::MakeFixedFlatMap<std::string_view, int>({
+    {"action_not_allowed", IDS_MUNKIN_AGENTS_WATCH_ERROR_REFUSED},
+    {"file_not_allowed", IDS_MUNKIN_AGENTS_WATCH_ERROR_FILE},
+    {"not_actionable", IDS_MUNKIN_AGENTS_WATCH_ERROR_ELEMENT},
+    {"not_loaded", IDS_MUNKIN_AGENTS_WATCH_ERROR_NOT_LOADED},
+    {"page_gone", IDS_MUNKIN_AGENTS_WATCH_ERROR_GONE},
+    {"password_field", IDS_MUNKIN_AGENTS_WATCH_ERROR_PASSWORD},
+    {"pending_approval", IDS_MUNKIN_AGENTS_WATCH_ERROR_PENDING},
+    {"site_not_allowed", IDS_MUNKIN_AGENTS_WATCH_ERROR_SITE},
+    {"stale_ref", IDS_MUNKIN_AGENTS_WATCH_ERROR_CHANGED},
+    {"stopped", IDS_MUNKIN_AGENTS_WATCH_ERROR_STOPPED},
+    {"timeout", IDS_MUNKIN_AGENTS_WATCH_ERROR_TIMEOUT},
+    {"too_many_pages", IDS_MUNKIN_AGENTS_WATCH_ERROR_PAGES},
+    {"user_in_control", IDS_MUNKIN_AGENTS_WATCH_ERROR_CONTROL},
+});
+
+std::u16string Shorten(std::string_view text) {
+  return gfx::TruncateString(base::UTF8ToUTF16(CleanPageText(text)),
+                             kMaxNameSize, gfx::WORD_BREAK);
+}
+
+}  // namespace
+
+std::u16string DescribeStep(const AgentStep& step) {
+  const std::string& tool = step.entry.tool;
+  if (const auto sentence = kSentences.find(tool);
+      sentence != kSentences.end()) {
+    return l10n_util::GetStringUTF16(sentence->second);
+  }
+  const auto sentence = kSentencesWithPart.find(tool);
+  if (sentence == kSentencesWithPart.end()) {
+    return base::UTF8ToUTF16(tool);
+  }
+  std::u16string part;
+  if (tool == "page_open" || tool == "page_navigate") {
+    part = base::UTF8ToUTF16(step.entry.site);
+  } else if (tool == "press_key" || tool == "upload_file") {
+    part = Shorten(step.entry.detail);
+  } else if (const std::u16string name = Shorten(step.entry.element);
+             !name.empty()) {
+    part =
+        l10n_util::GetStringFUTF16(IDS_MUNKIN_AGENTS_WATCH_STEP_ELEMENT, name);
+  }
+  if (part.empty()) {
+    part = l10n_util::GetStringUTF16(
+        tool == "upload_file" ? IDS_MUNKIN_AGENTS_WATCH_STEP_A_FILE
+        : tool == "page_open" || tool == "page_navigate"
+            ? IDS_MUNKIN_AGENTS_WATCH_STEP_A_PAGE
+            : IDS_MUNKIN_AGENTS_WATCH_STEP_NAMELESS);
+  }
+  return l10n_util::GetStringFUTF16(sentence->second, part);
+}
+
+std::u16string GetStepDetail(const AgentStep& step) {
+  const std::u16string site = base::UTF8ToUTF16(step.entry.site);
+  if (!step.entry.characters || !step.entry.error.empty()) {
+    return site;
+  }
+  const std::u16string characters = l10n_util::GetStringFUTF16(
+      step.entry.tool == "type" ? IDS_MUNKIN_AGENTS_WATCH_TYPED
+                                : IDS_MUNKIN_AGENTS_WATCH_SENT,
+      base::FormatNumber(*step.entry.characters));
+  return site.empty() ? characters
+                      : l10n_util::GetStringFUTF16(
+                            IDS_MUNKIN_AGENTS_WATCH_DETAIL, site, characters);
+}
+
+std::u16string GetStepError(const AgentStep& step) {
+  if (step.entry.error.empty()) {
+    return std::u16string();
+  }
+  const auto error = kErrors.find(step.entry.error);
+  return l10n_util::GetStringUTF16(error == kErrors.end()
+                                       ? IDS_MUNKIN_AGENTS_WATCH_ERROR_OTHER
+                                       : error->second);
+}
+
+std::u16string GetAgentName(Agent& agent) {
+  const AuthorizedProgram* const program =
+      agent.service().settings().FindProgram(agent.program());
+  return base::UTF8ToUTF16(program ? program->name : agent.client());
+}
+
+std::u16string DescribeNow(Agent& agent) {
+  if (!agent.is_connected()) {
+    return l10n_util::GetStringUTF16(IDS_MUNKIN_AGENTS_WATCH_NOW_GONE);
+  }
+  if (agent.order() == Agent::Order::kStop) {
+    return l10n_util::GetStringUTF16(IDS_MUNKIN_AGENTS_WATCH_NOW_STOPPED);
+  }
+  AgentPage* const page = agent.GetCurrentPage();
+  if (page && page->helper()) {
+    return l10n_util::GetStringUTF16(IDS_MUNKIN_AGENTS_WATCH_NOW_YOU);
+  }
+  if (agent.is_paused()) {
+    return l10n_util::GetStringUTF16(IDS_MUNKIN_AGENTS_WATCH_NOW_PAUSED);
+  }
+  if (agent.questions().pending()) {
+    return l10n_util::GetStringUTF16(IDS_MUNKIN_AGENTS_WATCH_NOW_ASKS);
+  }
+  if (page && page->web_contents()->IsLoading()) {
+    return l10n_util::GetStringFUTF16(
+        IDS_MUNKIN_AGENTS_WATCH_NOW_LOADING,
+        url_formatter::FormatUrlForSecurityDisplay(
+            page->web_contents()->GetVisibleURL(),
+            url_formatter::SchemeDisplay::OMIT_HTTP_AND_HTTPS));
+  }
+  return agent.HasStarted()
+             ? DescribeStep(agent.steps().all().back())
+             : l10n_util::GetStringUTF16(IDS_MUNKIN_AGENTS_WATCH_NOW_IDLE);
+}
+
+}  // namespace munkin

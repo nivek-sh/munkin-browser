@@ -99,12 +99,25 @@ source_set("page_guard") {
   ]
 }
 
+# What agents have done.
+source_set("steps") {
+  sources = [
+    "agent_log.cc",
+    "agent_log.h",
+    "agent_steps.cc",
+    "agent_steps.h",
+  ]
+  public_deps = [
+    "//base",
+    "//ui/gfx/geometry",
+  ]
+  deps = [ "//base:i18n" ]
+}
+
 source_set("agents") {
   sources = [
     "agent.cc",
     "agent.h",
-    "agent_log.cc",
-    "agent_log.h",
     "agent_page.cc",
     "agent_page.h",
     "agent_page_tools.cc",
@@ -128,6 +141,7 @@ source_set("agents") {
     ":page_tree",
     ":questions",
     ":settings",
+    ":steps",
     "//base",
     "//chrome/browser/profiles:profile",
     "//chrome/common:mojo_bindings",
@@ -194,6 +208,7 @@ test("munkin_agents_unittests") {
     "agent_questions_unittest.cc",
     "agent_settings_unittest.cc",
     "agent_sites_unittest.cc",
+    "agent_steps_unittest.cc",
     "page_tree_unittest.cc",
     "program_setup_unittest.cc",
     "sensitive_actions_unittest.cc",
@@ -204,6 +219,7 @@ test("munkin_agents_unittests") {
     ":questions",
     ":settings",
     ":sites",
+    ":steps",
     "//base",
     "//base/test:run_all_unittests",
     "//base/test:test_support",

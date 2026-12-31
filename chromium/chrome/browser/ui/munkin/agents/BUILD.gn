@@ -4,27 +4,83 @@
 
 assert(is_win)
 
-# What the agents ask the person.
-source_set("question_bubble") {
+# What the browser has to know when it closes.
+source_set("exit") {
+  public = [ "agents_exit.h" ]
+  public_deps = [ "//base" ]
+}
+
+# What the person sees of the agents while they use the browser.
+source_set("presence") {
   sources = [
+    "agent_window.cc",
+    "agent_window.h",
+    "agents_menu.cc",
+    "agents_menu.h",
+    "agents_presence.cc",
+    "agents_presence.h",
+    "page_mirror.cc",
+    "page_mirror.h",
     "question_bubble.cc",
     "question_bubble.h",
+    "space_tabs.cc",
+    "space_tabs.h",
+    "step_text.cc",
+    "step_text.h",
+    "steps_view.cc",
+    "steps_view.h",
+    "widget_theme.cc",
+    "widget_theme.h",
+  ]
+  public_deps = [
+    "//base",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/status_icons",
+    "//chrome/browser/themes",
+    "//components/keyed_service/core",
+    "//components/viz/host",
+    "//content/public/browser",
+    "//ui/base",
+    "//ui/gfx",
+    "//ui/gfx/geometry",
+    "//ui/views",
   ]
   deps = [
-    "//base",
+    ":exit",
+    "//base:i18n",
+    "//cc/paint",
     "//chrome/app:generated_resources",
+    "//chrome/app/vector_icons",
+    "//chrome/browser:browser_process",
+    "//chrome/browser:file_select_helper",
+    "//chrome/browser/lifetime:termination_notification",
+    "//chrome/browser/lifetime",
     "//chrome/browser/munkin/agents",
-    "//chrome/browser/profiles:profile",
+    "//chrome/browser/profiles/keep_alive",
+    "//chrome/browser/ui:chrome_pages",
+    "//chrome/browser/ui:scoped_tabbed_browser_displayer",
     "//chrome/browser/ui/browser_window",
     "//chrome/browser/ui/munkin/dialogs",
     "//chrome/browser/ui/munkin/spaces",
+    "//chrome/browser/ui/munkin/themes:theme",
     "//chrome/browser/ui/navigator",
+    "//components/constrained_window",
+    "//components/javascript_dialogs",
+    "//components/keep_alive_registry",
+    "//components/strings:components_strings",
+    "//components/url_formatter",
     "//components/vector_icons",
-    "//content/public/browser",
-    "//ui/base",
+    "//media",
+    "//media/capture/mojom:video_capture_buffer",
+    "//media/capture/mojom:video_capture_types",
+    "//mojo/public/cpp/bindings",
+    "//skia",
     "//ui/color",
-    "//ui/gfx",
-    "//ui/views",
+    "//ui/compositor",
+    "//ui/display",
+    "//ui/menus",
+    "//ui/message_center/public/cpp",
+    "//ui/views/controls/webview",
     "//url",
   ]
 }

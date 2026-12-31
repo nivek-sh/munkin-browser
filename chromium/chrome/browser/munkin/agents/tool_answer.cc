@@ -8,8 +8,10 @@
 
 #include "base/json/json_writer.h"
 #include "base/strings/strcat.h"
+#include "base/strings/utf_string_conversions.h"
 #include "chrome/browser/munkin/agents/agents_service.h"
 #include "chrome/browser/munkin/agents/page_driver.h"
+#include "ui/gfx/geometry/rect.h"
 #include "url/gurl.h"
 
 namespace munkin {
@@ -17,9 +19,9 @@ namespace munkin {
 ToolAnswer::ToolAnswer(base::WeakPtr<AgentsService> service,
                        AgentLogEntry entry,
                        mojom::AgentHost::CallToolCallback callback)
-    : service_(std::move(service)),
-      entry_(std::move(entry)),
-      callback_(std::move(callback)) {}
+    : service_(std::move(service)), callback_(std::move(callback)) {
+  step_.entry = std::move(entry);
+}
 
 ToolAnswer::ToolAnswer(ToolAnswer&&) = default;
 
@@ -29,9 +31,39 @@ ToolAnswer::~ToolAnswer() {
   }
 }
 
+void ToolAnswer::ShowIn(base::WeakPtr<AgentSteps> steps) {
+  steps_ = std::move(steps);
+  Show();
+}
+
 void ToolAnswer::SetPlace(const std::string& space, const GURL& url) {
-  entry_.space = space;
-  entry_.site = url.host();
+  step_.entry.space = space;
+  step_.entry.site = url.host();
+  Show();
+}
+
+void ToolAnswer::SetPage(const std::string& page) {
+  step_.page = page;
+  Show();
+}
+
+void ToolAnswer::SetElement(const std::string& name,
+                            int ref,
+                            const gfx::Rect& bounds) {
+  step_.entry.element = name;
+  step_.ref = ref;
+  step_.bounds = bounds;
+  Show();
+}
+
+void ToolAnswer::SetDetail(const std::string& detail) {
+  step_.entry.detail = detail;
+  Show();
+}
+
+void ToolAnswer::SetCharacters(int characters) {
+  step_.entry.characters = characters;
+  Show();
 }
 
 void ToolAnswer::Succeed(const base::DictValue& about,
@@ -40,6 +72,7 @@ void ToolAnswer::Succeed(const base::DictValue& about,
   std::vector<std::string> texts;
   texts.push_back(base::WriteJson(about).value_or(std::string()));
   if (text) {
+    SetCharacters(static_cast<int>(base::UTF8ToUTF16(*text).size()));
     texts.push_back(*std::move(text));
   }
   Finish(mojom::ToolResult::New(/*is_error=*/false, std::move(texts),
@@ -47,7 +80,7 @@ void ToolAnswer::Succeed(const base::DictValue& about,
 }
 
 void ToolAnswer::Fail(std::string_view code, std::string_view message) {
-  entry_.error = std::string(code);
+  step_.entry.error = std::string(code);
   Finish(mojom::ToolResult::New(
       /*is_error=*/true,
       std::vector<std::string>{base::StrCat({code, ": ", message})},
@@ -59,10 +92,18 @@ void ToolAnswer::Fail(const PageError& error) {
 }
 
 void ToolAnswer::Finish(mojom::ToolResultPtr result) {
+  step_.is_done = true;
+  Show();
   if (service_) {
-    service_->log().Add(std::move(entry_));
+    service_->log().Add(std::move(step_.entry));
   }
   std::move(callback_).Run(std::move(result));
+}
+
+void ToolAnswer::Show() {
+  if (steps_) {
+    step_.id = steps_->Put(step_);
+  }
 }
 
 }  // namespace munkin

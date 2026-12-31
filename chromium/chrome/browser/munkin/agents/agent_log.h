@@ -5,6 +5,7 @@
 #ifndef CHROME_BROWSER_MUNKIN_AGENTS_AGENT_LOG_H_
 #define CHROME_BROWSER_MUNKIN_AGENTS_AGENT_LOG_H_
 
+#include <optional>
 #include <string>
 
 #include "base/files/file_path.h"
@@ -21,7 +22,9 @@ namespace munkin {
 // of a page.
 struct AgentLogEntry {
   AgentLogEntry();
+  AgentLogEntry(const AgentLogEntry&);
   AgentLogEntry(AgentLogEntry&&);
+  AgentLogEntry& operator=(const AgentLogEntry&);
   AgentLogEntry& operator=(AgentLogEntry&&);
   ~AgentLogEntry();
 
@@ -33,6 +36,12 @@ struct AgentLogEntry {
   // Empty if it has nothing to do with one.
   std::string space;
   std::string site;
+  // What the page calls the element that it's on, or empty if there's none.
+  std::string element;
+  // The name of a file or of a key, if there's one.
+  std::string detail;
+  // How many characters it has read or typed. It never says which ones.
+  std::optional<int> characters;
   // Empty if it went well, or a code like "site_not_allowed".
   std::string error;
 };

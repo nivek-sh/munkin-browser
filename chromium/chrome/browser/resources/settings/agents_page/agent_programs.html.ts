@@ -36,6 +36,26 @@ export function getHtml(this: AgentProgramsElement) {
       $i18n{agentsConnect}
     </cr-button>
   </div>
+  ${this.state!.programs.length ? html`
+    <div class="cr-row">
+      <div class="flex cr-padded-text" aria-hidden="true">
+        $i18n{agentsLastWindow}
+      </div>
+      <select id="lastWindow" class="md-select"
+          aria-label="$i18n{agentsLastWindow}"
+          @change="${this.onLastWindowChange_}">
+        <option value="ask" ?selected="${this.state!.lastWindow === 'ask'}">
+          $i18n{agentsLastWindowAsk}
+        </option>
+        <option value="keep" ?selected="${this.state!.lastWindow === 'keep'}">
+          $i18n{agentsLastWindowKeep}
+        </option>
+        <option value="stop" ?selected="${this.state!.lastWindow === 'stop'}">
+          $i18n{agentsLastWindowStop}
+        </option>
+      </select>
+    </div>
+  ` : ''}
 </settings-section>
 ${this.isConnecting_ ? html`
   <settings-agent-connect-dialog .state="${this.state}"

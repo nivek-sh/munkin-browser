@@ -21,31 +21,29 @@
 #include "base/task/sequenced_task_runner.h"
 #include "base/time/time.h"
 #include "chrome/browser/munkin/agents/agent.h"
+#include "chrome/browser/munkin/agents/agent_pages.h"
 #include "chrome/browser/munkin/agents/agent_profile.h"
 #include "chrome/browser/munkin/agents/agent_questions.h"
 #include "chrome/browser/munkin/agents/agent_settings.h"
 #include "chrome/browser/munkin/agents/agents_service.h"
 #include "chrome/browser/munkin/agents/question_text.h"
 #include "chrome/browser/profiles/profile.h"
-#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/themes/theme_service_factory.h"
+#include "chrome/browser/ui/munkin/agents/agents_presence.h"
+#include "chrome/browser/ui/munkin/agents/space_tabs.h"
+#include "chrome/browser/ui/munkin/agents/widget_theme.h"
 #include "chrome/browser/ui/munkin/dialogs/file_chooser.h"
-#include "chrome/browser/ui/munkin/spaces/space_container.h"
-#include "chrome/browser/ui/munkin/spaces/spaces_service.h"
-#include "chrome/browser/ui/munkin/spaces/window_spaces.h"
-#include "chrome/browser/ui/navigator/browser_navigator.h"
-#include "chrome/browser/ui/navigator/browser_navigator_params.h"
 #include "chrome/grit/generated_resources.h"
 #include "components/vector_icons/vector_icons.h"
-#include "content/public/browser/storage_partition_config.h"
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/base/metadata/metadata_header_macros.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
 #include "ui/base/models/image_model.h"
 #include "ui/base/mojom/dialog_button.mojom.h"
-#include "ui/base/mojom/window_open_disposition.mojom.h"
-#include "ui/base/page_transition_types.h"
 #include "ui/color/color_id.h"
+#include "ui/display/screen.h"
 #include "ui/gfx/geometry/insets.h"
+#include "ui/gfx/geometry/rect.h"
 #include "ui/gfx/geometry/size.h"
 #include "ui/gfx/range/range.h"
 #include "ui/gfx/text_constants.h"
@@ -83,32 +81,13 @@ std::u16string GetText(int id) {
   return l10n_util::GetStringUTF16(id);
 }
 
-void OpenInSpace(BrowserWindowInterface* browser,
-                 const std::string& space,
-                 const GURL& url) {
-  SpacesService* const service =
-      SpacesServiceFactory::GetForProfile(browser->GetProfile());
-  WindowSpaces* const spaces =
-      service ? service->GetOrCreate(browser) : nullptr;
-  const std::optional<size_t> index =
-      spaces ? service->GetIndex(space) : std::nullopt;
-  if (!index) {
-    return;
-  }
-  const auto new_tabs = spaces->PutNewTabsIn(space);
-  NavigateParams params(browser, url, ui::PAGE_TRANSITION_LINK);
-  params.disposition = ui::mojom::WindowOpenDisposition::kNewForegroundTab;
-  params.storage_partition_config =
-      GetNewTabPartition(browser->GetProfile(), service->spaces()[*index]);
-  Navigate(&params);
-}
-
 class QuestionView : public views::BoxLayoutView {
   METADATA_HEADER(QuestionView, views::BoxLayoutView)
 
  public:
-  QuestionView(BrowserWindowInterface* browser, AgentsService* service)
-      : browser_(*browser), service_(*service) {
+  // It starts with the question with the id `first`, if it's there.
+  QuestionView(AgentsService* service, int first)
+      : service_(*service), first_(first) {
     SetOrientation(views::BoxLayout::Orientation::kVertical);
     SetBetweenChildSpacing(kSpacing);
     SetCrossAxisAlignment(views::BoxLayout::CrossAxisAlignment::kStretch);
@@ -147,12 +126,19 @@ class QuestionView : public views::BoxLayoutView {
         })) {
       return;
     }
-    question_ = *questions.front().question;
+    auto shown = std::ranges::find_if(questions, [&](const auto& each) {
+      return each.question->id == first_;
+    });
+    if (shown == questions.end()) {
+      shown = questions.begin();
+    }
+    question_ = *shown->question;
     id_ = question_.id;
-    program_ = questions.front().agent->program();
-    const AgentProfile* const profile = questions.front().agent->GetProfile();
+    agent_ = shown->agent->GetWeakPtr();
+    program_ = agent_->program();
+    const AgentProfile* const profile = agent_->GetProfile();
     profile_ = profile ? profile->name : std::string();
-    answers_alone_ = questions.front().agent->answers_alone();
+    answers_alone_ = agent_->answers_alone();
     Build();
     if (GetWidget() && GetWidget()->IsActive()) {
       no_button_->RequestFocus();
@@ -192,6 +178,11 @@ class QuestionView : public views::BoxLayoutView {
     buttons_->SetBetweenChildSpacing(kSmallSpacing);
     AddButtons();
     AddLastingAnswers();
+    if (HasAgentPage()) {
+      AddLink(GetText(IDS_MUNKIN_AGENTS_ASK_SEE))
+          ->SetCallback(base::BindRepeating(&QuestionView::SeePage,
+                                            base::Unretained(this)));
+    }
     if (had_focus && no_button_) {
       no_button_->RequestFocus();
     }
@@ -299,7 +290,10 @@ class QuestionView : public views::BoxLayoutView {
                   &QuestionView::ChooseOther);
         break;
       case Kind::kHelp:
-        if (question_.url.SchemeIsHTTPOrHTTPS()) {
+        if (HasAgentPage()) {
+          AddButton(IDS_MUNKIN_AGENTS_WATCH_TAKE, &QuestionView::TakeControl)
+              ->SetStyle(ui::ButtonStyle::kTonal);
+        } else if (question_.url.SchemeIsHTTPOrHTTPS()) {
           AddButton(IDS_MUNKIN_AGENTS_ASK_OPEN, &QuestionView::OpenPage);
         }
         AddReply(IDS_MUNKIN_AGENTS_ASK_DONE, AgentReply::kOnce);
@@ -348,12 +342,22 @@ class QuestionView : public views::BoxLayoutView {
   }
 
   void AddLink(const std::u16string& text, AgentReply reply) {
+    AddLink(text)->SetCallback(base::BindRepeating(
+        &QuestionView::Reply, base::Unretained(this), reply));
+  }
+
+  views::Link* AddLink(const std::u16string& text) {
     auto* const link = AddChildView(std::make_unique<views::Link>(
         text, views::style::CONTEXT_DIALOG_BODY_TEXT));
     link->SetHorizontalAlignment(gfx::ALIGN_LEFT);
     link->SetMultiLine(true);
-    link->SetCallback(base::BindRepeating(&QuestionView::Reply,
-                                          base::Unretained(this), reply));
+    return link;
+  }
+
+  // Whether it's about a page of the agent, and not about a tab or about one
+  // that isn't open yet.
+  bool HasAgentPage() const {
+    return agent_ && agent_->pages().Find(question_.page);
   }
 
   bool IsTooSoon() const {
@@ -372,8 +376,25 @@ class QuestionView : public views::BoxLayoutView {
 
   void OpenPage() {
     if (!IsTooSoon()) {
-      OpenInSpace(&*browser_, question_.space, question_.url);
+      OpenTabInSpace(service_->profile(), question_.space, question_.url);
     }
+  }
+
+  void SeePage() {
+    if (!IsTooSoon() && HasAgentPage()) {
+      GetPresence().ShowAgent(*agent_);
+    }
+  }
+
+  // The question is answered once they give it back.
+  void TakeControl() {
+    if (!IsTooSoon() && HasAgentPage()) {
+      GetPresence().TakeControl(*agent_, question_.page);
+    }
+  }
+
+  AgentsPresence& GetPresence() {
+    return *AgentsPresenceFactory::GetForProfile(service_->profile());
   }
 
   void ChooseOther() {
@@ -381,7 +402,8 @@ class QuestionView : public views::BoxLayoutView {
       return;
     }
     ChooseFile(
-        &*browser_, IDS_MUNKIN_AGENTS_ASK_CHOOSE,
+        service_->profile(), GetWidget()->GetNativeWindow(),
+        IDS_MUNKIN_AGENTS_ASK_CHOOSE,
         base::BindOnce(
             [](base::WeakPtr<QuestionView> view, int id,
                std::unique_ptr<
@@ -404,14 +426,16 @@ class QuestionView : public views::BoxLayoutView {
     }
   }
 
-  const raw_ref<BrowserWindowInterface> browser_;
   const raw_ref<AgentsService> service_;
+  const int first_;
   raw_ptr<views::BubbleDialogDelegate> bubble_ = nullptr;
   // The one that is shown, or 0.
   int id_ = 0;
   // With the file that the person has chosen, if it's another one.
   AgentQuestion question_;
-  // The id of the program that asks, and the name of its profile.
+  // The one that asks.
+  base::WeakPtr<Agent> agent_;
+  // The id of its program, and the name of its profile.
   std::string program_;
   std::string profile_;
   // Whether the program has answered on its own.
@@ -430,22 +454,34 @@ END_METADATA
 }  // namespace
 
 views::Widget* ShowQuestionBubble(views::View* anchor,
-                                  BrowserWindowInterface* browser,
-                                  AgentsService* service) {
+                                  AgentsService* service,
+                                  int question) {
   auto bubble = std::make_unique<views::BubbleDialogDelegate>(
-      anchor, views::BubbleBorder::TOP_RIGHT,
+      anchor,
+      anchor ? views::BubbleBorder::TOP_RIGHT
+             : views::BubbleBorder::BOTTOM_RIGHT,
       views::BubbleBorder::DIALOG_SHADOW, /*autosize=*/true);
+  if (!anchor) {
+    bubble->set_has_parent(false);
+    bubble->SetAnchorRect(
+        gfx::Rect(display::Screen::Get()->GetCursorScreenPoint(), gfx::Size()));
+  }
   bubble->SetButtons(static_cast<int>(ui::mojom::DialogButton::kNone));
   bubble->SetShowCloseButton(false);
   bubble->SetAccessibleTitle(GetText(IDS_MUNKIN_AGENTS_ASK_TITLE));
-  auto* const view =
-      bubble->SetContentsView(std::make_unique<QuestionView>(browser, service));
+  auto* const view = bubble->SetContentsView(
+      std::make_unique<QuestionView>(service, question));
   view->set_bubble(bubble.get());
   bubble->SetInitiallyFocusedView(view->GetSafeButton());
   views::Widget* const widget =
       views::BubbleDialogDelegate::CreateBubbleDeprecated(
           std::move(bubble),
           views::Widget::InitParams::NATIVE_WIDGET_OWNS_WIDGET);
+  if (!anchor) {
+    // There's no window to take it from.
+    UseThemeOf(*ThemeServiceFactory::GetForProfile(service->profile()),
+               *widget);
+  }
   widget->Show();
   return widget;
 }

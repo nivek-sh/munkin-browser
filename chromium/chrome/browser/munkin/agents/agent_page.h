@@ -61,8 +61,26 @@ class AgentPage : public content::WebContentsDelegate,
     // Destroys `page`.
     virtual void ClosePage(AgentPage* page) = 0;
 
+    // Whether the person is seeing what the agent does.
+    virtual bool IsWatched() = 0;
+    // A page is somewhere else, or its title is another one.
+    virtual void OnPageChanged() = 0;
+
    protected:
     ~Owner() override = default;
+  };
+
+  // What a page needs while the person uses it, which would show something.
+  class Helper {
+   public:
+    virtual void RunFileChooser(
+        content::RenderFrameHost* render_frame_host,
+        scoped_refptr<content::FileSelectListener> listener,
+        const blink::mojom::FileChooserParams& params) = 0;
+    virtual content::JavaScriptDialogManager* GetDialogManager() = 0;
+
+   protected:
+    virtual ~Helper() = default;
   };
 
   // `owner` has to live longer, and so do the ones that the contents open.
@@ -82,6 +100,22 @@ class AgentPage : public content::WebContentsDelegate,
   // The id of the space.
   const std::string& space() const { return space_; }
   PageDriver& driver() { return *driver_; }
+  base::WeakPtr<AgentPage> GetWeakPtr() { return weak_factory_.GetWeakPtr(); }
+
+  // The agent or the person need the page now. The ones that nobody uses in a
+  // while stop drawing.
+  void Use();
+
+  // Lets the person use the page, with the help of `helper`, which has to live
+  // longer. The agent can't in the meantime. The view of the contents can go to
+  // a window after it, and it has to be out of it before TakeBack().
+  void GiveToPerson(Helper* helper);
+  void TakeBack();
+  // Returns null if the agent is who uses it.
+  Helper* helper() const { return helper_; }
+  // Returns the contents, to do anything with them. Then this can't be used
+  // anymore.
+  std::unique_ptr<content::WebContents> ReleaseContents();
 
   // Returns what has happened since the last time, for the agent.
   base::ListValue TakeEvents();
@@ -89,8 +123,9 @@ class AgentPage : public content::WebContentsDelegate,
   // Something in the page waits for the person until the result is gone. In the
   // meantime it can't do anything else.
   base::ScopedClosureRunner Hold();
-  bool is_held() const { return holds_ > 0; }
-  // Runs `callback` once nothing waits for the person, or after a while.
+  // Returns why the agent has to wait to use the page, or nothing if it can.
+  std::optional<PageError> GetReasonToWait() const;
+  // Runs `callback` once the agent can use the page, or after a while.
   void WaitUntilFree(base::OnceClosure callback);
 
   // Where it has last tried to go without being allowed, and whether it has
@@ -113,6 +148,8 @@ class AgentPage : public content::WebContentsDelegate,
   bool StopExpectingFileChooser();
 
   // content::WebContentsDelegate:
+  void NavigationStateChanged(content::WebContents* source,
+                              content::InvalidateTypes changed_flags) override;
   content::WebContents* OpenURLFromTab(
       content::WebContents* source,
       const content::OpenURLParams& params,
@@ -184,6 +221,10 @@ class AgentPage : public content::WebContentsDelegate,
 
   void AddEvent(std::string_view type, base::DictValue details = {});
   void Release();
+  // Lets the ones that wait go on, if they can.
+  void StopWaitingIfFree();
+  void Wake();
+  void Sleep();
   // It has been waiting for the person for a while.
   void OnHeldForLong();
   void StopWaiting(int waiter);
@@ -194,13 +235,19 @@ class AgentPage : public content::WebContentsDelegate,
   const std::string space_;
   std::unique_ptr<HiddenWindow> window_;
   std::unique_ptr<content::WebContents> contents_;
-  // Without it, the page would go slower, like the tabs that nobody sees.
+  // Without it, the page goes slower, like the tabs that nobody sees.
   base::ScopedClosureRunner capturer_;
   std::unique_ptr<PageDriver> driver_;
   base::ListValue events_;
   GURL blocked_url_;
   bool has_downloaded_ = false;
   base::TimeTicks approval_time_;
+
+  bool is_asleep_ = false;
+  base::OneShotTimer sleep_timer_;
+
+  // Null if the agent is who uses it.
+  raw_ptr<Helper> helper_ = nullptr;
 
   // How many things wait for the person.
   int holds_ = 0;
@@ -220,8 +267,10 @@ class AgentPage : public content::WebContentsDelegate,
   base::WeakPtrFactory<AgentPage> weak_factory_{this};
 };
 
-// Why the agent can't go on while a page waits for the person.
+// Why the agent can't go on while a page waits for the person, or while they
+// use it.
 PageError MakeHeldError();
+PageError MakeInControlError();
 
 }  // namespace munkin
 

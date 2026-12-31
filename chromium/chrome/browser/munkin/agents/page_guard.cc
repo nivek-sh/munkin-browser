@@ -56,6 +56,10 @@ class Throttle : public content::NavigationThrottle {
     if (navigation->IsInPrerenderedMainFrame()) {
       return CANCEL_AND_IGNORE;
     }
+    if (!guard || guard->is_of_person()) {
+      // It has started before the person took the page.
+      return PROCEED;
+    }
     const bool is_main = navigation->IsInPrimaryMainFrame();
     if (!is_main && !IsForFrames(url)) {
       return CANCEL_AND_IGNORE;
@@ -126,13 +130,15 @@ PageGuard::PageGuard(content::WebContents* contents,
       delegate_(*delegate),
       space_(space),
       allowed_sites_(opener ? opener->allowed_sites_
-                            : std::vector<std::string>()) {}
+                            : std::vector<std::string>()),
+      is_of_person_(opener && opener->is_of_person_) {}
 
 PageGuard::~PageGuard() = default;
 
 // static
 bool PageGuard::IsAgentPage(content::WebContents* contents) {
-  return contents && FromWebContents(contents);
+  const PageGuard* const guard = contents ? FromWebContents(contents) : nullptr;
+  return guard && !guard->is_of_person();
 }
 
 // static

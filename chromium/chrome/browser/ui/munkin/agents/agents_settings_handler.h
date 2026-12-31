@@ -48,6 +48,7 @@ class AgentsSettingsHandler : public content::WebUIMessageHandler,
   void RemoveProfile(const base::ListValue& args);
   void ParseSites(const base::ListValue& args);
   void SetBlockedSites(const base::ListValue& args);
+  void SetLastWindow(const base::ListValue& args);
   void SelectFile(const base::ListValue& args);
   void GetModels(const base::ListValue& args);
   void ConnectProgram(const base::ListValue& args);

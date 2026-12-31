@@ -1130,6 +1130,29 @@ Resultado, el mismo día:
 
 **Aquí se enciende** para probarlo a diario. Antes, no.
 
+Resultado, el 2026-12-31, en `build/pruebas/agentes`:
+
+- **Mirar:** la ventana muestra la página en vivo y marca dónde actúa. Los pasos salen en un cuadro o se quedan al
+  lado, y al pulsar uno se ve dónde fue. Con varios agentes, todos a la vez.
+- **Tomar el control:** se usa la página de verdad, con sus avisos, sus archivos y sus ventanas nuevas. Mientras
+  tanto, el agente espera. Al devolvérsela tiene que volver a leerla. «Quedármela» la pasa a tus pestañas tal como está.
+- **Pausar y parar:** parar a mitad de una acción la corta y cierra sus páginas. «Dejarle seguir» lo deshace.
+- **Cerrar la última ventana** con un agente trabajando pregunta. Si sigue de fondo, sus preguntas salen desde el icono,
+  y Munkin se cierra solo al acabar.
+- **Nada quita el foco:** ni una tecla perdida de 102 mientras un agente trabaja, también recién abierto Munkin.
+
+Cambios sobre lo previsto:
+
+- Hay una ventana por perfil del navegador, y no una por agente: enseña uno o todos.
+- Los avisos salen del icono, porque los de Chromium no respetan el «No molestar» de Windows. Si la pregunta ya está
+  en el programa de IA, no hay aviso.
+- Una página que nadie usa ni mira en 10 minutos se duerme, y despierta al volver a usarla. Un programa que se
+  desconecta tiene un minuto para volver y encontrar sus páginas.
+- Mientras la persona tiene la página, Chromium la trata como una pestaña más. Forzada a estar despierta, fallaba.
+- **Sin probar:** el menú del icono con un clic de verdad. En el escritorio de las pruebas Windows no lo deja abrir.
+  Es el mismo menú que sale con el botón derecho en el de la IA, y ese sí está probado.
+- **Falta:** el menú del botón derecho dentro de una página tomada. Copiar y pegar, con el teclado.
+
 **7.5 Registro y Ajustes** (depende de 7.3)
 
 - Alcance: historial, borrar, añadir a una lista desde el historial, límites y atajo.

@@ -257,6 +257,12 @@ SiteDecision AgentPageTools::DecideToRead(const std::string& tab,
              : SiteDecision::kAsk;
 }
 
+void AgentPageTools::OnProgramGone() {
+  readable_sites_.clear();
+  readable_tabs_.clear();
+  pages_.OnProgramGone();
+}
+
 void AgentPageTools::AllowToRead(const std::string& space,
                                  const std::string& site) {
   readable_sites_[space].push_back(site);
@@ -267,7 +273,8 @@ void AgentPageTools::Call(const std::string& tool,
                           ToolAnswer answer) {
   const std::string id = GetString(arguments, "page");
   AgentPage* const page = pages_.Find(id);
-  if (page && page->is_held() && tool != "page_close") {
+  if (page && page->GetReasonToWait() &&
+      (page->helper() || tool != "page_close")) {
     page->WaitUntilFree(base::BindOnce(&AgentPageTools::CallIfFree,
                                        weak_factory_.GetWeakPtr(), tool,
                                        arguments.Clone(), std::move(answer)));
@@ -314,8 +321,10 @@ void AgentPageTools::CallIfFree(const std::string& tool,
                                 const base::DictValue& arguments,
                                 ToolAnswer answer) {
   const AgentPage* const page = pages_.Find(GetString(arguments, "page"));
-  if (page && page->is_held()) {
-    answer.Fail(MakeHeldError());
+  const std::optional<PageError> reason =
+      page ? page->GetReasonToWait() : std::nullopt;
+  if (reason) {
+    answer.Fail(*reason);
     return;
   }
   CallNow(tool, arguments, std::move(answer));
@@ -339,9 +348,58 @@ void AgentPageTools::Ask(AgentQuestion question,
           std::move(asked), std::move(answer), std::move(callback)));
 }
 
+bool AgentPageTools::AskToStay(AgentPage* page,
+                               const std::string& tool,
+                               const base::DictValue& arguments,
+                               ToolAnswer& answer) {
+  const GURL& url = page->web_contents()->GetLastCommittedURL();
+  if (page->helper() || !url.SchemeIsHTTPOrHTTPS() || tool == "page_close" ||
+      (tool == "page_navigate" && arguments.contains("url"))) {
+    return false;
+  }
+  const SiteDecision decision = pages_.Decide(page->space(), url, page);
+  if (decision == SiteDecision::kAllowed) {
+    return false;
+  }
+  answer.SetPlace(page->space(), url);
+  if (decision == SiteDecision::kBlocked) {
+    PageError error = MakeSiteError(url.host());
+    error.message +=
+        " The person has left the page there. Use page_navigate with url to go "
+        "somewhere else.";
+    answer.Fail(error);
+    return true;
+  }
+  AgentQuestion question(AgentQuestion::Kind::kVisit);
+  question.space = page->space();
+  question.page = page->id();
+  question.url = url;
+  Ask(std::move(question), std::move(answer),
+      base::BindOnce(
+          [](base::WeakPtr<AgentPageTools> tools, const std::string& id,
+             const std::string& site, const std::string& tool,
+             const base::DictValue& arguments, const AgentAnswer& reply,
+             ToolAnswer answer) {
+            AgentPage* const page = tools ? tools->pages_.Find(id) : nullptr;
+            if (page && reply.reply == AgentReply::kOnce) {
+              PageGuard::FromWebContents(page->web_contents())->AllowSite(site);
+            }
+            if (tools) {
+              tools->CallNow(tool, arguments, std::move(answer));
+            }
+          },
+          weak_factory_.GetWeakPtr(), page->id(), GetAgentSiteOf(url), tool,
+          arguments.Clone()));
+  return true;
+}
+
 void AgentPageTools::CallNow(const std::string& tool,
                              const base::DictValue& arguments,
                              ToolAnswer answer) {
+  AgentPage* const used = pages_.Find(GetString(arguments, "page"));
+  if (used && AskToStay(used, tool, arguments, answer)) {
+    return;
+  }
   if (tool == "page_open") {
     Open(arguments, std::move(answer));
   } else if (tool == "page_close") {
@@ -366,6 +424,8 @@ void AgentPageTools::CallNow(const std::string& tool,
                     .is_double = arguments.FindBool("double").value_or(false)},
         std::move(answer));
   } else if (tool == "type") {
+    answer.SetCharacters(static_cast<int>(
+        base::UTF8ToUTF16(GetString(arguments, "text")).size()));
     Act(arguments,
         TypeAction{.text = GetString(arguments, "text"),
                    .appends = GetString(arguments, "mode") == "append",
@@ -382,6 +442,7 @@ void AgentPageTools::CallNow(const std::string& tool,
         SelectAction{.option = value ? *value : *label, .is_value = !!value},
         std::move(answer));
   } else if (tool == "press_key") {
+    answer.SetDetail(GetString(arguments, "key"));
     Act(arguments, KeyAction{.key = GetString(arguments, "key")},
         std::move(answer));
   } else if (tool == "scroll") {
@@ -438,6 +499,11 @@ AgentPage* AgentPageTools::FindPage(const std::string& id, ToolAnswer& answer) {
     return nullptr;
   }
   answer.SetPlace(page->space(), page->web_contents()->GetLastCommittedURL());
+  if (page->helper()) {
+    answer.Fail(MakeInControlError());
+    return nullptr;
+  }
+  page->Use();
   return page;
 }
 
@@ -571,6 +637,7 @@ void AgentPageTools::OpenNow(const std::string& space,
     PageGuard::FromWebContents(page.value()->web_contents())
         ->AllowSite(GetAgentSiteOf(url));
   }
+  answer.SetPage(page.value()->id());
   PageDriver& driver = page.value()->driver();
   driver.Enqueue(base::BindOnce(
       [](PageDriver* driver, const GURL& url,
@@ -675,7 +742,7 @@ void AgentPageTools::OnNavigated(const std::string& id,
     return;
   }
   const bool was_interrupted = error && error->code == MakeHeldError().code;
-  if (page->is_held() && !was_interrupted) {
+  if (page->GetReasonToWait() && !was_interrupted) {
     // If it's still waiting after this, it's the same as if it had been
     // interrupted.
     page->WaitUntilFree(base::BindOnce(
@@ -684,8 +751,8 @@ void AgentPageTools::OnNavigated(const std::string& id,
            std::optional<PageError> error) {
           const AgentPage* const page =
               tools ? tools->pages_.Find(id) : nullptr;
-          if (page && page->is_held()) {
-            error = MakeHeldError();
+          if (page && page->GetReasonToWait()) {
+            error = page->GetReasonToWait();
           }
           if (tools) {
             tools->OnNavigated(id, is_new, std::move(answer), std::move(done),
@@ -1027,6 +1094,8 @@ void AgentPageTools::OnDescribedToAct(Action action,
     }
     node = element->node;
     used = element;
+    answer.SetElement(element->name, *ref,
+                      view->driver->ToView(element->bounds));
   }
 
   const std::string label = used ? used->label : std::string();
@@ -1082,6 +1151,7 @@ void AgentPageTools::OnDescribedToAct(Action action,
       answer.Fail("file_not_allowed", "The person hasn't chosen a file.");
       return;
     }
+    answer.SetDetail(action.file.BaseName().AsUTF8Unsafe());
     view->page->ExpectFileChooser(action.file);
   }
   view->driver->Act(
@@ -1186,14 +1256,14 @@ void AgentPageTools::OnActed(const std::string& id,
     answer.Fail(*error);
     return;
   }
-  if (page && page->is_held()) {
+  if (page && page->GetReasonToWait()) {
     page->WaitUntilFree(base::BindOnce(
         [](base::WeakPtr<AgentPageTools> tools, const std::string& id,
            PageTree before, ToolAnswer answer, base::ScopedClosureRunner done) {
           const AgentPage* const page =
               tools ? tools->pages_.Find(id) : nullptr;
-          if (page && page->is_held()) {
-            answer.Fail(MakeHeldError());
+          if (page && page->GetReasonToWait()) {
+            answer.Fail(*page->GetReasonToWait());
           } else if (tools) {
             tools->OnActed(id, /*is_upload=*/false, std::move(before),
                            std::move(answer), std::move(done), std::nullopt);

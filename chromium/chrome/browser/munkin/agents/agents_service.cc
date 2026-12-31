@@ -16,7 +16,9 @@
 #include "base/process/process_handle.h"
 #include "base/strings/strcat.h"
 #include "base/strings/string_util.h"
+#include "base/task/sequenced_task_runner.h"
 #include "base/task/thread_pool.h"
+#include "base/time/time.h"
 #include "base/types/expected.h"
 #include "base/uuid.h"
 #include "base/win/win_util.h"
@@ -37,8 +39,14 @@ namespace {
 
 constexpr base::FilePath::CharType kDirectory[] =
     FILE_PATH_LITERAL("Munkin Agents");
-constexpr size_t kMaxAgents = 4;
+constexpr int kMaxAgents = 4;
 constexpr size_t kMaxClientSize = 80;
+// How long the pages of a program wait for it after it closes.
+constexpr base::TimeDelta kTimeToComeBack = base::Minutes(1);
+
+std::string LimitClient(const std::string& client) {
+  return std::string(base::TruncateUTF8ToByteSize(client, kMaxClientSize));
+}
 
 base::FilePath GetPath(const base::Process& process) {
   wchar_t path[MAX_PATH * 4];
@@ -89,7 +97,7 @@ std::vector<AgentProfile> GetFirstProfiles() {
 
 }  // namespace
 
-BASE_FEATURE(kMunkinAgents, base::FEATURE_DISABLED_BY_DEFAULT);
+BASE_FEATURE(kMunkinAgents, base::FEATURE_ENABLED_BY_DEFAULT);
 
 AgentsService::AgentsService(Profile* profile)
     : profile_(*profile),
@@ -126,7 +134,9 @@ base::CallbackListSubscription AgentsService::RegisterChanged(
 std::vector<AgentsService::Question> AgentsService::GetQuestions() const {
   std::vector<Question> questions;
   for (const std::unique_ptr<Agent>& agent : agents_) {
-    if (const AgentQuestion* const question = agent->questions().pending()) {
+    const AgentQuestion* const question = agent->questions().pending();
+    if (question && agent->is_connected() &&
+        agent->order() != Agent::Order::kStop) {
       questions.push_back({agent.get(), question});
     }
   }
@@ -155,7 +165,45 @@ void AgentsService::OnQuestionsChanged() {
     agent->questions().CheckPaused();
     agent->ShareQuestion();
   }
+  OnChanged();
+}
+
+void AgentsService::OnActivity() {
+  if (has_activity_) {
+    return;
+  }
+  has_activity_ = true;
+  // Later, because it can come from the middle of something. And many things
+  // happen at once.
+  base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+      FROM_HERE, base::BindOnce(
+                     [](base::WeakPtr<AgentsService> service) {
+                       if (service) {
+                         service->has_activity_ = false;
+                         service->activity_callbacks_.Notify();
+                       }
+                     },
+                     weak_factory_.GetWeakPtr()));
+}
+
+base::CallbackListSubscription AgentsService::RegisterActivity(
+    base::RepeatingClosure callback) {
+  return activity_callbacks_.Add(std::move(callback));
+}
+
+void AgentsService::OnChanged() {
   changed_callbacks_.Notify();
+  OnActivity();
+}
+
+void AgentsService::ForgetGone() {
+  const base::TimeTicks limit = base::TimeTicks::Now() - kTimeToComeBack;
+  if (std::erase_if(agents_, [&](const std::unique_ptr<Agent>& agent) {
+        return !agent->is_connected() && !agent->is_watched() &&
+               agent->gone_time() <= limit;
+      })) {
+    OnChanged();
+  }
 }
 
 void AgentsService::Connect(const std::string& version,
@@ -179,27 +227,42 @@ void AgentsService::Connect(const std::string& version,
         base::unexpected(mojom::ConnectError::kOtherVersion));
     return;
   }
-  if (agents_.size() >= kMaxAgents) {
+  const auto returned = std::ranges::find_if(agents_, [&](const auto& agent) {
+    const AgentProfile* const asked =
+        profile.empty() ? nullptr : settings_.FindProfileByName(profile);
+    return !agent->is_connected() &&
+           agent->IsSameAs(program->id, asked ? asked->id : std::string(),
+                           LimitClient(client));
+  });
+  if (returned != agents_.end()) {
+    Agent* const agent = returned->get();
+    agent->ComeBack(std::move(asker));
+    Bind(agent, std::move(callback));
+    return;
+  }
+  if (std::ranges::count_if(agents_, &Agent::is_connected) >= kMaxAgents) {
     std::move(callback).Run(
         base::unexpected(mojom::ConnectError::kTooManyAgents));
     return;
   }
   const AgentProfile* const asked =
       profile.empty() ? nullptr : settings_.FindProfileByName(profile);
-  auto agent = std::make_unique<Agent>(
-      this, program->id, asked ? asked->id : std::string(),
-      std::string(base::TruncateUTF8ToByteSize(client, kMaxClientSize)),
-      std::move(asker));
+  auto agent = std::make_unique<Agent>(this, program->id,
+                                       asked ? asked->id : std::string(),
+                                       LimitClient(client), std::move(asker));
   if ((!profile.empty() && !asked) || !agent->GetProfile()) {
     std::move(callback).Run(
         base::unexpected(mojom::ConnectError::kProfileNotAllowed));
     return;
   }
 
-  Agent* const added = agent.get();
-  std::move(callback).Run(added->Bind(base::BindOnce(
-      &AgentsService::OnDisconnected, base::Unretained(this), added)));
   agents_.push_back(std::move(agent));
+  Bind(agents_.back().get(), std::move(callback));
+}
+
+void AgentsService::Bind(Agent* agent, ConnectCallback callback) {
+  std::move(callback).Run(agent->Bind(base::BindOnce(
+      &AgentsService::OnDisconnected, base::Unretained(this), agent)));
   base::ThreadPool::PostTaskAndReplyWithResult(
       FROM_HERE, {base::MayBlock(), base::TaskPriority::USER_VISIBLE},
       base::BindOnce(&FindOpener, server_->current_connection_info().pid),
@@ -208,11 +271,11 @@ void AgentsService::Connect(const std::string& version,
              base::FilePath opener) {
             if (agent) {
               agent->set_opener(std::move(opener));
-              service->changed_callbacks_.Notify();
+              service->OnChanged();
             }
           },
-          weak_factory_.GetWeakPtr(), added->GetWeakPtr()));
-  changed_callbacks_.Notify();
+          weak_factory_.GetWeakPtr(), agent->GetWeakPtr()));
+  OnChanged();
 }
 
 void AgentsService::Shutdown() {
@@ -249,14 +312,23 @@ void AgentsService::OnSettingsChanged() {
             base::Unretained(this)));
     server_->StartServer();
   }
-  changed_callbacks_.Notify();
+  OnChanged();
 }
 
 void AgentsService::OnDisconnected(Agent* agent) {
-  std::erase_if(agents_, [&](const std::unique_ptr<Agent>& other) {
-    return other.get() == agent;
-  });
-  changed_callbacks_.Notify();
+  agent->OnProgramGone();
+  if (agent->pages().pages().empty() && agent->order() != Agent::Order::kStop) {
+    // There's nothing to come back to.
+    std::erase_if(agents_, [&](const std::unique_ptr<Agent>& other) {
+      return other.get() == agent;
+    });
+  } else {
+    base::SequencedTaskRunner::GetCurrentDefault()->PostDelayedTask(
+        FROM_HERE,
+        base::BindOnce(&AgentsService::ForgetGone, weak_factory_.GetWeakPtr()),
+        kTimeToComeBack);
+  }
+  OnChanged();
 }
 
 // static

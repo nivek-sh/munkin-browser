@@ -167,6 +167,10 @@ void AddAgentsStrings(content::WebUIDataSource* source, Profile* profile) {
       {"agentsFilesWhere", IDS_MUNKIN_AGENTS_FILES_WHERE},
       {"agentsFilesRisk", IDS_MUNKIN_AGENTS_FILES_RISK},
       {"agentsFileNotAllowed", IDS_MUNKIN_AGENTS_FILE_NOT_ALLOWED},
+      {"agentsLastWindow", IDS_MUNKIN_AGENTS_LAST_WINDOW},
+      {"agentsLastWindowAsk", IDS_MUNKIN_AGENTS_LAST_WINDOW_ASK},
+      {"agentsLastWindowKeep", IDS_MUNKIN_AGENTS_LAST_WINDOW_KEEP},
+      {"agentsLastWindowStop", IDS_MUNKIN_AGENTS_LAST_WINDOW_STOP},
       // The same as in the column of the AI.
       {"agentsProvider", IDS_MUNKIN_AI_PROGRAM},
       {"agentsModel", IDS_MUNKIN_AI_MODEL},

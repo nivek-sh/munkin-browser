@@ -17,7 +17,6 @@
 #include "chrome/browser/ui/select_file_policy/chrome_select_file_policy.h"
 #include "ui/base/base_window.h"
 #include "ui/base/l10n/l10n_util.h"
-#include "ui/gfx/native_ui_types.h"
 #include "ui/shell_dialogs/selected_file_info.h"
 
 namespace munkin {
@@ -31,8 +30,8 @@ class FileChooser : public ui::SelectFileDialog::Listener {
  public:
   using ChosenCallback = base::OnceCallback<void(const base::FilePath&)>;
 
-  FileChooser(BrowserWindowInterface* browser, ChosenCallback chosen)
-      : profile_(browser->GetProfile()->GetWeakPtr()),
+  FileChooser(Profile* profile, ChosenCallback chosen)
+      : profile_(profile->GetWeakPtr()),
         chosen_(std::move(chosen)),
         dialog_(ui::SelectFileDialog::Create(
             this,
@@ -88,17 +87,18 @@ void ChooseJsonFile(BrowserWindowInterface* browser,
     base::i18n::ReplaceIllegalCharacters(&valid_name, '-');
     file = base::FilePath::FromUTF16Unsafe(valid_name).AddExtension(kExtension);
   }
-  (new FileChooser(browser, std::move(chosen)))
+  (new FileChooser(browser->GetProfile(), std::move(chosen)))
       ->Show(type, title, file, kExtension,
              browser->GetWindow()->GetNativeWindow());
 }
 
-void ChooseFile(BrowserWindowInterface* browser,
+void ChooseFile(Profile* profile,
+                gfx::NativeWindow window,
                 int title,
                 base::OnceCallback<void(const base::FilePath&)> chosen) {
-  (new FileChooser(browser, std::move(chosen)))
+  (new FileChooser(profile, std::move(chosen)))
       ->Show(ui::SelectFileDialog::SELECT_OPEN_FILE, title, base::FilePath(),
-             /*extension=*/{}, browser->GetWindow()->GetNativeWindow());
+             /*extension=*/{}, window);
 }
 
 }  // namespace munkin

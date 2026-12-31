@@ -10,32 +10,84 @@
          "//components/crash/win:chrome_wer",
 --- a/chrome/browser/profiles/BUILD.gn
 +++ b/chrome/browser/profiles/BUILD.gn
-@@ -980,6 +980,7 @@
+@@ -980,6 +980,8 @@
        "//chrome/browser/ui/lens",
        "//chrome/browser/ui/media_router",
        "//chrome/browser/ui/performance_controls",
 +        "//chrome/browser/munkin/agents",
++        "//chrome/browser/ui/munkin/agents:presence",
          "//chrome/browser/ui/munkin/ai",
          "//chrome/browser/ui/munkin/archive",
          "//chrome/browser/ui/munkin/sessions",
 --- a/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc
 +++ b/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc
-@@ -273,6 +273,7 @@
+@@ -273,6 +273,8 @@
  #include "chrome/browser/ui/hats/hats_service_factory.h"
  #include "chrome/browser/ui/prefs/prefs_tab_helper.h"
  #include "chrome/browser/ui/safety_hub/menu_notification_service_factory.h"
 +#include "chrome/browser/munkin/agents/agents_service.h"
++#include "chrome/browser/ui/munkin/agents/agents_presence.h"
  #include "chrome/browser/ui/munkin/ai/ai_service.h"
  #include "chrome/browser/ui/munkin/archive/archive_service.h"
  #include "chrome/browser/ui/munkin/sessions/sessions_service.h"
-@@ -1303,6 +1304,7 @@
+@@ -1303,6 +1305,8 @@
  #if !BUILDFLAG(IS_ANDROID)
    PinnedTabServiceFactory::GetInstance();
    PinnedToolbarActionsModelFactory::GetInstance();
++  munkin::AgentsPresenceFactory::GetInstance();
 +  munkin::AgentsServiceFactory::GetInstance();
    munkin::AiServiceFactory::GetInstance();
    munkin::AiTranslatorFactory::GetInstance();
    munkin::ArchiveServiceFactory::GetInstance();
+--- a/chrome/browser/ui/BUILD.gn
++++ b/chrome/browser/ui/BUILD.gn
+@@ -614,6 +614,7 @@
+     sources = [ "unload_controller.cc" ]
+     public_deps = [ ":unload_controller" ]
+     deps = [
++      "//chrome/browser/ui/munkin/agents:exit",
+       "//chrome/browser/ui/munkin/folders",
+       ":browser_commands",
+       ":browser_live_tab_context",
+--- a/chrome/browser/ui/unload_controller.cc
++++ b/chrome/browser/ui/unload_controller.cc
+@@ -35,6 +35,7 @@
+ #include "chrome/browser/ui/tabs/tab_close_types_data.h"
+ #include "chrome/browser/ui/tabs/tab_enums.h"
+ #include "chrome/browser/ui/tabs/tab_group_model.h"
++#include "chrome/browser/ui/munkin/agents/agents_exit.h"
+ #include "chrome/browser/ui/tabs/tab_strip_model.h"
+ #include "chrome/browser/ui/tabs/tab_strip_model_delegate.h"
+ #include "chrome/browser/ui/views/message_box_dialog.h"
+@@ -1079,6 +1080,19 @@
+     return WarnBeforeClosingResult::kOkToClose;
+   }
+ 
++  auto [asked, warned] = base::SplitOnceCallback(std::move(warn_callback));
++  if (!munkin::CanCloseWithAgents(
++          &*browser_,
++          base::BindOnce(
++              [](WarnBeforeClosingCallback callback, bool can_close) {
++                std::move(callback).Run(
++                    can_close ? WarnBeforeClosingResult::kOkToClose
++                              : WarnBeforeClosingResult::kDoNotClose);
++              },
++              std::move(asked)))) {
++    return WarnBeforeClosingResult::kDoNotClose;
++  }
++
+   if (CanCloseWithMultipleTabs()) {
+     // `CanCloseWithInProgressDownloads()` may trigger a modal dialog.
+     bool can_close_with_downloads = CanCloseWithInProgressDownloads();
+@@ -1089,7 +1103,7 @@
+ 
+   DCHECK(!warn_before_closing_callback_)
+       << "Tried to close window during close warning; dialog should be modal.";
+-  warn_before_closing_callback_ = std::move(warn_callback);
++  warn_before_closing_callback_ = std::move(warned);
+ 
+   return WarnBeforeClosingResult::kDoNotClose;
+ }
 --- a/chrome/browser/ui/webui/settings/BUILD.gn
 +++ b/chrome/browser/ui/webui/settings/BUILD.gn
 @@ -298,6 +298,8 @@

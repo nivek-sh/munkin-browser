@@ -136,7 +136,7 @@ source_set("views") {
   if (is_win) {
     deps += [
       "//chrome/browser/munkin/agents",
-      "//chrome/browser/ui/munkin/agents:question_bubble",
+      "//chrome/browser/ui/munkin/agents:presence",
     ]
   }
 }

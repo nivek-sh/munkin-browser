@@ -5677,6 +5677,510 @@
     "message": "Always what is in <ph name=\"FOLDER\">$1<ex>Invoices</ex></ph>, without asking"
   },
   {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_TITLE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Title of the window that shows what an agent, which is an AI program that uses the browser, does. Munkin is the name of the browser.",
+    "message": "<ph name=\"PROGRAM\">$1<ex>Claude Code</ex></ph> in Munkin"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_ALL_TITLE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Title of the window that shows what all the agents do. Munkin is the name of the browser.",
+    "message": "Agents in Munkin"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_NO_PAGES",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Shown in the window the window that shows what an agent, which is an AI program that uses the browser, does. instead of the page, when it has none.",
+    "message": "It doesn’t have any page open"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_IN_CONTROL",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Shown in the window that shows what an agent, which is an AI program that uses the browser, does. It means that the person uses the page now, and not the agent.",
+    "message": "You’re in control"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_ON_TOP",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button of the window that shows what an agent, which is an AI program that uses the browser, does. It keeps it over the other windows.",
+    "message": "Always on top"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_STEPS",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Title of the list of what an agent has done.",
+    "message": "Steps"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_STEPS_HELP",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Hint under the list of what an agent has done.",
+    "message": "Press a step to see where it was"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_DOCK",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button that keeps the list of steps of an agent at the side of its page.",
+    "message": "Keep at the side"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_CLOSE_STEPS",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button that closes the list of steps of an agent.",
+    "message": "Close"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_TAKE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button of the window that shows what an agent, which is an AI program that uses the browser, does. With it, the person uses the page, and the agent waits.",
+    "message": "Take control"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_GIVE_BACK",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button of the window that shows what an agent, which is an AI program that uses the browser, does. The agent can use the page again.",
+    "message": "Give back to the agent"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_KEEP",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button of the window that shows what an agent, which is an AI program that uses the browser, does. The page becomes a tab of the person.",
+    "message": "Keep this page"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_KEEP_HELP",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Tooltip of the button that makes the page of an agent a tab of the person.",
+    "message": "Makes it one of your tabs. The agent won’t have it anymore"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_PAUSE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button or menu item that makes an agent wait.",
+    "message": "Pause"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_RESUME",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button or menu item that lets a paused agent go on.",
+    "message": "Resume"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_STOP",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button or menu item that stops an agent and closes its pages.",
+    "message": "Stop it"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_AGAIN",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button or menu item that lets an agent that was stopped use the browser again.",
+    "message": "Let it work again"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_ANSWER",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button of the window that shows what an agent, which is an AI program that uses the browser, does. It shows what the agent asks the person.",
+    "message": "Answer"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_SEE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Menu item that shows what an agent is doing.",
+    "message": "See"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_SEE_ALL",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Menu item and button that show what all the agents are doing.",
+    "message": "See all"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_STOP_ALL",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Menu item that stops all the agents.",
+    "message": "Stop all"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_SETTINGS",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Menu item that opens the settings of the agents.",
+    "message": "Agent settings"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_ASKS",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Menu item and notification: an agent needs an answer of the person.",
+    "message": "<ph name=\"PROGRAM\">$1<ex>Claude Code</ex></ph> asks you something"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_MENU_AGENT",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Menu item of an agent, with its name and what it does.",
+    "message": "<ph name=\"PROGRAM\">$1<ex>Claude Code</ex></ph>: <ph name=\"STEP\">$2<ex>Read the page</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_TRAY_ASKS",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Tooltip of the icon by the clock. An agent needs an answer of the person. Munkin is the name of the browser.",
+    "message": "Munkin: <ph name=\"PROGRAM\">$1<ex>Claude Code</ex></ph> needs you"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_TRAY_ONE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Tooltip of the icon by the clock. Munkin is the name of the browser.",
+    "message": "Munkin: 1 agent working"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_TRAY_MANY",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Tooltip of the icon by the clock. The number is 2 or more. Munkin is the name of the browser.",
+    "message": "Munkin: <ph name=\"NUMBER\">$1<ex>2</ex></ph> agents working"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_TRAY_NONE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Tooltip of the icon by the clock. Munkin is the name of the browser.",
+    "message": "Munkin: no agent is working"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_EXIT_ONE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Title of the dialog shown when the person closes the last window of the browser.",
+    "message": "1 agent is working"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_EXIT_MANY",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Title of the dialog shown when the person closes the last window of the browser. The number is 2 or more.",
+    "message": "<ph name=\"NUMBER\">$1<ex>2</ex></ph> agents are working"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_EXIT_BODY",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Text of the dialog shown when the person closes the last window of the browser and agents are working. Munkin is the name of the browser.",
+    "message": "This is the last window. If they go on, the icon of Munkin stays by the clock until they finish."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_EXIT_KEEP",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button of the dialog shown when the person closes the last window of the browser and agents are working.",
+    "message": "Go on in the background"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_EXIT_STOP",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button of the dialog shown when the person closes the last window of the browser and agents are working.",
+    "message": "Stop them and exit"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_EXIT_REMEMBER",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Checkbox of the dialog shown when the person closes the last window of the browser and agents are working.",
+    "message": "Remember my choice"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_NOW_GONE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "What an agent does now.",
+    "message": "The program has closed"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_NOW_STOPPED",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "What an agent does now. The person has stopped it.",
+    "message": "Stopped: it can’t do anything here"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_NOW_YOU",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "What an agent does now. The person is using its page.",
+    "message": "The agent is waiting"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_NOW_PAUSED",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "What an agent does now.",
+    "message": "Paused"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_NOW_ASKS",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "What an agent does now.",
+    "message": "Waiting for your answer"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_NOW_LOADING",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "What an agent does now.",
+    "message": "Loading <ph name=\"SITE\">$1<ex>github.com</ex></ph>…"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_NOW_IDLE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "What an agent does now.",
+    "message": "It hasn’t done anything yet"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_STEP_ELEMENT",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "The name of a button or a field, in quotes. It goes inside a sentence like: Typed in “Subject”.",
+    "message": "“<ph name=\"NAME\">$1<ex>Subject</ex></ph>”"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_STEP_NAMELESS",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "A button or a field that has no name. It goes inside a sentence like: Pressed “Send”.",
+    "message": "an element without a name"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_STEP_A_FILE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Goes inside a sentence like: Uploaded invoice.pdf.",
+    "message": "a file"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_STEP_A_PAGE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Goes inside a sentence like: Opened github.com.",
+    "message": "a page"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_STEP_CLICK",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "A step in the list of what an agent has done, in the past.",
+    "message": "Pressed <ph name=\"ELEMENT\">$1<ex>“Subject”</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_STEP_HOVER",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "A step in the list of what an agent has done, in the past.",
+    "message": "Put the pointer over <ph name=\"ELEMENT\">$1<ex>“Subject”</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_STEP_TYPE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "A step in the list of what an agent has done, in the past.",
+    "message": "Typed in <ph name=\"ELEMENT\">$1<ex>“Subject”</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_STEP_SELECT",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "A step in the list of what an agent has done, in the past.",
+    "message": "Chose an option in <ph name=\"ELEMENT\">$1<ex>“Subject”</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_STEP_KEY",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "A step in the list of what an agent has done, in the past.",
+    "message": "Pressed the <ph name=\"KEY\">$1<ex>Enter</ex></ph> key"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_STEP_UPLOAD",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "A step in the list of what an agent has done, in the past.",
+    "message": "Uploaded <ph name=\"FILE\">$1<ex>invoice.pdf</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_STEP_OPEN",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "A step in the list of what an agent has done, in the past.",
+    "message": "Opened <ph name=\"SITE\">$1<ex>github.com</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_STEP_NAVIGATE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "A step in the list of what an agent has done, in the past.",
+    "message": "Went to <ph name=\"SITE\">$1<ex>github.com</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_STEP_READ",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "A step in the list of what an agent has done, in the past.",
+    "message": "Read the page"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_STEP_PICTURE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "A step in the list of what an agent has done, in the past.",
+    "message": "Took a picture of the page"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_STEP_SCROLL",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "A step in the list of what an agent has done, in the past.",
+    "message": "Scrolled the page"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_STEP_WAIT",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "A step in the list of what an agent has done, in the past.",
+    "message": "Waited for the page"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_STEP_CLOSE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "A step in the list of what an agent has done, in the past.",
+    "message": "Closed the page"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_STEP_FILES",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "A step in the list of what an agent has done, in the past.",
+    "message": "Looked at the files that it can use"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_STEP_SPACES",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "A step in the list of what an agent has done, in the past. Spaces are groups of tabs.",
+    "message": "Looked at your spaces"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_STEP_TABS",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "A step in the list of what an agent has done, in the past.",
+    "message": "Looked at your tabs"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_STEP_HELP",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "A step in the list of what an agent has done, in the past.",
+    "message": "Asked you for help"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_TYPED",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Detail of a step of an agent: how much it typed.",
+    "message": "<ph name=\"NUMBER\">$1<ex>20</ex></ph> characters"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_SENT",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Detail of a step of an agent: how much of a page its program got.",
+    "message": "<ph name=\"NUMBER\">$1<ex>20</ex></ph> characters sent to the program"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_DETAIL",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Detail of a step of an agent: the site and something else.",
+    "message": "<ph name=\"SITE\">$1<ex>github.com</ex></ph> · <ph name=\"DETAIL\">$2<ex>20 characters</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_ERROR_REFUSED",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Why a step of an agent didn’t work.",
+    "message": "You didn’t allow it"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_ERROR_FILE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Why a step of an agent didn’t work.",
+    "message": "It can’t use that file"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_ERROR_ELEMENT",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Why a step of an agent didn’t work.",
+    "message": "The element couldn’t be used"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_ERROR_NOT_LOADED",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Why a step of an agent didn’t work.",
+    "message": "The page didn’t load"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_ERROR_GONE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Why a step of an agent didn’t work.",
+    "message": "The page was closed"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_ERROR_PASSWORD",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Why a step of an agent didn’t work.",
+    "message": "Agents can’t use password fields"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_ERROR_PENDING",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Why a step of an agent didn’t work.",
+    "message": "It was waiting for your answer"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_ERROR_SITE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Why a step of an agent didn’t work.",
+    "message": "It can’t go to that site"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_ERROR_CHANGED",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Why a step of an agent didn’t work.",
+    "message": "The page had changed"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_ERROR_STOPPED",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Why a step of an agent didn’t work.",
+    "message": "You stopped it"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_ERROR_TIMEOUT",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Why a step of an agent didn’t work.",
+    "message": "It took too long"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_ERROR_PAGES",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Why a step of an agent didn’t work.",
+    "message": "It had too many pages open"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_ERROR_CONTROL",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Why a step of an agent didn’t work.",
+    "message": "You were using the page"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_ERROR_OTHER",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Why a step of an agent didn’t work.",
+    "message": "It didn’t work"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_SEE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Link of the question of an agent about one of its pages. It shows the page.",
+    "message": "See the page"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_LAST_WINDOW",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Label of the list to choose what happens to the agents that are working when the person closes the last window of the browser.",
+    "message": "When you close the last window and there are agents working"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_LAST_WINDOW_ASK",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Item of the list to choose what happens to the agents when the person closes the last window of the browser.",
+    "message": "Ask"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_LAST_WINDOW_KEEP",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Item of the list to choose what happens to the agents when the person closes the last window of the browser.",
+    "message": "They go on in the background"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_LAST_WINDOW_STOP",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Item of the list to choose what happens to the agents when the person closes the last window of the browser.",
+    "message": "They stop"
+  },
+  {
     "name": "IDS_HELIUM_ONBOARDING_PAGE_TITLE",
     "source": "components/helium_onboarding/helium_onboarding_strings.grdp",
     "context": "The title of the Helium setup onboarding page.",

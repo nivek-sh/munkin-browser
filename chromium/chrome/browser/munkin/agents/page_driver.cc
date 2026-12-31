@@ -363,6 +363,31 @@ void PageDriver::OnDescribed(
   std::move(callback).Run(std::move(tree));
 }
 
+void PageDriver::Find(
+    int ref,
+    base::OnceCallback<void(std::optional<gfx::Rect>)> callback) {
+  Describe(base::BindOnce(
+      [](base::WeakPtr<PageDriver> driver, int ref,
+         base::OnceCallback<void(std::optional<gfx::Rect>)> callback,
+         std::optional<PageTree> tree) {
+        const PageElement* const element =
+            driver && tree ? tree->Find(ref) : nullptr;
+        std::move(callback).Run(
+            element && !element->bounds.IsEmpty()
+                ? std::make_optional(driver->ToView(element->bounds))
+                : std::nullopt);
+      },
+      weak_factory_.GetWeakPtr(), ref, std::move(callback)));
+}
+
+gfx::Rect PageDriver::ToView(const gfx::Rect& bounds) const {
+  const content::RenderWidgetHostView* const view =
+      web_contents() ? web_contents()->GetRenderWidgetHostView() : nullptr;
+  return view ? gfx::ScaleToEnclosingRect(bounds,
+                                          1.f / view->GetDeviceScaleFactor())
+              : gfx::Rect();
+}
+
 void PageDriver::WaitIfLoading(base::OnceClosure callback) {
   if (!web_contents()->IsLoading()) {
     std::move(callback).Run();

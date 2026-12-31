@@ -79,6 +79,21 @@ std::string_view GetErrorName(AgentSiteError error) {
   }
 }
 
+constexpr auto kLastWindows = {AgentSettings::LastWindow::kAsk,
+                               AgentSettings::LastWindow::kKeep,
+                               AgentSettings::LastWindow::kStop};
+
+std::string_view GetLastWindowName(AgentSettings::LastWindow last_window) {
+  switch (last_window) {
+    case AgentSettings::LastWindow::kAsk:
+      return "ask";
+    case AgentSettings::LastWindow::kKeep:
+      return "keep";
+    case AgentSettings::LastWindow::kStop:
+      return "stop";
+  }
+}
+
 // Adds to `labels` how the sites with letters of other alphabets are shown.
 void AddLabels(const std::vector<std::string>& sites, base::DictValue& labels) {
   for (const std::string& site : sites) {
@@ -113,6 +128,7 @@ void AgentsSettingsHandler::RegisterMessages() {
   add("removeAgentProfile", &AgentsSettingsHandler::RemoveProfile);
   add("parseAgentSites", &AgentsSettingsHandler::ParseSites);
   add("setAgentBlockedSites", &AgentsSettingsHandler::SetBlockedSites);
+  add("setAgentsLastWindow", &AgentsSettingsHandler::SetLastWindow);
   add("selectAgentFile", &AgentsSettingsHandler::SelectFile);
   add("getAgentModels", &AgentsSettingsHandler::GetModels);
   add("connectAgentProgram", &AgentsSettingsHandler::ConnectProgram);
@@ -173,6 +189,15 @@ void AgentsSettingsHandler::ParseSites(const base::ListValue& args) {
 
 void AgentsSettingsHandler::SetBlockedSites(const base::ListValue& args) {
   service_->settings().SetBlockedSites(ToStrings(args[1].GetList()));
+  ResolveJavascriptCallback(args[0], true);
+}
+
+void AgentsSettingsHandler::SetLastWindow(const base::ListValue& args) {
+  for (const auto last_window : kLastWindows) {
+    if (args[1].GetString() == GetLastWindowName(last_window)) {
+      service_->settings().SetLastWindow(last_window);
+    }
+  }
   ResolveJavascriptCallback(args[0], true);
 }
 
@@ -400,6 +425,7 @@ base::DictValue AgentsSettingsHandler::Describe() const {
       .Set("spaces", std::move(spaces))
       .Set("installed", std::move(installed))
       .Set("defaultAi", default_ai.ToValue())
+      .Set("lastWindow", GetLastWindowName(settings.last_window()))
       .Set("blockedSites", ToList(settings.blocked_sites()))
       .Set("labels", std::move(labels));
 }

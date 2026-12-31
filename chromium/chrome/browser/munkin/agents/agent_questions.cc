@@ -176,6 +176,13 @@ void AgentQuestions::ForgetPage(std::string_view page) {
   }
 }
 
+void AgentQuestions::ForgetAll() {
+  kept_.clear();
+  if (pending_ && pending_->kind != AgentQuestion::Kind::kPaused) {
+    Finish(AgentAnswer());
+  }
+}
+
 void AgentQuestions::Reply(int id,
                            AgentReply reply,
                            const base::FilePath& file) {

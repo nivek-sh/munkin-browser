@@ -36,24 +36,28 @@ void DeleteOldFiles(const base::FilePath& directory) {
 }
 
 void Write(const base::FilePath& directory, const AgentLogEntry& entry) {
-  const std::string line =
-      base::WriteJson(
-          base::DictValue()
-              .Set("time", base::TimeFormatAsIso8601(entry.time))
-              .Set("program", entry.program)
-              .Set("profile", entry.profile)
-              .Set("tool", entry.tool)
-              .Set("space", entry.space)
-              .Set("site", entry.site)
-              .Set("error", entry.error))
-          .value_or(std::string());
+  base::DictValue values =
+      base::DictValue()
+          .Set("time", base::TimeFormatAsIso8601(entry.time))
+          .Set("program", entry.program)
+          .Set("profile", entry.profile)
+          .Set("tool", entry.tool)
+          .Set("space", entry.space)
+          .Set("site", entry.site)
+          .Set("element", entry.element)
+          .Set("detail", entry.detail)
+          .Set("error", entry.error);
+  if (entry.characters) {
+    values.Set("characters", *entry.characters);
+  }
+  const std::string line = base::WriteJson(values).value_or(std::string());
   const base::FilePath file = directory.AppendASCII(base::StrCat(
       {base::TimeFormatAsIso8601(entry.time).substr(0, kDateSize), ".jsonl"}));
   if (line.empty() || !base::CreateDirectory(directory)) {
     return;
   }
-  base::File output(file, base::File::FLAG_OPEN_ALWAYS |
-                              base::File::FLAG_APPEND);
+  base::File output(file,
+                    base::File::FLAG_OPEN_ALWAYS | base::File::FLAG_APPEND);
   if (output.IsValid()) {
     output.WriteAtCurrentPosAndCheck(
         base::as_byte_span(base::StrCat({line, "\n"})));
@@ -63,7 +67,9 @@ void Write(const base::FilePath& directory, const AgentLogEntry& entry) {
 }  // namespace
 
 AgentLogEntry::AgentLogEntry() = default;
+AgentLogEntry::AgentLogEntry(const AgentLogEntry&) = default;
 AgentLogEntry::AgentLogEntry(AgentLogEntry&&) = default;
+AgentLogEntry& AgentLogEntry::operator=(const AgentLogEntry&) = default;
 AgentLogEntry& AgentLogEntry::operator=(AgentLogEntry&&) = default;
 AgentLogEntry::~AgentLogEntry() = default;
 

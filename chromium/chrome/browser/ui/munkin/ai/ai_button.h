@@ -5,12 +5,16 @@
 #ifndef CHROME_BROWSER_UI_MUNKIN_AI_AI_BUTTON_H_
 #define CHROME_BROWSER_UI_MUNKIN_AI_AI_BUTTON_H_
 
+#include <memory>
+
 #include "base/callback_list.h"
 #include "base/memory/raw_ref.h"
 #include "base/scoped_observation.h"
 #include "chrome/browser/ui/munkin/ai/ai_service.h"
 #include "chrome/browser/ui/views/toolbar/toolbar_button.h"
 #include "ui/base/metadata/metadata_header_macros.h"
+#include "ui/base/models/menu_model.h"
+#include "ui/base/mojom/menu_source_type.mojom-forward.h"
 
 class BrowserWindowInterface;
 
@@ -42,6 +46,8 @@ class AiButton : public ToolbarButton, public AiService::Observer {
 
   // ToolbarButton:
   void PaintButtonContents(gfx::Canvas* canvas) override;
+  bool ShouldShowMenu() override;
+  void ShowDropDownMenu(ui::mojom::MenuSourceType source_type) override;
 
   void OnPressed();
   void OnOpenChanged();
@@ -56,6 +62,8 @@ class AiButton : public ToolbarButton, public AiService::Observer {
       this};
   bool has_questions_ = false;
   base::CallbackListSubscription questions_subscription_;
+  // What the person can do with the agents, once it has been shown.
+  std::unique_ptr<ui::MenuModel> agents_menu_;
 };
 
 }  // namespace munkin

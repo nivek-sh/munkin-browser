@@ -5,10 +5,12 @@
 #ifndef CHROME_BROWSER_MUNKIN_AGENTS_AGENT_H_
 #define CHROME_BROWSER_MUNKIN_AGENTS_AGENT_H_
 
+#include <map>
 #include <string>
 
 #include "base/files/file_path.h"
 #include "base/functional/callback.h"
+#include "base/functional/callback_helpers.h"
 #include "base/memory/raw_ref.h"
 #include "base/memory/weak_ptr.h"
 #include "base/time/time.h"
@@ -16,6 +18,8 @@
 #include "chrome/browser/munkin/agents/agent_page_tools.h"
 #include "chrome/browser/munkin/agents/agent_profile.h"
 #include "chrome/browser/munkin/agents/agent_questions.h"
+#include "chrome/browser/munkin/agents/agent_steps.h"
+#include "chrome/browser/munkin/agents/tool_answer.h"
 #include "chrome/common/munkin/agents.mojom.h"
 #include "mojo/public/cpp/bindings/pending_remote.h"
 #include "mojo/public/cpp/bindings/receiver.h"
@@ -24,7 +28,6 @@
 namespace munkin {
 
 class AgentsService;
-class ToolAnswer;
 
 // A program that is using the browser. If the person opens it twice, there are
 // two.
@@ -47,6 +50,7 @@ class Agent : public mojom::AgentHost {
 
   base::WeakPtr<Agent> GetWeakPtr() { return weak_factory_.GetWeakPtr(); }
 
+  AgentsService& service() { return *service_; }
   const std::string& program() const { return program_; }
   // How it calls itself.
   const std::string& client() const { return client_; }
@@ -57,6 +61,55 @@ class Agent : public mojom::AgentHost {
 
   // Returns what it can do now, or null if the person has taken it all away.
   const AgentProfile* GetProfile() const;
+
+  // Whether `program` is the same as this one, which had closed, and it's only
+  // starting again.
+  bool IsSameAs(const std::string& program,
+                const std::string& profile,
+                const std::string& client) const;
+  // The program has closed. Its pages stay for a while, in case it comes back.
+  void OnProgramGone();
+  // It has come back. After it, it needs Bind() again.
+  void ComeBack(mojo::PendingRemote<mojom::AgentProgram> asker);
+  bool is_connected() const { return receiver_.is_bound(); }
+  // Since when it isn't connected.
+  base::TimeTicks gone_time() const { return gone_time_; }
+
+  // What the person has told it to do.
+  enum class Order {
+    kWork,
+    // To wait, with everything as it is.
+    kWait,
+    // Not to do anything else. It doesn't have pages anymore.
+    kStop,
+  };
+  Order order() const { return order_; }
+  // Whether it can't go on until the person says so, which is also after so
+  // many refusals.
+  bool is_paused() const {
+    return order_ == Order::kWait || questions_.is_paused();
+  }
+  // It's also how it goes on after any of them.
+  void Work();
+  void Wait();
+  void Stop();
+
+  // Whether it's doing something, or it has something open to go on with.
+  bool IsWorking() const;
+  // Whether it has used the browser. The programs connect when they start, even
+  // if they don't need it.
+  bool HasStarted() const { return !steps_.all().empty(); }
+
+  // The person sees what it does until the result is gone, and in the meantime
+  // its pages stay.
+  base::ScopedClosureRunner Watch();
+  bool is_watched() const { return watchers_ > 0; }
+
+  const AgentSteps& steps() const { return steps_; }
+  AgentPages& pages() { return page_tools_.pages(); }
+  // Returns the page that the person is using, or else the last one that the
+  // agent has used. It's null if there's none.
+  AgentPage* GetCurrentPage();
 
   // Closes its pages that can't be where they are anymore.
   void OnSettingsChanged();
@@ -76,6 +129,18 @@ class Agent : public mojom::AgentHost {
                 CallToolCallback callback) override;
 
  private:
+  struct WaitingCall {
+    std::string tool;
+    base::DictValue arguments;
+    ToolAnswer answer;
+  };
+
+  void CallNow(const std::string& tool,
+               const base::DictValue& arguments,
+               ToolAnswer answer);
+  void StopWaiting(int call);
+  void StopWatching();
+
   // Does what the answer of the person means for the next times.
   void OnReplied(const AgentQuestion& question, const AgentAnswer& answer);
 
@@ -94,6 +159,13 @@ class Agent : public mojom::AgentHost {
   const std::string profile_;
   const std::string client_;
   base::FilePath opener_;
+  Order order_ = Order::kWork;
+  // Until the person lets it go on. Each one with its id.
+  std::map<int, WaitingCall> waiting_calls_;
+  int last_waiting_call_ = 0;
+  int watchers_ = 0;
+  base::TimeTicks gone_time_;
+  AgentSteps steps_;
   AgentQuestions questions_;
   AgentPageTools page_tools_;
   mojo::Remote<mojom::AgentProgram> asker_;

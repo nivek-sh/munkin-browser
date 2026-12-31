@@ -65,8 +65,23 @@ class AgentPages : public AgentPage::Owner {
   // Returns a new page in `space`, with nothing in it yet.
   base::expected<AgentPage*, PageError> Open(const std::string& space);
 
-  // Closes the ones that can't be where they are anymore.
+  // Closes the ones that can't be where they are anymore, except the ones that
+  // the person is using.
   void CloseNotAllowed();
+  // Closes all of them, and ends what the agent was doing there with `error`.
+  void CloseAll(const PageError& error);
+
+  // Forgets what the person has only allowed until the program closed.
+  void OnProgramGone();
+
+  // Lets the person use `page`, as in AgentPage.
+  void GiveToPerson(AgentPage& page, AgentPage::Helper* helper);
+  // The agent can use again all the ones that the person had.
+  void TakeBack();
+  // Takes `page` away from the agent, for good.
+  std::unique_ptr<content::WebContents> GiveAway(AgentPage& page);
+
+  void set_is_watched(bool is_watched) { is_watched_ = is_watched; }
 
   // PageGuard::Delegate:
   SiteDecision DecideVisit(const PageGuard& page, const GURL& url) override;
@@ -93,6 +108,8 @@ class AgentPages : public AgentPage::Owner {
                       AnswerCallback callback) override;
   bool IsAskingInProgram() override;
   void ForgetQuestions(const AgentPage& page) override;
+  bool IsWatched() override;
+  void OnPageChanged() override;
   std::string AddOpenedPage(
       const AgentPage& opener,
       std::unique_ptr<content::WebContents> contents) override;
@@ -121,6 +138,7 @@ class AgentPages : public AgentPage::Owner {
   // The ones of AllowSite(), by the id of their space.
   std::map<std::string, std::vector<std::string>> allowed_sites_;
   int last_id_ = 0;
+  bool is_watched_ = false;
   std::vector<std::unique_ptr<AgentPage>> pages_;
   base::WeakPtrFactory<AgentPages> weak_factory_{this};
 };

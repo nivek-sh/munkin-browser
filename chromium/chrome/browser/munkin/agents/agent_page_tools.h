@@ -51,6 +51,10 @@ class AgentPageTools {
   ~AgentPageTools();
 
   AgentPages& pages() { return pages_; }
+  const AgentPages& pages() const { return pages_; }
+
+  // Forgets what the person has only allowed until the program closed.
+  void OnProgramGone();
 
   // Whether the agent can read the tab with the id `tab`, which is in `space`
   // and at `url`.
@@ -95,8 +99,16 @@ class AgentPageTools {
   // They return nothing if it can't be used now, and then they answer why.
   std::optional<View> FindView(const std::string& id, ToolAnswer& answer);
   std::optional<View> FindTab(const std::string& id, ToolAnswer& answer);
-  // Only for the pages of the agent.
+  // Only for the pages of the agent, when the person isn't using them.
   AgentPage* FindPage(const std::string& id, ToolAnswer& answer);
+
+  // Asks the person whether `page` can stay where it is, which is where they
+  // have left it. Returns whether that's what it has to wait for, and then it
+  // takes `answer`.
+  bool AskToStay(AgentPage* page,
+                 const std::string& tool,
+                 const base::DictValue& arguments,
+                 ToolAnswer& answer);
 
   // Returns the one to describe a tab.
   PageDriver* GetTabDriver(content::WebContents* contents);

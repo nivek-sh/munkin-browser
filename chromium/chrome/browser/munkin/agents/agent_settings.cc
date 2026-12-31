@@ -29,6 +29,7 @@ constexpr char kChannelPref[] = "munkin.agents.channel";
 constexpr char kProfilesPref[] = "munkin.agents.profiles";
 constexpr char kProgramsPref[] = "munkin.agents.programs";
 constexpr char kBlockedSitesPref[] = "munkin.agents.blocked_sites";
+constexpr char kLastWindowPref[] = "munkin.agents.last_window";
 
 constexpr size_t kMaxNameSize = 80;
 
@@ -162,6 +163,8 @@ void AgentSettings::RegisterPrefs(PrefRegistrySimple* registry) {
   registry->RegisterListPref(kProfilesPref);
   registry->RegisterListPref(kProgramsPref);
   registry->RegisterListPref(kBlockedSitesPref);
+  registry->RegisterIntegerPref(kLastWindowPref,
+                                static_cast<int>(LastWindow::kAsk));
 }
 
 base::CallbackListSubscription AgentSettings::RegisterChanged(
@@ -175,6 +178,19 @@ void AgentSettings::SetOn(bool is_on) {
     prefs_->SetBoolean(kOnPref, is_on);
     changed_callbacks_.Notify();
   }
+}
+
+AgentSettings::LastWindow AgentSettings::last_window() const {
+  const int value = prefs_->GetInteger(kLastWindowPref);
+  return value == static_cast<int>(LastWindow::kKeep) ||
+                 value == static_cast<int>(LastWindow::kStop)
+             ? static_cast<LastWindow>(value)
+             : LastWindow::kAsk;
+}
+
+void AgentSettings::SetLastWindow(LastWindow last_window) {
+  prefs_->SetInteger(kLastWindowPref, static_cast<int>(last_window));
+  changed_callbacks_.Notify();
 }
 
 const AgentProfile* AgentSettings::FindProfile(std::string_view id) const {

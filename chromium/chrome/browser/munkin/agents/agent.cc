@@ -11,7 +11,9 @@
 #include <vector>
 
 #include "base/functional/bind.h"
+#include "base/strings/strcat.h"
 #include "base/strings/utf_string_conversions.h"
+#include "base/task/sequenced_task_runner.h"
 #include "base/time/time.h"
 #include "chrome/browser/munkin/agents/agent_log.h"
 #include "chrome/browser/munkin/agents/agent_page.h"
@@ -39,6 +41,17 @@ constexpr base::TimeDelta kTimeBetweenUses = base::Minutes(1);
 // Codex.
 constexpr base::TimeDelta kTimeToAnswerInProgram = base::Seconds(1);
 
+// How long after the last thing that it does an agent without pages may still
+// be at it.
+constexpr base::TimeDelta kTimeToRest = base::Minutes(1);
+
+PageError MakeStoppedError() {
+  return {"stopped",
+          "The person has stopped you in Munkin, and your pages are closed. "
+          "You can't do anything else there until they let you. Don't try "
+          "again: tell them where you were."};
+}
+
 std::string_view GetAccessName(SpaceAccess access) {
   return access == SpaceAccess::kAct ? "act" : "read";
 }
@@ -54,6 +67,8 @@ Agent::Agent(AgentsService* service,
       program_(std::move(program)),
       profile_(std::move(profile)),
       client_(std::move(client)),
+      steps_(base::BindRepeating(&AgentsService::OnActivity,
+                                 base::Unretained(service))),
       questions_(service->GetPatience(program_),
                  base::BindRepeating(&Agent::OnReplied, base::Unretained(this)),
                  base::BindRepeating(&AgentsService::OnQuestionsChanged,
@@ -92,6 +107,95 @@ const AgentProfile* Agent::GetProfile() const {
   return std::ranges::contains(program->other_profiles, profile_)
              ? settings.FindProfile(profile_)
              : nullptr;
+}
+
+bool Agent::IsSameAs(const std::string& program,
+                     const std::string& profile,
+                     const std::string& client) const {
+  return program_ == program && profile_ == profile && client_ == client;
+}
+
+void Agent::OnProgramGone() {
+  gone_time_ = base::TimeTicks::Now();
+  // First, because what waited has nobody to answer to.
+  receiver_.reset();
+  asker_.reset();
+  shared_question_ = 0;
+  answers_alone_ = false;
+  waiting_calls_.clear();
+  questions_.ForgetAll();
+  page_tools_.OnProgramGone();
+}
+
+void Agent::ComeBack(mojo::PendingRemote<mojom::AgentProgram> asker) {
+  if (asker) {
+    asker_.Bind(std::move(asker));
+  }
+}
+
+void Agent::Work() {
+  order_ = Order::kWork;
+  if (questions_.is_paused()) {
+    questions_.Reply(questions_.pending()->id, AgentReply::kOnce);
+  }
+  for (auto& [id, call] : std::exchange(waiting_calls_, {})) {
+    CallNow(call.tool, call.arguments, std::move(call.answer));
+  }
+  service_->OnActivity();
+}
+
+void Agent::Wait() {
+  if (order_ == Order::kWork) {
+    order_ = Order::kWait;
+    service_->OnActivity();
+  }
+}
+
+void Agent::Stop() {
+  order_ = Order::kStop;
+  waiting_calls_.clear();
+  questions_.ForgetAll();
+  page_tools_.pages().CloseAll(MakeStoppedError());
+  service_->OnActivity();
+}
+
+bool Agent::IsWorking() const {
+  return is_connected() && order_ != Order::kStop && HasStarted() &&
+         (!page_tools_.pages().pages().empty() || steps_.IsBusy() ||
+          base::Time::Now() - steps_.all().back().entry.time < kTimeToRest);
+}
+
+base::ScopedClosureRunner Agent::Watch() {
+  ++watchers_;
+  pages().set_is_watched(true);
+  for (const std::unique_ptr<AgentPage>& page : pages().pages()) {
+    // They may be asleep.
+    page->Use();
+  }
+  return base::ScopedClosureRunner(
+      base::BindOnce(&Agent::StopWatching, weak_factory_.GetWeakPtr()));
+}
+
+void Agent::StopWatching() {
+  pages().set_is_watched(--watchers_ > 0);
+  if (!watchers_ && !is_connected()) {
+    service_->ForgetGone();
+  }
+}
+
+AgentPage* Agent::GetCurrentPage() {
+  const std::vector<std::unique_ptr<AgentPage>>& all = pages().pages();
+  for (auto page = all.rbegin(); page != all.rend(); ++page) {
+    if ((*page)->helper()) {
+      return page->get();
+    }
+  }
+  for (auto step = steps_.all().rbegin(); step != steps_.all().rend(); ++step) {
+    if (AgentPage* const page = pages().Find(step->page)) {
+      return page;
+    }
+  }
+  return all.empty() ? nullptr : all.back().get();
 }
 
 void Agent::OnSettingsChanged() {
@@ -167,11 +271,26 @@ void Agent::CallTool(const std::string& tool,
   entry.program = program ? program->name : std::string();
   entry.profile = profile ? profile->name : std::string();
   entry.tool = tool;
-  ToolAnswer answer(service_->GetWeakPtr(), std::move(entry),
-                    std::move(callback));
+  ToolAnswer answer(
+      service_->GetWeakPtr(), std::move(entry),
+      base::BindOnce(
+          [](base::WeakPtr<Agent> agent, CallToolCallback callback,
+             mojom::ToolResultPtr result) {
+            if (agent && agent->order_ == Order::kStop && result->is_error) {
+              // Whatever has happened to it, this is why.
+              const PageError error = MakeStoppedError();
+              result->texts = {base::StrCat({error.code, ": ", error.message})};
+            }
+            std::move(callback).Run(std::move(result));
+          },
+          weak_factory_.GetWeakPtr(), std::move(callback)));
   if (!profile) {
     answer.Fail("not_authorized",
                 "The person has changed what this program can do in Munkin.");
+    return;
+  }
+  if (order_ == Order::kStop) {
+    answer.Fail(MakeStoppedError());
     return;
   }
   if (questions_.is_paused()) {
@@ -182,6 +301,39 @@ void Agent::CallTool(const std::string& tool,
     settings.SetUsed(program_, now);
   }
 
+  if (order_ == Order::kWait) {
+    const int call = ++last_waiting_call_;
+    waiting_calls_.emplace(
+        call, WaitingCall{tool, std::move(arguments), std::move(answer)});
+    base::SequencedTaskRunner::GetCurrentDefault()->PostDelayedTask(
+        FROM_HERE,
+        base::BindOnce(&Agent::StopWaiting, weak_factory_.GetWeakPtr(), call),
+        AgentQuestions::kTimeToWait);
+    return;
+  }
+  CallNow(tool, arguments, std::move(answer));
+}
+
+void Agent::StopWaiting(int call) {
+  if (auto waiting = waiting_calls_.extract(call)) {
+    waiting.mapped().answer.Fail(
+        "paused",
+        "The person has paused you, and hasn't let you go on yet. Call the "
+        "tool again to wait for them, or stop and tell them.");
+  }
+}
+
+void Agent::CallNow(const std::string& tool,
+                    const base::DictValue& arguments,
+                    ToolAnswer answer) {
+  const AgentProfile* const profile = GetProfile();
+  if (!profile) {
+    return;
+  }
+  if (const std::string* const page = arguments.FindString("page")) {
+    answer.SetPage(*page);
+  }
+  answer.ShowIn(steps_.GetWeakPtr());
   if (tool == "spaces_list") {
     ListSpaces(*profile, std::move(answer));
   } else if (tool == "tabs_list") {
@@ -332,13 +484,20 @@ void Agent::ListTabs(const AgentProfile& profile,
     if (space && page->space() != *space) {
       continue;
     }
-    pages.Append(
-        base::DictValue()
-            .Set("id", page->id())
-            .Set("space", page->space())
-            .Set("title", CleanPageText(base::UTF16ToUTF8(
-                              page->web_contents()->GetTitle())))
-            .Set("url", page->web_contents()->GetLastCommittedURL().spec()));
+    base::DictValue value =
+        base::DictValue().Set("id", page->id()).Set("space", page->space());
+    const GURL& url = page->web_contents()->GetLastCommittedURL();
+    if (page->helper()) {
+      value.Set("used_by_person", true);
+    } else if (!url.SchemeIsHTTPOrHTTPS() ||
+               page_tools_.pages().Decide(page->space(), url, page.get()) ==
+                   SiteDecision::kAllowed) {
+      value.Set(
+          "title",
+          CleanPageText(base::UTF16ToUTF8(page->web_contents()->GetTitle())));
+      value.Set("url", url.spec());
+    }
+    pages.Append(std::move(value));
   }
   answer.Succeed(base::DictValue()
                      .Set("tabs", std::move(list))

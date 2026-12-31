@@ -28,6 +28,7 @@
 #include "content/public/browser/web_contents.h"
 #include "ui/aura/client/window_parenting_client.h"
 #include "ui/aura/window.h"
+#include "ui/aura/window_occlusion_tracker.h"
 #include "ui/base/window_open_disposition.h"
 #include "ui/compositor/compositor.h"
 #include "ui/views/widget/widget.h"
@@ -53,6 +54,8 @@ constexpr base::TimeDelta kTimeToHold = AgentQuestions::kTimeToWait;
 constexpr base::TimeDelta kTimeToDownload = base::Seconds(8);
 // How long after the person allows something the page can send a form for it.
 constexpr base::TimeDelta kTimeToSend = base::Seconds(10);
+// How long a page keeps drawing without anybody using it.
+constexpr base::TimeDelta kTimeToSleep = base::Minutes(10);
 
 // Everything that contents need before they load anything. `opener` is the page
 // that opens them, or null.
@@ -93,10 +96,7 @@ class AgentPage::HiddenWindow : public aura::client::WindowParentingClient {
     aura::Window* const window = widget_.GetNativeWindow();
     client_ = aura::client::GetWindowParentingClient(window);
     aura::client::SetWindowParentingClient(window->GetRootWindow(), this);
-    aura::Window* const page = contents->GetNativeView();
-    window->AddChild(page);
-    page->SetBounds(kPageBounds);
-    page->Show();
+    Take(contents);
     // Only for us. The one of Windows, which is outside, isn't shown.
     window->Show();
     widget_.GetCompositor()->SetVisible(true);
@@ -104,6 +104,17 @@ class AgentPage::HiddenWindow : public aura::client::WindowParentingClient {
   ~HiddenWindow() override {
     aura::client::SetWindowParentingClient(
         widget_.GetNativeWindow()->GetRootWindow(), client_);
+  }
+
+  // Puts the view of `contents` in it, from wherever it is.
+  void Take(content::WebContents* contents) {
+    // Otherwise, the page may be taken for one that can't be seen, and nothing
+    // looks at it again.
+    aura::WindowOcclusionTracker::ScopedPause pause;
+    aura::Window* const page = contents->GetNativeView();
+    widget_.GetNativeWindow()->AddChild(page);
+    page->SetBounds(kPageBounds);
+    page->Show();
   }
 
   // aura::client::WindowParentingClient:
@@ -131,12 +142,9 @@ AgentPage::AgentPage(Owner* owner,
       space_(std::move(space)),
       contents_(std::move(contents)) {
   contents_->SetDelegate(this);
-  capturer_ = contents_->IncrementCapturerCount(
-      gfx::Size(), /*stay_hidden=*/false, /*stay_awake=*/false,
-      /*is_activity=*/true);
   window_ = std::make_unique<HiddenWindow>(contents_.get());
-  // The browser freezes the ones that it takes for hidden.
-  contents_->UpdateWebContentsVisibility(content::Visibility::VISIBLE);
+  is_asleep_ = true;
+  Use();
   driver_ = std::make_unique<PageDriver>(
       contents_.get(),
       base::BindRepeating(
@@ -155,8 +163,10 @@ AgentPage::~AgentPage() {
   driver_.reset();
   capturer_.RunAndReset();
   Observe(nullptr);
-  contents_->SetDelegate(nullptr);
-  contents_.reset();
+  if (contents_) {
+    contents_->SetDelegate(nullptr);
+    contents_.reset();
+  }
 }
 
 // static
@@ -187,6 +197,73 @@ void AgentPage::AddEvent(std::string_view type, base::DictValue details) {
   }
 }
 
+void AgentPage::Use() {
+  sleep_timer_.Start(FROM_HERE, kTimeToSleep,
+                     base::BindOnce(&AgentPage::Sleep, base::Unretained(this)));
+  if (!is_asleep_) {
+    return;
+  }
+  is_asleep_ = false;
+  Wake();
+}
+
+void AgentPage::Wake() {
+  capturer_ = contents_->IncrementCapturerCount(
+      gfx::Size(), /*stay_hidden=*/false, /*stay_awake=*/false,
+      /*is_activity=*/true);
+  // The browser freezes the ones that it takes for hidden.
+  contents_->UpdateWebContentsVisibility(content::Visibility::VISIBLE);
+}
+
+void AgentPage::Sleep() {
+  if (helper_ || holds_ || owner_->IsWatched()) {
+    Use();
+    return;
+  }
+  is_asleep_ = true;
+  capturer_.RunAndReset();
+  contents_->UpdateWebContentsVisibility(content::Visibility::HIDDEN);
+}
+
+void AgentPage::GiveToPerson(Helper* helper) {
+  Use();
+  helper_ = helper;
+  PageGuard::FromWebContents(contents_.get())->set_is_of_person(true);
+  contents_->SetAudioMuted(false);
+  driver_->Interrupt(MakeInControlError());
+  // From here it's seen or not as any other tab. Awake by force, it couldn't be
+  // frozen when its window is covered, and the browser would try.
+  capturer_.RunAndReset();
+}
+
+void AgentPage::TakeBack() {
+  helper_ = nullptr;
+  PageGuard::FromWebContents(contents_.get())->set_is_of_person(false);
+  contents_->SetAudioMuted(true);
+  window_->Take(contents_.get());
+  Wake();
+  // It could do something in the page that isn't what it saw.
+  driver_->refs().KeepOnly(PageDocuments());
+  AddEvent("used_by_person",
+           base::DictValue().Set(
+               "hint",
+               "The person has used this page, so it may be different, and the "
+               "refs from before are gone. Use page_snapshot."));
+  Use();
+  StopWaitingIfFree();
+}
+
+std::unique_ptr<content::WebContents> AgentPage::ReleaseContents() {
+  sleep_timer_.Stop();
+  driver_.reset();
+  capturer_.RunAndReset();
+  content::WebContentsObserver::Observe(nullptr);
+  contents_->SetDelegate(nullptr);
+  contents_->SetAudioMuted(false);
+  contents_->RemoveUserData(PageGuard::UserDataKey());
+  return std::move(contents_);
+}
+
 base::ScopedClosureRunner AgentPage::Hold() {
   if (++holds_ == 1) {
     driver_->SetHeld(true);
@@ -214,6 +291,19 @@ void AgentPage::Release() {
   }
   hold_timer_.Stop();
   driver_->SetHeld(false);
+  StopWaitingIfFree();
+}
+
+std::optional<PageError> AgentPage::GetReasonToWait() const {
+  return helper_  ? std::make_optional(MakeInControlError())
+         : holds_ ? std::make_optional(MakeHeldError())
+                  : std::nullopt;
+}
+
+void AgentPage::StopWaitingIfFree() {
+  if (GetReasonToWait()) {
+    return;
+  }
   for (auto& [id, waiter] : std::exchange(waiters_, {})) {
     // Later, because what was waiting for the person goes on now.
     base::SequencedTaskRunner::GetCurrentDefault()->PostTask(FROM_HERE,
@@ -222,7 +312,7 @@ void AgentPage::Release() {
 }
 
 void AgentPage::WaitUntilFree(base::OnceClosure callback) {
-  if (!is_held()) {
+  if (!GetReasonToWait()) {
     std::move(callback).Run();
     return;
   }
@@ -315,6 +405,9 @@ bool AgentPage::IsWebContentsCreationOverridden(
     const GURL& opener_url,
     const std::string& frame_name,
     const GURL& target_url) {
+  if (helper_) {
+    return false;
+  }
   // If it's overridden, there's no page. Without an address, the opener writes
   // it, or goes somewhere else later.
   // The person can allow it once it's there.
@@ -349,7 +442,7 @@ content::WebContents* AgentPage::AddNewContents(
     const blink::mojom::WindowFeatures& window_features,
     bool user_gesture,
     bool* was_blocked) {
-  if (!owner_->CanAddPage()) {
+  if (!helper_ && !owner_->CanAddPage()) {
     if (was_blocked) {
       *was_blocked = true;
     }
@@ -375,13 +468,17 @@ void AgentPage::CloseContents(content::WebContents* source) {
 }
 
 bool AgentPage::TakeFocus(content::WebContents* source, bool reverse) {
-  // There's nothing else to go to with Tab.
-  return true;
+  // There's nothing else to go to with Tab, except in the window of the person.
+  return !helper_;
 }
 
 void AgentPage::CanDownload(const GURL& url,
                             const std::string& request_method,
                             base::OnceCallback<void(bool)> callback) {
+  if (helper_) {
+    std::move(callback).Run(true);
+    return;
+  }
   if (!owner_->CanAskToDownload()) {
     OnDownload(url, base::FilePath(), "not_allowed");
     std::move(callback).Run(false);
@@ -396,6 +493,11 @@ void AgentPage::CanDownload(const GURL& url,
   std::move(callback).Run(true);
 }
 
+void AgentPage::NavigationStateChanged(content::WebContents* source,
+                                       content::InvalidateTypes changed_flags) {
+  owner_->OnPageChanged();
+}
+
 bool AgentPage::HandleContextMenu(content::RenderFrameHost& render_frame_host,
                                   const content::ContextMenuParams& params) {
   return true;
@@ -403,13 +505,17 @@ bool AgentPage::HandleContextMenu(content::RenderFrameHost& render_frame_host,
 
 content::JavaScriptDialogManager* AgentPage::GetJavaScriptDialogManager(
     content::WebContents* source) {
-  return this;
+  return helper_ ? helper_->GetDialogManager() : this;
 }
 
 void AgentPage::RunFileChooser(
     content::RenderFrameHost* render_frame_host,
     scoped_refptr<content::FileSelectListener> listener,
     const blink::mojom::FileChooserParams& params) {
+  if (helper_) {
+    helper_->RunFileChooser(render_frame_host, std::move(listener), params);
+    return;
+  }
   using Mode = blink::mojom::FileChooserParams::Mode;
   if (expected_file_.empty() ||
       (params.mode != Mode::kOpen && params.mode != Mode::kOpenMultiple)) {
@@ -523,6 +629,13 @@ PageError MakeHeldError() {
           "The page is waiting for the person to answer about what it's doing. "
           "It goes on by itself if they allow it, so don't do the same again. "
           "Use page_snapshot to wait for it, or go on with something else."};
+}
+
+PageError MakeInControlError() {
+  return {"user_in_control",
+          "The person has taken control of this page, and you can't use it "
+          "until they give it back. Use page_snapshot to wait for it, or go on "
+          "with something else."};
 }
 
 }  // namespace munkin

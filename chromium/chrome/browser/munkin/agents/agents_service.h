@@ -33,7 +33,7 @@ namespace munkin {
 
 class Agent;
 
-// Off until agents can be watched and stopped.
+// To turn them off for good, whatever the settings say.
 BASE_DECLARE_FEATURE(kMunkinAgents);
 
 // Lets the AI programs that the person has chosen use a profile of the browser.
@@ -70,8 +70,17 @@ class AgentsService : public KeyedService, public mojom::AgentDoor {
   // Agents call it when they have another question, or none.
   void OnQuestionsChanged();
 
-  // The programs that are using it.
+  // The programs that are using it, and the ones that have just closed.
   const std::vector<std::unique_ptr<Agent>>& agents() const { return agents_; }
+
+  // They call it when they do something, or their pages change.
+  void OnActivity();
+  // Runs `callback` a bit after it, and after what RegisterChanged() tells.
+  base::CallbackListSubscription RegisterActivity(
+      base::RepeatingClosure callback);
+  // Lets go of the ones whose program closed a while ago, unless the person is
+  // watching them.
+  void ForgetGone();
 
   // Runs `callback` when the settings, the agents or their questions change.
   base::CallbackListSubscription RegisterChanged(
@@ -94,7 +103,10 @@ class AgentsService : public KeyedService, public mojom::AgentDoor {
   void OnSettingsChanged();
   // Lets go of all the agents, for good.
   void Stop();
+  // Answers to the program of `agent` with it.
+  void Bind(Agent* agent, ConnectCallback callback);
   void OnDisconnected(Agent* agent);
+  void OnChanged();
 
   const raw_ref<Profile> profile_;
   AgentSettings settings_;
@@ -105,6 +117,8 @@ class AgentsService : public KeyedService, public mojom::AgentDoor {
   std::map<std::string, AgentPatience> patience_;
   std::vector<std::unique_ptr<Agent>> agents_;
   base::RepeatingClosureList changed_callbacks_;
+  base::RepeatingClosureList activity_callbacks_;
+  bool has_activity_ = false;
   base::CallbackListSubscription settings_subscription_;
   base::CallbackListSubscription spaces_subscription_;
   base::CallbackListSubscription terminating_subscription_;

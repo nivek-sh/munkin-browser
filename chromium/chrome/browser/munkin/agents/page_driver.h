@@ -128,6 +128,14 @@ class PageDriver : public content::WebContentsObserver {
   // answer.
   void Describe(DescribeCallback callback);
 
+  // Runs `callback` with where the element with the number `ref` is now, from
+  // the corner of the page in view, or no value if it isn't there.
+  void Find(int ref,
+            base::OnceCallback<void(std::optional<gfx::Rect>)> callback);
+  // The bounds of an element are in pixels of the screen, and the page in view
+  // isn't.
+  gfx::Rect ToView(const gfx::Rect& bounds) const;
+
   // Runs `callback` once the page has settled, if it's loading.
   void WaitIfLoading(base::OnceClosure callback);
 

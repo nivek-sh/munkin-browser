@@ -90,8 +90,12 @@ export interface InstalledProgram {
   name: string;
 }
 
+// What happens to the agents when the last window closes.
+export type LastWindow = 'ask'|'keep'|'stop';
+
 export interface AgentsState {
   isOn: boolean;
+  lastWindow: LastWindow;
   profiles: AgentProfile[];
   programs: AgentProgram[];
   spaces: AgentSpace[];
@@ -133,6 +137,7 @@ export interface AgentsBrowserProxy {
   removeProfile(id: string): Promise<boolean>;
   parseSites(texts: string[], isAllowed: boolean): Promise<ParsedSite[]>;
   setBlockedSites(sites: string[]): Promise<boolean>;
+  setLastWindow(lastWindow: LastWindow): Promise<boolean>;
   selectFile(isFolder: boolean): Promise<SelectedFile>;
   // At least with the efforts of the model of `choice`.
   getModels(program: string): Promise<AiModel[]>;
@@ -167,6 +172,10 @@ export class AgentsBrowserProxyImpl implements AgentsBrowserProxy {
 
   setBlockedSites(sites: string[]) {
     return sendWithPromise<boolean>('setAgentBlockedSites', sites);
+  }
+
+  setLastWindow(lastWindow: LastWindow) {
+    return sendWithPromise<boolean>('setAgentsLastWindow', lastWindow);
   }
 
   selectFile(isFolder: boolean) {

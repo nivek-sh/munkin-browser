@@ -1780,4 +1780,256 @@
   <message name="IDS_MUNKIN_AGENTS_ASK_ALWAYS_FOLDER" desc="Button that allows to upload the files of a folder from now on.">
     Always what is in <ph name="FOLDER">$1<ex>Invoices</ex></ph>, without asking
   </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_TITLE" desc="Title of the window that shows what an agent, which is an AI program that uses the browser, does. Munkin is the name of the browser.">
+    <ph name="PROGRAM">$1<ex>Claude Code</ex></ph> in Munkin
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_ALL_TITLE" desc="Title of the window that shows what all the agents do. Munkin is the name of the browser.">
+    Agents in Munkin
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_NO_PAGES" desc="Shown in the window the window that shows what an agent, which is an AI program that uses the browser, does. instead of the page, when it has none.">
+    It doesn’t have any page open
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_IN_CONTROL" desc="Shown in the window that shows what an agent, which is an AI program that uses the browser, does. It means that the person uses the page now, and not the agent.">
+    You’re in control
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_ON_TOP" desc="Button of the window that shows what an agent, which is an AI program that uses the browser, does. It keeps it over the other windows.">
+    Always on top
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_STEPS" desc="Title of the list of what an agent has done.">
+    Steps
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_STEPS_HELP" desc="Hint under the list of what an agent has done.">
+    Press a step to see where it was
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_DOCK" desc="Button that keeps the list of steps of an agent at the side of its page.">
+    Keep at the side
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_CLOSE_STEPS" desc="Button that closes the list of steps of an agent.">
+    Close
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_TAKE" desc="Button of the window that shows what an agent, which is an AI program that uses the browser, does. With it, the person uses the page, and the agent waits.">
+    Take control
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_GIVE_BACK" desc="Button of the window that shows what an agent, which is an AI program that uses the browser, does. The agent can use the page again.">
+    Give back to the agent
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_KEEP" desc="Button of the window that shows what an agent, which is an AI program that uses the browser, does. The page becomes a tab of the person.">
+    Keep this page
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_KEEP_HELP" desc="Tooltip of the button that makes the page of an agent a tab of the person.">
+    Makes it one of your tabs. The agent won’t have it anymore
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_PAUSE" desc="Button or menu item that makes an agent wait.">
+    Pause
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_RESUME" desc="Button or menu item that lets a paused agent go on.">
+    Resume
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_STOP" desc="Button or menu item that stops an agent and closes its pages.">
+    Stop it
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_AGAIN" desc="Button or menu item that lets an agent that was stopped use the browser again.">
+    Let it work again
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_ANSWER" desc="Button of the window that shows what an agent, which is an AI program that uses the browser, does. It shows what the agent asks the person.">
+    Answer
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_SEE" desc="Menu item that shows what an agent is doing.">
+    See
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_SEE_ALL" desc="Menu item and button that show what all the agents are doing.">
+    See all
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_STOP_ALL" desc="Menu item that stops all the agents.">
+    Stop all
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_SETTINGS" desc="Menu item that opens the settings of the agents.">
+    Agent settings
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_ASKS" desc="Menu item and notification: an agent needs an answer of the person.">
+    <ph name="PROGRAM">$1<ex>Claude Code</ex></ph> asks you something
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_MENU_AGENT" desc="Menu item of an agent, with its name and what it does.">
+    <ph name="PROGRAM">$1<ex>Claude Code</ex></ph>: <ph name="STEP">$2<ex>Read the page</ex></ph>
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_TRAY_ASKS" desc="Tooltip of the icon by the clock. An agent needs an answer of the person. Munkin is the name of the browser.">
+    Munkin: <ph name="PROGRAM">$1<ex>Claude Code</ex></ph> needs you
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_TRAY_ONE" desc="Tooltip of the icon by the clock. Munkin is the name of the browser.">
+    Munkin: 1 agent working
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_TRAY_MANY" desc="Tooltip of the icon by the clock. The number is 2 or more. Munkin is the name of the browser.">
+    Munkin: <ph name="NUMBER">$1<ex>2</ex></ph> agents working
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_TRAY_NONE" desc="Tooltip of the icon by the clock. Munkin is the name of the browser.">
+    Munkin: no agent is working
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_EXIT_ONE" desc="Title of the dialog shown when the person closes the last window of the browser.">
+    1 agent is working
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_EXIT_MANY" desc="Title of the dialog shown when the person closes the last window of the browser. The number is 2 or more.">
+    <ph name="NUMBER">$1<ex>2</ex></ph> agents are working
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_EXIT_BODY" desc="Text of the dialog shown when the person closes the last window of the browser and agents are working. Munkin is the name of the browser.">
+    This is the last window. If they go on, the icon of Munkin stays by the clock until they finish.
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_EXIT_KEEP" desc="Button of the dialog shown when the person closes the last window of the browser and agents are working.">
+    Go on in the background
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_EXIT_STOP" desc="Button of the dialog shown when the person closes the last window of the browser and agents are working.">
+    Stop them and exit
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_EXIT_REMEMBER" desc="Checkbox of the dialog shown when the person closes the last window of the browser and agents are working.">
+    Remember my choice
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_NOW_GONE" desc="What an agent does now.">
+    The program has closed
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_NOW_STOPPED" desc="What an agent does now. The person has stopped it.">
+    Stopped: it can’t do anything here
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_NOW_YOU" desc="What an agent does now. The person is using its page.">
+    The agent is waiting
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_NOW_PAUSED" desc="What an agent does now.">
+    Paused
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_NOW_ASKS" desc="What an agent does now.">
+    Waiting for your answer
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_NOW_LOADING" desc="What an agent does now.">
+    Loading <ph name="SITE">$1<ex>github.com</ex></ph>…
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_NOW_IDLE" desc="What an agent does now.">
+    It hasn’t done anything yet
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_STEP_ELEMENT" desc="The name of a button or a field, in quotes. It goes inside a sentence like: Typed in “Subject”.">
+    “<ph name="NAME">$1<ex>Subject</ex></ph>”
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_STEP_NAMELESS" desc="A button or a field that has no name. It goes inside a sentence like: Pressed “Send”.">
+    an element without a name
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_STEP_A_FILE" desc="Goes inside a sentence like: Uploaded invoice.pdf.">
+    a file
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_STEP_A_PAGE" desc="Goes inside a sentence like: Opened github.com.">
+    a page
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_STEP_CLICK" desc="A step in the list of what an agent has done, in the past.">
+    Pressed <ph name="ELEMENT">$1<ex>“Subject”</ex></ph>
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_STEP_HOVER" desc="A step in the list of what an agent has done, in the past.">
+    Put the pointer over <ph name="ELEMENT">$1<ex>“Subject”</ex></ph>
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_STEP_TYPE" desc="A step in the list of what an agent has done, in the past.">
+    Typed in <ph name="ELEMENT">$1<ex>“Subject”</ex></ph>
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_STEP_SELECT" desc="A step in the list of what an agent has done, in the past.">
+    Chose an option in <ph name="ELEMENT">$1<ex>“Subject”</ex></ph>
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_STEP_KEY" desc="A step in the list of what an agent has done, in the past.">
+    Pressed the <ph name="KEY">$1<ex>Enter</ex></ph> key
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_STEP_UPLOAD" desc="A step in the list of what an agent has done, in the past.">
+    Uploaded <ph name="FILE">$1<ex>invoice.pdf</ex></ph>
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_STEP_OPEN" desc="A step in the list of what an agent has done, in the past.">
+    Opened <ph name="SITE">$1<ex>github.com</ex></ph>
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_STEP_NAVIGATE" desc="A step in the list of what an agent has done, in the past.">
+    Went to <ph name="SITE">$1<ex>github.com</ex></ph>
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_STEP_READ" desc="A step in the list of what an agent has done, in the past.">
+    Read the page
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_STEP_PICTURE" desc="A step in the list of what an agent has done, in the past.">
+    Took a picture of the page
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_STEP_SCROLL" desc="A step in the list of what an agent has done, in the past.">
+    Scrolled the page
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_STEP_WAIT" desc="A step in the list of what an agent has done, in the past.">
+    Waited for the page
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_STEP_CLOSE" desc="A step in the list of what an agent has done, in the past.">
+    Closed the page
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_STEP_FILES" desc="A step in the list of what an agent has done, in the past.">
+    Looked at the files that it can use
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_STEP_SPACES" desc="A step in the list of what an agent has done, in the past. Spaces are groups of tabs.">
+    Looked at your spaces
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_STEP_TABS" desc="A step in the list of what an agent has done, in the past.">
+    Looked at your tabs
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_STEP_HELP" desc="A step in the list of what an agent has done, in the past.">
+    Asked you for help
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_TYPED" desc="Detail of a step of an agent: how much it typed.">
+    <ph name="NUMBER">$1<ex>20</ex></ph> characters
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_SENT" desc="Detail of a step of an agent: how much of a page its program got.">
+    <ph name="NUMBER">$1<ex>20</ex></ph> characters sent to the program
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_DETAIL" desc="Detail of a step of an agent: the site and something else.">
+    <ph name="SITE">$1<ex>github.com</ex></ph> · <ph name="DETAIL">$2<ex>20 characters</ex></ph>
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_ERROR_REFUSED" desc="Why a step of an agent didn’t work.">
+    You didn’t allow it
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_ERROR_FILE" desc="Why a step of an agent didn’t work.">
+    It can’t use that file
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_ERROR_ELEMENT" desc="Why a step of an agent didn’t work.">
+    The element couldn’t be used
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_ERROR_NOT_LOADED" desc="Why a step of an agent didn’t work.">
+    The page didn’t load
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_ERROR_GONE" desc="Why a step of an agent didn’t work.">
+    The page was closed
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_ERROR_PASSWORD" desc="Why a step of an agent didn’t work.">
+    Agents can’t use password fields
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_ERROR_PENDING" desc="Why a step of an agent didn’t work.">
+    It was waiting for your answer
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_ERROR_SITE" desc="Why a step of an agent didn’t work.">
+    It can’t go to that site
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_ERROR_CHANGED" desc="Why a step of an agent didn’t work.">
+    The page had changed
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_ERROR_STOPPED" desc="Why a step of an agent didn’t work.">
+    You stopped it
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_ERROR_TIMEOUT" desc="Why a step of an agent didn’t work.">
+    It took too long
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_ERROR_PAGES" desc="Why a step of an agent didn’t work.">
+    It had too many pages open
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_ERROR_CONTROL" desc="Why a step of an agent didn’t work.">
+    You were using the page
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_ERROR_OTHER" desc="Why a step of an agent didn’t work.">
+    It didn’t work
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_ASK_SEE" desc="Link of the question of an agent about one of its pages. It shows the page.">
+    See the page
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_LAST_WINDOW" desc="Label of the list to choose what happens to the agents that are working when the person closes the last window of the browser.">
+    When you close the last window and there are agents working
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_LAST_WINDOW_ASK" desc="Item of the list to choose what happens to the agents when the person closes the last window of the browser.">
+    Ask
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_LAST_WINDOW_KEEP" desc="Item of the list to choose what happens to the agents when the person closes the last window of the browser.">
+    They go on in the background
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_LAST_WINDOW_STOP" desc="Item of the list to choose what happens to the agents when the person closes the last window of the browser.">
+    They stop
+  </message>
 </grit-part>

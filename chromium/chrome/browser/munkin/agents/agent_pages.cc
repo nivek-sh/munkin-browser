@@ -102,6 +102,9 @@ void AgentPages::CloseNotAllowed() {
   std::vector<AgentPage*> closed;
   for (const std::unique_ptr<AgentPage>& page : pages_) {
     const GURL& url = page->web_contents()->GetLastCommittedURL();
+    if (page->helper()) {
+      continue;
+    }
     if (CheckSpace(page->space()) ||
         (url.SchemeIsHTTPOrHTTPS() &&
          Decide(page->space(), url, page.get()) != SiteDecision::kAllowed)) {
@@ -111,6 +114,48 @@ void AgentPages::CloseNotAllowed() {
   for (AgentPage* const page : closed) {
     ClosePage(page);
   }
+}
+
+void AgentPages::CloseAll(const PageError& error) {
+  while (!pages_.empty()) {
+    AgentPage* const page = pages_.back().get();
+    page->driver().Interrupt(error);
+    ClosePage(page);
+  }
+}
+
+void AgentPages::OnProgramGone() {
+  allowed_sites_.clear();
+}
+
+void AgentPages::GiveToPerson(AgentPage& page, AgentPage::Helper* helper) {
+  const AgentQuestion* const question = questions_->pending();
+  // What they are going to do is what it asked for.
+  if (!question || question->kind != AgentQuestion::Kind::kHelp) {
+    questions_->ForgetPage(page.id());
+  }
+  page.GiveToPerson(helper);
+  service_->OnActivity();
+}
+
+void AgentPages::OnPageChanged() {
+  service_->OnActivity();
+}
+
+void AgentPages::TakeBack() {
+  for (const std::unique_ptr<AgentPage>& page : pages_) {
+    if (page->helper()) {
+      page->TakeBack();
+    }
+  }
+  service_->OnActivity();
+}
+
+std::unique_ptr<content::WebContents> AgentPages::GiveAway(AgentPage& page) {
+  page.driver().Interrupt({"page_gone", "The person has kept this page."});
+  std::unique_ptr<content::WebContents> contents = page.ReleaseContents();
+  ClosePage(&page);
+  return contents;
 }
 
 SiteDecision AgentPages::Decide(const std::string& space,
@@ -308,6 +353,10 @@ void AgentPages::ForgetQuestions(const AgentPage& page) {
   questions_->ForgetPage(page.id());
 }
 
+bool AgentPages::IsWatched() {
+  return is_watched_;
+}
+
 bool AgentPages::CanAddPage() {
   const AgentProfile* const permissions = get_permissions_.Run();
   return permissions &&
@@ -317,7 +366,11 @@ bool AgentPages::CanAddPage() {
 std::string AgentPages::AddOpenedPage(
     const AgentPage& opener,
     std::unique_ptr<content::WebContents> contents) {
-  return Add(opener.space(), std::move(contents))->id();
+  AgentPage* const page = Add(opener.space(), std::move(contents));
+  if (opener.helper()) {
+    page->GiveToPerson(opener.helper());
+  }
+  return page->id();
 }
 
 void AgentPages::ClosePage(AgentPage* page) {
@@ -328,6 +381,7 @@ void AgentPages::ClosePage(AgentPage* page) {
     const std::unique_ptr<AgentPage> closed = std::move(*it);
     pages_.erase(it);
     questions_->ForgetPage(closed->id());
+    service_->OnActivity();
   }
 }
 
@@ -350,6 +404,7 @@ AgentPage* AgentPages::Add(const std::string& space,
   pages_.push_back(std::make_unique<AgentPage>(
       this, base::StrCat({"p", base::NumberToString(++last_id_)}), space,
       std::move(contents)));
+  service_->OnActivity();
   return pages_.back().get();
 }
 

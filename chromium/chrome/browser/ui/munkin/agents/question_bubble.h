@@ -5,8 +5,6 @@
 #ifndef CHROME_BROWSER_UI_MUNKIN_AGENTS_QUESTION_BUBBLE_H_
 #define CHROME_BROWSER_UI_MUNKIN_AGENTS_QUESTION_BUBBLE_H_
 
-class BrowserWindowInterface;
-
 namespace views {
 class View;
 class Widget;
@@ -17,10 +15,11 @@ namespace munkin {
 class AgentsService;
 
 // Shows what the agents ask the person, one question after another, under
-// `anchor`. It closes when there are no more.
+// `anchor`, or where the pointer is if it's null. It starts with the one with
+// the id `question`, if it's there. It closes when there are no more.
 views::Widget* ShowQuestionBubble(views::View* anchor,
-                                  BrowserWindowInterface* browser,
-                                  AgentsService* service);
+                                  AgentsService* service,
+                                  int question = 0);
 
 }  // namespace munkin
 

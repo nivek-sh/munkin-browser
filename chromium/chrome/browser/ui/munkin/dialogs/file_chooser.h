@@ -8,9 +8,11 @@
 #include <string>
 
 #include "base/functional/callback_forward.h"
+#include "ui/gfx/native_ui_types.h"
 #include "ui/shell_dialogs/select_file_dialog.h"
 
 class BrowserWindowInterface;
+class Profile;
 
 namespace base {
 class FilePath;
@@ -29,7 +31,9 @@ void ChooseJsonFile(BrowserWindowInterface* browser,
 
 // Asks for any file that is there, starting from the folder that the person
 // used last.
-void ChooseFile(BrowserWindowInterface* browser,
+// `window` is the one that waits for it.
+void ChooseFile(Profile* profile,
+                gfx::NativeWindow window,
                 int title,
                 base::OnceCallback<void(const base::FilePath&)> chosen);
 

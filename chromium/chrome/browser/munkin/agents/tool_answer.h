@@ -14,9 +14,14 @@
 #include "base/memory/weak_ptr.h"
 #include "base/values.h"
 #include "chrome/browser/munkin/agents/agent_log.h"
+#include "chrome/browser/munkin/agents/agent_steps.h"
 #include "chrome/common/munkin/agents.mojom.h"
 
 class GURL;
+
+namespace gfx {
+class Rect;
+}  // namespace gfx
 
 namespace munkin {
 
@@ -35,8 +40,20 @@ class ToolAnswer {
   ToolAnswer& operator=(ToolAnswer&&) = delete;
   ~ToolAnswer();
 
-  // The space and the page that it's about, for what is written down.
+  // From now on, the person sees it in `steps` too.
+  void ShowIn(base::WeakPtr<AgentSteps> steps);
+
+  // The space and the address that it's about, for what is written down and
+  // what the person sees. The rest of them are the same.
   void SetPlace(const std::string& space, const GURL& url);
+  // The id of the page or the tab.
+  void SetPage(const std::string& page);
+  // What the page calls the element that it's on, the number that it has, and
+  // where it is.
+  void SetElement(const std::string& name, int ref, const gfx::Rect& bounds);
+  // The name of a file or of a key.
+  void SetDetail(const std::string& detail);
+  void SetCharacters(int characters);
 
   // `about` goes first, and then `text`, which is what the page has, and
   // `picture`, which is a JPEG.
@@ -49,9 +66,11 @@ class ToolAnswer {
 
  private:
   void Finish(mojom::ToolResultPtr result);
+  void Show();
 
   base::WeakPtr<AgentsService> service_;
-  AgentLogEntry entry_;
+  AgentStep step_;
+  base::WeakPtr<AgentSteps> steps_;
   mojom::AgentHost::CallToolCallback callback_;
 };
 

@@ -73,8 +73,9 @@ class PageGuard : public content::WebContentsUserData<PageGuard> {
   PageGuard& operator=(const PageGuard&) = delete;
   ~PageGuard() override;
 
-  // Whether `contents`, which can be null, is of an agent. What would show
-  // something to the person, or open other programs, can't happen in them.
+  // Whether `contents`, which can be null, is of an agent, and the agent is who
+  // uses it now. What would show something to the person, or open other
+  // programs, can't happen in them.
   static bool IsAgentPage(content::WebContents* contents);
 
   static void MaybeCreateAndAddThrottle(
@@ -102,6 +103,11 @@ class PageGuard : public content::WebContentsUserData<PageGuard> {
   }
   void AllowSite(const std::string& site);
 
+  // Whether the person is using the page themselves, so it's like any other of
+  // them. The pages that it opens are of them too.
+  bool is_of_person() const { return is_of_person_; }
+  void set_is_of_person(bool is_of_person) { is_of_person_ = is_of_person; }
+
  private:
   friend class content::WebContentsUserData<PageGuard>;
   // `opener` is the one that has opened it, or null.
@@ -113,6 +119,7 @@ class PageGuard : public content::WebContentsUserData<PageGuard> {
   const raw_ref<Delegate> delegate_;
   const std::string space_;
   std::vector<std::string> allowed_sites_;
+  bool is_of_person_ = false;
 
   WEB_CONTENTS_USER_DATA_KEY_DECL();
 };

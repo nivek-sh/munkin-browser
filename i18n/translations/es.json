@@ -5100,5 +5100,425 @@
     "name": "IDS_MUNKIN_AGENTS_ASK_ALWAYS_FOLDER",
     "source": "Always what is in <ph name=\"FOLDER\">$1<ex>Invoices</ex></ph>, without asking",
     "message": "Siempre lo que haya en <ph name=\"FOLDER\">$1<ex>Facturas</ex></ph>, sin preguntar"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_TITLE",
+    "source": "<ph name=\"PROGRAM\">$1<ex>Claude Code</ex></ph> in Munkin",
+    "message": "<ph name=\"PROGRAM\">$1<ex>Claude Code</ex></ph> en Munkin"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_ALL_TITLE",
+    "source": "Agents in Munkin",
+    "message": "Agentes en Munkin"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_NO_PAGES",
+    "source": "It doesn’t have any page open",
+    "message": "No tiene ninguna página abierta"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_IN_CONTROL",
+    "source": "You’re in control",
+    "message": "Tienes el control"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_ON_TOP",
+    "source": "Always on top",
+    "message": "Siempre encima"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_STEPS",
+    "source": "Steps",
+    "message": "Pasos"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_STEPS_HELP",
+    "source": "Press a step to see where it was",
+    "message": "Pulsa un paso para ver dónde fue"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_DOCK",
+    "source": "Keep at the side",
+    "message": "Dejar al lado"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_CLOSE_STEPS",
+    "source": "Close",
+    "message": "Cerrar"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_TAKE",
+    "source": "Take control",
+    "message": "Tomar el control"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_GIVE_BACK",
+    "source": "Give back to the agent",
+    "message": "Devolver al agente"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_KEEP",
+    "source": "Keep this page",
+    "message": "Quedármela"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_KEEP_HELP",
+    "source": "Makes it one of your tabs. The agent won’t have it anymore",
+    "message": "La convierte en una pestaña tuya. El agente ya no la tendrá"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_PAUSE",
+    "source": "Pause",
+    "message": "Pausar"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_RESUME",
+    "source": "Resume",
+    "message": "Reanudar"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_STOP",
+    "source": "Stop it",
+    "message": "Parar"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_AGAIN",
+    "source": "Let it work again",
+    "message": "Dejarle seguir"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_ANSWER",
+    "source": "Answer",
+    "message": "Responder"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_SEE",
+    "source": "See",
+    "message": "Ver"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_SEE_ALL",
+    "source": "See all",
+    "message": "Ver todos"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_STOP_ALL",
+    "source": "Stop all",
+    "message": "Parar todos"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_SETTINGS",
+    "source": "Agent settings",
+    "message": "Ajustes de agentes"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_ASKS",
+    "source": "<ph name=\"PROGRAM\">$1<ex>Claude Code</ex></ph> asks you something",
+    "message": "<ph name=\"PROGRAM\">$1<ex>Claude Code</ex></ph> te pregunta algo"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_MENU_AGENT",
+    "source": "<ph name=\"PROGRAM\">$1<ex>Claude Code</ex></ph>: <ph name=\"STEP\">$2<ex>Read the page</ex></ph>",
+    "message": "<ph name=\"PROGRAM\">$1<ex>Claude Code</ex></ph>: <ph name=\"STEP\">$2<ex>Read the page</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_TRAY_ASKS",
+    "source": "Munkin: <ph name=\"PROGRAM\">$1<ex>Claude Code</ex></ph> needs you",
+    "message": "Munkin: <ph name=\"PROGRAM\">$1<ex>Claude Code</ex></ph> necesita que mires"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_TRAY_ONE",
+    "source": "Munkin: 1 agent working",
+    "message": "Munkin: 1 agente trabajando"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_TRAY_MANY",
+    "source": "Munkin: <ph name=\"NUMBER\">$1<ex>2</ex></ph> agents working",
+    "message": "Munkin: <ph name=\"NUMBER\">$1<ex>2</ex></ph> agentes trabajando"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_TRAY_NONE",
+    "source": "Munkin: no agent is working",
+    "message": "Munkin: ningún agente trabajando"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_EXIT_ONE",
+    "source": "1 agent is working",
+    "message": "Hay 1 agente trabajando"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_EXIT_MANY",
+    "source": "<ph name=\"NUMBER\">$1<ex>2</ex></ph> agents are working",
+    "message": "Hay <ph name=\"NUMBER\">$1<ex>2</ex></ph> agentes trabajando"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_EXIT_BODY",
+    "source": "This is the last window. If they go on, the icon of Munkin stays by the clock until they finish.",
+    "message": "Es la última ventana. Si siguen, el icono de Munkin se queda junto al reloj hasta que terminen."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_EXIT_KEEP",
+    "source": "Go on in the background",
+    "message": "Seguir en segundo plano"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_EXIT_STOP",
+    "source": "Stop them and exit",
+    "message": "Pararlos y salir"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_EXIT_REMEMBER",
+    "source": "Remember my choice",
+    "message": "Recordar mi elección"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_NOW_GONE",
+    "source": "The program has closed",
+    "message": "El programa se cerró"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_NOW_STOPPED",
+    "source": "Stopped: it can’t do anything here",
+    "message": "Parado: ya no puede hacer nada aquí"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_NOW_YOU",
+    "source": "The agent is waiting",
+    "message": "El agente espera"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_NOW_PAUSED",
+    "source": "Paused",
+    "message": "En pausa"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_NOW_ASKS",
+    "source": "Waiting for your answer",
+    "message": "Espera tu respuesta"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_NOW_LOADING",
+    "source": "Loading <ph name=\"SITE\">$1<ex>github.com</ex></ph>…",
+    "message": "Cargando <ph name=\"SITE\">$1<ex>github.com</ex></ph>…"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_NOW_IDLE",
+    "source": "It hasn’t done anything yet",
+    "message": "Todavía no ha hecho nada"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_STEP_ELEMENT",
+    "source": "“<ph name=\"NAME\">$1<ex>Subject</ex></ph>”",
+    "message": "«<ph name=\"NAME\">$1<ex>Subject</ex></ph>»"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_STEP_NAMELESS",
+    "source": "an element without a name",
+    "message": "un elemento sin nombre"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_STEP_A_FILE",
+    "source": "a file",
+    "message": "un archivo"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_STEP_A_PAGE",
+    "source": "a page",
+    "message": "una página"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_STEP_CLICK",
+    "source": "Pressed <ph name=\"ELEMENT\">$1<ex>“Subject”</ex></ph>",
+    "message": "Pulsó <ph name=\"ELEMENT\">$1<ex>“Subject”</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_STEP_HOVER",
+    "source": "Put the pointer over <ph name=\"ELEMENT\">$1<ex>“Subject”</ex></ph>",
+    "message": "Puso el cursor sobre <ph name=\"ELEMENT\">$1<ex>“Subject”</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_STEP_TYPE",
+    "source": "Typed in <ph name=\"ELEMENT\">$1<ex>“Subject”</ex></ph>",
+    "message": "Escribió en <ph name=\"ELEMENT\">$1<ex>“Subject”</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_STEP_SELECT",
+    "source": "Chose an option in <ph name=\"ELEMENT\">$1<ex>“Subject”</ex></ph>",
+    "message": "Eligió una opción en <ph name=\"ELEMENT\">$1<ex>“Subject”</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_STEP_KEY",
+    "source": "Pressed the <ph name=\"KEY\">$1<ex>Enter</ex></ph> key",
+    "message": "Pulsó la tecla <ph name=\"KEY\">$1<ex>Enter</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_STEP_UPLOAD",
+    "source": "Uploaded <ph name=\"FILE\">$1<ex>invoice.pdf</ex></ph>",
+    "message": "Subió <ph name=\"FILE\">$1<ex>invoice.pdf</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_STEP_OPEN",
+    "source": "Opened <ph name=\"SITE\">$1<ex>github.com</ex></ph>",
+    "message": "Abrió <ph name=\"SITE\">$1<ex>github.com</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_STEP_NAVIGATE",
+    "source": "Went to <ph name=\"SITE\">$1<ex>github.com</ex></ph>",
+    "message": "Fue a <ph name=\"SITE\">$1<ex>github.com</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_STEP_READ",
+    "source": "Read the page",
+    "message": "Leyó la página"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_STEP_PICTURE",
+    "source": "Took a picture of the page",
+    "message": "Hizo una captura de la página"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_STEP_SCROLL",
+    "source": "Scrolled the page",
+    "message": "Se desplazó por la página"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_STEP_WAIT",
+    "source": "Waited for the page",
+    "message": "Esperó a la página"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_STEP_CLOSE",
+    "source": "Closed the page",
+    "message": "Cerró la página"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_STEP_FILES",
+    "source": "Looked at the files that it can use",
+    "message": "Miró los archivos que puede usar"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_STEP_SPACES",
+    "source": "Looked at your spaces",
+    "message": "Miró tus espacios"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_STEP_TABS",
+    "source": "Looked at your tabs",
+    "message": "Miró tus pestañas"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_STEP_HELP",
+    "source": "Asked you for help",
+    "message": "Te pidió ayuda"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_TYPED",
+    "source": "<ph name=\"NUMBER\">$1<ex>20</ex></ph> characters",
+    "message": "<ph name=\"NUMBER\">$1<ex>20</ex></ph> caracteres"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_SENT",
+    "source": "<ph name=\"NUMBER\">$1<ex>20</ex></ph> characters sent to the program",
+    "message": "<ph name=\"NUMBER\">$1<ex>20</ex></ph> caracteres enviados al programa"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_DETAIL",
+    "source": "<ph name=\"SITE\">$1<ex>github.com</ex></ph> · <ph name=\"DETAIL\">$2<ex>20 characters</ex></ph>",
+    "message": "<ph name=\"SITE\">$1<ex>github.com</ex></ph> · <ph name=\"DETAIL\">$2<ex>20 characters</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_ERROR_REFUSED",
+    "source": "You didn’t allow it",
+    "message": "No lo permitiste"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_ERROR_FILE",
+    "source": "It can’t use that file",
+    "message": "No puede usar ese archivo"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_ERROR_ELEMENT",
+    "source": "The element couldn’t be used",
+    "message": "No se pudo usar el elemento"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_ERROR_NOT_LOADED",
+    "source": "The page didn’t load",
+    "message": "La página no cargó"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_ERROR_GONE",
+    "source": "The page was closed",
+    "message": "La página estaba cerrada"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_ERROR_PASSWORD",
+    "source": "Agents can’t use password fields",
+    "message": "Los agentes no pueden usar campos de contraseña"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_ERROR_PENDING",
+    "source": "It was waiting for your answer",
+    "message": "Esperaba tu respuesta"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_ERROR_SITE",
+    "source": "It can’t go to that site",
+    "message": "No puede entrar en ese sitio"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_ERROR_CHANGED",
+    "source": "The page had changed",
+    "message": "La página había cambiado"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_ERROR_STOPPED",
+    "source": "You stopped it",
+    "message": "Lo paraste"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_ERROR_TIMEOUT",
+    "source": "It took too long",
+    "message": "Tardó demasiado"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_ERROR_PAGES",
+    "source": "It had too many pages open",
+    "message": "Tenía demasiadas páginas abiertas"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_ERROR_CONTROL",
+    "source": "You were using the page",
+    "message": "Estabas usando la página"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_ERROR_OTHER",
+    "source": "It didn’t work",
+    "message": "No funcionó"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_ASK_SEE",
+    "source": "See the page",
+    "message": "Ver la página"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_LAST_WINDOW",
+    "source": "When you close the last window and there are agents working",
+    "message": "Al cerrar la última ventana con agentes trabajando"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_LAST_WINDOW_ASK",
+    "source": "Ask",
+    "message": "Preguntar"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_LAST_WINDOW_KEEP",
+    "source": "They go on in the background",
+    "message": "Siguen en segundo plano"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_LAST_WINDOW_STOP",
+    "source": "They stop",
+    "message": "Se paran"
   }
 ]

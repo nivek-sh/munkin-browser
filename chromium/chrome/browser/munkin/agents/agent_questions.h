@@ -165,6 +165,9 @@ class AgentQuestions {
 
   // Forgets the question if it's about `page`, which is gone.
   void ForgetPage(std::string_view page);
+  // Forgets it whatever it's about, and the answers that nobody has used. If
+  // it's paused, it still is.
+  void ForgetAll();
 
   // Returns null if there's nothing to ask.
   const AgentQuestion* pending() const {
