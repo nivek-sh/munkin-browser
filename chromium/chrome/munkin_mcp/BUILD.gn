@@ -12,10 +12,15 @@ source_set("protocol") {
   sources = [
     "mcp_server.cc",
     "mcp_server.h",
+    "t3code_mode.cc",
+    "t3code_mode.h",
     "tools.cc",
     "tools.h",
   ]
-  public_deps = [ "//base" ]
+  public_deps = [
+    "//base",
+    "//chrome/common/munkin:agent_mode",
+  ]
 }
 
 process_version_rc_template("version_resource") {
@@ -51,7 +56,10 @@ executable("munkin_mcp") {
 }
 
 test("munkin_mcp_unittests") {
-  sources = [ "mcp_server_unittest.cc" ]
+  sources = [
+    "mcp_server_unittest.cc",
+    "t3code_mode_unittest.cc",
+  ]
   deps = [
     ":protocol",
     "//base",

@@ -20,6 +20,7 @@
 #include "chrome/browser/munkin/agents/agent_log.h"
 #include "chrome/browser/ui/munkin/ai/agent_program.h"
 #include "chrome/browser/ui/munkin/ai/agent_protocol.h"
+#include "chrome/common/munkin/agent_mode.h"
 #include "chrome/common/munkin/agents.mojom.h"
 #include "mojo/public/cpp/bindings/remote.h"
 
@@ -39,6 +40,7 @@ class AgentTask {
       AgentsService* service,
       AgentProgram program,
       const std::string& profile,
+      AgentMode mode,
       base::RepeatingClosure on_changed);
   AgentTask(const AgentTask&) = delete;
   AgentTask& operator=(const AgentTask&) = delete;
@@ -50,6 +52,7 @@ class AgentTask {
   const std::string& profile() const { return profile_; }
   // The one of the bridge.
   const std::string& key() const { return key_; }
+  void SetMode(AgentMode mode);
   // Returns null until it uses the browser.
   Agent* GetAgent() const;
 

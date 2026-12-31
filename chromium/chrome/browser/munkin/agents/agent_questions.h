@@ -18,6 +18,7 @@
 #include "base/time/time.h"
 #include "base/timer/timer.h"
 #include "chrome/browser/munkin/agents/agent_settings.h"
+#include "chrome/common/munkin/agent_mode.h"
 #include "url/gurl.h"
 
 namespace munkin {
@@ -75,6 +76,9 @@ struct AgentQuestion {
   std::string reason;
   // Whether going there also sends a form.
   bool sends_form = false;
+  // Whether no AI can allow it: it's about money, or about a file that the
+  // person may not want anyone to see.
+  bool needs_person = false;
   base::FilePath file;
   // If it's known.
   std::optional<int64_t> size;
@@ -94,6 +98,12 @@ enum class AgentReply {
 // Whether the person can answer `question` inside a program that asks in
 // `place` too.
 bool CanAskInProgram(const AgentQuestion& question, AskPlace place);
+
+// Whether an agent in `mode` can do what `question` is about without asking.
+bool CanAllowAlone(const AgentQuestion& question, AgentMode mode);
+
+// Whether an AI can allow what `question` is about, instead of the person.
+bool CanReview(const AgentQuestion& question);
 
 // Whether the person can say yes to `question` until the program closes.
 bool CanLastWhileConnected(const AgentQuestion& question);
@@ -120,6 +130,15 @@ struct AgentAnswer {
   AgentReply reply = AgentReply::kNo;
   // The one that the person has chosen, only for kUpload.
   base::FilePath file;
+  // Who has allowed it.
+  enum class By {
+    kPerson,
+    // Nobody has been asked, because of the mode of the agent.
+    kMode,
+    // The AI that looks at it before the person.
+    kReview,
+  };
+  By by = By::kPerson;
 };
 
 // How much an agent has insisted. It's of its program, so it doesn't start
@@ -137,6 +156,11 @@ class AgentQuestions {
   using RepliedCallback =
       base::RepeatingCallback<void(const AgentQuestion&, const AgentAnswer&)>;
 
+  // Has an AI look at a question. It says yes only if it's clear.
+  using Reviewer =
+      base::RepeatingCallback<void(const AgentQuestion&,
+                                   base::OnceCallback<void(bool is_allowed)>)>;
+
   // How long a tool waits. The programs give up on the ones that take longer,
   // unless they are asking the person themselves.
   static constexpr base::TimeDelta kTimeToWait = base::Seconds(45);
@@ -147,6 +171,7 @@ class AgentQuestions {
   // `on_changed` when there's another question, or none. `patience` has to live
   // longer.
   AgentQuestions(AgentPatience& patience,
+                 Reviewer reviewer,
                  RepliedCallback on_replied,
                  base::RepeatingClosure on_changed);
   AgentQuestions(const AgentQuestions&) = delete;
@@ -163,15 +188,20 @@ class AgentQuestions {
   // another agent of it. It doesn't tell about it.
   void CheckPaused();
 
+  // It's supervised until then. What it was asking doesn't wait anymore if it
+  // can do it alone in `mode`.
+  void SetMode(AgentMode mode);
+  AgentMode mode() const { return mode_; }
+
   // Forgets the question if it's about `page`, which is gone.
   void ForgetPage(std::string_view page);
   // Forgets it whatever it's about, and the answers that nobody has used. If
   // it's paused, it still is.
   void ForgetAll();
 
-  // Returns null if there's nothing to ask.
+  // Returns null if there's nothing to ask the person.
   const AgentQuestion* pending() const {
-    return pending_ ? &*pending_ : nullptr;
+    return pending_ && !is_reviewing_ ? &*pending_ : nullptr;
   }
   bool is_paused() const { return patience_->is_paused; }
 
@@ -196,16 +226,23 @@ class AgentQuestions {
   };
 
   void Pause();
+  void OnReviewed(int id, bool is_allowed);
+  // Ends the question with an answer to it.
+  void Resolve(const AgentAnswer& answer);
   void StopWaitingLater(int waiter, base::TimeDelta time);
   void StopWaiting(int waiter, base::TimeDelta time);
   // Ends the question.
   void Finish(const AgentAnswer& answer);
 
   const raw_ref<AgentPatience> patience_;
+  const Reviewer reviewer_;
   const RepliedCallback on_replied_;
   const base::RepeatingClosure on_changed_;
   std::optional<AgentQuestion> pending_;
   bool is_in_program_ = false;
+  // Whether the person doesn't know about it yet, and may never do.
+  bool is_reviewing_ = false;
+  AgentMode mode_ = AgentMode::kSupervised;
   base::OneShotTimer expiry_;
   std::vector<Waiter> waiters_;
   int last_waiter_ = 0;

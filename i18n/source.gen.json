@@ -4573,6 +4573,72 @@
     "message": "For one of these, add --profile=\"Name\" to the command that opens the bridge of Munkin in that program. Choose only the ones that you would trust it with."
   },
   {
+    "name": "IDS_MUNKIN_AGENTS_MODE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Label of the list to choose how much an AI does without asking the person.",
+    "message": "Mode"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_MODE_SUPERVISED",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Mode of an AI that uses the browser.",
+    "message": "Supervised"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_MODE_SUPERVISED_HELP",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Explains the mode called “Supervised”.",
+    "message": "It asks you before it goes to each new site, and before what is delicate, like sending, buying or deleting."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_MODE_BROWSE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Mode of an AI that uses the browser. It goes to sites on its own, and asks for the rest.",
+    "message": "Browse without asking"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_MODE_BROWSE_HELP",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Explains the mode called “Browse without asking”.",
+    "message": "It goes to sites, reads tabs and downloads files without asking you. It asks you before what is delicate, like sending, buying, deleting or uploading files."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_MODE_AUTO",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Mode of an AI that uses the browser. Another AI looks at what it asks for.",
+    "message": "Automatic"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_MODE_AUTO_HELP",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Explains the mode called “Automatic”.",
+    "message": "It browses without asking, and another AI reviews what is delicate. You only get what isn’t clear, and always what costs money. Each review takes a few seconds and uses your account of the program."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_MODE_FULL",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Mode of an AI that uses the browser. It does everything without asking the person.",
+    "message": "Full access"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_MODE_FULL_HELP",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Warning about the mode called “Full access”.",
+    "message": "It doesn’t ask you anything, not even to buy, send or upload files. A page with hidden orders could trick it inside your sessions. It still can’t go to the sites that you block."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_MODE_PROGRAM",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Item of the list of modes of a program that uses the browser. It’s the one that the person has chosen in that program.",
+    "message": "The one of the program"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_MODE_PROGRAM_HELP",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Explains the option of using the mode that the person has chosen in the program. T3 Code and Codex are programs. What begins with two dashes goes in a command, and the words after it are its values.",
+    "message": "In T3 Code it’s the one of each conversation. Codex also says its own outside of it. For the others, add --mode=browse, --mode=auto or --mode=full-access to the command that opens the bridge of Munkin. Without it, it’s supervised."
+  },
+  {
     "name": "IDS_MUNKIN_AGENTS_PLACE",
     "source": "chrome/app/munkin_strings.grdp",
     "context": "Label of the list to choose where a program asks the person before it does something.",
@@ -6841,6 +6907,12 @@
     "message": "Question for you"
   },
   {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_FULL",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Accessible name of an icon next to what an agent did without asking the person, because they had let it.",
+    "message": "Done without asking you"
+  },
+  {
     "name": "IDS_MUNKIN_AGENTS_HISTORY_FAILURE",
     "source": "chrome/app/munkin_strings.grdp",
     "context": "Accessible name of an icon next to what an agent couldn’t do.",
@@ -7229,6 +7301,24 @@
     "source": "chrome/app/munkin_strings.grdp",
     "context": "What the person answered to an agent.",
     "message": "you said always"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_REPLY_FULL",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Why an agent could do what it asked for, when nobody was asked. It goes after what it asked for.",
+    "message": "allowed by full access"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_REPLY_MODE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Why an agent could do what it asked for, when nobody was asked. It goes after what it asked for.",
+    "message": "allowed without asking you, by its mode"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_REPLY_REVIEW",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Why an agent could do what it asked for, when only another AI was asked. It goes after what it asked for.",
+    "message": "allowed by the automatic review"
   },
   {
     "name": "IDS_MUNKIN_AGENTS_WATCH_ALL_STOPPED",

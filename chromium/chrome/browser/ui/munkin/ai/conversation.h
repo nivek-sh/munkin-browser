@@ -18,6 +18,7 @@
 #include "base/values.h"
 #include "chrome/browser/ui/munkin/ai/agent_program.h"
 #include "chrome/browser/ui/munkin/ai/prompt.h"
+#include "chrome/common/munkin/agent_mode.h"
 #include "components/tabs/public/tab_interface.h"
 
 class BrowserWindowInterface;
@@ -38,6 +39,7 @@ class Conversation {
     // The id of the agent profile. Empty for the one that only uses this space.
     std::string profile;
     AgentChoice choice;
+    AgentMode mode = AgentMode::kSupervised;
   };
 
   // What goes with a question.
@@ -83,6 +85,10 @@ class Conversation {
   bool HasLiveTask() const { return is_busy_ && turn_task_; }
   // The program that does it, or has just done it.
   AgentProgram GetTaskProgram() const { return turn_task_->choice.program; }
+  // Only if there's a live task, for what's left of it.
+  void SetMode(AgentMode mode);
+  // Returns the last things that the person has asked for, the oldest first.
+  std::vector<std::string> GetRequests() const;
   // Returns null if it isn't using the browser, nor has just done it.
   AgentTask* task() { return task_.get(); }
 

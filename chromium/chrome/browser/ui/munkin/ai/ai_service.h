@@ -33,8 +33,11 @@ class Profile;
 
 namespace munkin {
 
+class Agent;
+class AgentReviewer;
 class AgentsService;
 class Conversation;
+struct AgentQuestion;
 
 // Has the conversations of a profile, and knows which programs can answer.
 class AiService : public KeyedService,
@@ -116,6 +119,10 @@ class AiService : public KeyedService,
   void OnProgramsFound(Programs programs);
   void OnLoaded(std::optional<base::DictValue> conversations);
   void OnModelsRequested(ModelsRequest* request);
+  // Looks at what `agent` asks for before the person.
+  void Review(const Agent& agent,
+              const AgentQuestion& question,
+              base::OnceCallback<void(bool is_allowed)> callback);
 
   // base::ImportantFileWriter::DataSerializer:
   std::optional<std::string> SerializeData() override;
@@ -129,6 +136,8 @@ class AiService : public KeyedService,
   std::set<std::unique_ptr<ModelsRequest>, base::UniquePtrComparator>
       models_requests_;
   std::map<std::string, std::unique_ptr<Conversation>> conversations_;
+  // Null after Shutdown().
+  std::unique_ptr<AgentReviewer> reviewer_;
   base::ImportantFileWriter writer_;
   PrefChangeRegistrar pref_registrar_;
   base::ObserverList<Observer> observers_;

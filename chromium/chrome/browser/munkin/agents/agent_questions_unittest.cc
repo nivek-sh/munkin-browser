@@ -9,9 +9,11 @@
 #include <utility>
 #include <vector>
 
+#include "base/files/file_path.h"
 #include "base/functional/bind.h"
 #include "base/functional/callback_helpers.h"
 #include "base/test/task_environment.h"
+#include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
 
 namespace munkin {
@@ -19,11 +21,19 @@ namespace {
 
 using Kind = AgentQuestion::Kind;
 using State = AgentAnswer::State;
+using By = AgentAnswer::By;
 
 AgentQuestion MakeQuestion(std::string_view url, std::string_view page = "") {
   AgentQuestion question(Kind::kVisit);
   question.url = GURL(url);
   question.page = std::string(page);
+  return question;
+}
+
+AgentQuestion MakeUse(std::string_view text = "") {
+  AgentQuestion question(Kind::kUse);
+  question.url = GURL("https://a.test/");
+  question.text = std::string(text);
   return question;
 }
 
@@ -52,8 +62,16 @@ class AgentQuestionsTest : public testing::Test {
   AgentPatience patience_;
   std::vector<AgentReply> replies_;
   int changes_ = 0;
+  std::vector<base::OnceCallback<void(bool)>> reviewed_;
   AgentQuestions questions_{
       patience_,
+      base::BindRepeating(
+          [](std::vector<base::OnceCallback<void(bool)>>* reviewed,
+             const AgentQuestion&,
+             base::OnceCallback<void(bool)> callback) {
+            reviewed->push_back(std::move(callback));
+          },
+          &reviewed_),
       base::BindRepeating(
           [](std::vector<AgentReply>* replies,
              const AgentQuestion&,
@@ -215,7 +233,7 @@ TEST_F(AgentQuestionsTest, AYesStartsTheCountAgain) {
 }
 
 TEST_F(AgentQuestionsTest, SharesThePatienceOfItsProgram) {
-  AgentQuestions other(patience_, base::DoNothing(), base::DoNothing());
+  AgentQuestions other(patience_, {}, base::DoNothing(), base::DoNothing());
   patience_.is_paused = true;
   questions_.CheckPaused();
   other.CheckPaused();
@@ -226,7 +244,8 @@ TEST_F(AgentQuestionsTest, SharesThePatienceOfItsProgram) {
 
   // Connecting again doesn't help.
   patience_.is_paused = true;
-  const AgentQuestions later(patience_, base::DoNothing(), base::DoNothing());
+  const AgentQuestions later(patience_, {}, base::DoNothing(),
+                             base::DoNothing());
   EXPECT_EQ(later.pending()->kind, Kind::kPaused);
 }
 
@@ -243,6 +262,173 @@ TEST_F(AgentQuestionsTest, IgnoresAnswersToOtherQuestions) {
   const auto answer = Ask(MakeQuestion("https://a.test/"));
   questions_.Reply(questions_.pending()->id - 1, AgentReply::kOnce);
   EXPECT_FALSE(answer->has_value());
+}
+
+TEST_F(AgentQuestionsTest, FullAccessNeedsNoAnswer) {
+  questions_.SetMode(AgentMode::kFull);
+  AgentQuestion upload(Kind::kUpload);
+  upload.file = base::FilePath(FILE_PATH_LITERAL("a.txt"));
+  for (AgentQuestion question :
+       {MakeQuestion("https://a.test/"), AgentQuestion(Kind::kSend),
+        AgentQuestion(Kind::kUse), AgentQuestion(Kind::kDownload), upload}) {
+    question.needs_person = true;
+    const auto answer = Ask(question);
+    ASSERT_TRUE(answer->has_value());
+    EXPECT_TRUE((*answer)->IsAllowed());
+    EXPECT_EQ((*answer)->by, By::kMode);
+    EXPECT_EQ((*answer)->file, question.file);
+  }
+  EXPECT_THAT(replies_, testing::SizeIs(5));
+  EXPECT_EQ(changes_, 0);
+
+  // Only the person can do these.
+  EXPECT_FALSE(Ask(AgentQuestion(Kind::kHelp))->has_value());
+  Reply(AgentReply::kOnce);
+  EXPECT_FALSE(Ask(AgentQuestion(Kind::kUpload))->has_value());
+  Reply(AgentReply::kNo);
+
+  questions_.SetMode(AgentMode::kSupervised);
+  EXPECT_FALSE(Ask(MakeQuestion("https://a.test/"))->has_value());
+}
+
+TEST_F(AgentQuestionsTest, FullAccessAnswersWhatWasAsked) {
+  const auto answer = Ask(MakeQuestion("https://a.test/"));
+  questions_.SetMode(AgentMode::kFull);
+  EXPECT_TRUE((*answer)->IsAllowed());
+  EXPECT_FALSE(questions_.pending());
+
+  questions_.SetMode(AgentMode::kSupervised);
+  const auto help = Ask(AgentQuestion(Kind::kHelp));
+  questions_.SetMode(AgentMode::kFull);
+  EXPECT_FALSE(help->has_value());
+  EXPECT_TRUE(questions_.pending());
+}
+
+TEST_F(AgentQuestionsTest, OnlyFullAccessEndsThePause) {
+  for (int i = 0; i < 3; ++i) {
+    Ask(MakeQuestion("https://a.test/" + std::to_string(i)));
+    Reply(AgentReply::kNo);
+  }
+  EXPECT_TRUE(questions_.is_paused());
+  questions_.SetMode(AgentMode::kBrowse);
+  EXPECT_TRUE(questions_.is_paused());
+  EXPECT_EQ((*Ask(MakeQuestion("https://a.test/")))->state, State::kPaused);
+  questions_.SetMode(AgentMode::kFull);
+  EXPECT_FALSE(questions_.is_paused());
+  EXPECT_FALSE(questions_.pending());
+}
+
+TEST_F(AgentQuestionsTest, BrowsesWithoutAsking) {
+  const auto asked = Ask(MakeQuestion("https://a.test/"));
+  for (const AgentMode mode : {AgentMode::kBrowse, AgentMode::kAuto}) {
+    questions_.SetMode(mode);
+    EXPECT_TRUE((*asked)->IsAllowed());
+    for (const Kind kind :
+         {Kind::kVisit, Kind::kFrame, Kind::kRead, Kind::kDownload}) {
+      AgentQuestion question(kind);
+      question.url = GURL("https://b.test/");
+      const auto answer = Ask(question);
+      ASSERT_TRUE(answer->has_value());
+      EXPECT_TRUE((*answer)->IsAllowed());
+      EXPECT_EQ((*answer)->by, By::kMode);
+      // The devices at home.
+      question.url = GURL("http://192.168.1.1/");
+      EXPECT_FALSE(Ask(question)->has_value());
+      Reply(AgentReply::kOnce);
+    }
+  }
+  EXPECT_THAT(reviewed_, testing::IsEmpty());
+}
+
+TEST_F(AgentQuestionsTest, AsksAboutTheRestWhenItBrowses) {
+  questions_.SetMode(AgentMode::kBrowse);
+  AgentQuestion form = MakeQuestion("https://a.test/");
+  form.sends_form = true;
+  AgentQuestion upload(Kind::kUpload);
+  upload.file = base::FilePath(FILE_PATH_LITERAL("a.txt"));
+  for (const AgentQuestion& question :
+       {form, upload, AgentQuestion(Kind::kUse), AgentQuestion(Kind::kSend),
+        AgentQuestion(Kind::kDialog), AgentQuestion(Kind::kHelp)}) {
+    EXPECT_FALSE(Ask(question)->has_value());
+    Reply(AgentReply::kOnce);
+  }
+  EXPECT_THAT(reviewed_, testing::IsEmpty());
+}
+
+TEST_F(AgentQuestionsTest, AReviewCanAllowIt) {
+  questions_.SetMode(AgentMode::kAuto);
+  const auto answer = Ask(MakeUse());
+  ASSERT_THAT(reviewed_, testing::SizeIs(1));
+  // The person doesn't see anything.
+  EXPECT_FALSE(questions_.pending());
+  EXPECT_FALSE(answer->has_value());
+  EXPECT_EQ(changes_, 0);
+  std::move(reviewed_[0]).Run(true);
+  EXPECT_TRUE((*answer)->IsAllowed());
+  EXPECT_EQ((*answer)->by, By::kReview);
+  // It was only for that one.
+  Ask(MakeUse());
+  EXPECT_THAT(reviewed_, testing::SizeIs(2));
+}
+
+TEST_F(AgentQuestionsTest, ThePersonAnswersWhatAReviewDoesNot) {
+  questions_.SetMode(AgentMode::kAuto);
+  const auto answer = Ask(MakeUse());
+  std::move(reviewed_[0]).Run(false);
+  EXPECT_FALSE(answer->has_value());
+  EXPECT_EQ(changes_, 1);
+  Reply(AgentReply::kNo);
+  EXPECT_FALSE((*answer)->IsAllowed());
+  // What the person has refused isn't for a review.
+  EXPECT_FALSE((*Ask(MakeUse()))->IsAllowed());
+  EXPECT_THAT(reviewed_, testing::SizeIs(1));
+}
+
+TEST_F(AgentQuestionsTest, SomeThingsAreNeverReviewed) {
+  questions_.SetMode(AgentMode::kAuto);
+  AgentQuestion money = MakeUse();
+  money.needs_person = true;
+  AgentQuestion local = MakeUse();
+  local.url = GURL("http://router/");
+  for (const AgentQuestion& question :
+       {money, local, AgentQuestion(Kind::kHelp),
+        AgentQuestion(Kind::kUpload)}) {
+    EXPECT_FALSE(Ask(question)->has_value());
+    Reply(AgentReply::kOnce);
+  }
+  EXPECT_THAT(reviewed_, testing::IsEmpty());
+}
+
+TEST_F(AgentQuestionsTest, AReviewThatIsLateDoesNothing) {
+  questions_.SetMode(AgentMode::kAuto);
+  AgentQuestion question = MakeUse();
+  question.page = "p1";
+  const auto gone = Ask(question);
+  questions_.ForgetPage("p1");
+  EXPECT_EQ((*gone)->state, State::kExpired);
+
+  // With another mode, it's for the person.
+  const auto asked = Ask(question);
+  questions_.SetMode(AgentMode::kBrowse);
+  EXPECT_TRUE(questions_.pending());
+  std::move(reviewed_[0]).Run(true);
+  std::move(reviewed_[1]).Run(true);
+  EXPECT_FALSE(asked->has_value());
+  EXPECT_TRUE(questions_.pending());
+}
+
+TEST_F(AgentQuestionsTest, AReviewDoesNotForgetTheRefusals) {
+  questions_.SetMode(AgentMode::kAuto);
+  for (int i = 0; i < 3; ++i) {
+    Ask(MakeUse(std::to_string(i)));
+    std::move(reviewed_.back()).Run(false);
+    Reply(AgentReply::kNo);
+    if (!questions_.is_paused()) {
+      Ask(MakeUse("other"));
+      std::move(reviewed_.back()).Run(true);
+    }
+  }
+  EXPECT_TRUE(questions_.is_paused());
 }
 
 }  // namespace

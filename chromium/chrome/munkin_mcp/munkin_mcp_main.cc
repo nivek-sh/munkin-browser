@@ -26,6 +26,7 @@
 #include "base/threading/thread.h"
 #include "base/time/time.h"
 #include "chrome/common/munkin/agent_key.h"
+#include "chrome/common/munkin/agent_mode.h"
 #include "chrome/munkin_mcp/browser_connection.h"
 #include "chrome/munkin_mcp/mcp_server.h"
 #include "components/version_info/version_info.h"
@@ -36,6 +37,8 @@ namespace {
 
 constexpr char kKeySwitch[] = "key";
 constexpr char kProfileSwitch[] = "profile";
+// The one that the person uses the program in, if it doesn't say it.
+constexpr char kModeSwitch[] = "mode";
 
 // How long the answers that are on their way have once there's no more to read.
 constexpr base::TimeDelta kTimeToFinish = base::Seconds(10);
@@ -128,6 +131,7 @@ int main() {
   const std::string version(version_info::GetVersionNumber());
   munkin::BrowserConnection connection(
       *key, base::WideToUTF8(command_line.GetSwitchValueNative(kProfileSwitch)),
+      munkin::FindAgentMode(command_line.GetSwitchValueASCII(kModeSwitch)),
       version);
 
   base::RunLoop run_loop;

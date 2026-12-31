@@ -16,6 +16,7 @@
 #include "base/memory/weak_ptr.h"
 #include "base/time/time.h"
 #include "base/values.h"
+#include "chrome/common/munkin/agent_mode.h"
 
 namespace munkin {
 
@@ -25,6 +26,9 @@ struct McpClient {
   std::string name;
   // Whether it can ask the person things.
   bool can_ask = false;
+  // The one that the person uses it in. It can change with each call, and only
+  // some programs say it.
+  std::optional<AgentMode> mode;
 };
 
 // What the browser asks the person inside the program.

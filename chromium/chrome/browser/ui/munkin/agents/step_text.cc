@@ -56,6 +56,9 @@ constexpr auto kQuestions = base::MakeFixedFlatMap<std::string_view, int>({
 
 constexpr auto kReplies = base::MakeFixedFlatMap<std::string_view, int>({
     {"always", IDS_MUNKIN_AGENTS_WATCH_REPLY_ALWAYS},
+    {kFullAccessReply, IDS_MUNKIN_AGENTS_WATCH_REPLY_FULL},
+    {kModeReply, IDS_MUNKIN_AGENTS_WATCH_REPLY_MODE},
+    {kReviewReply, IDS_MUNKIN_AGENTS_WATCH_REPLY_REVIEW},
     {"connected", IDS_MUNKIN_AGENTS_WATCH_REPLY_CONNECTED},
     {"conversation", IDS_MUNKIN_AGENTS_WATCH_REPLY_CONVERSATION},
     {"never", IDS_MUNKIN_AGENTS_WATCH_REPLY_NEVER},
@@ -206,6 +209,11 @@ std::u16string GetStepError(const AgentLogEntry& step) {
 }
 
 std::string_view GetStepKind(const AgentLogEntry& step) {
+  if (IsQuestion(step) &&
+      (step.detail == kModeReply || step.detail == kFullAccessReply ||
+       step.detail == kReviewReply)) {
+    return "allowed";
+  }
   if (IsQuestion(step) || step.error == kPending) {
     return "question";
   }

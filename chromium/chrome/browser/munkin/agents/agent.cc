@@ -114,6 +114,7 @@ Agent::Agent(AgentsService* service,
       steps_(base::BindRepeating(&AgentsService::OnActivity,
                                  base::Unretained(service))),
       questions_(service->GetPatience(program_),
+                 base::BindRepeating(&Agent::Review, base::Unretained(this)),
                  base::BindRepeating(&Agent::OnReplied, base::Unretained(this)),
                  base::BindRepeating(&AgentsService::OnQuestionsChanged,
                                      base::Unretained(service))),
@@ -245,7 +246,17 @@ AgentPage* Agent::GetCurrentPage() {
 
 void Agent::OnSettingsChanged() {
   page_tools_.pages().CloseNotAllowed();
+  UpdateMode();
   ShareQuestion();
+}
+
+void Agent::UpdateMode() {
+  const AuthorizedProgram* const program =
+      service_->settings().FindProgram(program_);
+  const std::optional<AgentMode> mode =
+      program ? program->mode : AgentMode::kSupervised;
+  questions_.SetMode(
+      mode.value_or(said_mode_.value_or(AgentMode::kSupervised)));
 }
 
 void Agent::ShareQuestion() {
@@ -316,9 +327,18 @@ AgentLogEntry Agent::CreateLogEntry(base::Time time) const {
   return entry;
 }
 
+void Agent::FollowsProgram(FollowsProgramCallback callback) {
+  const AuthorizedProgram* const program =
+      service_->settings().FindProgram(program_);
+  std::move(callback).Run(program && !program->mode);
+}
+
 void Agent::CallTool(const std::string& tool,
                      base::DictValue arguments,
+                     const std::optional<std::string>& mode,
                      CallToolCallback callback) {
+  said_mode_ = mode ? FindAgentMode(*mode) : std::nullopt;
+  UpdateMode();
   AgentSettings& settings = service_->settings();
   const AgentProfile* const profile = GetProfile();
   const AuthorizedProgram* const program = settings.FindProgram(program_);
@@ -397,6 +417,11 @@ void Agent::CallNow(const std::string& tool,
   }
 }
 
+void Agent::Review(const AgentQuestion& question,
+                   base::OnceCallback<void(bool)> callback) {
+  service_->Review(*this, question, std::move(callback));
+}
+
 void Agent::OnReplied(const AgentQuestion& question,
                       const AgentAnswer& answer) {
   using Kind = AgentQuestion::Kind;
@@ -414,11 +439,22 @@ void Agent::OnReplied(const AgentQuestion& question,
       // What the others have is the text of a page.
       entry.element = question.text;
     }
-    // One that Munkin runs is connected for as long as its conversation.
-    entry.detail = answer.reply == AgentReply::kWhileConnected &&
-                           service_->settings().IsOwnProgram(program_)
-                       ? "conversation"
-                       : GetLogName(answer.reply);
+    switch (answer.by) {
+      case AgentAnswer::By::kPerson:
+        // One that Munkin runs is connected for as long as its conversation.
+        entry.detail = answer.reply == AgentReply::kWhileConnected &&
+                               service_->settings().IsOwnProgram(program_)
+                           ? "conversation"
+                           : GetLogName(answer.reply);
+        break;
+      case AgentAnswer::By::kMode:
+        entry.detail =
+            mode() == AgentMode::kFull ? kFullAccessReply : kModeReply;
+        break;
+      case AgentAnswer::By::kReview:
+        entry.detail = kReviewReply;
+        break;
+    }
     service_->log().Add(std::move(entry));
   }
   const AgentProfile* const current = GetProfile();
@@ -490,9 +526,10 @@ void Agent::ListSpaces(const AgentProfile& profile, ToolAnswer answer) {
                     .Set("access", GetAccessName(permissions->second.access))
                     .Set("tabs", static_cast<int>(count))
                     .Set("allowed_sites", std::move(sites))
-                    .Set("other_sites", permissions->second.asks_for_others
-                                            ? "ask"
-                                            : "blocked"));
+                    .Set("other_sites",
+                         !permissions->second.asks_for_others ? "blocked"
+                         : mode() == AgentMode::kSupervised   ? "ask"
+                                                              : "allowed"));
   }
   answer.Succeed(base::DictValue()
                      .Set("profile", profile.name)
@@ -531,9 +568,13 @@ void Agent::ListTabs(const AgentProfile& profile,
     }
     const SiteDecision decision =
         page_tools_.DecideToRead(id, tab.space, tab.url);
-    const bool is_allowed = decision == SiteDecision::kAllowed;
+    AgentQuestion question(AgentQuestion::Kind::kRead);
+    question.url = tab.url;
+    const bool is_allowed =
+        decision == SiteDecision::kAllowed ||
+        (decision == SiteDecision::kAsk && CanAllowAlone(question, mode()));
     value.Set("allowed", is_allowed);
-    if (decision == SiteDecision::kAsk) {
+    if (decision == SiteDecision::kAsk && !is_allowed) {
       value.Set("can_ask", true);
     }
     if (is_allowed) {

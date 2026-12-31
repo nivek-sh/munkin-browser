@@ -54,6 +54,19 @@ TEST(SensitiveActionsTest, KnowsTheUsualWords) {
   }
 }
 
+TEST(SensitiveActionsTest, KnowsWhatIsAboutMoney) {
+  for (const char* const text :
+       {"Buy now", "Pagar 20 €", "Zahlungspflichtig bestellen", "购买",
+        "Do you want to confirm the order and pay 20 € with your usual card?",
+        "¿Seguro que quieres comprar esto?", "Suscríbete"}) {
+    EXPECT_TRUE(SoundsLikeMoney(text)) << text;
+  }
+  for (const char* const text :
+       {"", "Send", "Enviar mensaje", "Delete", "删除", "Confirm", "Search"}) {
+    EXPECT_FALSE(SoundsLikeMoney(text)) << text;
+  }
+}
+
 TEST(SensitiveActionsTest, LetsTheRestGo) {
   for (const char* const name : {"",
                                  "Search",

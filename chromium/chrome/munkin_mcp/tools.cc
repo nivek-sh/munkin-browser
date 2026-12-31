@@ -261,14 +261,17 @@ constexpr std::array kTools = {
              "Lists the spaces of the person's browser that you can use, and "
              "what you can do in each one. A space is a set of tabs for one "
              "purpose, such as work or shopping, and can have its own "
-             "sessions. Start here."},
+             "sessions. If \"other_sites\" is \"ask\", go to any other site "
+             "with page_open: the browser itself asks the person. Start here."},
     Tool{.name = "tabs_list",
          .title = "List tabs",
          .description =
              "Lists the tabs that the person has open in the spaces that you "
              "can use, which you can read, and the pages that you have opened, "
              "which you can also use. The tabs with \"allowed\": false are of "
-             "sites that you can't read, so they have no title or address.",
+             "sites that you can't read, so they have no title or address. If "
+             "they have \"can_ask\": true, read them anyway: the browser "
+             "itself asks the person.",
          .parameters = kTabsListParameters},
     Tool{.name = "page_open",
          .title = "Open a page",

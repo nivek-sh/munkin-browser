@@ -672,7 +672,7 @@ El detalle de cada parte, sus pruebas y las decisiones tomadas están en [`AGENT
 - [x] 7.4 Icono junto al reloj, ventana del agente, tomar el control y parar. Encendido de fábrica
 - [x] 7.5 Historial de lo que hace cada agente, límites y atajo para pararlos a todos
 - [x] 7.6 Modo agente en la columna de la IA
-- [ ] 7.6b Acceso completo: un programa que la persona usa así no pregunta nada, si lo permite en Munkin
+- [x] 7.6b Cuatro modos, como en T3 Code: supervisado, navegar sin preguntar, automático y acceso completo
 - [ ] 7.7 Dar una pestaña al agente
 
 **Hecho:** un agente rellena un formulario en un espacio permitido mientras se navega en otro, y no puede

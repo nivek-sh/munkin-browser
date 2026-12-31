@@ -13,6 +13,7 @@ import {loadTimeData} from 'chrome://resources/js/load_time_data.js';
 import type {PropertyValues} from 'chrome://resources/lit/v3_0/lit.rollup.js';
 import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js';
 
+import {MODE_TEXTS} from './agent_templates.js';
 import {getCss} from './app.css.js';
 import {getHtml} from './app.html.js';
 import type {Question} from './browser_proxy.js';
@@ -367,7 +368,13 @@ export class MunkinAiAppElement extends MunkinAiAppElementBase {
 
   protected getHeaderHint_(): string {
     return this.isAgentMode_() ?
-        [this.getProgramName_(), this.getModelText_()]
+        [
+          this.agents_!.mode === 'supervised' ?
+              '' :
+              loadTimeData.getString(MODE_TEXTS[this.agents_!.mode]),
+          this.getProgramName_(),
+          this.getModelText_(),
+        ]
             .filter(text => text)
             .join(' · ') :
         this.getModelText_();
@@ -404,6 +411,10 @@ export class MunkinAiAppElement extends MunkinAiAppElementBase {
 
   protected onProfileChange_(e: Event) {
     browser.setAgentProfile((e.currentTarget as HTMLSelectElement).value);
+  }
+
+  protected onSupervisionChange_(e: Event) {
+    browser.setAgentMode((e.currentTarget as HTMLSelectElement).value);
   }
 
   protected onResetChoiceClick_() {
@@ -674,9 +685,11 @@ export class MunkinAiAppElement extends MunkinAiAppElementBase {
 
   // Nothing if it only has to answer.
   private getTask_(): Question['task'] {
-    return this.isAgentMode_() ?
-        {profile: this.agents_!.profile, ...this.agents_!.choice} :
-        undefined;
+    if (!this.isAgentMode_()) {
+      return undefined;
+    }
+    const {profile, mode, choice} = this.agents_!;
+    return {profile, mode, ...choice};
   }
 
   private getTabsToAsk_(): number[] {

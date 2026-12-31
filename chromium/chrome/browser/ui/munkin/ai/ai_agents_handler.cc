@@ -55,10 +55,12 @@ constexpr std::string_view kStarted = "started";
 constexpr std::string_view kSpaces = "spaces";
 constexpr std::string_view kProfile = "profile";
 constexpr std::string_view kChoice = "choice";
+constexpr std::string_view kMode = "mode";
 
 // What a profile lets do, in one or two sentences.
 std::u16string DescribeProfile(const AgentProfile& profile,
-                               const SpacesService& spaces) {
+                               const SpacesService& spaces,
+                               bool is_supervised) {
   std::vector<std::u16string> acts;
   std::vector<std::u16string> reads;
   std::set<std::string_view> sites;
@@ -80,12 +82,16 @@ std::u16string DescribeProfile(const AgentProfile& profile,
   }
 
   std::vector<std::u16string> sentences;
-  if (acts.empty()) {
+  const bool acts_nowhere = acts.empty();
+  if (acts_nowhere) {
     sentences.push_back(
         l10n_util::GetStringUTF16(IDS_MUNKIN_AGENTS_TASK_ACTS_NOWHERE));
   } else {
     sentences.push_back(l10n_util::GetStringFUTF16(IDS_MUNKIN_AGENTS_TASK_ACTS,
                                                    JoinNames(std::move(acts))));
+  }
+  // In the other modes it doesn't ask before it goes to a site.
+  if (!acts_nowhere && !(asks && !is_supervised)) {
     const int count = static_cast<int>(sites.size());
     sentences.push_back(
         !asks   ? l10n_util::GetPluralStringFUTF16(
@@ -196,6 +202,7 @@ void AiAgentsHandler::RegisterMessages() {
   add("getSteps", &AiAgentsHandler::HandleGetSteps);
   add("startAgents", &AiAgentsHandler::HandleStart);
   add("setAgentProfile", &AiAgentsHandler::HandleSetProfile);
+  add("setAgentMode", &AiAgentsHandler::HandleSetMode);
   add("setAgentChoice", &AiAgentsHandler::HandleSetChoice);
   add("pauseAgent", &AiAgentsHandler::HandlePause);
   add("seeAgent", &AiAgentsHandler::HandleSee);
@@ -278,6 +285,18 @@ void AiAgentsHandler::HandleStart(const base::ListValue& args) {
 void AiAgentsHandler::HandleSetProfile(const base::ListValue& args) {
   SetInSpace(kProfile, args[0].Clone());
   SetInSpace(kChoice, std::nullopt);
+  // It was for what the other one can do.
+  SetInSpace(kMode, std::nullopt);
+  SendState();
+}
+
+void AiAgentsHandler::HandleSetMode(const base::ListValue& args) {
+  SetInSpace(kMode, args[0].Clone());
+  // Also for what it's doing now.
+  if (Conversation* const conversation = GetConversation();
+      conversation && conversation->HasLiveTask()) {
+    conversation->SetMode(GetMode());
+  }
   SendState();
 }
 
@@ -472,6 +491,7 @@ base::DictValue AiAgentsHandler::GetState() {
     }
   }
   const base::DictValue* const used = GetInSpace();
+  const AgentMode mode = GetMode();
   const base::DictValue* const changed =
       used ? used->FindDict(kChoice) : nullptr;
   const std::optional<AgentChoice> choice =
@@ -484,8 +504,9 @@ base::DictValue AiAgentsHandler::GetState() {
                              ->GetDict(kAiAgentModePref)
                              .FindBool(kStarted)
                              .value_or(false))
-      .Set("profiles", DescribeProfiles())
+      .Set("profiles", DescribeProfiles(mode == AgentMode::kSupervised))
       .Set("profile", GetUsedProfile().id)
+      .Set("mode", GetAgentModeName(mode))
       .Set("choice", (choice ? GetAble(*choice) : GetUsualChoice()).ToValue())
       .Set("isChanged", choice.has_value())
       .Set("programs", std::move(able))
@@ -572,17 +593,25 @@ base::DictValue AiAgentsHandler::DescribeQuestionOf(
       .Set("hasPage", has_page);
 }
 
-base::ListValue AiAgentsHandler::DescribeProfiles() {
+AgentMode AiAgentsHandler::GetMode() {
+  const base::DictValue* const used = GetInSpace();
+  const std::string* const mode = used ? used->FindString(kMode) : nullptr;
+  return mode ? FindAgentMode(*mode).value_or(AgentMode::kSupervised)
+              : AgentMode::kSupervised;
+}
+
+base::ListValue AiAgentsHandler::DescribeProfiles(bool is_supervised) {
   const AgentSettings& settings = GetAgents()->settings();
   const SpacesService& spaces =
       *SpacesServiceFactory::GetForProfile(Profile::FromWebUI(web_ui()));
   base::ListValue profiles;
   const auto add = [&](std::string_view id, std::u16string name,
                        const AgentProfile& profile) {
-    profiles.Append(base::DictValue()
-                        .Set("id", id)
-                        .Set("name", std::move(name))
-                        .Set("hint", DescribeProfile(profile, spaces)));
+    profiles.Append(
+        base::DictValue()
+            .Set("id", id)
+            .Set("name", std::move(name))
+            .Set("hint", DescribeProfile(profile, spaces, is_supervised)));
   };
   // It's made the first time that it's needed.
   AgentProfile only_space;

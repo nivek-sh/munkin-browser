@@ -167,6 +167,16 @@ void AgentsService::OnQuestionsChanged() {
   OnChanged();
 }
 
+void AgentsService::Review(const Agent& agent,
+                           const AgentQuestion& question,
+                           base::OnceCallback<void(bool is_allowed)> callback) {
+  if (reviewer_) {
+    reviewer_.Run(agent, question, std::move(callback));
+  } else {
+    std::move(callback).Run(false);
+  }
+}
+
 void AgentsService::OnActivity() {
   if (has_activity_) {
     return;

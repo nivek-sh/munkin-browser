@@ -57,6 +57,7 @@ class AiAgentsHandler : public content::WebUIMessageHandler,
   void HandleGetSteps(const base::ListValue& args);
   void HandleStart(const base::ListValue& args);
   void HandleSetProfile(const base::ListValue& args);
+  void HandleSetMode(const base::ListValue& args);
   void HandleSetChoice(const base::ListValue& args);
   void HandlePause(const base::ListValue& args);
   void HandleSee(const base::ListValue& args);
@@ -87,7 +88,9 @@ class AiAgentsHandler : public content::WebUIMessageHandler,
   base::Value DescribeLiveTask();
   base::DictValue DescribeQuestionOf(Agent& agent,
                                      const AgentQuestion& question);
-  base::ListValue DescribeProfiles();
+  // The one that the space uses.
+  AgentMode GetMode();
+  base::ListValue DescribeProfiles(bool is_supervised);
   base::ListValue DescribeOthers();
   void SendState();
 

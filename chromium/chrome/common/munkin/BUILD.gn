@@ -15,6 +15,13 @@ mojom("agents_mojom") {
   public_deps = [ "//mojo/public/mojom/base" ]
 }
 
+source_set("agent_mode") {
+  sources = [
+    "agent_mode.cc",
+    "agent_mode.h",
+  ]
+}
+
 source_set("agent_key") {
   sources = [
     "agent_key.cc",

@@ -341,7 +341,8 @@ void AgentsSettingsHandler::EditProgram(const base::ListValue& args) {
       args[0],
       service_->settings().EditProgram(
           args[1].GetString(), args[2].GetString(), args[3].GetString(),
-          ToStrings(args[4].GetList()), GetAskPlace(args[5].GetString())));
+          ToStrings(args[4].GetList()), GetAskPlace(args[5].GetString()),
+          GetProgramMode(args[6].GetString())));
 }
 
 void AgentsSettingsHandler::RemoveProgram(const base::ListValue& args) {
@@ -432,6 +433,7 @@ base::DictValue AgentsSettingsHandler::Describe() const {
             .Set("profile", each.profile)
             .Set("otherProfiles", ToList(each.other_profiles))
             .Set("askPlace", GetAskPlaceName(each.ask_place))
+            .Set("mode", GetProgramModeName(each.mode))
             .Set("lastUsed",
                  each.last_used.is_null()
                      ? std::u16string()

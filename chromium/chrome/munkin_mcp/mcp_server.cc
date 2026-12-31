@@ -34,6 +34,9 @@ constexpr std::string_view kMetaClient = "io.modelcontextprotocol/clientInfo";
 constexpr std::string_view kMetaCapabilities =
     "io.modelcontextprotocol/clientCapabilities";
 
+// Where Codex says how each conversation is set up.
+constexpr std::string_view kMetaCodexTurn = "x-codex-turn-metadata";
+
 constexpr int kParseError = -32700;
 constexpr int kInvalidRequest = -32600;
 constexpr int kMethodNotFound = -32601;
@@ -74,6 +77,35 @@ bool CanAsk(const base::DictValue* capabilities) {
   const base::DictValue* const ways =
       capabilities ? capabilities->FindDict("elicitation") : nullptr;
   return ways && (ways->empty() || ways->contains("form"));
+}
+
+// Returns the mode that a call with `meta` says that its program is in. Only
+// Codex does it.
+std::optional<AgentMode> GetMode(const base::DictValue* meta) {
+  const base::Value* const turn = meta ? meta->Find(kMetaCodexTurn) : nullptr;
+  if (!turn) {
+    return std::nullopt;
+  }
+  std::optional<base::DictValue> read;
+  if (turn->is_string()) {
+    read = base::JSONReader::ReadDict(turn->GetString(), base::JSON_PARSE_RFC);
+  }
+  const base::DictValue* const dict = read ? &*read : turn->GetIfDict();
+  const std::string* const sandbox =
+      dict ? dict->FindString("sandbox_mode") : nullptr;
+  if (!sandbox) {
+    return std::nullopt;
+  }
+  if (*sandbox == "danger-full-access") {
+    return AgentMode::kFull;
+  }
+  if (*sandbox == "workspace-write") {
+    // Whether an AI looks at what it asks for before the person.
+    return dict->FindBool("auto_review_enabled").value_or(false)
+               ? AgentMode::kAuto
+               : AgentMode::kBrowse;
+  }
+  return AgentMode::kSupervised;
 }
 
 base::DictValue DescribeQuestion(const PersonQuestion& question) {
@@ -265,6 +297,7 @@ void McpServer::Read(std::string_view line) {
     }
     SendResult(request, std::move(result));
   } else if (*method == "tools/call") {
+    client_.mode = GetMode(meta);
     CallTool(std::move(request), *params);
   } else {
     SendError(std::move(request.id), kMethodNotFound, "Method not found");

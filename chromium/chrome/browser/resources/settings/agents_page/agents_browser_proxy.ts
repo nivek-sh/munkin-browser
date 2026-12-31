@@ -63,12 +63,35 @@ export enum AskPlace {
   PROGRAM_FOR_ALL = 'program_for_all',
 }
 
+// How much a program does without asking the person.
+export enum ProgramMode {
+  SUPERVISED = 'supervised',
+  BROWSE = 'browse',
+  AUTO = 'auto',
+  FULL = 'full-access',
+  // The one that the program says that it's in.
+  PROGRAM = 'program',
+}
+
+// The ids of the name and the explanation of each one, in order.
+export const MODE_TEXTS: Record<ProgramMode, {name: string, help: string}> = {
+  [ProgramMode.SUPERVISED]:
+      {name: 'agentsModeSupervised', help: 'agentsModeSupervisedHelp'},
+  [ProgramMode.BROWSE]:
+      {name: 'agentsModeBrowse', help: 'agentsModeBrowseHelp'},
+  [ProgramMode.AUTO]: {name: 'agentsModeAuto', help: 'agentsModeAutoHelp'},
+  [ProgramMode.FULL]: {name: 'agentsModeFull', help: 'agentsModeFullHelp'},
+  [ProgramMode.PROGRAM]:
+      {name: 'agentsModeProgram', help: 'agentsModeProgramHelp'},
+};
+
 export interface AgentProgram {
   id: string;
   name: string;
   profile: string;
   otherProfiles: string[];
   askPlace: AskPlace;
+  mode: ProgramMode;
   // Such as "2 hours ago". Empty if it's never been used.
   lastUsed: string;
   // The files of the programs that are connected with its key.
@@ -192,7 +215,7 @@ export interface AgentStep {
   // Empty if it went well.
   error: string;
   // Empty if it's a usual one.
-  kind: ''|'question'|'failure'|'file';
+  kind: ''|'question'|'allowed'|'failure'|'file';
   // VisitedSite.place, or empty if it has nothing to do with one.
   place: string;
 }
@@ -238,7 +261,7 @@ export interface AgentsBrowserProxy {
       Promise<ConnectResult>;
   editProgram(
       id: string, name: string, profile: string, otherProfiles: string[],
-      askPlace: AskPlace): Promise<boolean>;
+      askPlace: AskPlace, mode: ProgramMode): Promise<boolean>;
   removeProgram(id: string): Promise<boolean>;
   setMaxAgents(maxAgents: number): Promise<boolean>;
   setDaysToKeep(days: number): Promise<boolean>;
@@ -300,9 +323,10 @@ export class AgentsBrowserProxyImpl implements AgentsBrowserProxy {
 
   editProgram(
       id: string, name: string, profile: string, otherProfiles: string[],
-      askPlace: AskPlace) {
+      askPlace: AskPlace, mode: ProgramMode) {
     return sendWithPromise<boolean>(
-        'editAgentProgram', id, name, profile, otherProfiles, askPlace);
+        'editAgentProgram', id, name, profile, otherProfiles, askPlace,
+        mode);
   }
 
   removeProgram(id: string) {

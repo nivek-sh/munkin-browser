@@ -9,6 +9,7 @@
 #include <string>
 #include <vector>
 
+#include "base/containers/span.h"
 #include "base/i18n/case_conversion.h"
 #include "base/no_destructor.h"
 #include "base/strings/strcat.h"
@@ -28,9 +29,9 @@ namespace {
 constexpr size_t kMaxWords = 8;
 constexpr size_t kMaxLinkWords = 4;
 
-// Without accents and in lower case. The ones with spaces are words that go
-// together.
-constexpr auto kWords = std::to_array<std::u16string_view>({
+// What is about buying, paying or moving money, without accents and in lower
+// case. The ones with spaces are words that go together.
+constexpr auto kMoneyWords = std::to_array<std::u16string_view>({
     // English
     u"buy",
     u"purchase",
@@ -45,20 +46,6 @@ constexpr auto kWords = std::to_array<std::u16string_view>({
     u"reserve",
     u"transfer",
     u"withdraw",
-    u"send",
-    u"submit",
-    u"publish",
-    u"post",
-    u"tweet",
-    u"reply",
-    u"delete",
-    u"erase",
-    u"deactivate",
-    u"unsubscribe",
-    u"close account",
-    u"cancel subscription",
-    u"cancel order",
-    u"sign contract",
     u"confirm order",
     u"confirm purchase",
     u"confirm payment",
@@ -85,6 +72,81 @@ constexpr auto kWords = std::to_array<std::u16string_view>({
     u"reservar",
     u"transferir",
     u"retirar fondos",
+    u"contratar",
+    // Portuguese
+    u"finalizar pedido",
+    u"fazer pedido",
+    u"doar",
+    u"assinar",
+    u"comprar agora",
+    u"confirmar pagamento",
+    // French
+    u"acheter",
+    u"payer",
+    u"commander",
+    u"passer la commande",
+    u"valider la commande",
+    u"valider et payer",
+    u"s'abonner",
+    u"faire un don",
+    u"virer",
+    // German
+    u"kaufen",
+    u"bezahlen",
+    u"zahlen",
+    u"bestellen",
+    u"kostenpflichtig",
+    u"spenden",
+    u"abonnieren",
+    u"uberweisen",
+    u"buchen",
+    // Italian
+    u"acquista",
+    u"acquistare",
+    u"paga",
+    u"ordina",
+    u"dona",
+    u"abbonati",
+    u"prenota",
+    u"trasferisci",
+    // Dutch
+    u"kopen",
+    u"betalen",
+    // Polish
+    u"kup",
+    u"zapłac",
+    // Russian and Ukrainian
+    u"купить",
+    u"оплатить",
+    u"заказать",
+    u"купити",
+    u"сплатити",
+    // Turkish
+    u"satın al",
+    u"ode",
+    // Arabic
+    u"شراء",
+    u"ادفع",
+});
+
+// The same for the ones that aren't about money.
+constexpr auto kWords = std::to_array<std::u16string_view>({
+    // English
+    u"send",
+    u"submit",
+    u"publish",
+    u"post",
+    u"tweet",
+    u"reply",
+    u"delete",
+    u"erase",
+    u"deactivate",
+    u"unsubscribe",
+    u"close account",
+    u"cancel subscription",
+    u"cancel order",
+    u"sign contract",
+    // Spanish
     u"enviar",
     u"publicar",
     u"postear",
@@ -98,27 +160,11 @@ constexpr auto kWords = std::to_array<std::u16string_view>({
     u"cancelar pedido",
     u"cancelar suscripcion",
     u"firmar",
-    u"contratar",
     // Portuguese
-    u"finalizar pedido",
-    u"fazer pedido",
-    u"doar",
-    u"assinar",
     u"apagar",
     u"excluir",
     u"encerrar conta",
-    u"comprar agora",
-    u"confirmar pagamento",
     // French
-    u"acheter",
-    u"payer",
-    u"commander",
-    u"passer la commande",
-    u"valider la commande",
-    u"valider et payer",
-    u"s'abonner",
-    u"faire un don",
-    u"virer",
     u"envoyer",
     u"publier",
     u"repondre",
@@ -127,15 +173,6 @@ constexpr auto kWords = std::to_array<std::u16string_view>({
     u"resilier",
     u"fermer le compte",
     // German
-    u"kaufen",
-    u"bezahlen",
-    u"zahlen",
-    u"bestellen",
-    u"kostenpflichtig",
-    u"spenden",
-    u"abonnieren",
-    u"uberweisen",
-    u"buchen",
     u"senden",
     u"absenden",
     u"abschicken",
@@ -145,14 +182,6 @@ constexpr auto kWords = std::to_array<std::u16string_view>({
     u"loschen",
     u"kundigen",
     // Italian
-    u"acquista",
-    u"acquistare",
-    u"paga",
-    u"ordina",
-    u"dona",
-    u"abbonati",
-    u"prenota",
-    u"trasferisci",
     u"invia",
     u"inviare",
     u"pubblica",
@@ -161,38 +190,25 @@ constexpr auto kWords = std::to_array<std::u16string_view>({
     u"cancella",
     u"disdici",
     // Dutch
-    u"kopen",
-    u"betalen",
     u"verzenden",
     u"versturen",
     u"publiceren",
     u"verwijderen",
     // Polish
-    u"kup",
-    u"zapłac",
     u"wyslij",
     u"opublikuj",
     u"usun",
     // Russian and Ukrainian
-    u"купить",
-    u"оплатить",
-    u"заказать",
     u"отправить",
     u"опубликовать",
     u"удалить",
-    u"купити",
-    u"сплатити",
     u"надіслати",
     u"видалити",
     // Turkish
-    u"satın al",
-    u"ode",
     u"gonder",
     u"yayınla",
     u"sil",
     // Arabic
-    u"شراء",
-    u"ادفع",
     u"ارسال",
     u"إرسال",
     u"نشر",
@@ -210,8 +226,8 @@ constexpr auto kAlone = std::to_array<std::u16string_view>({
     u"подтвердить",
 });
 
-// These languages don't put spaces between words.
-constexpr auto kParts = std::to_array<std::u16string_view>({
+// The same for the languages that don't put spaces between words.
+constexpr auto kMoneyParts = std::to_array<std::u16string_view>({
     // Chinese
     u"购买",
     u"購買",
@@ -220,6 +236,21 @@ constexpr auto kParts = std::to_array<std::u16string_view>({
     u"结账",
     u"結帳",
     u"下单",
+    u"转账",
+    // Japanese
+    u"購入",
+    u"支払",
+    u"注文",
+    u"振込",
+    // Korean
+    u"구매",
+    u"결제",
+    u"주문",
+    u"송금",
+});
+
+constexpr auto kParts = std::to_array<std::u16string_view>({
+    // Chinese
     u"提交",
     u"发送",
     u"發送",
@@ -228,26 +259,17 @@ constexpr auto kParts = std::to_array<std::u16string_view>({
     u"發佈",
     u"删除",
     u"刪除",
-    u"转账",
     // Japanese
-    u"購入",
-    u"支払",
-    u"注文",
     u"送信",
     u"投稿",
     u"公開",
     u"削除",
-    u"振込",
     u"解約",
     // Korean
-    u"구매",
-    u"결제",
-    u"주문",
     u"보내기",
     u"전송",
     u"게시",
     u"삭제",
-    u"송금",
 });
 
 // Returns `text` in lower case, without accents, and with a space around each
@@ -289,39 +311,41 @@ size_t CountWords(const std::u16string& simple) {
   return std::ranges::count(simple, u' ') - 1;
 }
 
-const std::vector<std::u16string>& GetSimpleWords() {
-  static const base::NoDestructor<std::vector<std::u16string>> words([] {
-    std::vector<std::u16string> simple;
-    for (const std::u16string_view word : kWords) {
-      simple.push_back(Simplify(base::UTF16ToUTF8(word)));
-    }
-    return simple;
-  }());
-  return *words;
+// `words` have a space around each one, and `parts` don't.
+std::vector<std::u16string> SimplifyAll(
+    base::span<const std::u16string_view> words,
+    base::span<const std::u16string_view> parts) {
+  std::vector<std::u16string> simple;
+  for (const std::u16string_view word : words) {
+    simple.push_back(Simplify(base::UTF16ToUTF8(word)));
+  }
+  for (const std::u16string_view part : parts) {
+    simple.emplace_back(base::TrimWhitespace(Simplify(base::UTF16ToUTF8(part)),
+                                             base::TRIM_ALL));
+  }
+  return simple;
 }
 
-const std::vector<std::u16string>& GetSimpleParts() {
-  static const base::NoDestructor<std::vector<std::u16string>> parts([] {
-    std::vector<std::u16string> simple;
-    for (const std::u16string_view part : kParts) {
-      simple.emplace_back(base::TrimWhitespace(
-          Simplify(base::UTF16ToUTF8(part)), base::TRIM_ALL));
-    }
-    return simple;
-  }());
-  return *parts;
+bool HasMoneyWord(const std::u16string& simple) {
+  static const base::NoDestructor<std::vector<std::u16string>> words(
+      SimplifyAll(kMoneyWords, kMoneyParts));
+  return std::ranges::any_of(
+      *words, [&](const auto& word) { return simple.contains(word); });
+}
+
+bool HasOtherWord(const std::u16string& simple) {
+  static const base::NoDestructor<std::vector<std::u16string>> words(
+      SimplifyAll(kWords, kParts));
+  return std::ranges::any_of(
+      *words, [&](const auto& word) { return simple.contains(word); });
 }
 
 bool SoundsSensitive(std::string_view name, size_t max_words) {
   const std::u16string simple = Simplify(name);
-  const auto is_in_name = [&](const std::u16string& words) {
-    return simple.contains(words);
-  };
   return CountWords(simple) <= max_words &&
          (std::ranges::contains(kAlone,
                                 base::TrimWhitespace(simple, base::TRIM_ALL)) ||
-          std::ranges::any_of(GetSimpleWords(), is_in_name) ||
-          std::ranges::any_of(GetSimpleParts(), is_in_name));
+          HasMoneyWord(simple) || HasOtherWord(simple));
 }
 
 bool HasCard(const PageTree& tree, const PageElement& element) {
@@ -333,6 +357,10 @@ bool HasCard(const PageTree& tree, const PageElement& element) {
 
 bool SoundsSensitive(std::string_view name) {
   return SoundsSensitive(name, kMaxWords);
+}
+
+bool SoundsLikeMoney(std::string_view text) {
+  return HasMoneyWord(Simplify(text));
 }
 
 bool IsSensitiveToClick(const PageTree& tree, const PageElement& element) {
@@ -360,6 +388,21 @@ bool IsSensitiveToSubmit(const PageTree& tree, const PageElement& element) {
           std::ranges::any_of(form->buttons, [](const std::string& button) {
             return SoundsSensitive(button);
           }));
+}
+
+bool IsAboutMoney(const PageTree& tree, const PageElement* element) {
+  if (!element) {
+    return tree.has_card();
+  }
+  if (HasCard(tree, *element) || SoundsLikeMoney(element->name)) {
+    return true;
+  }
+  const PageForm* const form = element->use == PageElement::Use::kField
+                                   ? tree.FindForm(element->form)
+                                   : nullptr;
+  return form && std::ranges::any_of(form->buttons, [](const auto& button) {
+           return SoundsLikeMoney(button);
+         });
 }
 
 bool IsCaptcha(const GURL& url) {

@@ -60,6 +60,7 @@ base::expected<std::unique_ptr<AgentTask>, std::string_view> AgentTask::Create(
     AgentsService* service,
     AgentProgram program,
     const std::string& profile,
+    AgentMode mode,
     base::RepeatingClosure on_changed) {
   if (!service || !service->settings().is_on()) {
     return base::unexpected("agents_off");
@@ -70,7 +71,7 @@ base::expected<std::unique_ptr<AgentTask>, std::string_view> AgentTask::Create(
   const std::optional<AgentSettings::OwnProgram> own =
       service->settings().AddOwnProgram(std::string(GetProgramName(program)),
                                         std::string(GetProgramId(program)),
-                                        profile);
+                                        profile, mode);
   if (!own) {
     return base::unexpected("no_profile");
   }
@@ -107,6 +108,10 @@ base::ListValue AgentTask::GetTools() {
     tools.Append(DescribeTool(tool));
   }
   return tools;
+}
+
+void AgentTask::SetMode(AgentMode mode) {
+  service_->settings().SetOwnMode(id_, mode);
 }
 
 Agent* AgentTask::GetAgent() const {
@@ -168,7 +173,7 @@ void AgentTask::CallTool(
     host_.reset_on_disconnect();
   }
   host_->CallTool(
-      call.tool, std::move(call.arguments),
+      call.tool, std::move(call.arguments), /*mode=*/std::nullopt,
       mojo::WrapCallbackWithDefaultInvokeIfNotRun(
           base::BindOnce(
               [](base::OnceCallback<void(const base::Value&,

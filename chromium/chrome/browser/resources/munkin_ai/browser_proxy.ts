@@ -8,7 +8,7 @@
 
 import {sendWithPromise} from 'chrome://resources/js/cr.js';
 
-import type {AgentsState, Choice, Model, QuestionButton, State, StepGroup, TabsToShare} from './types.js';
+import type {AgentsState, Choice, Mode, Model, QuestionButton, State, StepGroup, TabsToShare} from './types.js';
 
 export interface Question {
   text: string;
@@ -19,7 +19,7 @@ export interface Question {
   // Asks the last question again.
   isRetry?: boolean;
   // It has to do it on the web, with the profile that has this id.
-  task?: Choice&{profile: string};
+  task?: Choice&{profile: string, mode: Mode};
 }
 
 export const browser = {
@@ -43,6 +43,7 @@ export const browser = {
   startAgents: () => chrome.send('startAgents'),
   setAgentProfile: (profile: string) =>
       chrome.send('setAgentProfile', [profile]),
+  setAgentMode: (mode: string) => chrome.send('setAgentMode', [mode]),
   // Null for the one of the profile.
   setAgentChoice: (choice: Choice|null) =>
       chrome.send('setAgentChoice', [choice]),

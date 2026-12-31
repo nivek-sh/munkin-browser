@@ -84,6 +84,10 @@ export function getHtml(this: AgentRunElement) {
                 <span class="mark question" role="img"
                     aria-label="$i18n{agentsHistoryQuestion}">?</span>
               ` : ''}
+              ${step.kind === 'allowed' ? html`
+                <span class="mark question" role="img"
+                    aria-label="$i18n{agentsHistoryFull}">✓</span>
+              ` : ''}
               ${step.kind === 'failure' ? html`
                 <span class="mark failure" role="img"
                     aria-label="$i18n{agentsHistoryFailure}">!</span>

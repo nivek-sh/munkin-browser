@@ -40,6 +40,23 @@ export function getHtml(this: AgentProgramDialogElement) {
       <p class="cr-secondary-text">$i18n{agentsOtherProfilesHelp}</p>
     ` : ''}
     <div class="field">
+      <div aria-hidden="true">$i18n{agentsMode}</div>
+      <select id="mode" class="md-select" aria-label="$i18n{agentsMode}"
+          aria-describedby="modeHelp" .value="${this.mode_}"
+          @change="${this.onModeChange_}">
+        ${this.getModes_().map(mode => html`
+          <option value="${mode.value}"
+              ?selected="${mode.value === this.mode_}">
+            ${mode.text}
+          </option>
+        `)}
+      </select>
+    </div>
+    <p id="modeHelp" class="cr-secondary-text"
+        ?warning="${this.isModeWarning_()}">
+      ${this.getModeHelp_()}
+    </p>
+    <div class="field">
       <div aria-hidden="true">$i18n{agentsPlace}</div>
       <select id="askPlace" class="md-select" aria-label="$i18n{agentsPlace}"
           aria-describedby="askPlaceHelp" .value="${this.askPlace_}"

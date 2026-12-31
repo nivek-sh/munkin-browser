@@ -379,6 +379,38 @@ TEST_F(McpServerTest, UnderstandsTheAnswers) {
             PersonAnswer::kNone);
 }
 
+TEST_F(McpServerTest, KnowsTheModeOfTheProgram) {
+  int id = 0;
+  const auto get = [&](std::string_view meta) {
+    CallTool(base::NumberToString(++id), base::StrCat({R"(,"_meta":)", meta}));
+    return calls_.back().client.mode;
+  };
+  EXPECT_EQ(
+      get(R"({"x-codex-turn-metadata":{"sandbox_mode":"danger-full-access"}})"),
+      AgentMode::kFull);
+  // It can change in the same conversation.
+  EXPECT_EQ(
+      get(R"({"x-codex-turn-metadata":{"sandbox_mode":"workspace-write"}})"),
+      AgentMode::kBrowse);
+  EXPECT_EQ(get(R"({"x-codex-turn-metadata":{"sandbox_mode":"workspace-write",)"
+                R"("auto_review_enabled":true}})"),
+            AgentMode::kAuto);
+  EXPECT_EQ(get(R"({"x-codex-turn-metadata":{"sandbox_mode":"read-only"}})"),
+            AgentMode::kSupervised);
+  EXPECT_EQ(get(R"({"x-codex-turn-metadata":)"
+                R"("{\"sandbox_mode\":\"danger-full-access\"}"})"),
+            AgentMode::kFull);
+  // One that isn't known yet.
+  EXPECT_EQ(get(R"({"x-codex-turn-metadata":{"sandbox_mode":"other"}})"),
+            AgentMode::kSupervised);
+  EXPECT_EQ(get(R"({"x-codex-turn-metadata":"danger-full-access"})"),
+            std::nullopt);
+  EXPECT_EQ(get(R"({"x-codex-turn-metadata":3})"), std::nullopt);
+  EXPECT_EQ(get("{}"), std::nullopt);
+  CallTool("99");
+  EXPECT_EQ(calls_.back().client.mode, std::nullopt);
+}
+
 TEST_F(McpServerTest, TakesAQuestionAway) {
   Greet(R"({"elicitation":{}})");
   CallTool("1");

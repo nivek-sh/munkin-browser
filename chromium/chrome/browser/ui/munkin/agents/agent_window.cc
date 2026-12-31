@@ -604,6 +604,19 @@ void AgentWindow::UpdateHeader(Agent& agent, AgentPage* page) {
   if (const AgentProfile* const profile = agent.GetProfile()) {
     place.push_back(base::UTF8ToUTF16(profile->name));
   }
+  switch (agent.mode()) {
+    case AgentMode::kSupervised:
+      break;
+    case AgentMode::kBrowse:
+      place.push_back(GetText(IDS_MUNKIN_AGENTS_MODE_BROWSE));
+      break;
+    case AgentMode::kAuto:
+      place.push_back(GetText(IDS_MUNKIN_AGENTS_MODE_AUTO));
+      break;
+    case AgentMode::kFull:
+      place.push_back(GetText(IDS_MUNKIN_AGENTS_MODE_FULL));
+      break;
+  }
   std::optional<SkColor> color;
   if (page) {
     const SpacesService* const spaces =

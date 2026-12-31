@@ -16,7 +16,7 @@ import {loadTimeData} from '../i18n_setup.js';
 import {getCss} from './agent_programs.css.js';
 import {getHtml} from './agent_programs.html.js';
 import type {AgentProgram, AgentsState} from './agents_browser_proxy.js';
-import {AgentsBrowserProxyImpl} from './agents_browser_proxy.js';
+import {AgentsBrowserProxyImpl, MODE_TEXTS, ProgramMode} from './agents_browser_proxy.js';
 
 /** @fileoverview The programs that can use the browser. */
 export class AgentProgramsElement extends CrLitElement {
@@ -60,7 +60,11 @@ export class AgentProgramsElement extends CrLitElement {
     } else if (program.lastUsed) {
       use = loadTimeData.getStringF('agentsUsed', program.lastUsed);
     }
-    return profile ? `${profile.name} · ${use}` : use;
+    // The usual one is only one more thing to read.
+    const mode = program.mode === ProgramMode.SUPERVISED ?
+        '' :
+        loadTimeData.getString(MODE_TEXTS[program.mode].name);
+    return [profile?.name, mode, use].filter(text => text).join(' · ');
   }
 
   protected hasNoPrograms_(): boolean {

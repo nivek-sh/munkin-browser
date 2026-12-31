@@ -43,6 +43,10 @@ export function getHtml(this: MunkinAiAgentStepsElement) {
               <span class="mark asks" role="img"
                   aria-label="$i18n{taskMarkQuestion}">?</span>
             ` : ''}
+            ${step.kind === 'allowed' ? html`
+              <span class="mark asks" role="img"
+                  aria-label="$i18n{taskMarkAllowed}">✓</span>
+            ` : ''}
             ${step.kind === 'failure' ? html`
               <span class="mark failure" role="img"
                   aria-label="$i18n{taskMarkFailure}">!</span>

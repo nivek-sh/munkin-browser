@@ -172,10 +172,13 @@ void AiPageHandler::HandleAsk(const base::ListValue& args) {
   attachments.is_retry = question.FindBool("isRetry").value_or(false);
   if (const base::DictValue* const task = question.FindDict("task")) {
     const std::string* const profile = task->FindString("profile");
+    const std::string* const mode = task->FindString("mode");
     attachments.task = Conversation::Task{
         .profile = profile ? *profile : std::string(),
         .choice =
-            AgentChoice::FromValue(*task).value_or(conversation->GetChoice())};
+            AgentChoice::FromValue(*task).value_or(conversation->GetChoice()),
+        .mode = FindAgentMode(mode ? *mode : std::string())
+                    .value_or(AgentMode::kSupervised)};
   }
   conversation->Ask(browser, *question.FindString("text"), attachments);
 }

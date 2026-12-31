@@ -139,6 +139,9 @@ export interface OtherTask {
   text: string;
 }
 
+// They are the ones of agent_mode.h.
+export type Mode = 'supervised'|'browse'|'auto'|'full-access';
+
 export interface AgentsState {
   space: string;
   spaceName: string;
@@ -147,6 +150,8 @@ export interface AgentsState {
   profiles: AgentProfile[];
   // What the space uses.
   profile: string;
+  // How much it does without asking.
+  mode: Mode;
   choice: Choice;
   // Whether that isn't what the profile has.
   isChanged: boolean;
@@ -162,7 +167,7 @@ export interface AgentStep {
   text: string;
   result: string;
   error: string;
-  kind: 'question'|'failure'|'file'|'';
+  kind: 'question'|'allowed'|'failure'|'file'|'';
 }
 
 export interface StepGroup {

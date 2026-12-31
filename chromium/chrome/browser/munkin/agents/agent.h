@@ -6,6 +6,7 @@
 #define CHROME_BROWSER_MUNKIN_AGENTS_AGENT_H_
 
 #include <map>
+#include <optional>
 #include <string>
 
 #include "base/files/file_path.h"
@@ -20,6 +21,7 @@
 #include "chrome/browser/munkin/agents/agent_questions.h"
 #include "chrome/browser/munkin/agents/agent_steps.h"
 #include "chrome/browser/munkin/agents/tool_answer.h"
+#include "chrome/common/munkin/agent_mode.h"
 #include "chrome/common/munkin/agents.mojom.h"
 #include "mojo/public/cpp/bindings/pending_remote.h"
 #include "mojo/public/cpp/bindings/receiver.h"
@@ -125,12 +127,17 @@ class Agent : public mojom::AgentHost {
   // Whether the program has answered a question too soon to be the person.
   bool answers_alone() const { return answers_alone_; }
 
+  // How much it does on its own now.
+  AgentMode mode() const { return questions_.mode(); }
+
   AgentQuestions& questions() { return questions_; }
   const AgentQuestions& questions() const { return questions_; }
 
   // mojom::AgentHost:
+  void FollowsProgram(FollowsProgramCallback callback) override;
   void CallTool(const std::string& tool,
                 base::DictValue arguments,
+                const std::optional<std::string>& mode,
                 CallToolCallback callback) override;
 
  private:
@@ -145,9 +152,14 @@ class Agent : public mojom::AgentHost {
                ToolAnswer answer);
   void StopWaiting(int call);
   void StopWatching();
+  void UpdateMode();
 
   // Starts something to write down that happens at `time`.
   AgentLogEntry CreateLogEntry(base::Time time) const;
+
+  // Has an AI look at `question` before the person.
+  void Review(const AgentQuestion& question,
+              base::OnceCallback<void(bool is_allowed)> callback);
 
   // Writes it down, and does what the answer means for the next times.
   void OnReplied(const AgentQuestion& question, const AgentAnswer& answer);
@@ -182,6 +194,9 @@ class Agent : public mojom::AgentHost {
   // The id of the last question that has been inside the program, or 0.
   int shared_question_ = 0;
   bool answers_alone_ = false;
+  // The one that the program has said the last time. The person decides whether
+  // it matters.
+  std::optional<AgentMode> said_mode_;
   mojo::Receiver<mojom::AgentHost> receiver_{this};
   base::WeakPtrFactory<Agent> weak_factory_{this};
 };

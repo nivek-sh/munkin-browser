@@ -16,7 +16,7 @@ import {loadTimeData} from '../i18n_setup.js';
 import {getCss} from './agent_program_dialog.css.js';
 import {getHtml} from './agent_program_dialog.html.js';
 import type {AgentProfile, AgentProgram} from './agents_browser_proxy.js';
-import {AgentsBrowserProxyImpl, AskPlace} from './agents_browser_proxy.js';
+import {AgentsBrowserProxyImpl, AskPlace, MODE_TEXTS, ProgramMode} from './agents_browser_proxy.js';
 
 export interface AgentProgramDialogElement {
   $: {
@@ -25,9 +25,9 @@ export interface AgentProgramDialogElement {
 }
 
 /**
- * @fileoverview The profiles of a program that is connected, and where it asks
- * the person. It fires 'program-removed' with its name if the person removes
- * it.
+ * @fileoverview The profiles of a program that is connected, and how much
+ * and where it asks the person. It fires 'program-removed' with its name if the
+ * person removes it.
  */
 export class AgentProgramDialogElement extends CrLitElement {
   static get is() {
@@ -50,6 +50,7 @@ export class AgentProgramDialogElement extends CrLitElement {
       profile_: {type: String},
       otherProfiles_: {type: Array},
       askPlace_: {type: String},
+      mode_: {type: String},
     };
   }
 
@@ -59,6 +60,7 @@ export class AgentProgramDialogElement extends CrLitElement {
   protected accessor profile_: string = '';
   protected accessor otherProfiles_: string[] = [];
   protected accessor askPlace_: AskPlace = AskPlace.PROGRAM;
+  protected accessor mode_: ProgramMode = ProgramMode.SUPERVISED;
 
   override willUpdate(changedProperties: PropertyValues<this>) {
     super.willUpdate(changedProperties);
@@ -68,6 +70,7 @@ export class AgentProgramDialogElement extends CrLitElement {
       this.profile_ = this.program!.profile;
       this.otherProfiles_ = this.program!.otherProfiles;
       this.askPlace_ = this.program!.askPlace;
+      this.mode_ = this.program!.mode;
     }
   }
 
@@ -111,6 +114,19 @@ export class AgentProgramDialogElement extends CrLitElement {
     return this.askPlace_ === AskPlace.PROGRAM_FOR_ALL;
   }
 
+  protected getModes_(): Array<{value: string, text: string}> {
+    return Object.entries(MODE_TEXTS).map(
+        ([value, {name}]) => ({value, text: loadTimeData.getString(name)}));
+  }
+
+  protected getModeHelp_(): string {
+    return loadTimeData.getString(MODE_TEXTS[this.mode_].help);
+  }
+
+  protected isModeWarning_(): boolean {
+    return this.mode_ === ProgramMode.FULL;
+  }
+
   protected getOthers_(): AgentProfile[] {
     return this.profiles.filter(profile => profile.id !== this.profile_);
   }
@@ -125,6 +141,10 @@ export class AgentProgramDialogElement extends CrLitElement {
 
   protected onAskPlaceChange_(e: Event) {
     this.askPlace_ = (e.target as HTMLSelectElement).value as AskPlace;
+  }
+
+  protected onModeChange_(e: Event) {
+    this.mode_ = (e.target as HTMLSelectElement).value as ProgramMode;
   }
 
   protected onOtherCheckedChanged_(e: CustomEvent<{value: boolean}>) {
@@ -142,7 +162,7 @@ export class AgentProgramDialogElement extends CrLitElement {
   protected onDoneClick_() {
     AgentsBrowserProxyImpl.getInstance().editProgram(
         this.program!.id, this.name_.trim(), this.profile_,
-        this.otherProfiles_, this.askPlace_);
+        this.otherProfiles_, this.askPlace_, this.mode_);
     this.$.dialog.close();
   }
 }

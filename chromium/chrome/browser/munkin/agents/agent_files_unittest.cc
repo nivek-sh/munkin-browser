@@ -101,6 +101,17 @@ TEST_F(AgentFilesTest, LinksDoNotLeadOut) {
   ASSERT_TRUE(base::DeleteFile(folder));
 }
 
+TEST_F(AgentFilesTest, KnowsWhatIsPrivate) {
+  EXPECT_FALSE(IsPrivateFile(
+      base::FilePath(FILE_PATH_LITERAL("C:\\work\\a.b\\photo.png"))));
+  for (const auto* const path :
+       {FILE_PATH_LITERAL("C:\\Users\\a\\.ssh\\id_rsa"),
+        FILE_PATH_LITERAL("C:\\work\\.env"),
+        FILE_PATH_LITERAL("C:\\Windows\\win.ini")}) {
+    EXPECT_TRUE(IsPrivateFile(base::FilePath(path))) << path;
+  }
+}
+
 TEST_F(AgentFilesTest, OnlyParsesPathsOfThisComputer) {
   EXPECT_EQ(ParseAgentPath("C:/Users/a.txt").value(), L"C:\\Users\\a.txt");
   for (const char* const text :

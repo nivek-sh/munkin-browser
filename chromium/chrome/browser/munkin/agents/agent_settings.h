@@ -16,6 +16,7 @@
 #include "base/time/time.h"
 #include "base/values.h"
 #include "chrome/browser/munkin/agents/agent_profile.h"
+#include "chrome/common/munkin/agent_mode.h"
 
 class GURL;
 class PrefRegistrySimple;
@@ -53,6 +54,9 @@ struct AuthorizedProgram {
   std::string profile;
   std::vector<std::string> other_profiles;
   AskPlace ask_place = AskPlace::kProgram;
+  // Without a value, it's the one that the program says that it's in, or
+  // supervised if it doesn't.
+  std::optional<AgentMode> mode = AgentMode::kSupervised;
   // Null until it's used.
   base::Time last_used;
 };
@@ -61,6 +65,9 @@ struct AuthorizedProgram {
 // name is the usual place.
 std::string_view GetAskPlaceName(AskPlace place);
 AskPlace GetAskPlace(std::string_view name);
+// The same for AuthorizedProgram::mode. An unknown name is supervised.
+std::string_view GetProgramModeName(std::optional<AgentMode> mode);
+std::optional<AgentMode> GetProgramMode(std::string_view name);
 
 // What the person has decided about agents, which stays in the preferences.
 class AgentSettings {
@@ -127,7 +134,8 @@ class AgentSettings {
                    const std::string& name,
                    const std::string& profile,
                    const std::vector<std::string>& other_profiles,
-                   AskPlace ask_place);
+                   AskPlace ask_place,
+                   std::optional<AgentMode> mode);
   void RemoveProgram(std::string_view id);
 
   // A program that Munkin runs, only while it does. It isn't in programs() nor
@@ -139,7 +147,9 @@ class AgentSettings {
   // Returns nothing if the profile doesn't exist.
   std::optional<OwnProgram> AddOwnProgram(const std::string& name,
                                           const std::string& kind,
-                                          const std::string& profile);
+                                          const std::string& profile,
+                                          AgentMode mode);
+  void SetOwnMode(std::string_view id, AgentMode mode);
   bool IsOwnProgram(std::string_view id) const;
   void RemoveOwnProgram(std::string_view id);
   // Whether anything can connect.

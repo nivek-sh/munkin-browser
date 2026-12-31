@@ -7,6 +7,7 @@
 #include <windows.h>
 
 #include <optional>
+#include <string>
 #include <string_view>
 
 #include "base/base_paths.h"
@@ -89,9 +90,11 @@ bool IsBrowser(const mojo::PlatformChannelEndpoint& endpoint) {
 
 BrowserConnection::BrowserConnection(AgentKey key,
                                      std::string profile,
+                                     std::optional<AgentMode> mode,
                                      std::string version)
     : key_(std::move(key)),
       profile_(std::move(profile)),
+      mode_(mode),
       version_(std::move(version)) {}
 
 BrowserConnection::~BrowserConnection() = default;
@@ -106,9 +109,10 @@ void BrowserConnection::CallTool(const std::string& tool,
                                  base::DictValue arguments,
                                  const McpClient& client,
                                  McpServer::OutputCallback callback) {
-  Call call{tool, std::move(arguments), std::move(callback)};
+  Call call{tool, std::move(arguments), mode_ ? mode_ : client.mode,
+            std::move(callback)};
   if (host_) {
-    Send(std::move(call));
+    Prepare(std::move(call));
     return;
   }
   waiting_.push_back(std::move(call));
@@ -177,15 +181,47 @@ void BrowserConnection::OnConnected(
       },
       base::Unretained(this)));
   for (Call& call : std::exchange(waiting_, {})) {
-    Send(std::move(call));
+    Prepare(std::move(call));
   }
 }
 
+void BrowserConnection::Prepare(Call call) {
+  if (call.mode || !t3code_) {
+    Send(std::move(call));
+    return;
+  }
+  // It takes time, so only if it matters.
+  auto [on_answer, on_dropped] = base::SplitOnceCallback(base::BindOnce(
+      [](BrowserConnection* connection, Call call, bool follows) {
+        if (!follows) {
+          connection->Send(std::move(call));
+          return;
+        }
+        connection->t3code_->Get(base::BindOnce(
+            [](BrowserConnection* connection, Call call,
+               std::optional<AgentMode> mode) {
+              call.mode = mode;
+              connection->Send(std::move(call));
+            },
+            base::Unretained(connection), std::move(call)));
+      },
+      base::Unretained(this), std::move(call)));
+  host_->FollowsProgram(mojo::WrapCallbackWithDropHandler(
+      std::move(on_answer), base::BindOnce(std::move(on_dropped), false)));
+}
+
 void BrowserConnection::Send(Call call) {
+  if (!host_) {
+    // It has gone while the call waited for the mode.
+    std::move(call.callback).Run(ToolOutput(true, {kDisconnected}));
+    return;
+  }
   auto [on_result, on_dropped] =
       base::SplitOnceCallback(std::move(call.callback));
   host_->CallTool(
       call.tool, std::move(call.arguments),
+      call.mode.transform(
+          [](AgentMode mode) { return std::string(GetAgentModeName(mode)); }),
       mojo::WrapCallbackWithDropHandler(
           base::BindOnce(
               [](McpServer::OutputCallback callback,

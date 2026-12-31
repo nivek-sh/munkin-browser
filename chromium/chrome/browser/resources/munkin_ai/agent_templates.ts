@@ -9,9 +9,17 @@ import {html, nothing} from 'chrome://resources/lit/v3_0/lit.rollup.js';
 import type {MunkinAiAppElement} from './app.js';
 import {describeDuration} from './duration.js';
 import {ICONS} from './icons.js';
-import type {Message, Task} from './types.js';
+import type {Message, Mode, Task} from './types.js';
 
 type Part = TemplateResult|typeof nothing;
+
+// The names of the modes. The ones of what they do end in "Help".
+export const MODE_TEXTS: Record<Mode, string> = {
+  'supervised': 'supervisionSupervised',
+  'browse': 'supervisionBrowse',
+  'auto': 'supervisionAuto',
+  'full-access': 'supervisionFull',
+};
 
 // The parts of the page that are only there when the AI uses the browser.
 
@@ -42,7 +50,7 @@ export function profileField(this: MunkinAiAppElement): Part {
   if (!this.isAgentMode_()) {
     return nothing;
   }
-  const {profiles, profile} = this.agents_!;
+  const {profiles, profile, mode} = this.agents_!;
   return html`<label class="field"><span>${s('taskProfile')}</span>
       <select id="profile" @change="${this.onProfileChange_}">
         ${profiles.map(other => html`<option .value="${other.id}"
@@ -53,6 +61,16 @@ export function profileField(this: MunkinAiAppElement): Part {
       ${profiles.find(other => other.id === profile)?.hint}</div>
     <button class="plain" @click="${this.onAgentSettingsClick_}">
       ${s('taskProfiles')}</button>
+    <label class="field"><span>${s('supervision')}</span>
+      <select id="supervision" aria-describedby="supervisionHelp"
+          @change="${this.onSupervisionChange_}">
+        ${Object.entries(MODE_TEXTS).map(([id, name]) => html`
+          <option .value="${id}" .selected="${id === mode}">${s(name)}
+          </option>`)}
+      </select>
+    </label>
+    <div class="hint" id="supervisionHelp">
+      ${s(`${MODE_TEXTS[mode]}Help`)}</div>
     <hr>`;
 }
 

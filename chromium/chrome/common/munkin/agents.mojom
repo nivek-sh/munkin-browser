@@ -57,9 +57,16 @@ interface AgentProgram {
 // The browser, for one program that has been let in. It goes away when either
 // of them does.
 interface AgentHost {
-  // The tools are the ones of chrome/munkin_mcp/tools.cc.
-  CallTool(string tool, mojo_base.mojom.DictionaryValue arguments)
-      => (ToolResult result);
+  // Whether the person has chosen in the browser that the mode is the one that
+  // they use the program in. It can change at any time.
+  FollowsProgram() => (bool follows);
+
+  // The tools are the ones of chrome/munkin_mcp/tools.cc. `mode` is the one
+  // that the program says that the person uses it in, as in agent_mode.h, or
+  // null if it doesn't say it. It only matters if they have chosen so in the
+  // browser.
+  CallTool(string tool, mojo_base.mojom.DictionaryValue arguments,
+           string? mode) => (ToolResult result);
 };
 
 // What any program of the person can reach.

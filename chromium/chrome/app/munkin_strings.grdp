@@ -1228,6 +1228,39 @@
   <message name="IDS_MUNKIN_AGENTS_OTHER_PROFILES_HELP" desc="Explains how a program uses one of its other agent profiles. The text in quotes is part of a command.">
     For one of these, add --profile="Name" to the command that opens the bridge of Munkin in that program. Choose only the ones that you would trust it with.
   </message>
+  <message name="IDS_MUNKIN_AGENTS_MODE" desc="Label of the list to choose how much an AI does without asking the person.">
+    Mode
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_MODE_SUPERVISED" desc="Mode of an AI that uses the browser.">
+    Supervised
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_MODE_SUPERVISED_HELP" desc="Explains the mode called “Supervised”.">
+    It asks you before it goes to each new site, and before what is delicate, like sending, buying or deleting.
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_MODE_BROWSE" desc="Mode of an AI that uses the browser. It goes to sites on its own, and asks for the rest.">
+    Browse without asking
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_MODE_BROWSE_HELP" desc="Explains the mode called “Browse without asking”.">
+    It goes to sites, reads tabs and downloads files without asking you. It asks you before what is delicate, like sending, buying, deleting or uploading files.
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_MODE_AUTO" desc="Mode of an AI that uses the browser. Another AI looks at what it asks for.">
+    Automatic
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_MODE_AUTO_HELP" desc="Explains the mode called “Automatic”.">
+    It browses without asking, and another AI reviews what is delicate. You only get what isn’t clear, and always what costs money. Each review takes a few seconds and uses your account of the program.
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_MODE_FULL" desc="Mode of an AI that uses the browser. It does everything without asking the person.">
+    Full access
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_MODE_FULL_HELP" desc="Warning about the mode called “Full access”.">
+    It doesn’t ask you anything, not even to buy, send or upload files. A page with hidden orders could trick it inside your sessions. It still can’t go to the sites that you block.
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_MODE_PROGRAM" desc="Item of the list of modes of a program that uses the browser. It’s the one that the person has chosen in that program.">
+    The one of the program
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_MODE_PROGRAM_HELP" desc="Explains the option of using the mode that the person has chosen in the program. T3 Code and Codex are programs. What begins with two dashes goes in a command, and the words after it are its values.">
+    In T3 Code it’s the one of each conversation. Codex also says its own outside of it. For the others, add --mode=browse, --mode=auto or --mode=full-access to the command that opens the bridge of Munkin. Without it, it’s supervised.
+  </message>
   <message name="IDS_MUNKIN_AGENTS_PLACE" desc="Label of the list to choose where a program asks the person before it does something.">
     Where it asks you
   </message>
@@ -2362,6 +2395,9 @@
   <message name="IDS_MUNKIN_AGENTS_HISTORY_QUESTION" desc="Accessible name of an icon next to what an agent asked.">
     Question for you
   </message>
+  <message name="IDS_MUNKIN_AGENTS_HISTORY_FULL" desc="Accessible name of an icon next to what an agent did without asking the person, because they had let it.">
+    Done without asking you
+  </message>
   <message name="IDS_MUNKIN_AGENTS_HISTORY_FAILURE" desc="Accessible name of an icon next to what an agent couldn’t do.">
     Not done
   </message>
@@ -2556,6 +2592,15 @@
   </message>
   <message name="IDS_MUNKIN_AGENTS_WATCH_REPLY_ALWAYS" desc="What the person answered to an agent.">
     you said always
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_REPLY_FULL" desc="Why an agent could do what it asked for, when nobody was asked. It goes after what it asked for.">
+    allowed by full access
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_REPLY_MODE" desc="Why an agent could do what it asked for, when nobody was asked. It goes after what it asked for.">
+    allowed without asking you, by its mode
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_REPLY_REVIEW" desc="Why an agent could do what it asked for, when only another AI was asked. It goes after what it asked for.">
+    allowed by the automatic review
   </message>
   <message name="IDS_MUNKIN_AGENTS_WATCH_ALL_STOPPED" desc="Title of the notification after stopping all the agents with a keyboard shortcut. Munkin is the name of the browser.">
     The agents are stopped

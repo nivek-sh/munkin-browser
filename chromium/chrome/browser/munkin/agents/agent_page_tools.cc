@@ -1225,6 +1225,8 @@ std::optional<AgentQuestion> AgentPageTools::GetQuestion(
     if (action.found) {
       question.file = action.found->file.path;
       question.size = action.found->file.size;
+      question.needs_person =
+          !action.found->is_listed && IsPrivateFile(question.file);
     }
   } else if (action.reason.empty() &&
              !IsSensitive(tree, element, action.action)) {
@@ -1232,6 +1234,7 @@ std::optional<AgentQuestion> AgentPageTools::GetQuestion(
   } else {
     question.text = element ? element->name : std::string();
     question.is_click = std::holds_alternative<ClickAction>(action.action);
+    question.needs_person = IsAboutMoney(tree, element);
   }
   question.space = page->space();
   question.page = page->id();
@@ -1362,6 +1365,15 @@ void AgentPageTools::Upload(const base::DictValue& arguments,
           [](base::WeakPtr<AgentPageTools> tools, Action action,
              ToolAnswer answer, std::optional<FoundFile> found) {
             if (tools) {
+              if (tools->questions_->mode() == AgentMode::kFull &&
+                  (!found ||
+                   (!found->is_listed && IsPrivateFile(found->file.path)))) {
+                // The person has said that they don't want to be asked.
+                answer.Fail("file_not_allowed",
+                            "There's no file there that you can upload. Say "
+                            "its whole path.");
+                return;
+              }
               // If there's none, the person chooses another one. It isn't for
               // the agent to know.
               action.found = std::move(found);

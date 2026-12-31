@@ -4,7 +4,9 @@
 
 #include "chrome/browser/munkin/agents/agent_settings.h"
 
+#include <array>
 #include <memory>
+#include <optional>
 
 #include "base/test/bind.h"
 #include "chrome/common/munkin/agent_key.h"
@@ -70,7 +72,8 @@ TEST_F(AgentSettingsTest, OnlyRemovesProfilesThatNobodyUses) {
   settings().AddProgram("Claude", "claude", "1");
   const std::string program = settings().programs()[0].id;
   EXPECT_TRUE(settings().EditProgram(program, "Claude", "1", {"2", "1", "9"},
-                                     AskPlace::kProgram));
+                                     AskPlace::kProgram,
+                                     AgentMode::kSupervised));
   EXPECT_THAT(settings().programs()[0].other_profiles, ElementsAre("2"));
   EXPECT_FALSE(settings().RemoveProfile("1"));
   EXPECT_FALSE(settings().RemoveProfile("2"));
@@ -143,8 +146,12 @@ TEST_F(AgentSettingsTest, ForgetsASite) {
 TEST_F(AgentSettingsTest, OwnProgramsOnlyLastWhileTheyRun) {
   settings().SaveProfile(Profile("1", "a"));
   EXPECT_FALSE(settings().HasPrograms());
-  EXPECT_FALSE(settings().AddOwnProgram("Claude", "claude", "9").has_value());
-  const auto own = settings().AddOwnProgram("Claude", "claude", "1");
+  EXPECT_FALSE(
+      settings()
+          .AddOwnProgram("Claude", "claude", "9", AgentMode::kSupervised)
+          .has_value());
+  const auto own =
+      settings().AddOwnProgram("Claude", "claude", "1", AgentMode::kSupervised);
   ASSERT_TRUE(own.has_value());
   EXPECT_TRUE(settings().HasPrograms());
   EXPECT_THAT(settings().programs(), IsEmpty());
@@ -161,7 +168,11 @@ TEST_F(AgentSettingsTest, OwnProgramsOnlyLastWhileTheyRun) {
   EXPECT_THAT(settings().programs(), SizeIs(1));
   EXPECT_FALSE(settings().FindProgramBySecret(key->secret));
 
-  const auto other = settings().AddOwnProgram("Claude", "claude", "1");
+  const auto other =
+      settings().AddOwnProgram("Claude", "claude", "1", AgentMode::kFull);
+  EXPECT_EQ(settings().FindProgram(other->id)->mode, AgentMode::kFull);
+  settings().SetOwnMode(other->id, AgentMode::kAuto);
+  EXPECT_EQ(settings().FindProgram(other->id)->mode, AgentMode::kAuto);
   settings().RemoveOwnProgram(other->id);
   EXPECT_FALSE(settings().FindProgram(other->id));
 }
@@ -233,12 +244,31 @@ TEST_F(AgentSettingsTest, RemembersWhereToAsk) {
   EXPECT_EQ(settings().programs()[0].ask_place, AskPlace::kProgram);
   for (const AskPlace place :
        {AskPlace::kMunkin, AskPlace::kProgramForAll, AskPlace::kProgram}) {
-    settings().EditProgram(program, "Claude", "1", {}, place);
+    settings().EditProgram(program, "Claude", "1", {}, place,
+                           AgentMode::kSupervised);
     Reopen();
     EXPECT_EQ(settings().programs()[0].ask_place, place);
     EXPECT_EQ(GetAskPlace(GetAskPlaceName(place)), place);
   }
   EXPECT_EQ(GetAskPlace("other"), AskPlace::kProgram);
+}
+
+TEST_F(AgentSettingsTest, RemembersTheMode) {
+  settings().SaveProfile(Profile("1", "a"));
+  settings().AddProgram("Claude", "claude", "1");
+  const std::string program = settings().programs()[0].id;
+  EXPECT_EQ(settings().programs()[0].mode, AgentMode::kSupervised);
+  for (const std::optional<AgentMode> mode :
+       std::to_array<std::optional<AgentMode>>(
+           {std::nullopt, AgentMode::kFull, AgentMode::kAuto,
+            AgentMode::kBrowse, AgentMode::kSupervised})) {
+    settings().EditProgram(program, "Claude", "1", {}, AskPlace::kProgram,
+                           mode);
+    Reopen();
+    EXPECT_EQ(settings().programs()[0].mode, mode);
+    EXPECT_EQ(GetProgramMode(GetProgramModeName(mode)), mode);
+  }
+  EXPECT_EQ(GetProgramMode("other"), AgentMode::kSupervised);
 }
 
 TEST_F(AgentSettingsTest, ForgetsSpaces) {

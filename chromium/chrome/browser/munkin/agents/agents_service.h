@@ -8,6 +8,7 @@
 #include <map>
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "base/callback_list.h"
@@ -74,6 +75,17 @@ class AgentsService : public KeyedService, public mojom::AgentDoor {
   // Agents call it when they have another question, or none.
   void OnQuestionsChanged();
 
+  // Who looks at what the agents ask for before the person, in the mode for it.
+  // Without anyone, the person gets everything.
+  using Reviewer =
+      base::RepeatingCallback<void(const Agent&,
+                                   const AgentQuestion&,
+                                   base::OnceCallback<void(bool is_allowed)>)>;
+  void SetReviewer(Reviewer reviewer) { reviewer_ = std::move(reviewer); }
+  void Review(const Agent& agent,
+              const AgentQuestion& question,
+              base::OnceCallback<void(bool is_allowed)> callback);
+
   // The programs that are using it, and the ones that have just closed.
   const std::vector<std::unique_ptr<Agent>>& agents() const { return agents_; }
 
@@ -132,6 +144,7 @@ class AgentsService : public KeyedService, public mojom::AgentDoor {
   // By the id of the program.
   std::map<std::string, AgentPatience> patience_;
   std::vector<std::unique_ptr<Agent>> agents_;
+  Reviewer reviewer_;
   base::RepeatingClosureList changed_callbacks_;
   base::RepeatingClosureList activity_callbacks_;
   bool has_activity_ = false;

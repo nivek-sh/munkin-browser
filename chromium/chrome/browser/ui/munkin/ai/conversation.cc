@@ -7,6 +7,7 @@
 #include <utility>
 
 #include "base/barrier_callback.h"
+#include "base/containers/adapters.h"
 #include "base/functional/bind.h"
 #include "base/hash/hash.h"
 #include "base/json/json_writer.h"
@@ -32,6 +33,8 @@ namespace {
 
 constexpr size_t kMaxMessages = 100;
 constexpr size_t kMaxHistoryMessages = 20;
+// What is understood of a request without the ones before it.
+constexpr size_t kMaxRequests = 3;
 constexpr size_t kMaxHistorySize = 40 * 1024;
 constexpr size_t kMaxTabs = 300;
 constexpr base::TimeDelta kUpdateDelay = base::Milliseconds(50);
@@ -184,6 +187,28 @@ void Conversation::Stop() {
   }
 }
 
+void Conversation::SetMode(AgentMode mode) {
+  turn_task_->mode = mode;
+  if (task_) {
+    task_->SetMode(mode);
+  }
+}
+
+std::vector<std::string> Conversation::GetRequests() const {
+  std::vector<std::string> requests;
+  for (const base::Value& value : base::Reversed(messages_)) {
+    const base::DictValue& message = value.GetDict();
+    const std::string* const text = message.FindString(kText);
+    if (text && !message.FindBool(kIsAnswer).value_or(false)) {
+      requests.insert(requests.begin(), *text);
+    }
+    if (requests.size() == kMaxRequests) {
+      break;
+    }
+  }
+  return requests;
+}
+
 void Conversation::Clear() {
   Close();
   is_busy_ = false;
@@ -291,6 +316,7 @@ void Conversation::SendWith(
     return;
   }
   if (task_) {
+    task_->SetMode(turn_task_->mode);
     task_->Begin();
   }
 
@@ -347,10 +373,11 @@ std::string_view Conversation::Open(
     if (!CanUseBrowser(choice.program) || !other_servers) {
       return "not_isolated";
     }
-    auto task = AgentTask::Create(
-        service_->GetAgents(), choice.program, turn_task_->profile,
-        base::BindRepeating(&Conversation::OnTaskChanged,
-                            base::Unretained(this)));
+    auto task =
+        AgentTask::Create(service_->GetAgents(), choice.program,
+                          turn_task_->profile, turn_task_->mode,
+                          base::BindRepeating(&Conversation::OnTaskChanged,
+                                              base::Unretained(this)));
     if (!task.has_value()) {
       return task.error();
     }

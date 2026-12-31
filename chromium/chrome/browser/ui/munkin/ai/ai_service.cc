@@ -17,11 +17,14 @@
 #include "base/task/thread_pool.h"
 #include "base/time/time.h"
 #include "base/timer/timer.h"
+#include "chrome/browser/munkin/agents/agent.h"
 #include "chrome/browser/munkin/agents/agent_settings.h"
 #include "chrome/browser/munkin/agents/agents_service.h"
 #include "chrome/browser/munkin/agents/program_setup.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/munkin/ai/agent_process.h"
+#include "chrome/browser/ui/munkin/ai/agent_reviewer.h"
+#include "chrome/browser/ui/munkin/ai/agent_task.h"
 #include "chrome/browser/ui/munkin/ai/ai_prefs.h"
 #include "chrome/browser/ui/munkin/ai/conversation.h"
 #include "chrome/browser/ui/munkin/spaces/spaces_service.h"
@@ -195,6 +198,12 @@ AiService::AiService(Profile* profile)
       models_[*program] = AgentModel::FromList(list.GetList());
     }
   }
+  reviewer_ = std::make_unique<AgentReviewer>(this);
+  if (AgentsService* const agents = GetAgents()) {
+    // Until Shutdown().
+    agents->SetReviewer(
+        base::BindRepeating(&AiService::Review, base::Unretained(this)));
+  }
   base::ThreadPool::PostTaskAndReplyWithResult(
       FROM_HERE, {base::MayBlock(), base::TaskPriority::USER_VISIBLE},
       base::BindOnce(&FindPrograms),
@@ -206,6 +215,21 @@ AiService::AiService(Profile* profile)
 }
 
 AiService::~AiService() = default;
+
+void AiService::Review(const Agent& agent,
+                       const AgentQuestion& question,
+                       base::OnceCallback<void(bool is_allowed)> callback) {
+  std::vector<std::string> requests;
+  for (const auto& [space, conversation] : GetLiveTasks()) {
+    if (conversation->task() && conversation->task()->GetAgent() == &agent) {
+      requests = conversation->GetRequests();
+    }
+  }
+  const AuthorizedProgram* const program =
+      GetAgents()->settings().FindProgram(agent.program());
+  reviewer_->Review(agent, program ? program->kind : std::string(),
+                    std::move(requests), question, std::move(callback));
+}
 
 void AiService::AddObserver(Observer* observer) {
   observers_.AddObserver(observer);
@@ -396,6 +420,10 @@ void AiService::Shutdown() {
   if (writer_.HasPendingWrite()) {
     writer_.DoScheduledWrite();
   }
+  if (AgentsService* const agents = GetAgents()) {
+    agents->SetReviewer({});
+  }
+  reviewer_.reset();
   models_requests_.clear();
   conversations_.clear();
   pref_registrar_.Reset();

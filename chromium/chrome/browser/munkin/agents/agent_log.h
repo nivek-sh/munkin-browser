@@ -56,6 +56,11 @@ struct AgentLogEntry {
 
 // What goes before AgentLogEntry::tool when it's a question.
 inline constexpr std::string_view kAsked = "ask_";
+// AgentLogEntry::detail of the questions that the person hasn't been asked. It
+// was the mode of the agent, its full access, or the AI that looks at them.
+inline constexpr std::string_view kModeReply = "mode";
+inline constexpr std::string_view kFullAccessReply = "full_access";
+inline constexpr std::string_view kReviewReply = "review";
 
 // What an agent has done without resting for long.
 struct AgentRun {

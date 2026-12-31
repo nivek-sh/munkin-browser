@@ -22,6 +22,7 @@ source_set("settings") {
     ":sites",
     "//base",
     "//chrome/browser/ui/munkin/ai:protocol",
+    "//chrome/common/munkin:agent_mode",
     "//url",
   ]
   deps = [

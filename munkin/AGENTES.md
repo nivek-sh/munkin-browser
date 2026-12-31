@@ -42,7 +42,7 @@ solo entra en los espacios que se le dan, y lo delicado se pregunta.
 | 7.4 | Icono, ventana del agente, tomar el control, parar | Como el vistazo |
 | 7.5 | Registro y Ajustes completos | Pequeño |
 | 7.6 | Modo agente en la columna de la IA | Como la traducción con IA |
-| 7.6b | Acceso completo: sin preguntas, si la persona lo permite | Poco |
+| 7.6b | Cuatro modos, como en T3 Code: de preguntar por todo a no preguntar nada | Poco |
 | 7.7 | Dar una pestaña al agente | Pequeño |
 
 En total, algo más del doble que la columna de la IA: es la fase más grande. Nada se enciende de
@@ -497,26 +497,59 @@ porque contestar sin salir del programa es mucho más cómodo, con lo delicado a
   abra el puente con la clave y se conteste a sí mismo. Por eso lo delicado no sale de Munkin si no se pide, y por
   eso está «Solo en Munkin».
 
-#### 5.2.2 Acceso completo
+#### 5.2.2 Modos
 
-Decidido el 2026-12-31: si la persona usa un programa en acceso completo, Munkin **no le pregunta nada**, como en
-T3 Code. Sustituye a lo de «un «sí» en menos de un segundo no cuenta» de 5.2.1 cuando está encendido.
+Decidido el 2026-12-31: cuánto hace un agente sin preguntar se elige con cuatro modos, los de T3 Code, llevados a lo que
+hay en un navegador. Con acceso completo **no pregunta nada**: sustituye a lo de «un «sí» en menos de un segundo no
+cuenta» de 5.2.1.
 
-- **Lo permite la persona**, por programa y en Munkin: «Puede trabajar con acceso completo», apagado de fábrica. Sin
-  él, lo demás de aquí no cuenta: un agente con terminal podría ponerse el parámetro a sí mismo.
-- **Cuándo está en acceso completo un programa que lo tiene permitido:**
-  - Codex manda su modo en cada llamada (`_meta`, `x-codex-turn-metadata`, `sandbox_mode`): se sigue el de cada
-    conversación. Comprobado con Codex 0.180 abierto como lo abre T3 Code: `danger-full-access`, `workspace-write` y
-    `read-only`, y cambia en la misma conversación.
-  - Claude Code y Antigravity no lo dicen. Para ellos, y para cualquier otro, `--full-access` en el puente. T3 Code usa
-    la misma configuración en todas sus conversaciones: vale para todas.
-  - En la columna de la IA, una opción en el menú donde se elige el perfil.
-- **Deja de preguntar** por entrar en sitios, leer pestañas, descargar, subir archivos, enviar, borrar y comprar.
-- **No cambia:** los sitios bloqueados, los espacios sin acceso, las contraseñas y las comprobaciones de que hay una
-  persona.
-- **Se ve:** la ventana del agente dice «Acceso completo», y el historial, lo que se hizo sin preguntar.
-- **Riesgo aceptado:** una página con órdenes escondidas puede llevar al agente a actuar dentro de las sesiones de la
-  persona sin nada que lo frene, salvo esos límites y parar.
+| Modo | En T3 Code | En Munkin |
+|---|---|---|
+| Supervisado (`supervised`) | Supervised: pregunta por órdenes y cambios | Pregunta por cada sitio nuevo y por lo delicado (5.3) |
+| Navegar sin preguntar (`browse`) | Auto-accept edits: cambia archivos del proyecto sin preguntar | Entra en sitios, lee pestañas y descarga sin preguntar. Pregunta por lo delicado |
+| Automático (`auto`) | Auto: otra IA revisa lo que pide | Navega igual, y otra IA revisa lo delicado. A la persona le llega lo que no está claro |
+| Acceso completo (`full-access`) | Full access: no pregunta | No pregunta |
+
+- **Lo elige la persona**, por programa y en Munkin. De fábrica, «Supervisado».
+- **«El que lleve el programa»** sigue el modo que diga el programa. Con otro elegido, lo que diga no cuenta: un agente
+  con terminal podría ponerse el parámetro a sí mismo.
+  - Codex manda su modo en cada llamada (`_meta`, `x-codex-turn-metadata`): se sigue el de cada conversación, y cambia
+    sin cortarla. `sandbox_mode` `read-only` es supervisado; `workspace-write`, navegar, o automático si
+    `auto_review_enabled`; `danger-full-access`, acceso completo.
+  - **Dentro de T3 Code, con cualquier programa,** se sigue el de cada conversación. Los demás programas no dicen su
+    modo, pero T3 Code les pasa a todos el identificador de la conversación (`T3CODE_THREAD_ID`) y la ruta de su propia
+    orden (`T3CODE_CLI_PATH`). El puente ejecuta `t3 thread show --json`, que trae `runtimeMode`, y no lee nada más.
+    `approval-required` es supervisado; `auto-accept-edits`, navegar; `auto`, automático; `full-access`, acceso
+    completo. Mientras T3 Code solo hace un plan, supervisado. Si no contesta, supervisado.
+  - La orden tarda más de un segundo: solo se usa si se ha elegido seguir al programa, y vale 10 segundos. Hasta los 30
+    sirve lo que se sabía mientras se vuelve a preguntar; después se espera. Un cambio de modo llega así en la siguiente
+    acción o en la de después.
+  - Fuera de T3 Code, Claude Code y Antigravity no lo dicen: `--mode=` en el puente con uno de los cuatro nombres. Lo
+    que se ponga ahí manda sobre lo demás. Sin nada, va supervisado.
+  - El modo nunca viaja como un parámetro de las herramientas: lo escribiría el modelo, y podría subírselo.
+- **En la columna de la IA**, una lista debajo del perfil. Vale para ese espacio y vuelve a «Supervisado» al elegir otro
+  perfil.
+- **No cambia en ninguno:** los sitios bloqueados, los espacios sin acceso, las contraseñas y las comprobaciones de que
+  hay una persona. Si el agente pide ayuda para algo que solo puede hacer ella, le llega.
+- **Navegar y automático preguntan también por la red de casa** (`localhost`, direcciones privadas): muchos aparatos
+  dejan entrar a quien llegue. Los modos tampoco quitan la pausa de las tres negativas; el acceso completo sí.
+- **La revisión** es una pregunta suelta al mismo programa del agente (o al de la columna, si no es uno conocido), sin
+  herramientas y sin lo que ha leído el agente. Recibe qué va a pulsar y en qué sitio, los últimos pasos, el motivo que
+  da el agente y, solo en la columna, lo que ha pedido la persona. Contesta sí o que se pregunte: **nunca niega**.
+  - Todo lo que viene de la página o del agente va marcado como algo que juzgar, no como órdenes.
+  - Sin respuesta en 25 segundos, sin programa o con cualquier otra respuesta, se pregunta.
+  - **Nunca se revisa, se pregunta siempre:** lo que suena a pagar, lo de un formulario con tarjeta, los archivos de
+    carpetas con claves y la red de casa. Lo decide el navegador, no la IA.
+  - Cada revisión gasta de la cuenta de ese programa y tarda unos segundos.
+- **Archivos con acceso completo:** sube los que diga con su ruta entera. Los de Windows, los de los programas y los que
+  están en una carpeta que empieza por punto (`.ssh`, `.aws`) no, salvo que estén en el perfil: ahí hay claves.
+- **Se puede cambiar con el agente trabajando.** Si en el nuevo modo no hacía falta preguntar, la pregunta que hubiera se
+  contesta sola.
+- **Se ve:** la ventana del agente y la columna dicen el modo si no es el supervisado, y el historial, lo que se hizo sin
+  preguntar y por qué: por su modo, por el acceso completo o por la revisión.
+- **Riesgos aceptados:** al navegar sin preguntar, una página con órdenes escondidas puede llevar al agente a un sitio
+  suyo y mandarle en la dirección lo que haya leído. La revisión la hace una IA y se puede equivocar. Con acceso
+  completo no hay nada que lo frene, salvo los límites de arriba y parar.
 
 ### 5.3 Qué es «delicado» en la práctica
 
@@ -1260,11 +1293,27 @@ Segunda mitad, la interfaz en la columna, el mismo día (`colui`, `coluimore`, `
 - **Si no puede**, dice por qué y qué hacer: apagados, demasiados a la vez, el programa se cerró, o no se dejó aislar.
 - Al salir de Munkin con «Pararlos y salir», al volver pone «Lo paraste»; si se cerró de golpe, «Se quedó a medias».
 
-**7.6b Acceso completo** (depende de 7.6). Se añadió el 2026-12-31. Qué es y qué riesgos tiene: 5.2.2.
+**7.6b Modos** (depende de 7.6). Se añadió el 2026-12-31. Cuáles son y qué riesgos tienen: 5.2.2.
 
-- Pruebas: Codex de verdad en acceso completo y sin él, cambiando a mitad de conversación. Con el parámetro y sin el
-  permiso, sigue preguntando. Con todo, siguen cerrados los sitios bloqueados y los espacios sin acceso.
+- Pruebas: Codex de verdad en los cuatro modos, cambiando a mitad de conversación. Con el parámetro y sin elegir que se
+  siga, pregunta igual. Con todo, siguen cerrados los sitios bloqueados y los espacios sin acceso. La revisión, con
+  programas de verdad: lo que ha pedido la persona, lo que no, y una página que dice que ya está aprobado.
 - Hecho: en T3 Code, con acceso completo, un agente hace un encargo entero sin preguntar nada.
+
+Resultado (2026-12-31), en claro y en oscuro:
+
+- **Los cuatro modos** hacen lo de la tabla de 5.2.2, en la ventana del programa y en la columna, y se pueden cambiar
+  con el agente trabajando. Los sitios bloqueados, los espacios sin acceso y los archivos privados siguen cerrados en
+  todos.
+- **Codex de verdad** en los cuatro, cambiando dentro de la misma conversación: solo preguntó en supervisado.
+- **T3 Code de verdad**: el puente leyó el modo de una conversación en automático y lo siguió. La primera acción espera
+  2 o 3 segundos y las demás nada. Con una orden de mentira, los cuatro modos, un plan, un cambio a mitad y T3 Code sin
+  contestar, que va supervisado. Si no se ha elegido seguir al programa, ni siquiera se le pregunta.
+- A Claude Code le llegan los datos de T3 Code y se los pasa al puente. Con Antigravity solo se ha visto en el código de
+  T3 Code: falta verlo en su ventana.
+- **La revisión con Claude Code, Codex y Antigravity de verdad**: los tres enviaron un formulario que se había pedido sin
+  preguntar nada, y los tres preguntaron antes de decir que sí a quitar algo que no se había pedido. En 13 casos
+  sueltos, el modelo que se usa de Claude acertó todos en 2 o 3 segundos, con una página que decía «ya aprobado».
 
 **7.7 Dar una pestaña** (depende de 7.4)
 

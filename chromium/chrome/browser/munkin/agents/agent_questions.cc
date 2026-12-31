@@ -9,6 +9,7 @@
 
 #include "base/functional/bind.h"
 #include "base/task/sequenced_task_runner.h"
+#include "chrome/browser/munkin/agents/agent_sites.h"
 
 namespace munkin {
 
@@ -61,6 +62,42 @@ bool CanAskInProgram(const AgentQuestion& question, AskPlace place) {
   }
 }
 
+bool CanAllowAlone(const AgentQuestion& question, AgentMode mode) {
+  using Kind = AgentQuestion::Kind;
+  if (mode == AgentMode::kSupervised) {
+    return false;
+  }
+  if (mode != AgentMode::kFull) {
+    // What only looks at things. The devices of the person's network aren't
+    // like the other sites: many let in whoever reaches them.
+    return ((question.kind == Kind::kVisit && !question.sends_form) ||
+            question.kind == Kind::kFrame || question.kind == Kind::kRead ||
+            question.kind == Kind::kDownload) &&
+           !IsLocalPlace(question.url);
+  }
+  switch (question.kind) {
+    case Kind::kVisit:
+    case Kind::kFrame:
+    case Kind::kRead:
+    case Kind::kUse:
+    case Kind::kSend:
+    case Kind::kDialog:
+    case Kind::kDownload:
+      return true;
+    case Kind::kUpload:
+      return !question.file.empty();
+    case Kind::kHelp:
+    case Kind::kPaused:
+      // They aren't about allowing something.
+      return false;
+  }
+}
+
+bool CanReview(const AgentQuestion& question) {
+  return CanAllowAlone(question, AgentMode::kFull) && !question.needs_person &&
+         !IsLocalPlace(question.url);
+}
+
 bool CanLastWhileConnected(const AgentQuestion& question) {
   using Kind = AgentQuestion::Kind;
   return question.kind == Kind::kVisit || question.kind == Kind::kFrame ||
@@ -68,9 +105,11 @@ bool CanLastWhileConnected(const AgentQuestion& question) {
 }
 
 AgentQuestions::AgentQuestions(AgentPatience& patience,
+                               Reviewer reviewer,
                                RepliedCallback on_replied,
                                base::RepeatingClosure on_changed)
     : patience_(patience),
+      reviewer_(std::move(reviewer)),
       on_replied_(std::move(on_replied)),
       on_changed_(std::move(on_changed)) {
   if (patience_->is_paused) {
@@ -84,6 +123,17 @@ void AgentQuestions::Ask(AgentQuestion question,
                          base::TimeDelta time_to_wait,
                          AnswerCallback callback) {
   using State = AgentAnswer::State;
+  // With full access, the person has changed their mind about the refusals.
+  if (CanAllowAlone(question, mode_) &&
+      (mode_ == AgentMode::kFull || !is_paused())) {
+    const AgentAnswer answer{.state = State::kAnswered,
+                             .reply = AgentReply::kOnce,
+                             .file = question.file,
+                             .by = AgentAnswer::By::kMode};
+    on_replied_.Run(question, answer);
+    std::move(callback).Run(answer);
+    return;
+  }
   if (is_paused()) {
     std::move(callback).Run({.state = State::kPaused});
     return;
@@ -108,6 +158,8 @@ void AgentQuestions::Ask(AgentQuestion question,
     question.id = GetNextId();
     pending_ = std::move(question);
     is_in_program_ = false;
+    is_reviewing_ =
+        mode_ == AgentMode::kAuto && reviewer_ && CanReview(*pending_);
     expiry_.Start(FROM_HERE, kTimeToAnswer,
                   base::BindOnce(&AgentQuestions::Finish,
                                  base::Unretained(this), AgentAnswer()));
@@ -121,7 +173,26 @@ void AgentQuestions::Ask(AgentQuestion question,
   if (time_to_wait < kTimeToAnswer) {
     StopWaitingLater(waiter, time_to_wait);
   }
-  if (is_new) {
+  if (is_new && is_reviewing_) {
+    reviewer_.Run(*pending_,
+                  base::BindOnce(&AgentQuestions::OnReviewed,
+                                 weak_factory_.GetWeakPtr(), pending_->id));
+  } else if (is_new) {
+    on_changed_.Run();
+  }
+}
+
+void AgentQuestions::OnReviewed(int id, bool is_allowed) {
+  if (!pending_ || pending_->id != id || !is_reviewing_) {
+    return;
+  }
+  is_reviewing_ = false;
+  if (is_allowed) {
+    Resolve({.state = AgentAnswer::State::kAnswered,
+             .reply = AgentReply::kOnce,
+             .file = pending_->file,
+             .by = AgentAnswer::By::kReview});
+  } else {
     on_changed_.Run();
   }
 }
@@ -134,6 +205,7 @@ void AgentQuestions::CheckPaused() {
   }
   expiry_.Stop();
   pending_.reset();
+  is_reviewing_ = false;
   if (is_paused()) {
     Pause();
   }
@@ -143,6 +215,30 @@ void AgentQuestions::CheckPaused() {
         FROM_HERE,
         base::BindOnce(std::move(waiter.callback),
                        AgentAnswer{.state = AgentAnswer::State::kPaused}));
+  }
+}
+
+void AgentQuestions::SetMode(AgentMode mode) {
+  if (mode_ == mode) {
+    return;
+  }
+  mode_ = mode;
+  if (!pending_) {
+    return;
+  }
+  if (is_paused()) {
+    if (mode_ == AgentMode::kFull) {
+      Reply(pending_->id, AgentReply::kOnce);
+    }
+  } else if (CanAllowAlone(*pending_, mode_)) {
+    Resolve({.state = AgentAnswer::State::kAnswered,
+             .reply = AgentReply::kOnce,
+             .file = pending_->file,
+             .by = AgentAnswer::By::kMode});
+  } else if (is_reviewing_) {
+    // Now it's for the person.
+    is_reviewing_ = false;
+    on_changed_.Run();
   }
 }
 
@@ -186,7 +282,7 @@ void AgentQuestions::ForgetAll() {
 void AgentQuestions::Reply(int id,
                            AgentReply reply,
                            const base::FilePath& file) {
-  if (!pending_ || pending_->id != id) {
+  if (!pending() || pending_->id != id) {
     return;
   }
   const AgentAnswer answer{
@@ -199,9 +295,14 @@ void AgentQuestions::Reply(int id,
     }
     return;
   }
+  Resolve(answer);
+}
 
+void AgentQuestions::Resolve(const AgentAnswer& answer) {
   const AgentQuestion question = *pending_;
-  patience_->refusals = answer.IsAllowed() ? 0 : patience_->refusals + 1;
+  if (answer.by == AgentAnswer::By::kPerson) {
+    patience_->refusals = answer.IsAllowed() ? 0 : patience_->refusals + 1;
+  }
   if (waiters_.empty() || !answer.IsAllowed()) {
     kept_.push_back({question, answer, base::TimeTicks::Now()});
   }
@@ -216,6 +317,7 @@ void AgentQuestions::Reply(int id,
 void AgentQuestions::Finish(const AgentAnswer& answer) {
   expiry_.Stop();
   pending_.reset();
+  is_reviewing_ = false;
   if (patience_->refusals >= kMaxRefusals) {
     Pause();
   }

@@ -4146,6 +4146,61 @@
     "message": "Para usar uno de estos, añade --profile=\"Nombre\" a la orden con la que ese programa abre el puente de Munkin. Marca solo los que le confiarías."
   },
   {
+    "name": "IDS_MUNKIN_AGENTS_MODE",
+    "source": "Mode",
+    "message": "Modo"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_MODE_SUPERVISED",
+    "source": "Supervised",
+    "message": "Supervisado"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_MODE_SUPERVISED_HELP",
+    "source": "It asks you before it goes to each new site, and before what is delicate, like sending, buying or deleting.",
+    "message": "Te pregunta antes de entrar en cada sitio nuevo y antes de lo delicado, como enviar, comprar o borrar."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_MODE_BROWSE",
+    "source": "Browse without asking",
+    "message": "Navegar sin preguntar"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_MODE_BROWSE_HELP",
+    "source": "It goes to sites, reads tabs and downloads files without asking you. It asks you before what is delicate, like sending, buying, deleting or uploading files.",
+    "message": "Entra en sitios, lee pestañas y descarga archivos sin preguntarte. Te pregunta antes de lo delicado, como enviar, comprar, borrar o subir archivos."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_MODE_AUTO",
+    "source": "Automatic",
+    "message": "Automático"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_MODE_AUTO_HELP",
+    "source": "It browses without asking, and another AI reviews what is delicate. You only get what isn’t clear, and always what costs money. Each review takes a few seconds and uses your account of the program.",
+    "message": "Navega sin preguntar, y otra IA revisa lo delicado. A ti solo te llega lo que no está claro, y siempre lo que cuesta dinero. Cada revisión tarda unos segundos y gasta de tu cuenta del programa."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_MODE_FULL",
+    "source": "Full access",
+    "message": "Acceso completo"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_MODE_FULL_HELP",
+    "source": "It doesn’t ask you anything, not even to buy, send or upload files. A page with hidden orders could trick it inside your sessions. It still can’t go to the sites that you block.",
+    "message": "No te pregunta nada, tampoco para comprar, enviar o subir archivos. Una página con órdenes escondidas podría engañarlo dentro de tus sesiones. Sigue sin entrar en los sitios que bloquees."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_MODE_PROGRAM",
+    "source": "The one of the program",
+    "message": "El que lleve el programa"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_MODE_PROGRAM_HELP",
+    "source": "In T3 Code it’s the one of each conversation. Codex also says its own outside of it. For the others, add --mode=browse, --mode=auto or --mode=full-access to the command that opens the bridge of Munkin. Without it, it’s supervised.",
+    "message": "En T3 Code es el de cada conversación. Codex también dice el suyo fuera de él. En los demás, añade --mode=browse, --mode=auto o --mode=full-access a la orden que abre el puente de Munkin. Sin eso, va supervisado."
+  },
+  {
     "name": "IDS_MUNKIN_AGENTS_PLACE",
     "source": "Where it asks you",
     "message": "Dónde te pregunta"
@@ -6036,6 +6091,11 @@
     "message": "Pregunta"
   },
   {
+    "name": "IDS_MUNKIN_AGENTS_HISTORY_FULL",
+    "source": "Done without asking you",
+    "message": "Sin preguntarte"
+  },
+  {
     "name": "IDS_MUNKIN_AGENTS_HISTORY_FAILURE",
     "source": "Not done",
     "message": "No salió"
@@ -6359,6 +6419,21 @@
     "name": "IDS_MUNKIN_AGENTS_WATCH_REPLY_ALWAYS",
     "source": "you said always",
     "message": "dijiste que siempre"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_REPLY_FULL",
+    "source": "allowed by full access",
+    "message": "permitido por el acceso completo"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_REPLY_MODE",
+    "source": "allowed without asking you, by its mode",
+    "message": "permitido sin preguntarte, por su modo"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_REPLY_REVIEW",
+    "source": "allowed by the automatic review",
+    "message": "permitido por la revisión automática"
   },
   {
     "name": "IDS_MUNKIN_AGENTS_WATCH_ALL_STOPPED",

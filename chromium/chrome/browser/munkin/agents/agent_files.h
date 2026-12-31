@@ -42,6 +42,11 @@ std::optional<AgentFile> FindAgentFile(const base::FilePath& path);
 bool IsFileAllowed(const AgentFile& file,
                    const std::vector<base::FilePath>& allowed);
 
+// Whether `path`, from FindAgentFile(), is where the computer and the programs
+// keep what's theirs, like keys and sessions. An agent only gets those if the
+// person chooses them.
+bool IsPrivateFile(const base::FilePath& path);
+
 // Returns the path that an agent has written, or an empty one if it can't be of
 // a file in this computer.
 base::FilePath ParseAgentPath(std::string_view text);

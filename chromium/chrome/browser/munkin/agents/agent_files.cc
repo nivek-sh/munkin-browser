@@ -117,6 +117,14 @@ bool IsFileAllowed(const AgentFile& file,
   });
 }
 
+bool IsPrivateFile(const base::FilePath& path) {
+  return !CanListPath(path) ||
+         std::ranges::any_of(path.GetComponents(),
+                             [](const base::FilePath::StringType& part) {
+                               return part.starts_with(FILE_PATH_LITERAL('.'));
+                             });
+}
+
 base::FilePath ParseAgentPath(std::string_view text) {
   const base::FilePath path =
       base::FilePath::FromUTF8Unsafe(text).NormalizePathSeparators();

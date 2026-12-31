@@ -12,6 +12,7 @@
 #include "chrome/browser/munkin/agents/agent_profile.h"
 #include "chrome/browser/munkin/agents/agent_settings.h"
 #include "chrome/browser/munkin/agents/agents_service.h"
+#include "chrome/browser/munkin/agents/sensitive_actions.h"
 #include "chrome/browser/ui/munkin/spaces/space_container.h"
 #include "chrome/browser/ui/munkin/spaces/spaces_service.h"
 #include "content/public/browser/web_contents.h"
@@ -337,6 +338,7 @@ void AgentPages::AskAboutDialog(AgentPage& page,
   AgentQuestion question(AgentQuestion::Kind::kDialog);
   question.url = page.web_contents()->GetLastCommittedURL();
   question.text = text;
+  question.needs_person = SoundsLikeMoney(text);
   Ask(&page, std::move(question),
       base::BindOnce(
           [](AnswerCallback callback, const AgentAnswer& answer) {

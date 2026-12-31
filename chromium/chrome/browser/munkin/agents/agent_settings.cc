@@ -28,6 +28,8 @@ namespace munkin {
 
 namespace {
 
+constexpr std::string_view kModeOfProgram = "program";
+
 // What the ids of the profiles that only use a space begin with.
 constexpr std::string_view kSpaceProfile = "space-";
 
@@ -81,6 +83,9 @@ std::optional<AuthorizedProgram> ReadProgram(const base::DictValue& value) {
   if (const std::string* const place = value.FindString("ask_place")) {
     program.ask_place = GetAskPlace(*place);
   }
+  if (const std::string* const mode = value.FindString("mode")) {
+    program.mode = GetProgramMode(*mode);
+  }
   program.last_used =
       base::ValueToTime(value.Find("last_used")).value_or(base::Time());
   return program;
@@ -99,6 +104,7 @@ base::DictValue WriteProgram(const AuthorizedProgram& program) {
       .Set("profile", program.profile)
       .Set("other_profiles", std::move(others))
       .Set("ask_place", GetAskPlaceName(program.ask_place))
+      .Set("mode", GetProgramModeName(program.mode))
       .Set("last_used", base::TimeToValue(program.last_used));
 }
 
@@ -111,6 +117,16 @@ AuthorizedProgram& AuthorizedProgram::operator=(const AuthorizedProgram&) =
     default;
 AuthorizedProgram& AuthorizedProgram::operator=(AuthorizedProgram&&) = default;
 AuthorizedProgram::~AuthorizedProgram() = default;
+
+std::string_view GetProgramModeName(std::optional<AgentMode> mode) {
+  return mode ? GetAgentModeName(*mode) : kModeOfProgram;
+}
+
+std::optional<AgentMode> GetProgramMode(std::string_view name) {
+  return name == kModeOfProgram ? std::nullopt
+                                : std::optional(FindAgentMode(name).value_or(
+                                      AgentMode::kSupervised));
+}
 
 std::string_view GetAskPlaceName(AskPlace place) {
   switch (place) {
@@ -426,7 +442,8 @@ bool AgentSettings::EditProgram(std::string_view id,
                                 const std::string& name,
                                 const std::string& profile,
                                 const std::vector<std::string>& other_profiles,
-                                AskPlace ask_place) {
+                                AskPlace ask_place,
+                                std::optional<AgentMode> mode) {
   const auto program = std::ranges::find(programs_, id, &AuthorizedProgram::id);
   const std::string clean_name = CleanName(name);
   if (program == programs_.end() || clean_name.empty() ||
@@ -436,6 +453,7 @@ bool AgentSettings::EditProgram(std::string_view id,
   program->name = clean_name;
   program->profile = profile;
   program->ask_place = ask_place;
+  program->mode = mode;
   program->other_profiles.clear();
   for (const std::string& other : other_profiles) {
     if (other != profile && FindProfile(other) &&
@@ -458,7 +476,8 @@ void AgentSettings::RemoveProgram(std::string_view id) {
 std::optional<AgentSettings::OwnProgram> AgentSettings::AddOwnProgram(
     const std::string& name,
     const std::string& kind,
-    const std::string& profile) {
+    const std::string& profile,
+    AgentMode mode) {
   if (!FindProfile(profile)) {
     return std::nullopt;
   }
@@ -471,9 +490,19 @@ std::optional<AgentSettings::OwnProgram> AgentSettings::AddOwnProgram(
   program.profile = profile;
   // The person sees it next to its questions, which are in the browser.
   program.ask_place = AskPlace::kMunkin;
+  program.mode = mode;
   own_programs_.push_back(program);
   changed_callbacks_.Notify();
   return OwnProgram{program.id, key.ToString()};
+}
+
+void AgentSettings::SetOwnMode(std::string_view id, AgentMode mode) {
+  const auto program =
+      std::ranges::find(own_programs_, id, &AuthorizedProgram::id);
+  if (program != own_programs_.end() && program->mode != mode) {
+    program->mode = mode;
+    changed_callbacks_.Notify();
+  }
 }
 
 bool AgentSettings::IsOwnProgram(std::string_view id) const {
