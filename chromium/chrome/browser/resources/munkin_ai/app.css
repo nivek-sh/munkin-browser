@@ -4,111 +4,17 @@
 
 /* #css_wrapper_metadata_start
  * #type=style-lit
- * #scheme=relative
+ * #import=./munkin_ai_style.css.js
+ * #include=munkin-ai-style
  * #css_wrapper_metadata_end */
 
 :host {
-  --dim: var(--color-omnibox-results-text-dimmed);
-  --soft: color-mix(in srgb, currentColor 8%, transparent);
-  --hover: color-mix(in srgb, currentColor 14%, transparent);
-  --line: color-mix(in srgb, currentColor 14%, transparent);
-  --radius: calc(8px * var(--roundness, 1));
-  --menu: color-mix(in srgb, var(--color-omnibox-text) 7%,
-      var(--color-omnibox-results-background));
   color: var(--color-omnibox-text);
   display: flex;
   flex-direction: column;
   font-size: 13px;
   height: 100%;
   line-height: 1.5;
-}
-
-button,
-select,
-textarea {
-  color: inherit;
-  font: inherit;
-}
-
-button {
-  align-items: center;
-  background: none;
-  border: 0;
-  border-radius: var(--radius);
-  cursor: default;
-  display: inline-flex;
-  gap: 8px;
-  padding: 5px 10px;
-  text-align: start;
-}
-
-button:hover {
-  background: var(--hover);
-}
-
-button:disabled {
-  opacity: .45;
-  pointer-events: none;
-}
-
-:focus-visible {
-  outline: 2px solid var(--color-sys-state-focus-ring);
-  outline-offset: 1px;
-}
-
-[hidden] {
-  display: none !important;
-}
-
-button.small {
-  flex: none;
-  height: 28px;
-  justify-content: center;
-  padding: 0;
-  width: 28px;
-}
-
-button.primary {
-  background: var(--color-sys-primary);
-  color: var(--color-sys-on-primary);
-}
-
-button.primary:hover {
-  background: color-mix(in srgb, var(--color-sys-primary) 88%,
-      var(--color-sys-on-primary));
-}
-
-.icon {
-  fill: none;
-  flex: none;
-  height: 18px;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.5;
-  width: 18px;
-}
-
-.favicon {
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: 16px;
-  flex: none;
-  height: 16px;
-  width: 16px;
-}
-
-.name {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.hint {
-  color: var(--dim);
-  font-size: 12px;
-  font-weight: 400;
 }
 
 header {
@@ -129,45 +35,20 @@ header {
 
 /* The menus. */
 
-.menu {
-  background: var(--menu);
-  border: 1px solid var(--line);
-  border-radius: calc(var(--radius) + 2px);
+header > .menu,
+footer > .menu {
   bottom: calc(100% + 4px);
-  box-shadow: 0 6px 24px rgb(0 0 0 / .28);
-  box-sizing: border-box;
   left: 8px;
-  max-height: min(320px, 60vh);
-  overflow-y: auto;
-  padding: 4px;
   position: absolute;
   right: 8px;
-  z-index: 1;
+  z-index: 2;
 }
 
-.menu.choice {
+header > .menu {
   bottom: auto;
+  max-height: calc(100vh - 80px);
   padding: 6px;
   top: 100%;
-}
-
-.item {
-  align-items: center;
-  border-radius: var(--radius);
-  box-sizing: border-box;
-  display: flex;
-  gap: 10px;
-  padding: 5px 8px;
-  width: 100%;
-}
-
-.item:hover,
-.item[aria-selected=true] {
-  background: var(--hover);
-}
-
-.item .hint {
-  margin-inline-start: auto;
 }
 
 .menu .title {
@@ -203,11 +84,6 @@ option {
 }
 
 .menu > .hint {
-  padding: 6px 8px;
-}
-
-.plain {
-  color: var(--color-sys-primary);
   padding: 6px 8px;
 }
 
@@ -274,16 +150,6 @@ input {
   max-width: 220px;
 }
 
-button.retry {
-  background: var(--soft);
-  display: flex;
-  margin-bottom: 10px;
-}
-
-button.retry:hover {
-  background: var(--hover);
-}
-
 .answer > button.small {
   color: var(--dim);
   margin-inline-start: -6px;
@@ -292,10 +158,6 @@ button.retry:hover {
 .thinking {
   animation: pulse 1.4s ease-in-out infinite;
   color: var(--dim);
-}
-
-@keyframes pulse {
-  50% { opacity: .45; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -387,13 +249,6 @@ td {
 
 /* The changes that the AI proposes, and what it asks for. */
 
-.card {
-  background: var(--soft);
-  border-radius: calc(var(--radius) + 2px);
-  margin-bottom: 10px;
-  padding: 12px;
-}
-
 .action {
   align-items: baseline;
   display: flex;
@@ -428,22 +283,14 @@ summary:empty {
   padding-top: 4px;
 }
 
-.buttons {
-  display: flex;
-  gap: 6px;
-  margin-top: 12px;
-}
-
-.buttons button:not(.primary) {
-  background: var(--soft);
-}
-
 .card > .hint {
   margin-top: 10px;
 }
 
 .error {
   color: var(--color-sys-error);
+  display: flex;
+  gap: 8px;
   margin-bottom: 10px;
 }
 
@@ -462,7 +309,7 @@ footer:has(textarea:focus-visible) {
   outline: 1px solid var(--color-sys-state-focus-ring);
 }
 
-footer .menu {
+footer > .menu {
   left: 0;
   right: 0;
 }
@@ -516,6 +363,120 @@ textarea::placeholder {
 }
 
 .tools {
+  align-items: center;
   display: flex;
+  gap: 6px;
   justify-content: space-between;
+}
+
+/* When the AI uses the browser. */
+
+#body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  position: relative;
+}
+
+footer.agent {
+  box-shadow: inset 0 0 0 1px var(--color-sys-primary);
+}
+
+footer.agent .segments [aria-checked=true] {
+  background: var(--color-sys-primary);
+  box-shadow: none;
+  color: var(--color-sys-on-primary);
+}
+
+.tools .segments {
+  margin-inline-end: auto;
+}
+
+#send.agent {
+  font-weight: 600;
+  gap: 4px;
+  height: 28px;
+  min-width: 0;
+  padding: 0 6px 0 10px;
+}
+
+/* The column at its narrowest. */
+@media (max-width: 300px) {
+  #send.agent { padding: 0 6px; }
+  #send.agent > .name { display: none; }
+}
+
+#choice > .icon:first-child {
+  color: var(--color-sys-primary);
+}
+
+.menu hr {
+  margin: 6px 8px;
+}
+
+.source .icon {
+  height: 14px;
+  width: 14px;
+}
+
+.explanation h3 {
+  margin-top: 0;
+}
+
+.explanation p {
+  margin-bottom: 8px;
+}
+
+/* Something that ended, or that goes on in another space. */
+
+.brief {
+  align-items: flex-start;
+  background: var(--soft);
+  border-radius: calc(var(--radius) + 2px);
+  box-sizing: border-box;
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 8px 8px 8px 12px;
+  width: 100%;
+}
+
+button.brief:hover {
+  background: var(--hover);
+}
+
+.brief > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.brief strong {
+  font-weight: 600;
+}
+
+.brief .go {
+  margin-top: 1px;
+}
+
+.brief.other {
+  align-items: center;
+}
+
+.answer > .buttons {
+  margin: 0 0 10px;
+}
+
+#jump {
+  background: var(--color-sys-primary);
+  border-radius: 14px;
+  bottom: 8px;
+  box-shadow: 0 2px 10px rgb(0 0 0 / .3);
+  color: var(--color-sys-on-primary);
+  font-weight: 600;
+  gap: 4px;
+  left: 50%;
+  position: absolute;
+  translate: -50%;
+  white-space: nowrap;
 }

@@ -98,6 +98,9 @@ class Agent : public mojom::AgentHost {
 
   // Whether it's doing something, or it has something open to go on with.
   bool IsWorking() const;
+  // Whether it has finished what the person had asked for, which is only known
+  // for the ones that Munkin runs. Its pages stay for the next thing.
+  void set_is_resting(bool is_resting) { is_resting_ = is_resting; }
   // Whether it has used the browser. The programs connect when they start, even
   // if they don't need it.
   bool HasStarted() const { return !steps_.all().empty(); }
@@ -170,6 +173,7 @@ class Agent : public mojom::AgentHost {
   std::map<int, WaitingCall> waiting_calls_;
   int last_waiting_call_ = 0;
   int watchers_ = 0;
+  bool is_resting_ = false;
   base::TimeTicks gone_time_;
   AgentSteps steps_;
   AgentQuestions questions_;

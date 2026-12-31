@@ -7,6 +7,7 @@ import {loadTimeData} from 'chrome://resources/js/load_time_data.js';
 import type {TemplateResult} from 'chrome://resources/lit/v3_0/lit.rollup.js';
 import {html, nothing} from 'chrome://resources/lit/v3_0/lit.rollup.js';
 
+import {emptyAgent, explanation, noProgram, others, profileField, task, taskButtons} from './agent_templates.js';
 import type {MunkinAiAppElement} from './app.js';
 import {ICONS} from './icons.js';
 import {renderMarkdown} from './markdown.js';
@@ -34,25 +35,41 @@ function chip(
         @click="${onRemove}">${ICONS.close}</button></span>`;
 }
 
+function agentChoiceNotes(this: MunkinAiAppElement): TemplateResult {
+  return html`
+    ${this.getChoice_().program === 'antigravity' ?
+        html`<div class="hint">${s('taskSummarized')}</div>` : nothing}
+    ${this.agents_!.isChanged ? html`
+      <div class="hint">${s('taskChanged')}</div>
+      <button class="plain" @click="${this.onResetChoiceClick_}">
+        ${s('taskReset')}</button>` : nothing}`;
+}
+
 export function choice(this: MunkinAiAppElement): Part {
   if (this.menu_ !== 'choice') {
     return nothing;
   }
-  const {programs, choice, defaultChoice} = this.state_!;
+  const {programs, defaultChoice} = this.state_!;
+  const choice = this.getChoice_();
+  const isAgent = this.isAgentMode_();
   const models = this.models_ ?? [];
   const model = this.getModel_();
   const effort = choice.effort || model?.defaultEffort || '';
   const isModelKnown = models.some(other => other.id === choice.model);
   const efforts = model?.efforts ?? [];
   return html`<div class="menu choice" role="dialog"
-      aria-label="${s('options')}" @keydown="${this.onMenuKeydown_}">
+      aria-label="${s(isAgent ? 'taskOptions' : 'options')}"
+      @keydown="${this.onMenuKeydown_}">
+    ${profileField.call(this)}
     <div role="radiogroup" aria-label="${s('program')}">
       ${programs.map(program => html`<label class="item">
         <input type="radio" name="program" .value="${program.id}"
             .checked="${program.id === choice.program}"
+            ?disabled="${!this.isAble_(program.id)}"
             @change="${this.onProgramChange_}">
-        <span class="name">${program.name}</span>
-        ${program.id === defaultChoice.program ?
+        <span class="name">${this.isAble_(program.id) ? program.name :
+            loadTimeData.getStringF('taskNotYet', program.name)}</span>
+        ${!isAgent && program.id === defaultChoice.program ?
             html`<span class="hint">${s('byDefault')}</span>` : nothing}
       </label>`)}
     </div>
@@ -81,10 +98,12 @@ export function choice(this: MunkinAiAppElement): Part {
             ${this.getEffortName_(other)}</option>`)}
         </select>
       </label>` : nothing}
-    ${this.isDefaultChoice_() ?
-        html`<div class="hint">${s('isDefault')}</div>` :
+    ${isAgent ? agentChoiceNotes.call(this) : nothing}
+    ${!isAgent && this.isDefaultChoice_() ?
+        html`<div class="hint">${s('isDefault')}</div>` : nothing}
+    ${!isAgent && !this.isDefaultChoice_() ?
         html`<button class="plain" @click="${this.onUseAlwaysClick_}">
-          ${s('useAlways')}</button>`}
+          ${s('useAlways')}</button>` : nothing}
   </div>`;
 }
 
@@ -191,22 +210,27 @@ function proposal(this: MunkinAiAppElement, message: Message): Part {
   </div>`;
 }
 
-export function answer(
+function answer(
     this: MunkinAiAppElement, message: Message, index: number): TemplateResult {
   const isLast = index === this.state_!.messages.length - 1;
   const isArriving = isLast && this.state_!.isBusy;
   return html`<div class="answer">
+    ${task.call(this, message, isArriving)}
     ${renderMarkdown(message.text)}
-    ${isArriving && !message.text ? html`
+    ${isArriving && !message.text && !message.task ? html`
       <div class="thinking" role="status">${s('thinking')}</div>` : nothing}
     ${message.error ? html`<div class="error" role="alert">
-      ${this.getErrorText_(message)}
-      ${message.errorDetail ?
-          html`<div class="hint">${message.errorDetail}</div>` : nothing}
+      <span class="mark failure" aria-hidden="true">!</span>
+      <div>${this.getErrorText_(message)}
+        ${this.getErrorHelp_(message) ?
+            html`<div class="hint">${this.getErrorHelp_(message)}</div>` :
+            nothing}</div>
     </div>` : nothing}
-    ${message.error && isLast && !isArriving ? html`
-      <button class="retry" @click="${this.onRetryClick_}">${s('retry')}
-      </button>` : nothing}
+    ${message.task && isLast && !isArriving ?
+        taskButtons.call(this, message) : nothing}
+    ${message.error && !message.task && isLast && !isArriving ? html`
+      <div class="buttons"><button @click="${this.onRetryClick_}">
+        ${s('retry')}</button></div>` : nothing}
     ${message.needsTabs && isLast ? html`<div class="card">
       ${s('shareTabsQuestion')}
       <div class="buttons"><button class="primary"
@@ -221,9 +245,24 @@ export function answer(
   </div>`;
 }
 
-export function empty(this: MunkinAiAppElement): Part {
-  if (!this.state_ || this.state_.messages.length) {
+// What there is before the first question.
+function empty(this: MunkinAiAppElement): Part {
+  if (!this.state_) {
     return nothing;
+  }
+  if (this.isAgentMode_() && !this.isTaskLive_()) {
+    if (!this.canUseAgents_()) {
+      return noProgram.call(this);
+    }
+    if (!this.agents_!.hasStarted) {
+      return explanation.call(this);
+    }
+  }
+  if (this.state_.messages.length) {
+    return nothing;
+  }
+  if (this.isAgentMode_()) {
+    return emptyAgent.call(this);
   }
   const canSummarize = !!this.getPage_();
   return html`<div class="empty">
@@ -236,12 +275,26 @@ export function empty(this: MunkinAiAppElement): Part {
   </div>`;
 }
 
-export function question(
+// Everything that there is in the list, from the top.
+export function messages(this: MunkinAiAppElement): TemplateResult {
+  const list = this.state_?.messages.map((message, i) => html`${
+      message.isAnswer ? answer.call(this, message, i) :
+                         question.call(this, message)}`);
+  // What explains how it works goes where the person is looking.
+  return html`${others.call(this)}${list}${empty.call(this)}`;
+}
+
+function question(
     this: MunkinAiAppElement, message: Message): TemplateResult {
   return html`<div class="question">
     <div class="text">${message.text}</div>
-    ${message.sources?.length ? html`<div class="sources">
-      ${message.sources.map(item => source.call(this, item))}</div>` : nothing}
+    ${message.sources?.length ? html`<div class="sources">${
+        message.sources.map(item => source.call(this, item))}</div>` : nothing}
+    ${message.agentProfile === undefined ? nothing : html`
+      <span class="source">${ICONS.agent}<span class="name">
+        ${message.agentProfile ?
+            loadTimeData.getStringF('taskByAgent', message.agentProfile) :
+            s('taskModeAgent')}</span></span>`}
   </div>`;
 }
 

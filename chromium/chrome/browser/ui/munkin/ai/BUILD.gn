@@ -41,6 +41,8 @@ source_set("ai") {
   sources = [
     "agent_session.cc",
     "agent_session.h",
+    "agent_task.cc",
+    "agent_task.h",
     "ai_service.cc",
     "ai_service.h",
     "browser_actions.cc",
@@ -53,22 +55,28 @@ source_set("ai") {
     ":protocol",
     "//base",
     "//chrome/browser/profiles:profile",
+    "//chrome/common/munkin:agents_mojom",
     "//components/keyed_service/core",
     "//components/prefs",
     "//components/tabs:public",
+    "//mojo/public/cpp/bindings",
   ]
   deps = [
     ":prefs",
     "//chrome/app:generated_resources",
     "//chrome/browser/bookmarks",
+    "//chrome/browser/munkin/agents",
+    "//chrome/browser/munkin/agents:program_setup",
     "//chrome/browser/ui/browser_window",
     "//chrome/browser/ui/navigator",
+    "//chrome/browser/ui/munkin/agents:step_text",
     "//chrome/browser/ui/munkin/archive:tab_archive",
     "//chrome/browser/ui/munkin/spaces",
     "//chrome/browser/ui/munkin/spaces:tab_spaces",
     "//chrome/browser/ui/tabs:tab_enums",
     "//chrome/browser/ui/tabs:tab_group",
     "//chrome/browser/ui/tabs:tab_strip",
+    "//chrome/munkin_mcp:protocol",
     "//components/bookmarks/browser",
     "//components/content_extraction/content/browser",
     "//components/pref_registry",
@@ -136,7 +144,15 @@ source_set("views") {
   if (is_win) {
     deps += [
       "//chrome/browser/munkin/agents",
+      "//chrome/browser/ui:chrome_pages",
       "//chrome/browser/ui/munkin/agents:presence",
+      "//chrome/browser/ui/munkin/agents:step_text",
+      "//chrome/browser/ui/munkin/dialogs",
+      "//components/url_formatter",
+    ]
+    sources += [
+      "ai_agents_handler.cc",
+      "ai_agents_handler.h",
     ]
   }
 }

@@ -205,6 +205,7 @@ void Agent::Stop() {
 
 bool Agent::IsWorking() const {
   return is_connected() && order_ != Order::kStop && HasStarted() &&
+         !is_resting_ &&
          (!page_tools_.pages().pages().empty() || steps_.IsBusy() ||
           base::Time::Now() - steps_.all().back().entry.time < kTimeToRest);
 }
@@ -413,7 +414,11 @@ void Agent::OnReplied(const AgentQuestion& question,
       // What the others have is the text of a page.
       entry.element = question.text;
     }
-    entry.detail = GetLogName(answer.reply);
+    // One that Munkin runs is connected for as long as its conversation.
+    entry.detail = answer.reply == AgentReply::kWhileConnected &&
+                           service_->settings().IsOwnProgram(program_)
+                       ? "conversation"
+                       : GetLogName(answer.reply);
     service_->log().Add(std::move(entry));
   }
   const AgentProfile* const current = GetProfile();

@@ -1,0 +1,68 @@
+/* Copyright 2026 The Munkin Authors
+ * You can use, redistribute, and/or modify this source code under
+ * the terms of the GPL-3.0 license that can be found in the LICENSE file. */
+
+/* #css_wrapper_metadata_start
+ * #type=style-lit
+ * #import=./munkin_ai_style.css.js
+ * #include=munkin-ai-style
+ * #css_wrapper_metadata_end */
+
+:host {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.sentence,
+.warning {
+  display: flex;
+  gap: 8px;
+}
+
+strong {
+  font-weight: 600;
+}
+
+p {
+  margin: 6px 0 0;
+}
+
+.warning .icon {
+  color: var(--color-alert-medium-severity-icon, currentColor);
+}
+
+.file {
+  align-items: center;
+  background: var(--soft);
+  border-radius: var(--radius);
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 6px 8px;
+}
+
+.file > div {
+  min-width: 0;
+}
+
+.buttons {
+  flex-wrap: wrap;
+}
+
+#menu {
+  inset: auto;
+  margin: 4px 0;
+  max-width: min(280px, calc(100vw - 24px));
+  position-area: block-end span-inline-start;
+  position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  width: max-content;
+}
+
+#menu .item {
+  background: none;
+  white-space: normal;
+}
+
+#menu .item:hover {
+  background: var(--hover);
+}

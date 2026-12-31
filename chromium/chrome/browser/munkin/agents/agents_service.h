@@ -77,6 +77,16 @@ class AgentsService : public KeyedService, public mojom::AgentDoor {
   // The programs that are using it, and the ones that have just closed.
   const std::vector<std::unique_ptr<Agent>>& agents() const { return agents_; }
 
+  // Returns the one of the program with the id `program`, or null.
+  Agent* FindAgent(const std::string& program) const;
+  // Whether there can be another one.
+  bool HasRoom() const;
+  // Lets in a program that Munkin runs, without the bridge. The remote is null
+  // if it can't be.
+  mojo::PendingRemote<mojom::AgentHost> ConnectOwn(const std::string& program);
+  // Takes it away from the settings, and lets go of what it was using.
+  void RemoveOwn(const std::string& program);
+
   // They call it when they do something, or their pages change.
   void OnActivity();
   // Runs `callback` a bit after it, and after what RegisterChanged() tells.
@@ -107,8 +117,10 @@ class AgentsService : public KeyedService, public mojom::AgentDoor {
   void OnSettingsChanged();
   // Lets go of all the agents, for good.
   void Stop();
-  // Answers to the program of `agent` with it.
-  void Bind(Agent* agent, ConnectCallback callback);
+  // Returns it for its program.
+  mojo::PendingRemote<mojom::AgentHost> Bind(Agent* agent);
+  // The same for one that has come through the bridge.
+  void Answer(Agent* agent, ConnectCallback callback);
   void OnDisconnected(Agent* agent);
   void OnChanged();
 

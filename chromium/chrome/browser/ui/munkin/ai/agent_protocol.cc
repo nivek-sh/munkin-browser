@@ -9,6 +9,7 @@
 #include <set>
 #include <utility>
 
+#include "base/base64.h"
 #include "base/json/json_reader.h"
 #include "base/json/json_writer.h"
 #include "base/no_destructor.h"
@@ -56,6 +57,8 @@ void AddModel(std::vector<AgentModel>& models, AgentModel model) {
 // Claude Code, with its own format.
 class ClaudeProtocol : public AgentProtocol {
  public:
+  explicit ClaudeProtocol(bool uses_browser) : uses_browser_(uses_browser) {}
+
   // AgentProtocol:
   void Start(bool only_models) override {
     Write(base::DictValue()
@@ -81,6 +84,9 @@ class ClaudeProtocol : public AgentProtocol {
     if (type == "stream_event") {
       const std::string_view event = GetText(message, "event.type");
       if (event == "content_block_start") {
+        if (GetText(message, "event.content_block.type") == "tool_use") {
+          AddTool();
+        }
         StartParagraph();
       } else if (event == "content_block_delta" &&
                  GetText(message, "event.delta.type") == "text_delta") {
@@ -94,8 +100,7 @@ class ClaudeProtocol : public AgentProtocol {
         AddDone();
       }
     } else if (type == "system" && GetText(message, "subtype") == "init") {
-      if (!GetList(message, "tools").empty() ||
-          !GetList(message, "mcp_servers").empty()) {
+      if (!IsIsolated(message)) {
         AddError("", AgentEvent::Type::kNotIsolated);
       }
     } else if (type == "control_response") {
@@ -134,6 +139,27 @@ class ClaudeProtocol : public AgentProtocol {
       }
     }
   }
+
+  // Whether it only has what it should.
+  bool IsIsolated(const base::DictValue& message) const {
+    const base::ListValue& tools = GetList(message, "tools");
+    const base::ListValue& servers = GetList(message, "mcp_servers");
+    if (!uses_browser_) {
+      return tools.empty() && servers.empty();
+    }
+    const std::string prefix = base::StrCat({"mcp__", kBrowserServer, "__"});
+    return std::ranges::all_of(tools,
+                               [&](const base::Value& tool) {
+                                 return tool.is_string() &&
+                                        tool.GetString().starts_with(prefix);
+                               }) &&
+           std::ranges::all_of(servers, [](const base::Value& server) {
+             return server.is_dict() &&
+                    GetText(server.GetDict(), "name") == kBrowserServer;
+           });
+  }
+
+  const bool uses_browser_;
 };
 
 // The ones that use JSON-RPC.
@@ -151,6 +177,13 @@ class RpcProtocol : public AgentProtocol {
   virtual void OnFailure(int id, std::string_view error) = 0;
   virtual void OnNotification(std::string_view method,
                               const base::DictValue& params) = 0;
+  // Returns whether it's something that Munkin has, and there will be an
+  // answer.
+  virtual bool OnRequest(const base::Value& id,
+                         std::string_view method,
+                         const base::DictValue& params) {
+    return false;
+  }
 
  private:
   // AgentProtocol:
@@ -158,18 +191,21 @@ class RpcProtocol : public AgentProtocol {
     static const base::NoDestructor<base::DictValue> kEmpty;
     const std::string_view method = GetText(message, "method");
     const base::Value* const id = message.Find("id");
+    const base::DictValue* const found = message.FindDict("params");
+    const base::DictValue& params = found ? *found : *kEmpty;
     if (!method.empty() && id) {
-      // It asks for permission to do something, or for something that Munkin
-      // doesn't have. Neither of them happens.
-      Write(base::DictValue()
-                .Set("jsonrpc", "2.0")
-                .Set("id", id->Clone())
-                .Set("error", base::DictValue()
-                                  .Set("code", -32601)
-                                  .Set("message", "Not supported")));
+      if (!OnRequest(*id, method, params)) {
+        // It asks for permission to do something, or for something that Munkin
+        // doesn't have. Neither of them happens.
+        Write(base::DictValue()
+                  .Set("jsonrpc", "2.0")
+                  .Set("id", id->Clone())
+                  .Set("error", base::DictValue()
+                                    .Set("code", -32601)
+                                    .Set("message", "Not supported")));
+      }
     } else if (!method.empty()) {
-      const base::DictValue* const params = message.FindDict("params");
-      OnNotification(method, params ? *params : *kEmpty);
+      OnNotification(method, params);
     } else if (id && id->is_int()) {
       if (message.Find("error")) {
         OnFailure(id->GetInt(), GetText(message, "error.message"));
@@ -186,8 +222,20 @@ class CodexProtocol : public RpcProtocol {
  public:
   CodexProtocol(const AgentChoice& choice,
                 const base::FilePath& directory,
-                const std::string& instructions)
-      : choice_(choice), directory_(directory), instructions_(instructions) {}
+                const std::string& instructions,
+                const base::ListValue& tools)
+      : choice_(choice), directory_(directory), instructions_(instructions) {
+    for (const base::Value& tool : tools) {
+      const base::DictValue& dict = tool.GetDict();
+      const base::DictValue* const schema = dict.FindDict("inputSchema");
+      tools_.Append(base::DictValue()
+                        .Set("type", "function")
+                        .Set("name", GetText(dict, "name"))
+                        .Set("description", GetText(dict, "description"))
+                        .Set("inputSchema",
+                             schema ? schema->Clone() : base::DictValue()));
+    }
+  }
 
   // AgentProtocol:
   void Start(bool only_models) override {
@@ -210,7 +258,7 @@ class CodexProtocol : public RpcProtocol {
         base::DictValue()
             .Set("ephemeral", true)
             .Set("isolatedDynamicTools", true)
-            .Set("dynamicTools", base::ListValue())
+            .Set("dynamicTools", tools_.Clone())
             .Set("environments", base::ListValue())
             .Set("approvalPolicy", "never")
             .Set("sandbox", "read-only")
@@ -221,6 +269,28 @@ class CodexProtocol : public RpcProtocol {
       params.Set("model", choice_.model);
     }
     Request(kThread, "thread/start", std::move(params));
+  }
+  void AnswerTool(const base::Value& id,
+                  const AgentToolResult& result) override {
+    base::ListValue items;
+    for (const std::string& text : result.texts) {
+      items.Append(
+          base::DictValue().Set("type", "inputText").Set("text", text));
+    }
+    if (!result.picture.empty()) {
+      items.Append(
+          base::DictValue()
+              .Set("type", "inputImage")
+              .Set("imageUrl",
+                   base::StrCat({"data:image/jpeg;base64,",
+                                 base::Base64Encode(result.picture)})));
+    }
+    Write(base::DictValue()
+              .Set("jsonrpc", "2.0")
+              .Set("id", id.Clone())
+              .Set("result", base::DictValue()
+                                 .Set("contentItems", std::move(items))
+                                 .Set("success", !result.is_error)));
   }
 
  private:
@@ -289,6 +359,18 @@ class CodexProtocol : public RpcProtocol {
       AddError(error);
     }
   }
+  bool OnRequest(const base::Value& id,
+                 std::string_view method,
+                 const base::DictValue& params) override {
+    if (method != "item/tool/call" || tools_.empty()) {
+      return false;
+    }
+    const base::DictValue* const arguments = params.FindDict("arguments");
+    AddTool();
+    AddToolCall({id.Clone(), std::string(GetText(params, "tool")),
+                 arguments ? arguments->Clone() : base::DictValue()});
+    return true;
+  }
   void OnNotification(std::string_view method,
                       const base::DictValue& params) override {
     if (method == "item/agentMessage/delta") {
@@ -314,6 +396,8 @@ class CodexProtocol : public RpcProtocol {
   const AgentChoice choice_;
   const base::FilePath directory_;
   const std::string instructions_;
+  // The ones of the browser, as it wants them.
+  base::ListValue tools_;
   bool only_models_ = false;
   // The ones of the pages of the list that have arrived.
   std::vector<AgentModel> listed_models_;
@@ -579,6 +663,9 @@ class OpenCodeModelsProtocol : public AgentProtocol {
 // Antigravity, with its own format.
 class AntigravityProtocol : public AgentProtocol {
  public:
+  explicit AntigravityProtocol(bool uses_browser)
+      : uses_browser_(uses_browser) {}
+
   // AgentProtocol:
   void Start(bool only_models) override { SetReady(); }
 
@@ -595,9 +682,20 @@ class AntigravityProtocol : public AgentProtocol {
       conversation_ = GetText(message, "conversation_id");
       // They tell that it has read its agent and its settings.
       if (GetText(message, "init.agent") != "munkin" ||
-          GetText(message, "init.permission_mode") != "strict") {
+          (!uses_browser_ &&
+           GetText(message, "init.permission_mode") != "strict")) {
         AddError("", AgentEvent::Type::kNotIsolated);
       }
+    } else if (event == "step_update" &&
+               GetText(message, "step_update.step_type") == "tool") {
+      if (GetText(message, "step_update.state") != "ACTIVE") {
+        return;
+      }
+      if (!CanUse(message)) {
+        AddError("", AgentEvent::Type::kNotIsolated);
+        return;
+      }
+      AddTool();
     } else if (event == "step_update" &&
                GetText(message, "step_update.step_type") == "agent_response") {
       AddText(GetText(message, "step_update.text_delta"));
@@ -610,6 +708,18 @@ class AntigravityProtocol : public AgentProtocol {
       }
     }
   }
+
+  // Whether the tool in `message` is one that it should have. The settings
+  // already deny the others, unless they are of a server that nobody knows
+  // about.
+  bool CanUse(const base::DictValue& message) const {
+    return !uses_browser_ ||
+           GetText(message, "step_update.tool_name") != "call_mcp_tool" ||
+           GetText(message, "step_update.tool_info.parameters.ServerName") ==
+               kBrowserServer;
+  }
+
+  const bool uses_browser_;
 };
 
 }  // namespace
@@ -620,6 +730,11 @@ AgentModel::AgentModel(AgentModel&&) = default;
 AgentModel& AgentModel::operator=(const AgentModel&) = default;
 AgentModel& AgentModel::operator=(AgentModel&&) = default;
 AgentModel::~AgentModel() = default;
+
+AgentToolResult::AgentToolResult() = default;
+AgentToolResult::AgentToolResult(AgentToolResult&&) = default;
+AgentToolResult& AgentToolResult::operator=(AgentToolResult&&) = default;
+AgentToolResult::~AgentToolResult() = default;
 
 // static
 std::vector<AgentModel> AgentModel::FromList(const base::ListValue& list) {
@@ -659,14 +774,18 @@ base::DictValue AgentModel::ToValue() const {
 std::unique_ptr<AgentProtocol> AgentProtocol::Create(
     const AgentChoice& choice,
     const base::FilePath& directory,
-    const std::string& instructions) {
+    const std::string& instructions,
+    std::optional<base::ListValue> tools) {
+  CHECK(!tools || CanUseBrowser(choice.program));
   switch (choice.program) {
     case AgentProgram::kClaude:
-      return std::make_unique<ClaudeProtocol>();
+      return std::make_unique<ClaudeProtocol>(tools.has_value());
     case AgentProgram::kCodex:
-      return std::make_unique<CodexProtocol>(choice, directory, instructions);
+      return std::make_unique<CodexProtocol>(
+          choice, directory, instructions,
+          tools ? std::move(*tools) : base::ListValue());
     case AgentProgram::kAntigravity:
-      return std::make_unique<AntigravityProtocol>();
+      return std::make_unique<AntigravityProtocol>(tools.has_value());
     case AgentProgram::kOpenCode:
       return std::make_unique<AcpProtocol>(choice, directory);
   }
@@ -722,6 +841,13 @@ std::vector<AgentEvent> AgentProtocol::TakeEvents() {
   return std::exchange(events_, {});
 }
 
+std::vector<AgentToolCall> AgentProtocol::TakeToolCalls() {
+  return std::exchange(tool_calls_, {});
+}
+
+void AgentProtocol::AnswerTool(const base::Value& id,
+                               const AgentToolResult& result) {}
+
 void AgentProtocol::SetReady() {
   is_ready_ = true;
   for (const std::string& text : std::exchange(waiting_, {})) {
@@ -745,6 +871,16 @@ void AgentProtocol::AddText(std::string_view text) {
 
 void AgentProtocol::StartParagraph() {
   needs_break_ = has_text_;
+}
+
+void AgentProtocol::AddTool() {
+  has_text_ = false;
+  needs_break_ = false;
+  events_.emplace_back(AgentEvent::Type::kTool, std::string());
+}
+
+void AgentProtocol::AddToolCall(AgentToolCall call) {
+  tool_calls_.push_back(std::move(call));
 }
 
 void AgentProtocol::AddDone() {

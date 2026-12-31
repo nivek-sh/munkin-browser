@@ -8,7 +8,7 @@
 
 import {sendWithPromise} from 'chrome://resources/js/cr.js';
 
-import type {Choice, Model, State, TabsToShare} from './types.js';
+import type {AgentsState, Choice, Model, QuestionButton, State, StepGroup, TabsToShare} from './types.js';
 
 export interface Question {
   text: string;
@@ -18,6 +18,8 @@ export interface Question {
   tabList?: boolean;
   // Asks the last question again.
   isRetry?: boolean;
+  // It has to do it on the web, with the profile that has this id.
+  task?: Choice&{profile: string};
 }
 
 export const browser = {
@@ -34,4 +36,22 @@ export const browser = {
   apply: (indices: number[]) => chrome.send('apply', [indices]),
   openLink: (url: string) => chrome.send('openLink', [url]),
   close: () => chrome.send('close'),
+
+  // It's empty if agents can't be used.
+  getAgents: () => sendWithPromise<AgentsState>('getAgents'),
+  getSteps: () => sendWithPromise<StepGroup[]>('getSteps'),
+  startAgents: () => chrome.send('startAgents'),
+  setAgentProfile: (profile: string) =>
+      chrome.send('setAgentProfile', [profile]),
+  // Null for the one of the profile.
+  setAgentChoice: (choice: Choice|null) =>
+      chrome.send('setAgentChoice', [choice]),
+  pauseAgent: (isPaused: boolean) => chrome.send('pauseAgent', [isPaused]),
+  seeAgent: () => chrome.send('seeAgent'),
+  seeAgents: () => chrome.send('seeAgents'),
+  answerAgent: (question: number, {action, reply}: QuestionButton) =>
+      chrome.send('answerAgent', [question, action, reply]),
+  openRun: (run: string) => chrome.send('openRun', [run]),
+  openAgentSettings: () => chrome.send('openAgentSettings'),
+  goToSpace: (space: string) => chrome.send('goToSpace', [space]),
 };

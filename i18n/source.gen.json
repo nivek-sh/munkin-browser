@@ -4849,6 +4849,426 @@
     "message": "Start from"
   },
   {
+    "name": "IDS_MUNKIN_AGENTS_TASK_SPACE_PROFILE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Name of the agent profile that only uses one space.",
+    "message": "Only <ph name=\"SPACE\">$1<ex>Shopping</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_ONLY_SPACE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Item of the list of agent profiles: a ready one that only uses the space that is showing. Spaces are groups of tabs.",
+    "message": "Only this space, asking for each site"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_ONLY_SPACE_SHORT",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Short name of the agent profile that only uses the space that is showing. Spaces are groups of tabs.",
+    "message": "Only this space"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_ACTS",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "What an agent profile lets do. Spaces are groups of tabs.",
+    "message": "It works in <ph name=\"SPACES\">$1<ex>Work and Shopping</ex></ph>."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_ACTS_NOWHERE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "What an agent profile lets do. Spaces are groups of tabs.",
+    "message": "It can’t open pages in any space."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_READS",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "What an agent profile lets do. Spaces are groups of tabs.",
+    "message": "In <ph name=\"SPACES\">$1<ex>Work and Shopping</ex></ph>, it only reads your tabs."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_ASKS_ALL",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "What an agent profile lets do.",
+    "message": "It asks before it goes to each site."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_ASKS_OTHERS",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "What an agent profile lets do.",
+    "message": "{COUNT, plural, =1 {It goes to 1 site without asking, and asks for the others.} other {It goes to # sites without asking, and asks for the others.}}"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_ONLY_SITES",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "What an agent profile lets do.",
+    "message": "{COUNT, plural, =0 {It can’t go to any site.} =1 {It only goes to 1 site.} other {It only goes to # sites.}}"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_THIS_CONVERSATION",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button that allows something until the conversation with the AI ends.",
+    "message": "In this conversation"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_MODE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Accessible name of the two options of the column of the AI: to ask it something, or to let it use the browser.",
+    "message": "What the AI does"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_MODE_ASK",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Option of the column of the AI: it only answers. It’s very short.",
+    "message": "Ask"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_MODE_ASK_HELP",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Tooltip of the option of the column of the AI to only ask it something.",
+    "message": "It only answers. It doesn’t open or touch anything"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_MODE_AGENT",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Option of the column of the AI: it uses the browser. It’s very short.",
+    "message": "Agent"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_MODE_AGENT_HELP",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Tooltip of the option of the column of the AI that lets it use the browser.",
+    "message": "It opens pages of its own and uses them"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_PLACEHOLDER",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Hint of the text field where the person tells the AI what to do.",
+    "message": "Say what you want it to do on the web"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_SEND",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button that gives the AI something to do.",
+    "message": "Do it"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_SEND_HELP",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Tooltip of the button that gives the AI something to do.",
+    "message": "Give it to the agent, with the profile <ph name=\"PROFILE\">$1<ex>Shopping</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_OPTIONS",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Tooltip of the button to choose the agent profile and the AI that does something on the web.",
+    "message": "Choose what the agent works with"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_PROFILE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Label of the list to choose an agent profile.",
+    "message": "Agent’s profile"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_PROFILES",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button that opens the settings of the agent profiles.",
+    "message": "See or change the profiles…"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_CHANGED",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Note under the choice of the AI that an agent uses. Spaces are groups of tabs.",
+    "message": "Changed only for this space, until you choose another profile."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_RESET",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button that takes back the choice of the AI that an agent uses.",
+    "message": "Go back to the one of the profile"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_NOT_YET",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Item of the list of AI programs: it can’t use the browser yet.",
+    "message": "<ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> (not in this mode yet)"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_SUMMARIZED",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Note about an AI program that gets the pages in a shorter way. Antigravity is its name.",
+    "message": "Antigravity gets a shorter version of the pages, so it can fail more on long ones."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_FIRST_TITLE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Title of the explanation of the AI that uses the browser, shown the first time.",
+    "message": "Let the AI do it"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_FIRST_BODY",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Explanation of the AI that uses the browser, shown the first time.",
+    "message": "In agent mode, <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> opens pages of its own, apart from your tabs, does what you ask and tells you the result."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_FIRST_SPACE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Item of the explanation of the AI that uses the browser. Spaces are groups of tabs.",
+    "message": "Only in this space, <ph name=\"SPACES\">$1<ex>Personal</ex></ph>, with the accounts where you are signed in there."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_FIRST_ASKS",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Item of the explanation of the AI that uses the browser.",
+    "message": "It asks you before it goes to each site, and before it buys, sends, downloads or uploads something."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_FIRST_NOT",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Item of the explanation of the AI that uses the browser.",
+    "message": "It doesn’t see passwords or cards, or anything else in your computer."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_FIRST_START",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button that lets the AI use the browser.",
+    "message": "Start"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_FIRST_SITES",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button that opens the settings, to choose the sites where the AI can go.",
+    "message": "Choose the sites myself…"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_FIRST_ACCOUNT",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Note under the explanation of the AI that uses the browser.",
+    "message": "What it reads in those pages goes to <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> with your own account. You can watch it, pause it or stop it whenever you want."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_NOTE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Note shown before the person tells the AI what to do on the web.",
+    "message": "It works in pages of its own, with the profile “<ph name=\"PROFILE\">$1<ex>Shopping</ex></ph>”. What it reads goes to <ph name=\"PROGRAM\">$2<ex>Claude</ex></ph> with your own account."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_SUGGEST_PRICE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Suggestion of something that the AI can do on the web, about the page that is showing. It’s written in the text field.",
+    "message": "Look for this same thing cheaper in other stores"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_SUGGEST_OPINIONS",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Suggestion of something that the AI can do on the web, about the page that is showing. It’s written in the text field.",
+    "message": "Look for opinions about this on other sites"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_BY_AGENT",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Under what the person has asked for: an agent did it, with an agent profile.",
+    "message": "Agent · <ph name=\"PROFILE\">$1<ex>Shopping</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_CARD",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Accessible name of the card with what the AI does on the web.",
+    "message": "Task of <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_WORKING",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "State of what the AI does on the web.",
+    "message": "Working"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_STARTING",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "What the AI does on the web, before it opens any page.",
+    "message": "It’s thinking about how to do it…"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_SEE_HELP",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Tooltip of the button that shows the pages that the AI is using.",
+    "message": "See its page live, and take control"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_MORE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Tooltip of the button with other answers to a question of the AI.",
+    "message": "More answers"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_JUMP",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button that goes to a question of the AI, which is further down.",
+    "message": "It asks you something"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_NOTHING_NOTABLE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Shown instead of the list of what an agent has done, when only the important things are shown.",
+    "message": "Nothing important here: it didn’t ask, nothing failed and it didn’t move files."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_ALL_STEPS",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Option that shows everything that an agent has done, with how many things.",
+    "message": "All · <ph name=\"NUMBER\">$1<ex>47</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_NOTABLE_STEPS",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Option that only shows the important things that an agent has done, with how many.",
+    "message": "Important · <ph name=\"NUMBER\">$1<ex>3</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_WHICH_STEPS",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Accessible name of the options to see all or only the important things that an agent has done.",
+    "message": "Which steps are shown"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_OPEN_RUN",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button that opens in the settings everything that an agent did.",
+    "message": "See this task in the history"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_DONE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "The AI has finished what it was doing on the web.",
+    "message": "Done"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_DONE_IN",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "The AI has finished what it was doing on the web.",
+    "message": "Done in <ph name=\"TIME\">$1<ex>4 min</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_STOPPED",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "The person has stopped what the AI was doing on the web.",
+    "message": "You stopped it"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_PAGES_CLOSED",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Detail of a task of the AI that the person has stopped.",
+    "message": "its pages are closed"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_UNFINISHED",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "What the AI was doing on the web didn’t finish.",
+    "message": "It was left halfway"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_DETAILS",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button of something that the AI has done on the web. It opens the list of steps.",
+    "message": "Details"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_AGAIN",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button that gives the AI the same thing to do again.",
+    "message": "Do it again"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_WORKS_THERE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Notice in the column of the AI of a space. Spaces are groups of tabs.",
+    "message": "<ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> is working in “<ph name=\"SPACE\">$2<ex>Personal</ex></ph>”"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_ASKS_THERE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Notice in the column of the AI of a space. Spaces are groups of tabs.",
+    "message": "<ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> asks you something in “<ph name=\"SPACE\">$2<ex>Personal</ex></ph>”"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_GO",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button that goes to the space where the AI is working.",
+    "message": "Go there"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_LIMIT",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Error: there can’t be more AI programs using the browser at once.",
+    "message": "{COUNT, plural, =1 {There’s 1 agent already, which is your limit.} other {There are # agents at once already, which is your limit.}}"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_LIMIT_HELP",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Explains how to go on when there are too many AI programs using the browser.",
+    "message": "Stop one of them or wait until it finishes. Each open program counts, even if it does nothing."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_SEE_AGENTS",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button that shows all the AI programs that use the browser.",
+    "message": "See the agents"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_OFF",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Error: AI programs can’t use the browser. Munkin is its name.",
+    "message": "Agents are off in Munkin."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_OFF_HELP",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Explains where to let AI programs use the browser.",
+    "message": "You can turn them on in Settings, in “Agents”, or from here."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_TURN_ON",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button that lets AI programs use the browser, and gives the AI what it was asked for.",
+    "message": "Turn them on and do it"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_NO_PROFILE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Error: the agent profile has been deleted.",
+    "message": "That profile doesn’t exist anymore."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_OTHER_PROFILE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button that opens the list to choose another agent profile.",
+    "message": "Choose another profile"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_OTHER_PROVIDER",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button that opens the list to choose another AI program.",
+    "message": "Choose another provider"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_NOT_ISOLATED",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Error: the AI program has more tools than the ones of the browser. Munkin is the name of the browser.",
+    "message": "Munkin has stopped <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph>, because it couldn’t leave it with only its own tools."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_NO_PROGRAM",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Error: none of the AI programs that are installed can use the browser.",
+    "message": "<ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> can’t work as an agent yet."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_NO_PROGRAM_HELP",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Explains why an AI program can’t use the browser. Munkin is the name of the browser.",
+    "message": "It isn’t certain yet that it works with only the tools of Munkin. It’s fine for asking."
+  },
+  {
     "name": "IDS_MUNKIN_AGENTS_FIRST_READ",
     "source": "chrome/app/munkin_strings.grdp",
     "context": "Name of an agent profile that can only read, and option to create one like it.",
@@ -6797,6 +7217,12 @@
     "source": "chrome/app/munkin_strings.grdp",
     "context": "What the person answered to an agent.",
     "message": "you said yes while it was connected"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_REPLY_CONVERSATION",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "What the person answered to an agent that works in the column of the AI.",
+    "message": "you said yes in that conversation"
   },
   {
     "name": "IDS_MUNKIN_AGENTS_WATCH_REPLY_ALWAYS",

@@ -170,6 +170,13 @@ void AiPageHandler::HandleAsk(const base::ListValue& args) {
   attachments.selection = question.FindBool("selection").value_or(false);
   attachments.tab_list = question.FindBool("tabList").value_or(false);
   attachments.is_retry = question.FindBool("isRetry").value_or(false);
+  if (const base::DictValue* const task = question.FindDict("task")) {
+    const std::string* const profile = task->FindString("profile");
+    attachments.task = Conversation::Task{
+        .profile = profile ? *profile : std::string(),
+        .choice =
+            AgentChoice::FromValue(*task).value_or(conversation->GetChoice())};
+  }
   conversation->Ask(browser, *question.FindString("text"), attachments);
 }
 

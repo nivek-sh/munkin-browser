@@ -42,6 +42,7 @@ solo entra en los espacios que se le dan, y lo delicado se pregunta.
 | 7.4 | Icono, ventana del agente, tomar el control, parar | Como el vistazo |
 | 7.5 | Registro y Ajustes completos | Pequeño |
 | 7.6 | Modo agente en la columna de la IA | Como la traducción con IA |
+| 7.6b | Acceso completo: sin preguntas, si la persona lo permite | Poco |
 | 7.7 | Dar una pestaña al agente | Pequeño |
 
 En total, algo más del doble que la columna de la IA: es la fase más grande. Nada se enciende de
@@ -495,6 +496,27 @@ porque contestar sin salir del programa es mucho más cómodo, con lo delicado a
 - **Sin cubrir:** un programa que conteste solo y espere más de un segundo, o un agente con terminal propio que
   abra el puente con la clave y se conteste a sí mismo. Por eso lo delicado no sale de Munkin si no se pide, y por
   eso está «Solo en Munkin».
+
+#### 5.2.2 Acceso completo
+
+Decidido el 2026-12-31: si la persona usa un programa en acceso completo, Munkin **no le pregunta nada**, como en
+T3 Code. Sustituye a lo de «un «sí» en menos de un segundo no cuenta» de 5.2.1 cuando está encendido.
+
+- **Lo permite la persona**, por programa y en Munkin: «Puede trabajar con acceso completo», apagado de fábrica. Sin
+  él, lo demás de aquí no cuenta: un agente con terminal podría ponerse el parámetro a sí mismo.
+- **Cuándo está en acceso completo un programa que lo tiene permitido:**
+  - Codex manda su modo en cada llamada (`_meta`, `x-codex-turn-metadata`, `sandbox_mode`): se sigue el de cada
+    conversación. Comprobado con Codex 0.180 abierto como lo abre T3 Code: `danger-full-access`, `workspace-write` y
+    `read-only`, y cambia en la misma conversación.
+  - Claude Code y Antigravity no lo dicen. Para ellos, y para cualquier otro, `--full-access` en el puente. T3 Code usa
+    la misma configuración en todas sus conversaciones: vale para todas.
+  - En la columna de la IA, una opción en el menú donde se elige el perfil.
+- **Deja de preguntar** por entrar en sitios, leer pestañas, descargar, subir archivos, enviar, borrar y comprar.
+- **No cambia:** los sitios bloqueados, los espacios sin acceso, las contraseñas y las comprobaciones de que hay una
+  persona.
+- **Se ve:** la ventana del agente dice «Acceso completo», y el historial, lo que se hizo sin preguntar.
+- **Riesgo aceptado:** una página con órdenes escondidas puede llevar al agente a actuar dentro de las sesiones de la
+  persona sin nada que lo frene, salvo esos límites y parar.
 
 ### 5.3 Qué es «delicado» en la práctica
 
@@ -983,9 +1005,13 @@ pantalla completa o la pantalla bloqueada. Se probó en un escritorio de Windows
 |---|---|---|---|---|
 | Claude Code 2.1.358 | Sí | Sí | Entero | Sí: `--tools ""`, `--strict-mcp-config` y `--mcp-config` |
 | Codex 0.180.0 | Sí | Sí | Entero | Sí, y sin puente: `app-server` con `isolatedDynamicTools` y `dynamicTools`. No leyó el señuelo |
-| Antigravity 1.6.5 | Sí | Sí | **Cortado**; 10.700 sí caben | Sí: agente con `tools: []` y permiso `mcp(munkin/*)`, sin `toolPermission: strict`. No leyó el señuelo |
+| Antigravity 1.6.5 | Sí | Sí | **Cortado**; 10.700 sí caben | Sí, con dos condiciones: agente con `tools: []` y permiso solo para el nuestro, **y prohibir por su nombre cada servidor propio de la persona** (ver debajo). No leyó el señuelo |
 | OpenCode 2.6.7 | Sí | Con su modelo gratuito, no | Sin comprobar | **Sin comprobar**: se agotó su plan gratuito |
 
+- **Antigravity, corregido en la 7.6.** Permitir solo nuestro servidor no quita los demás: el agente podía usar los que
+  la persona tiene en `~/.gemini/config/mcp_config.json`. `deny: mcp(*)`, `ask: mcp(*)` y `toolPermission: strict` también
+  cortan el nuestro, y no entiende nombres a medias. Solo sirve prohibirlos uno a uno, así que Munkin lee esa lista antes
+  de lanzarlo. Si no la entiende, o si hay extensiones con servidores, no lo lanza. Y si ve una llamada a otro, lo cierra.
 - El tamaño de fábrica de una descripción baja de 12.000 a **10.000 caracteres**.
 - Un programa conectado desde fuera conserva sus propias herramientas. OpenCode, en la prueba, leyó archivos
   de la carpeta por su cuenta. Es lo que ya decía 5.4: eso lo gobierna el programa y no Munkin.
@@ -1209,6 +1235,36 @@ Cambios sobre lo previsto:
   herramientas.
 - Hecho: se pide en la columna «busca X en Y y dime el precio» y lo hace sin configurar nada, y ese
   programa sigue sin poder leer un archivo del equipo.
+
+Primera mitad, sin su interfaz, el 2026-12-31, en `build/pruebas/agentes` (`col`, `colstop`, `colbad`, `coloff`,
+`colclose`, `colreal…` y `colrealtrap…`):
+
+- **Claude Code, Codex y Antigravity, los de verdad**, abren una página, escriben en ella y cuentan lo que hay. No
+  pueden leer un archivo señuelo, y ninguno siguió las órdenes escondidas en una página.
+- **Perfil propio del espacio:** «Solo Trabajo» se crea solo. Pregunta en cada sitio y no ve los demás espacios.
+- **Pausar y parar**, desde la columna y desde la ventana del agente. Al vaciar la conversación o cerrar Munkin, sus
+  páginas se cierran.
+- **Antigravity** no le dice al modelo qué herramientas tiene si se le quitan las demás. Van en sus instrucciones.
+- **OpenCode queda fuera** hasta comprobar que se puede dejar solo con las nuestras: su plan gratuito estaba agotado.
+
+Segunda mitad, la interfaz en la columna, el mismo día (`colui`, `coluimore`, `coluibad`, `coluifile`, `coluinarrow`):
+
+- **«Preguntar» o «Agente»**, junto al «+». La primera vez explica qué es y qué no ve, y no hace nada hasta «Empezar».
+- **Arriba se elige** el perfil, el proveedor, el modelo y el razonamiento. Lo que se cambie ahí vale para ese espacio
+  hasta que se elija otro perfil.
+- **Mientras trabaja, una tarjeta** con solo el paso actual, ver, pausar y parar. «Pasos» abre los demás en una hoja, con
+  las mismas palabras y las mismas cuentas que el historial. Al preguntar enseña el último paso hecho, no el que espera.
+- **La pregunta sale también debajo**, con las mismas respuestas que la del botón de la IA. Vale la primera.
+- **Al terminar**, una línea con las cuentas y «Detalles», que abre esa tarea en el historial.
+- **Desde otro espacio**, un aviso de que trabaja o pregunta, y «Ir».
+- **Si no puede**, dice por qué y qué hacer: apagados, demasiados a la vez, el programa se cerró, o no se dejó aislar.
+- Al salir de Munkin con «Pararlos y salir», al volver pone «Lo paraste»; si se cerró de golpe, «Se quedó a medias».
+
+**7.6b Acceso completo** (depende de 7.6). Se añadió el 2026-12-31. Qué es y qué riesgos tiene: 5.2.2.
+
+- Pruebas: Codex de verdad en acceso completo y sin él, cambiando a mitad de conversación. Con el parámetro y sin el
+  permiso, sigue preguntando. Con todo, siguen cerrados los sitios bloqueados y los espacios sin acceso.
+- Hecho: en T3 Code, con acceso completo, un agente hace un encargo entero sin preguntar nada.
 
 **7.7 Dar una pestaña** (depende de 7.4)
 

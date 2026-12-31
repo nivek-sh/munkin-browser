@@ -9,14 +9,18 @@
 #include "base/barrier_callback.h"
 #include "base/functional/bind.h"
 #include "base/hash/hash.h"
+#include "base/json/json_writer.h"
 #include "base/rand_util.h"
 #include "base/strings/strcat.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/strings/utf_string_conversions.h"
+#include "base/task/thread_pool.h"
 #include "base/time/time.h"
+#include "chrome/browser/munkin/agents/agent.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/munkin/ai/agent_process.h"
 #include "chrome/browser/ui/munkin/ai/agent_protocol.h"
+#include "chrome/browser/ui/munkin/ai/agent_task.h"
 #include "chrome/browser/ui/munkin/ai/ai_service.h"
 #include "chrome/browser/ui/munkin/ai/browser_actions.h"
 #include "chrome/browser/ui/munkin/spaces/spaces_service.h"
@@ -37,6 +41,8 @@ constexpr base::TimeDelta kTimeOpen = base::Minutes(5);
 constexpr char kIsAnswer[] = "isAnswer";
 constexpr char kText[] = "text";
 constexpr char kSources[] = "sources";
+// The name of the profile of the agent that it was asked to, if it was.
+constexpr char kAgentProfile[] = "agentProfile";
 constexpr char kTab[] = "tab";
 constexpr char kError[] = "error";
 constexpr char kErrorDetail[] = "errorDetail";
@@ -45,6 +51,13 @@ constexpr char kProposal[] = "proposal";
 // Whether the proposal can still be accepted, and which of its actions were.
 constexpr char kIsPending[] = "isPending";
 constexpr char kApplied[] = "applied";
+// What it has done in the browser, and how it's going.
+constexpr char kTask[] = "task";
+constexpr char kState[] = "state";
+constexpr char kWorking[] = "working";
+constexpr char kDone[] = "done";
+constexpr char kStopped[] = "stopped";
+constexpr char kFailed[] = "failed";
 
 }  // namespace
 
@@ -71,6 +84,8 @@ void Conversation::Ask(BrowserWindowInterface* browser,
   is_busy_ = true;
   proposal_.reset();
   answer_.clear();
+  said_.clear();
+  turn_task_ = attachments.task;
   if (!messages_.empty()) {
     GetAnswer().Remove(kNeedsTabs);
     GetAnswer().Remove(kIsPending);
@@ -131,7 +146,22 @@ void Conversation::Ask(BrowserWindowInterface* browser,
   base::DictValue& message = AddMessage(/*is_answer=*/false);
   message.Set(kText, question);
   message.Set(kSources, std::move(sources));
-  AddMessage(/*is_answer=*/true).Set(kText, "");
+  if (turn_task_) {
+    turn_task_->choice = service_->GetAvailable(turn_task_->choice);
+    if (turn_task_->profile.empty()) {
+      turn_task_->profile = service_->GetSpaceProfile(space_);
+    }
+    message.Set(kAgentProfile,
+                service_->GetAgentProfileName(turn_task_->profile));
+  }
+  base::DictValue& answer = AddMessage(/*is_answer=*/true);
+  answer.Set(kText, "");
+  if (turn_task_) {
+    answer.Set(kTask,
+               base::DictValue()
+                   .Set(kState, kWorking)
+                   .Set("program", GetProgramName(turn_task_->choice.program)));
+  }
   NotifyChanged();
 
   const auto on_read = base::BarrierCallback<SharedPage>(
@@ -146,6 +176,7 @@ void Conversation::Ask(BrowserWindowInterface* browser,
 void Conversation::Stop() {
   if (is_busy_) {
     UpdateAnswer(/*is_complete=*/true);
+    UpdateTask(kStopped);
     // The program can't always be told to stop.
     Close();
     is_busy_ = false;
@@ -206,6 +237,13 @@ void Conversation::Load(base::ListValue messages) {
       // The tabs that it was about aren't the same ones.
       message.GetDict().Remove(kIsPending);
       message.GetDict().Remove(kNeedsTabs);
+      // The browser closed in the middle of it.
+      if (base::DictValue* const task = message.GetDict().FindDict(kTask)) {
+        const std::string* const state = task->FindString(kState);
+        if (!state || *state == kWorking) {
+          task->Set(kState, kFailed);
+        }
+      }
       if (base::ListValue* const sources =
               message.GetDict().FindList(kSources)) {
         for (base::Value& source : *sources) {
@@ -224,13 +262,36 @@ void Conversation::Send(base::WeakPtr<BrowserWindowInterface> browser,
                         Prompt prompt,
                         std::vector<SharedPage> pages) {
   proposal_browser_ = browser;
-  if (process_ && open_choice_ != GetChoice()) {
+  // What can use the browser and what can't aren't the same.
+  if (process_ &&
+      (open_choice_ != (turn_task_ ? turn_task_->choice : GetChoice()) ||
+       (task_ ? task_->profile() : std::string()) !=
+           (turn_task_ ? turn_task_->profile : std::string()))) {
     Close();
   }
-  const bool is_new = !process_;
-  if (!Open()) {
-    Fail("missing");
+  if (process_ || !turn_task_) {
+    SendWith(std::move(prompt), std::move(pages), std::nullopt);
     return;
+  }
+  base::ThreadPool::PostTaskAndReplyWithResult(
+      FROM_HERE, {base::MayBlock(), base::TaskPriority::USER_VISIBLE},
+      base::BindOnce(&FindOtherServers, turn_task_->choice.program),
+      base::BindOnce(&Conversation::SendWith, turn_factory_.GetWeakPtr(),
+                     std::move(prompt), std::move(pages)));
+}
+
+void Conversation::SendWith(
+    Prompt prompt,
+    std::vector<SharedPage> pages,
+    std::optional<std::vector<std::string>> other_servers) {
+  const bool is_new = !process_;
+  if (const std::string_view error = Open(std::move(other_servers));
+      !error.empty()) {
+    Fail(error);
+    return;
+  }
+  if (task_) {
+    task_->Begin();
   }
 
   for (SharedPage& page : pages) {
@@ -270,29 +331,55 @@ void Conversation::Send(base::WeakPtr<BrowserWindowInterface> browser,
   Flush();
 }
 
-bool Conversation::Open() {
+std::string_view Conversation::Open(
+    std::optional<std::vector<std::string>> other_servers) {
   idle_timer_.Stop();
   if (process_) {
-    return true;
+    return std::string_view();
   }
-  const AgentChoice choice = GetChoice();
+  const AgentChoice choice = turn_task_ ? turn_task_->choice : GetChoice();
   const base::FilePath path = service_->GetPath(choice.program);
   if (path.empty()) {
-    return false;
+    return "missing";
+  }
+  AgentLaunch launch;
+  if (turn_task_) {
+    if (!CanUseBrowser(choice.program) || !other_servers) {
+      return "not_isolated";
+    }
+    auto task = AgentTask::Create(
+        service_->GetAgents(), choice.program, turn_task_->profile,
+        base::BindRepeating(&Conversation::OnTaskChanged,
+                            base::Unretained(this)));
+    if (!task.has_value()) {
+      return task.error();
+    }
+    task_ = std::move(*task);
+    BrowserAccess access;
+    access.bridge = service_->GetBridge();
+    access.key = task_->key();
+    access.other_servers = std::move(*other_servers);
+    access.tools = base::WriteJson(AgentTask::GetTools()).value_or("");
+    const std::string instructions = GetTaskInstructions();
+    launch = GetTaskLaunch(choice, path, service_->GetTasksDirectory(space_),
+                           instructions, access);
+    protocol_ = AgentProtocol::Create(choice, launch.directory, instructions,
+                                      AgentTask::GetTools());
+  } else {
+    launch = GetConversationLaunch(
+        choice, path, service_->GetProgramsDirectory(), GetAiInstructions());
+    protocol_ =
+        AgentProtocol::Create(choice, launch.directory, GetAiInstructions());
   }
   open_choice_ = choice;
   has_told_id_ = false;
-  AgentLaunch launch = GetConversationLaunch(
-      choice, path, service_->GetProgramsDirectory(), GetAiInstructions());
-  protocol_ =
-      AgentProtocol::Create(choice, launch.directory, GetAiInstructions());
   process_ = std::make_unique<AgentProcess>(
       std::move(launch),
       // They go with the process.
       base::BindRepeating(&Conversation::OnLine, base::Unretained(this)),
       base::BindOnce(&Conversation::OnExit, base::Unretained(this)));
   protocol_->Start(/*only_models=*/false);
-  return true;
+  return std::string_view();
 }
 
 void Conversation::Flush() {
@@ -309,6 +396,7 @@ void Conversation::OnLine(const std::string& line) {
     service_->SetNeedsCleanUp(open_choice_.program, protocol_->conversation());
   }
   const std::vector<AgentEvent> events = protocol_->TakeEvents();
+  std::vector<AgentToolCall> calls = protocol_->TakeToolCalls();
   Flush();
   for (const AgentEvent& event : events) {
     if (!is_busy_ && event.type != AgentEvent::Type::kNotIsolated) {
@@ -317,11 +405,17 @@ void Conversation::OnLine(const std::string& line) {
     switch (event.type) {
       case AgentEvent::Type::kText:
         answer_ += event.text;
-        if (!update_timer_.IsRunning()) {
+        // In a task, it isn't known until the end whether it's the answer.
+        if (!task_ && !update_timer_.IsRunning()) {
           update_timer_.Start(
               FROM_HERE, kUpdateDelay,
               base::BindOnce(&Conversation::UpdateAnswer,
                              base::Unretained(this), /*is_complete=*/false));
+        }
+        break;
+      case AgentEvent::Type::kTool:
+        if (!answer_.empty()) {
+          said_ = std::exchange(answer_, std::string());
         }
         break;
       case AgentEvent::Type::kDone:
@@ -335,6 +429,49 @@ void Conversation::OnLine(const std::string& line) {
         return;
     }
   }
+  for (AgentToolCall& call : calls) {
+    if (is_busy_ && task_) {
+      task_->CallTool(std::move(call),
+                      base::BindOnce(&Conversation::OnToolCalled,
+                                     turn_factory_.GetWeakPtr()));
+    }
+  }
+}
+
+void Conversation::OnToolCalled(const base::Value& id,
+                                const AgentToolResult& result) {
+  if (protocol_) {
+    protocol_->AnswerTool(id, result);
+    Flush();
+  }
+}
+
+void Conversation::OnTaskChanged() {
+  if (!is_busy_ || !turn_task_) {
+    return;
+  }
+  if (const Agent* const agent = task_->GetAgent();
+      agent && agent->order() == Agent::Order::kStop) {
+    // From the window with what it does, for example.
+    Stop();
+    return;
+  }
+  UpdateTask(kWorking);
+  service_->NotifyAnswerChanged(space_, GetAnswer());
+}
+
+void Conversation::UpdateTask(std::string_view state) {
+  base::DictValue* const shown = GetAnswer().FindDict(kTask);
+  if (!shown || !turn_task_) {
+    return;
+  }
+  shown->Set(kState, state);
+  if (task_) {
+    if (state != kWorking) {
+      task_->End();
+    }
+    shown->Merge(task_->Describe());
+  }
 }
 
 void Conversation::OnExit() {
@@ -346,8 +483,17 @@ void Conversation::OnExit() {
 }
 
 void Conversation::OnAnswered() {
+  if (turn_task_ && answer_.empty()) {
+    answer_ = std::move(said_);
+  }
   UpdateAnswer(/*is_complete=*/true);
   is_busy_ = false;
+  if (turn_task_) {
+    UpdateTask(kDone);
+    idle_timer_.Start(FROM_HERE, kTimeOpen, this, &Conversation::Close);
+    NotifyChanged();
+    return;
+  }
   const SplitAnswer split = SplitProposal(answer_, /*is_complete=*/true);
   if (split.block) {
     std::optional<Proposal> proposal =
@@ -380,6 +526,7 @@ void Conversation::Fail(std::string_view error, std::string_view detail) {
     UpdateAnswer(/*is_complete=*/true);
     GetAnswer().Set(kError, error);
     GetAnswer().Set(kErrorDetail, detail);
+    UpdateTask(kFailed);
   }
   // This may come from the process.
   Close();
@@ -393,11 +540,14 @@ void Conversation::Close() {
   idle_timer_.Stop();
   sent_pages_.clear();
   if (!process_) {
+    task_.reset();
     return;
   }
   service_->CleanUp(open_choice_.program, protocol_->conversation());
   protocol_.reset();
   AgentProcess::CloseSoon(std::move(process_));
+  // After it, what the program asks for is refused.
+  task_.reset();
 }
 
 base::DictValue& Conversation::AddMessage(bool is_answer) {
@@ -415,7 +565,8 @@ base::DictValue& Conversation::GetAnswer() {
 void Conversation::UpdateAnswer(bool is_complete) {
   update_timer_.Stop();
   if (!messages_.empty()) {
-    GetAnswer().Set(kText, SplitProposal(answer_, is_complete).text);
+    GetAnswer().Set(
+        kText, turn_task_ ? answer_ : SplitProposal(answer_, is_complete).text);
     service_->NotifyAnswerChanged(space_, GetAnswer());
   }
 }

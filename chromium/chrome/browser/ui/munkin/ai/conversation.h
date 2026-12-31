@@ -26,11 +26,20 @@ namespace munkin {
 
 class AgentProcess;
 class AgentProtocol;
+class AgentTask;
 class AiService;
+struct AgentToolResult;
 
 // What has been asked and answered in a space.
 class Conversation {
  public:
+  // Something to do in the browser, instead of only answering.
+  struct Task {
+    // The id of the agent profile. Empty for the one that only uses this space.
+    std::string profile;
+    AgentChoice choice;
+  };
+
   // What goes with a question.
   struct Attachments {
     std::vector<tabs::TabHandle> pages;
@@ -40,6 +49,7 @@ class Conversation {
     bool tab_list = false;
     // Whether it's the last question again, with more things.
     bool is_retry = false;
+    std::optional<Task> task;
   };
 
   Conversation(AiService* service, const std::string& space);
@@ -69,16 +79,34 @@ class Conversation {
   const base::ListValue& messages() const { return messages_; }
   void Load(base::ListValue messages);
 
+  // Whether it's doing something in the browser now.
+  bool HasLiveTask() const { return is_busy_ && turn_task_; }
+  // The program that does it, or has just done it.
+  AgentProgram GetTaskProgram() const { return turn_task_->choice.program; }
+  // Returns null if it isn't using the browser, nor has just done it.
+  AgentTask* task() { return task_.get(); }
+
  private:
   void Send(base::WeakPtr<BrowserWindowInterface> browser,
             Prompt prompt,
             std::vector<SharedPage> pages);
-  // Opens the program, if it isn't open.
-  bool Open();
+  // `other_servers` is what FindOtherServers() returns. It's only needed to
+  // open a program for a task.
+  void SendWith(Prompt prompt,
+                std::vector<SharedPage> pages,
+                std::optional<std::vector<std::string>> other_servers);
+  // Opens the program, if it isn't open. Returns the id of the error for the
+  // page, or an empty string.
+  std::string_view Open(std::optional<std::vector<std::string>> other_servers);
   void Flush();
   void OnLine(const std::string& line);
   void OnExit();
   void OnAnswered();
+  void OnToolCalled(const base::Value& id, const AgentToolResult& result);
+  // The browser is doing something for the program.
+  void OnTaskChanged();
+  // Puts what it has done in the answer. `state` is the one for the page.
+  void UpdateTask(std::string_view state);
   void Fail(std::string_view error, std::string_view detail = "");
   void Close();
 
@@ -96,6 +124,10 @@ class Conversation {
   bool is_busy_ = false;
   // The text of the answer that's arriving, with the block of the proposal.
   std::string answer_;
+  // What it had said before using a tool.
+  std::string said_;
+  // What it's doing, or has just done.
+  std::optional<Task> turn_task_;
 
   // What the last answer proposes, while it can be done.
   std::optional<Proposal> proposal_;
@@ -108,6 +140,8 @@ class Conversation {
   std::unique_ptr<AgentProcess> process_;
   // The program and the folder that `process_` uses.
   AgentChoice open_choice_;
+  // Only if `process_` can use the browser.
+  std::unique_ptr<AgentTask> task_;
   // Whether the service knows the id that the program gave to this.
   bool has_told_id_ = false;
   // The text of the pages that the program already has, by tab.

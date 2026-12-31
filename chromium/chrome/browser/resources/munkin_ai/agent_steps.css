@@ -1,0 +1,103 @@
+/* Copyright 2026 The Munkin Authors
+ * You can use, redistribute, and/or modify this source code under
+ * the terms of the GPL-3.0 license that can be found in the LICENSE file. */
+
+/* #css_wrapper_metadata_start
+ * #type=style-lit
+ * #import=./munkin_ai_style.css.js
+ * #include=munkin-ai-style
+ * #css_wrapper_metadata_end */
+
+#sheet {
+  background: var(--menu);
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) + 2px);
+  box-shadow: 0 6px 24px rgb(0 0 0 / .28);
+  display: flex;
+  flex-direction: column;
+  inset: 0 8px 6px;
+  position: absolute;
+  z-index: 1;
+}
+
+#head {
+  align-items: center;
+  display: flex;
+  padding: 6px 6px 6px 12px;
+}
+
+h2 {
+  flex: 1;
+  font-size: 13px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.segments {
+  align-self: flex-start;
+  margin: 0 12px 8px;
+}
+
+#list {
+  border-top: 1px solid var(--line);
+  flex: 1;
+  min-height: 0;
+  overflow-wrap: anywhere;
+  overflow-y: auto;
+  padding-bottom: 6px;
+  user-select: text;
+}
+
+#list:focus-visible {
+  outline-offset: -2px;
+}
+
+h3 {
+  align-items: center;
+  background: var(--menu);
+  display: flex;
+  font-size: 13px;
+  font-weight: 600;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 12px 4px;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+h3 .hint {
+  flex: none;
+  margin-inline-start: auto;
+}
+
+ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+li {
+  padding: 2px 12px 2px 36px;
+  position: relative;
+}
+
+li .mark {
+  inset-inline-start: 12px;
+  position: absolute;
+}
+
+p {
+  margin: 0;
+  padding: 12px;
+}
+
+#run {
+  border-radius: 0 0 var(--radius) var(--radius);
+  border-top: 1px solid var(--line);
+  padding: 8px 12px;
+}
+
+#run:focus-visible {
+  outline-offset: -2px;
+}

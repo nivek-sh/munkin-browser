@@ -231,6 +231,7 @@ AgentLog::AgentLog(const base::FilePath& directory, int days_to_keep)
 AgentLog::~AgentLog() = default;
 
 void AgentLog::Add(AgentLogEntry entry) {
+  added_callbacks_.Notify(entry);
   if (days_to_keep_) {
     runner_->PostTask(
         FROM_HERE,

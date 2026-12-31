@@ -66,8 +66,6 @@ namespace munkin {
 
 namespace {
 
-using Kind = AgentQuestion::Kind;
-
 constexpr int kWidth = 380;
 constexpr int kSpacing = 12;
 constexpr int kSmallSpacing = 8;
@@ -177,7 +175,6 @@ class QuestionView : public views::BoxLayoutView {
     buttons_ = AddChildView(std::make_unique<views::BoxLayoutView>());
     buttons_->SetBetweenChildSpacing(kSmallSpacing);
     AddButtons();
-    AddLastingAnswers();
     if (HasAgentPage()) {
       AddLink(GetText(IDS_MUNKIN_AGENTS_ASK_SEE))
           ->SetCallback(base::BindRepeating(&QuestionView::SeePage,
@@ -260,90 +257,45 @@ class QuestionView : public views::BoxLayoutView {
   }
 
   void AddButtons() {
-    switch (question_.kind) {
-      case Kind::kVisit:
-      case Kind::kFrame:
-      case Kind::kRead:
-        AddReply(IDS_MUNKIN_AGENTS_ASK_WHILE_CONNECTED,
-                 AgentReply::kWhileConnected)
-            ->SetStyle(ui::ButtonStyle::kTonal);
-        AddReply(IDS_MUNKIN_AGENTS_ASK_ONCE, AgentReply::kOnce);
-        break;
-      case Kind::kUse:
-      case Kind::kSend:
-        AddReply(IDS_MUNKIN_AGENTS_ASK_ALLOW, AgentReply::kOnce);
-        break;
-      case Kind::kDialog:
-        AddReply(IDS_MUNKIN_AGENTS_ASK_ACCEPT, AgentReply::kOnce);
-        break;
-      case Kind::kDownload:
-        AddReply(IDS_MUNKIN_AGENTS_ASK_DO_DOWNLOAD, AgentReply::kOnce)
-            ->SetStyle(ui::ButtonStyle::kTonal);
-        break;
-      case Kind::kUpload:
-        if (!question_.file.empty()) {
-          AddReply(IDS_MUNKIN_AGENTS_ASK_DO_UPLOAD, AgentReply::kOnce)
-              ->SetStyle(ui::ButtonStyle::kTonal);
-        }
-        AddButton(question_.file.empty() ? IDS_MUNKIN_AGENTS_ASK_CHOOSE
-                                         : IDS_MUNKIN_AGENTS_ASK_CHOOSE_OTHER,
-                  &QuestionView::ChooseOther);
-        break;
-      case Kind::kHelp:
-        if (HasAgentPage()) {
-          AddButton(IDS_MUNKIN_AGENTS_WATCH_TAKE, &QuestionView::TakeControl)
-              ->SetStyle(ui::ButtonStyle::kTonal);
-        } else if (question_.url.SchemeIsHTTPOrHTTPS()) {
-          AddButton(IDS_MUNKIN_AGENTS_ASK_OPEN, &QuestionView::OpenPage);
-        }
-        AddReply(IDS_MUNKIN_AGENTS_ASK_DONE, AgentReply::kOnce);
-        break;
-      case Kind::kPaused:
-        AddReply(IDS_MUNKIN_AGENTS_ASK_GO_ON, AgentReply::kOnce);
-        no_button_ =
-            AddButton(IDS_MUNKIN_AGENTS_ASK_LEAVE, &QuestionView::Close);
-        return;
-    }
-    no_button_ = AddReply(IDS_MUNKIN_AGENTS_ASK_NO, AgentReply::kNo);
-  }
-
-  // The answers that change the profile.
-  void AddLastingAnswers() {
-    if (CanLastWhileConnected(question_)) {
-      AddLink(l10n_util::GetStringFUTF16(IDS_MUNKIN_AGENTS_ASK_ALWAYS,
-                                         base::UTF8ToUTF16(profile_)),
-              AgentReply::kAlways);
-      AddLink(GetText(IDS_MUNKIN_AGENTS_ASK_NEVER), AgentReply::kNever);
-    } else if (question_.kind == Kind::kUpload && !question_.file.empty()) {
-      if (CanListPath(question_.file)) {
-        AddLink(GetText(IDS_MUNKIN_AGENTS_ASK_ALWAYS_FILE),
-                AgentReply::kAlways);
+    using Action = QuestionButton::Action;
+    const QuestionButtons all =
+        GetQuestionButtons(question_, profile_, HasAgentPage(),
+                           service_->settings().IsOwnProgram(program_));
+    for (const QuestionButton& each : all.buttons) {
+      base::RepeatingClosure pressed;
+      switch (each.action) {
+        case Action::kReply:
+          pressed = base::BindRepeating(&QuestionView::Reply,
+                                        base::Unretained(this), each.reply);
+          break;
+        case Action::kChooseFile:
+          pressed = base::BindRepeating(&QuestionView::ChooseOther,
+                                        base::Unretained(this));
+          break;
+        case Action::kTakeControl:
+          pressed = base::BindRepeating(&QuestionView::TakeControl,
+                                        base::Unretained(this));
+          break;
+        case Action::kOpenPage:
+          pressed = base::BindRepeating(&QuestionView::OpenPage,
+                                        base::Unretained(this));
+          break;
+        case Action::kClose:
+          pressed =
+              base::BindRepeating(&QuestionView::Close, base::Unretained(this));
+          break;
       }
-      const base::FilePath folder = question_.file.DirName();
-      if (CanListPath(folder)) {
-        AddLink(
-            l10n_util::GetStringFUTF16(IDS_MUNKIN_AGENTS_ASK_ALWAYS_FOLDER,
-                                       folder.BaseName().LossyDisplayName()),
-            AgentReply::kAlwaysFolder);
+      auto* const button = buttons_->AddChildView(
+          std::make_unique<views::MdTextButton>(std::move(pressed), each.text));
+      if (each.is_main) {
+        button->SetStyle(ui::ButtonStyle::kTonal);
       }
+      no_button_ = button;
     }
-  }
-
-  views::MdTextButton* AddButton(int text, void (QuestionView::*pressed)()) {
-    return buttons_->AddChildView(std::make_unique<views::MdTextButton>(
-        base::BindRepeating(pressed, base::Unretained(this)), GetText(text)));
-  }
-
-  views::MdTextButton* AddReply(int text, AgentReply reply) {
-    return buttons_->AddChildView(std::make_unique<views::MdTextButton>(
-        base::BindRepeating(&QuestionView::Reply, base::Unretained(this),
-                            reply),
-        GetText(text)));
-  }
-
-  void AddLink(const std::u16string& text, AgentReply reply) {
-    AddLink(text)->SetCallback(base::BindRepeating(
-        &QuestionView::Reply, base::Unretained(this), reply));
+    for (const QuestionButton& each : all.lasting) {
+      AddLink(each.text)->SetCallback(base::BindRepeating(
+          &QuestionView::Reply, base::Unretained(this), each.reply));
+    }
   }
 
   views::Link* AddLink(const std::u16string& text) {

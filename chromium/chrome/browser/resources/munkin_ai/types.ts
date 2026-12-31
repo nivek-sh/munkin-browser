@@ -51,10 +51,28 @@ export interface Proposal {
   applied?: number[];
 }
 
+// What the AI has done on the web.
+export interface Task {
+  state: 'working'|'done'|'stopped'|'failed';
+  // The name of the one that does it.
+  program: string;
+  // In milliseconds, once it begins.
+  start?: number;
+  end?: number;
+  // How many things it has done, or empty.
+  summary?: string;
+  // Where it is in the history, if it's there.
+  run?: string;
+}
+
 export interface Message {
   isAnswer: boolean;
   text: string;
   sources?: Source[];
+  // The name of the profile of the agent that has to do it, only for what the
+  // person asks for. It's empty if there wasn't any.
+  agentProfile?: string;
+  task?: Task;
   error?: string;
   errorDetail?: string;
   needsTabs?: boolean;
@@ -72,6 +90,87 @@ export interface State {
   page: Tab|null;
   // How round the corners are, where 1 is the usual.
   roundness: number;
+}
+
+export interface AgentProfile {
+  // Empty for the one that only uses the space.
+  id: string;
+  name: string;
+  hint: string;
+}
+
+// These numbers are the ones of the C++ side.
+export interface QuestionButton {
+  action: number;
+  reply: number;
+  text: string;
+  isMain: boolean;
+}
+
+export interface AgentQuestion {
+  id: number;
+  sentence: Array<{text: string, isStrong: boolean}>;
+  quote: string;
+  warnings: string[];
+  file: string;
+  fileDetails: string;
+  reason: string;
+  buttons: QuestionButton[];
+  // The ones that change the profile.
+  lasting: QuestionButton[];
+  hasPage: boolean;
+}
+
+export interface LiveTask {
+  state: 'working'|'asks'|'paused'|'control';
+  step: string;
+  // Whether there's something to see.
+  canSee: boolean;
+  isPaused?: boolean;
+  site?: string;
+  url?: string;
+  question?: AgentQuestion;
+}
+
+// A task in another space.
+export interface OtherTask {
+  space: string;
+  asks: boolean;
+  text: string;
+}
+
+export interface AgentsState {
+  space: string;
+  spaceName: string;
+  // Whether the person has let the AI use the browser.
+  hasStarted: boolean;
+  profiles: AgentProfile[];
+  // What the space uses.
+  profile: string;
+  choice: Choice;
+  // Whether that isn't what the profile has.
+  isChanged: boolean;
+  // The ids of the ones that can do it.
+  programs: string[];
+  // The error when there are too many agents.
+  limit: string;
+  live: LiveTask|null;
+  others: OtherTask[];
+}
+
+export interface AgentStep {
+  text: string;
+  result: string;
+  error: string;
+  kind: 'question'|'failure'|'file'|'';
+}
+
+export interface StepGroup {
+  // Empty for what isn't in any.
+  site: string;
+  url: string;
+  count: string;
+  steps: AgentStep[];
 }
 
 export interface TabsToShare {

@@ -140,6 +140,54 @@ TEST_F(AgentSettingsTest, ForgetsASite) {
   EXPECT_THAT(settings().blocked_sites(), IsEmpty());
 }
 
+TEST_F(AgentSettingsTest, OwnProgramsOnlyLastWhileTheyRun) {
+  settings().SaveProfile(Profile("1", "a"));
+  EXPECT_FALSE(settings().HasPrograms());
+  EXPECT_FALSE(settings().AddOwnProgram("Claude", "claude", "9").has_value());
+  const auto own = settings().AddOwnProgram("Claude", "claude", "1");
+  ASSERT_TRUE(own.has_value());
+  EXPECT_TRUE(settings().HasPrograms());
+  EXPECT_THAT(settings().programs(), IsEmpty());
+  const std::optional<AgentKey> key = AgentKey::Parse(own->key);
+  ASSERT_TRUE(key.has_value());
+  const AuthorizedProgram* const found =
+      settings().FindProgramBySecret(key->secret);
+  ASSERT_TRUE(found);
+  EXPECT_EQ(found, settings().FindProgram(own->id));
+  EXPECT_EQ(found->ask_place, AskPlace::kMunkin);
+  // The others are written down.
+  settings().AddProgram("Codex", "codex", "1");
+  Reopen();
+  EXPECT_THAT(settings().programs(), SizeIs(1));
+  EXPECT_FALSE(settings().FindProgramBySecret(key->secret));
+
+  const auto other = settings().AddOwnProgram("Claude", "claude", "1");
+  settings().RemoveOwnProgram(other->id);
+  EXPECT_FALSE(settings().FindProgram(other->id));
+}
+
+TEST_F(AgentSettingsTest, MakesAProfileForASpace) {
+  settings().SaveProfile(Profile("1", "Only Shopping"));
+  const std::string id = settings().AddSpaceProfile("x", "Only Shopping");
+  EXPECT_EQ(id, AgentSettings::GetSpaceProfileId("x"));
+  const AgentProfile* profile = settings().FindProfile(id);
+  ASSERT_TRUE(profile);
+  EXPECT_EQ(profile->name, "Only Shopping 2");
+  ASSERT_THAT(profile->spaces, SizeIs(1));
+  EXPECT_EQ(profile->spaces.at("x").access, SpaceAccess::kAct);
+  EXPECT_TRUE(profile->spaces.at("x").asks_for_others);
+
+  // It's the same one after changing it.
+  AgentProfile changed = *profile;
+  changed.name = "Mine";
+  settings().SaveProfile(changed);
+  EXPECT_EQ(settings().AddSpaceProfile("x", "Only Shopping"), id);
+  EXPECT_EQ(settings().FindProfile(id)->name, "Mine");
+
+  settings().RemoveSpace("x");
+  EXPECT_FALSE(settings().FindProfile(id));
+}
+
 TEST_F(AgentSettingsTest, HasLimits) {
   EXPECT_EQ(settings().max_agents(), 4);
   EXPECT_EQ(settings().days_to_keep(), 30);

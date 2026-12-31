@@ -4,10 +4,12 @@
 
 #include "chrome/browser/ui/munkin/agents/step_text.h"
 
-#include <string_view>
+#include <algorithm>
+#include <set>
 
 #include "base/containers/fixed_flat_map.h"
 #include "base/i18n/number_formatting.h"
+#include "base/strings/string_util.h"
 #include "base/strings/utf_string_conversions.h"
 #include "chrome/browser/munkin/agents/agent.h"
 #include "chrome/browser/munkin/agents/agent_log.h"
@@ -55,6 +57,7 @@ constexpr auto kQuestions = base::MakeFixedFlatMap<std::string_view, int>({
 constexpr auto kReplies = base::MakeFixedFlatMap<std::string_view, int>({
     {"always", IDS_MUNKIN_AGENTS_WATCH_REPLY_ALWAYS},
     {"connected", IDS_MUNKIN_AGENTS_WATCH_REPLY_CONNECTED},
+    {"conversation", IDS_MUNKIN_AGENTS_WATCH_REPLY_CONVERSATION},
     {"never", IDS_MUNKIN_AGENTS_WATCH_REPLY_NEVER},
     {"no", IDS_MUNKIN_AGENTS_WATCH_REPLY_NO},
     {"once", IDS_MUNKIN_AGENTS_WATCH_REPLY_ONCE},
@@ -90,6 +93,17 @@ constexpr auto kErrors = base::MakeFixedFlatMap<std::string_view, int>({
     {"too_many_pages", IDS_MUNKIN_AGENTS_WATCH_ERROR_PAGES},
     {"user_in_control", IDS_MUNKIN_AGENTS_WATCH_ERROR_CONTROL},
 });
+
+constexpr std::u16string_view kSeparator = u" \u00b7 ";
+constexpr size_t kManyNames = 5;
+
+// The error of what had to wait for the answer of the person. After it, the
+// program tries again.
+constexpr std::string_view kPending = "pending_approval";
+
+bool IsQuestion(const AgentLogEntry& entry) {
+  return entry.tool.starts_with(kAsked);
+}
 
 std::u16string Shorten(std::string_view text) {
   return gfx::TruncateString(base::UTF8ToUTF16(CleanPageText(text)),
@@ -189,6 +203,60 @@ std::u16string GetStepError(const AgentLogEntry& step) {
   return l10n_util::GetStringUTF16(error == kErrors.end()
                                        ? IDS_MUNKIN_AGENTS_WATCH_ERROR_OTHER
                                        : error->second);
+}
+
+std::string_view GetStepKind(const AgentLogEntry& step) {
+  if (IsQuestion(step) || step.error == kPending) {
+    return "question";
+  }
+  if (!step.error.empty()) {
+    return "failure";
+  }
+  return step.tool == "upload_file" ? "file" : std::string_view();
+}
+
+base::DictValue DescribeStepForPage(const AgentLogEntry& step) {
+  return base::DictValue()
+      .Set("text", DescribeStep(step))
+      .Set("result", GetStepResult(step))
+      .Set("error", GetStepError(step))
+      .Set("kind", GetStepKind(step));
+}
+
+std::vector<const AgentLogEntry*> GetStepsToShow(
+    base::span<const AgentLogEntry> entries) {
+  std::vector<const AgentLogEntry*> steps;
+  std::set<std::string_view> asked;
+  for (auto entry = entries.rbegin(); entry != entries.rend(); ++entry) {
+    if (IsQuestion(*entry)) {
+      asked.insert(entry->site);
+    } else if (entry->error == kPending &&
+               (entry->site.empty() ? !asked.empty()
+                                    : asked.contains(entry->site))) {
+      continue;
+    }
+    steps.push_back(&*entry);
+  }
+  std::ranges::reverse(steps);
+  return steps;
+}
+
+std::u16string DescribeCount(int message, int count) {
+  return count ? l10n_util::GetPluralStringFUTF16(message, count)
+               : std::u16string();
+}
+
+std::u16string JoinDetails(std::vector<std::u16string> details) {
+  std::erase(details, std::u16string());
+  return base::JoinString(details, kSeparator);
+}
+
+std::u16string JoinNames(std::vector<std::u16string> names) {
+  if (names.size() > kManyNames) {
+    names.resize(kManyNames);
+    names.back() += u"\u2026";
+  }
+  return base::JoinString(names, u", ");
 }
 
 std::u16string GetAgentName(Agent& agent) {

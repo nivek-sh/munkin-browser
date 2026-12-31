@@ -78,6 +78,9 @@ void AgentSession::OnLine(const std::string& line) {
       case AgentEvent::Type::kError:
         Fail(IDS_MUNKIN_AI_ERROR_FAILED, event.text);
         return;
+      case AgentEvent::Type::kTool:
+        // It doesn't have any.
+        break;
       case AgentEvent::Type::kNotIsolated:
         Fail(IDS_MUNKIN_AI_ERROR_NOT_ISOLATED);
         return;

@@ -9,7 +9,9 @@
 #include "base/base_paths.h"
 #include "base/containers/span.h"
 #include "base/environment.h"
+#include "base/files/file_enumerator.h"
 #include "base/files/file_util.h"
+#include "base/json/json_reader.h"
 #include "base/json/json_writer.h"
 #include "base/path_service.h"
 #include "base/strings/strcat.h"
@@ -26,6 +28,13 @@ constexpr base::FilePath::CharType kInstructionsFile[] =
     FILE_PATH_LITERAL("instructions.md");
 constexpr base::FilePath::CharType kSettingsFile[] =
     FILE_PATH_LITERAL("settings.json");
+constexpr base::FilePath::CharType kServersFile[] =
+    FILE_PATH_LITERAL("mcp.json");
+
+// What Antigravity must not do, in case that it still offers some of it.
+constexpr const char* kAntigravityDenied[] = {"command(*)", "read_file(*)",
+                                              "write_file(*)", "read_url(*)",
+                                              "execute_url(*)"};
 
 struct ProgramInfo {
   std::string_view id;
@@ -96,6 +105,37 @@ std::string ToJson(const base::DictValue& value) {
   return base::WriteJson(value).value_or("{}");
 }
 
+// Returns the settings with the only server of a task.
+std::string GetServers(const BrowserAccess& access) {
+  return ToJson(base::DictValue().Set(
+      "mcpServers", base::DictValue().Set(
+                        kBrowserServer,
+                        base::DictValue()
+                            .Set("command", access.bridge.AsUTF8Unsafe())
+                            .Set("args", base::ListValue().Append(base::StrCat(
+                                             {"--key=", access.key}))))));
+}
+
+// Antigravity has one tool to call the ones of the servers, and with nothing
+// else it doesn't tell the model which ones there are.
+std::string DescribeServer(const BrowserAccess& access) {
+  return base::StrCat(
+      {"\n\nYour tools are the ones of the MCP server ", kBrowserServer,
+       ". You always have them. To use one, call `call_mcp_tool` with "
+       "ServerName \"",
+       kBrowserServer,
+       "\", its name in ToolName and an object in Arguments. These are all of "
+       "them, with what each one takes:\n\n",
+       access.tools, "\n"});
+}
+
+// `access` is null for a conversation without tools.
+AgentLaunch GetLaunch(const AgentChoice& choice,
+                      const base::FilePath& path,
+                      const base::FilePath& directory,
+                      const std::string& instructions,
+                      const BrowserAccess* access);
+
 }  // namespace
 
 // static
@@ -127,6 +167,13 @@ AgentLaunch::AgentLaunch(AgentLaunch&&) = default;
 AgentLaunch& AgentLaunch::operator=(const AgentLaunch&) = default;
 AgentLaunch& AgentLaunch::operator=(AgentLaunch&&) = default;
 AgentLaunch::~AgentLaunch() = default;
+
+BrowserAccess::BrowserAccess() = default;
+BrowserAccess::BrowserAccess(const BrowserAccess&) = default;
+BrowserAccess::BrowserAccess(BrowserAccess&&) = default;
+BrowserAccess& BrowserAccess::operator=(const BrowserAccess&) = default;
+BrowserAccess& BrowserAccess::operator=(BrowserAccess&&) = default;
+BrowserAccess::~BrowserAccess() = default;
 
 std::string_view GetProgramId(AgentProgram program) {
   return GetInfo(program).id;
@@ -178,10 +225,95 @@ bool IsSafeId(std::string_view value) {
          });
 }
 
+bool CanUseBrowser(AgentProgram program) {
+  // OpenCode hasn't been tried.
+  return program != AgentProgram::kOpenCode;
+}
+
+std::optional<std::vector<std::string>> ReadServerNames(
+    std::string_view settings) {
+  std::vector<std::string> names;
+  if (base::TrimWhitespaceASCII(settings, base::TRIM_ALL).empty()) {
+    return names;
+  }
+  const std::optional<base::DictValue> value = base::JSONReader::ReadDict(
+      settings, base::JSON_PARSE_CHROMIUM_EXTENSIONS);
+  if (!value) {
+    return std::nullopt;
+  }
+  const base::Value* const servers = value->Find("mcpServers");
+  if (!servers) {
+    return names;
+  }
+  if (!servers->is_dict()) {
+    return std::nullopt;
+  }
+  for (const auto [name, server] : servers->GetDict()) {
+    // They mean something in a rule.
+    if (name.empty() || name == kBrowserServer ||
+        name.find_first_of("()/*,\\") != std::string::npos) {
+      return std::nullopt;
+    }
+    names.push_back(name);
+  }
+  return names;
+}
+
+std::optional<std::vector<std::string>> FindOtherServers(AgentProgram program) {
+  if (program != AgentProgram::kAntigravity) {
+    // The others leave them all out.
+    return std::vector<std::string>();
+  }
+  base::FilePath home;
+  if (!base::PathService::Get(base::DIR_HOME, &home)) {
+    return std::nullopt;
+  }
+  constexpr base::FilePath::CharType kFile[] =
+      FILE_PATH_LITERAL("mcp_config.json");
+  const auto read = [](const base::FilePath& path) {
+    std::string text;
+    return !base::PathExists(path) || base::ReadFileToString(path, &text)
+               ? ReadServerNames(text)
+               : std::nullopt;
+  };
+  const base::FilePath settings = home.Append(FromAscii(".gemini/config"));
+  // The names of the ones of the plugins can be others.
+  base::FileEnumerator plugins(settings.Append(FILE_PATH_LITERAL("plugins")),
+                               /*recursive=*/false,
+                               base::FileEnumerator::DIRECTORIES);
+  for (base::FilePath plugin = plugins.Next(); !plugin.empty();
+       plugin = plugins.Next()) {
+    const auto names = read(plugin.Append(kFile));
+    if (!names || !names->empty()) {
+      return std::nullopt;
+    }
+  }
+  return read(settings.Append(kFile));
+}
+
 AgentLaunch GetConversationLaunch(const AgentChoice& choice,
                                   const base::FilePath& path,
                                   const base::FilePath& directory,
                                   const std::string& instructions) {
+  return GetLaunch(choice, path, directory, instructions, /*access=*/nullptr);
+}
+
+AgentLaunch GetTaskLaunch(const AgentChoice& choice,
+                          const base::FilePath& path,
+                          const base::FilePath& directory,
+                          const std::string& instructions,
+                          const BrowserAccess& access) {
+  CHECK(CanUseBrowser(choice.program));
+  return GetLaunch(choice, path, directory, instructions, &access);
+}
+
+namespace {
+
+AgentLaunch GetLaunch(const AgentChoice& choice,
+                      const base::FilePath& path,
+                      const base::FilePath& directory,
+                      const std::string& instructions,
+                      const BrowserAccess* access) {
   AgentLaunch launch;
   launch.program = path;
   launch.directory = directory.AppendASCII(GetProgramId(choice.program));
@@ -216,6 +348,13 @@ AgentLaunch GetConversationLaunch(const AgentChoice& choice,
         launch.args.insert(launch.args.end(), {"--effort", choice.effort});
       }
       launch.files.emplace_back(kInstructionsFile, instructions);
+      if (access) {
+        launch.args.insert(
+            launch.args.end(),
+            {"--mcp-config", base::FilePath(kServersFile).AsUTF8Unsafe(),
+             "--allowedTools", base::StrCat({"mcp__", kBrowserServer})});
+        launch.files.emplace_back(kServersFile, GetServers(*access));
+      }
       break;
 
     case AgentProgram::kCodex:
@@ -250,21 +389,35 @@ AgentLaunch GetConversationLaunch(const AgentChoice& choice,
                         "excludeDefaultComponents: true\n"
                         "tools: []\n"
                         "---\n",
-                        instructions}));
-      // In case that it still offers some.
+                        instructions,
+                        access ? DescribeServer(*access) : std::string()}));
+      base::ListValue allowed;
       base::ListValue denied;
-      for (const char* action : {"command(*)", "read_file(*)", "write_file(*)",
-                                 "read_url(*)", "execute_url(*)", "mcp(*)"}) {
+      for (const char* const action : kAntigravityDenied) {
         denied.Append(action);
       }
-      launch.files.emplace_back(
-          kSettingsFile,
-          ToJson(base::DictValue()
-                     .Set("permissions", base::DictValue()
-                                             .Set("allow", base::ListValue())
-                                             .Set("ask", base::ListValue())
-                                             .Set("deny", std::move(denied)))
-                     .Set("toolPermission", "strict")));
+      if (access) {
+        allowed.Append(base::StrCat({"mcp(", kBrowserServer, "/*)"}));
+        // Otherwise it can use them too, and what denies all of them wins over
+        // the one that is allowed.
+        for (const std::string& server : access->other_servers) {
+          denied.Append(base::StrCat({"mcp(", server, "/*)"}));
+        }
+        launch.files.emplace_back(FromAscii(".agents/mcp_config.json"),
+                                  GetServers(*access));
+      } else {
+        denied.Append("mcp(*)");
+      }
+      base::DictValue settings = base::DictValue().Set(
+          "permissions", base::DictValue()
+                             .Set("allow", std::move(allowed))
+                             .Set("ask", base::ListValue())
+                             .Set("deny", std::move(denied)));
+      if (!access) {
+        // With it, not even the ones that are allowed.
+        settings.Set("toolPermission", "strict");
+      }
+      launch.files.emplace_back(kSettingsFile, ToJson(settings));
       break;
     }
 
@@ -291,6 +444,8 @@ AgentLaunch GetConversationLaunch(const AgentChoice& choice,
   }
   return launch;
 }
+
+}  // namespace
 
 std::vector<AgentLaunch> GetModelsLaunches(AgentProgram program,
                                            const base::FilePath& path,

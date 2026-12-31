@@ -10,6 +10,7 @@
 #include <string_view>
 #include <vector>
 
+#include "base/callback_list.h"
 #include "base/files/file_path.h"
 #include "base/functional/callback.h"
 #include "base/memory/scoped_refptr.h"
@@ -80,9 +81,17 @@ class AgentLog {
   ~AgentLog();
 
   void Add(AgentLogEntry entry);
+  // Runs `callback` with each one, also if nothing is kept.
+  using AddedCallbackList =
+      base::RepeatingCallbackList<void(const AgentLogEntry&)>;
+  base::CallbackListSubscription RegisterAdded(
+      AddedCallbackList::CallbackType callback) {
+    return added_callbacks_.Add(std::move(callback));
+  }
 
   // What is too old goes away when a day starts.
   void SetDaysToKeep(int days) { days_to_keep_ = days; }
+  bool KeepsAnything() const { return days_to_keep_ > 0; }
 
   void Read(base::OnceCallback<void(std::vector<AgentRun>)> callback);
   // Deletes what the program called `program` has done, or all of them if it's
@@ -96,6 +105,7 @@ class AgentLog {
  private:
   const base::FilePath directory_;
   int days_to_keep_;
+  AddedCallbackList added_callbacks_;
   const scoped_refptr<base::SequencedTaskRunner> runner_;
 };
 

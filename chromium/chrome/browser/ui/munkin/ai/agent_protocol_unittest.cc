@@ -56,6 +56,9 @@ std::string Read(AgentProtocol& protocol,
       case Type::kNotIsolated:
         text += "[not isolated]";
         break;
+      case Type::kTool:
+        text += "[tool]";
+        break;
     }
   }
   return text;
@@ -107,6 +110,106 @@ TEST(AgentProtocolTest, ClaudeWithTools) {
   EXPECT_EQ("[not isolated]",
             Read(*protocol, {R"({"type":"system","subtype":"init",)"
                              R"("tools":[],"mcp_servers":[{"name":"a"}]})"}));
+}
+
+std::unique_ptr<AgentProtocol> CreateTask(AgentProgram program) {
+  return AgentProtocol::Create(
+      {program, "", ""}, base::FilePath(FILE_PATH_LITERAL("directory")),
+      "Be brief.",
+      base::ListValue().Append(
+          base::DictValue()
+              .Set("name", "tabs_list")
+              .Set("title", "List tabs")
+              .Set("description", "Lists them.")
+              .Set("inputSchema", base::DictValue().Set("type", "object"))));
+}
+
+TEST(AgentProtocolTest, ClaudeInTasks) {
+  const auto protocol = CreateTask(AgentProgram::kClaude);
+  protocol->Start(/*only_models=*/false);
+  EXPECT_EQ(
+      "Let me see[tool]Two.[done]",
+      Read(*protocol,
+           {R"({"type":"system","subtype":"init",)"
+            R"("tools":["mcp__munkin_column__tabs_list"],)"
+            R"("mcp_servers":[{"name":"munkin_column"}]})",
+            R"({"type":"stream_event","event":{"type":"content_block_delta",)"
+            R"("delta":{"type":"text_delta","text":"Let me see"}}})",
+            R"({"type":"stream_event","event":{"type":"content_block_start",)"
+            R"("content_block":{"type":"tool_use","name":"a"}}})",
+            R"({"type":"stream_event","event":{"type":"content_block_start"}})",
+            R"({"type":"stream_event","event":{"type":"content_block_delta",)"
+            R"("delta":{"type":"text_delta","text":"Two."}}})",
+            R"({"type":"result","subtype":"success","is_error":false})"}));
+  EXPECT_EQ("[not isolated]",
+            Read(*protocol, {R"({"type":"system","subtype":"init","tools":)"
+                             R"(["mcp__munkin_column__a","Bash"]})"}));
+  EXPECT_EQ("[not isolated]",
+            Read(*protocol, {R"({"type":"system","subtype":"init","tools":[],)"
+                             R"("mcp_servers":[{"name":"munkin_column"},)"
+                             R"({"name":"munkin"}]})"}));
+}
+
+TEST(AgentProtocolTest, CodexInTasks) {
+  const auto protocol = CreateTask(AgentProgram::kCodex);
+  protocol->Start(/*only_models=*/false);
+  const std::vector<std::string> start = protocol->TakeLines();
+  ASSERT_THAT(start, SizeIs(4));
+  EXPECT_THAT(start[3], HasSubstr(R"("name":"tabs_list")"));
+  EXPECT_THAT(start[3], HasSubstr(R"("isolatedDynamicTools":true)"));
+
+  EXPECT_EQ(
+      "[tool]",
+      Read(*protocol, {R"({"id":3,"result":{"thread":{"id":"t1"},)"
+                       R"("isolatedDynamicTools":true}})",
+                       R"({"id":7,"method":"item/tool/call","params":)"
+                       R"({"tool":"tabs_list","arguments":{"space":"a"}}})"}));
+  EXPECT_THAT(protocol->TakeLines(), IsEmpty());
+  std::vector<AgentToolCall> calls = protocol->TakeToolCalls();
+  ASSERT_THAT(calls, SizeIs(1));
+  EXPECT_EQ("tabs_list", calls[0].tool);
+  EXPECT_EQ("a", *calls[0].arguments.FindString("space"));
+  EXPECT_THAT(protocol->TakeToolCalls(), IsEmpty());
+
+  AgentToolResult result;
+  result.texts = {"One tab"};
+  result.picture = {1, 2, 3};
+  protocol->AnswerTool(calls[0].id, result);
+  const std::vector<std::string> answer = protocol->TakeLines();
+  ASSERT_THAT(answer, SizeIs(1));
+  EXPECT_THAT(answer[0], HasSubstr(R"("id":7)"));
+  EXPECT_THAT(answer[0], HasSubstr("One tab"));
+  EXPECT_THAT(answer[0], HasSubstr("data:image/jpeg;base64,AQID"));
+  EXPECT_THAT(answer[0], HasSubstr(R"("success":true)"));
+
+  // Without tools it's something that Munkin doesn't have.
+  const auto conversation = Create(AgentProgram::kCodex);
+  conversation->Start(/*only_models=*/false);
+  conversation->TakeLines();
+  EXPECT_EQ("", Read(*conversation, {R"({"id":7,"method":"item/tool/call",)"
+                                     R"("params":{"tool":"tabs_list"}})"}));
+  EXPECT_THAT(conversation->TakeToolCalls(), IsEmpty());
+  EXPECT_THAT(conversation->TakeLines(),
+              ElementsAre(HasSubstr("Not supported")));
+}
+
+TEST(AgentProtocolTest, AntigravityInTasks) {
+  const auto call = [](const std::string& server) {
+    return R"({"event":"step_update","step_update":{"state":"ACTIVE",)"
+           R"("step_type":"tool","tool_name":"call_mcp_tool","tool_info":)"
+           R"({"parameters":{"ServerName":")" +
+           server + R"(","ToolName":"tabs_list"}}}})";
+  };
+  const auto protocol = CreateTask(AgentProgram::kAntigravity);
+  protocol->Start(/*only_models=*/false);
+  EXPECT_EQ("[tool]",
+            Read(*protocol, {R"({"event":"init","init":{"agent":"munkin",)"
+                             R"("permission_mode":"request-review"}})",
+                             call("munkin_column")}));
+  // One that the settings didn't know about.
+  EXPECT_EQ("[not isolated]", Read(*protocol, {call("mail")}));
+  EXPECT_EQ("[not isolated]",
+            Read(*protocol, {R"({"event":"init","init":{"agent":"other"}})"}));
 }
 
 TEST(AgentProtocolTest, ClaudeModels) {

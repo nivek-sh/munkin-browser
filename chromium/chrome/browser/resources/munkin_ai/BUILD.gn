@@ -12,16 +12,30 @@ build_webui("build") {
   static_files = [ "munkin_ai.html" ]
 
   ts_files = [
+    "agent_card.html.ts",
+    "agent_card.ts",
+    "agent_question.html.ts",
+    "agent_question.ts",
+    "agent_steps.html.ts",
+    "agent_steps.ts",
+    "agent_templates.ts",
     "app.html.ts",
     "app.ts",
     "browser_proxy.ts",
+    "duration.ts",
     "icons.ts",
     "markdown.ts",
     "templates.ts",
     "types.ts",
   ]
 
-  css_files = [ "app.css" ]
+  css_files = [
+    "agent_card.css",
+    "agent_question.css",
+    "agent_steps.css",
+    "app.css",
+    "munkin_ai_style.css",
+  ]
 
   ts_deps = [
     "//third_party/lit/v3_0:build_ts",

@@ -43,21 +43,8 @@ namespace {
 // How long after they do something the page knows.
 constexpr base::TimeDelta kTimeToTellActivity = base::Seconds(1);
 
-// How many names there are at most in a sentence.
-constexpr size_t kManyNames = 5;
-
-constexpr std::u16string_view kSeparator = u" \u00b7 ";
-
-// The error of what had to wait for the answer of the person. After it, the
-// program tries again.
-constexpr std::string_view kPending = "pending_approval";
-
 GURL GetUrlOf(const std::string& host) {
   return GURL(base::StrCat({url::kHttpsScheme, "://", host}));
-}
-
-bool IsQuestion(const AgentLogEntry& entry) {
-  return entry.tool.starts_with(kAsked);
 }
 
 // Each run has a different one, which doesn't change while it goes on.
@@ -68,40 +55,22 @@ std::string GetId(const AgentRun& run) {
        base::NumberToString(first.time.InMillisecondsSinceUnixEpoch())});
 }
 
-// The ones to show. What waited for an answer that came later is there again,
-// after the question.
-std::vector<const AgentLogEntry*> GetSteps(const AgentRun& run) {
-  std::vector<const AgentLogEntry*> steps;
-  std::set<std::string_view> asked;
-  for (auto entry = run.entries.rbegin(); entry != run.entries.rend();
-       ++entry) {
-    if (IsQuestion(*entry)) {
-      asked.insert(entry->site);
-    } else if (entry->error == kPending &&
-               (entry->site.empty() ? !asked.empty()
-                                    : asked.contains(entry->site))) {
-      continue;
-    }
-    steps.push_back(&*entry);
-  }
-  std::ranges::reverse(steps);
-  return steps;
-}
-
-// What the page has to stand out of a step.
-std::string_view GetKind(const AgentLogEntry& entry) {
-  if (IsQuestion(entry) || entry.error == kPending) {
-    return "question";
-  }
-  if (!entry.error.empty()) {
-    return "failure";
-  }
-  return entry.tool == "upload_file" ? "file" : std::string_view();
+// Whether `id` is the one of `run`, or it has the time of something else in it.
+// The column of the AI only knows when what it was asked for began.
+bool IsIdOf(std::string_view id, const AgentRun& run) {
+  const std::optional<std::string_view> time =
+      base::RemovePrefix(id, base::StrCat({run.entries.front().agent, "-"}));
+  int64_t value = 0;
+  return time && base::StringToInt64(*time, &value) &&
+         std::ranges::contains(
+             run.entries, value, [](const AgentLogEntry& entry) {
+               return entry.time.InMillisecondsSinceUnixEpoch();
+             });
 }
 
 struct Counts {
   void Add(const AgentLogEntry& entry) {
-    const std::string_view kind = GetKind(entry);
+    const std::string_view kind = GetStepKind(entry);
     ++steps;
     questions += kind == "question";
     failures += kind == "failure";
@@ -115,17 +84,6 @@ struct Counts {
   int failures = 0;
   int files = 0;
 };
-
-// Returns how many there are, or empty if there are none.
-std::u16string Count(int message, int count) {
-  return count ? l10n_util::GetPluralStringFUTF16(message, count)
-               : std::u16string();
-}
-
-std::u16string Join(std::vector<std::u16string> texts) {
-  std::erase(texts, std::u16string());
-  return base::JoinString(texts, kSeparator);
-}
 
 std::u16string GetDay(base::Time time, base::Time today) {
   const std::u16string day = ui::TimeFormat::RelativeDate(time, today);
@@ -144,15 +102,6 @@ std::u16string GetTimes(const AgentRun& run) {
       base::TimeFormatTimeOfDay(run.entries.front().time);
   const std::u16string end = base::TimeFormatTimeOfDay(run.entries.back().time);
   return start == end ? start : base::StrCat({start, u" \u2013 ", end});
-}
-
-// Some of the names, when there are too many of them.
-std::u16string JoinNames(std::vector<std::u16string> names) {
-  if (names.size() > kManyNames) {
-    names.resize(kManyNames);
-    names.back() += u"\u2026";
-  }
-  return base::JoinString(names, u", ");
 }
 
 // A site in a space, with the name that it has in the lists.
@@ -259,7 +208,7 @@ std::u16string GetPlacesText(const std::vector<std::u16string>& names,
              ? JoinNames(names)
              : l10n_util::GetStringFUTF16(
                    IDS_MUNKIN_AGENTS_WATCH_PLACES,
-                   Count(IDS_MUNKIN_AGENTS_WATCH_COUNT_SITES, places),
+                   DescribeCount(IDS_MUNKIN_AGENTS_WATCH_COUNT_SITES, places),
                    JoinNames(names));
 }
 
@@ -269,7 +218,7 @@ base::DictValue DescribeRun(const AgentRun& run,
   Counts counts;
   std::vector<Place> places;
   std::vector<std::u16string> names;
-  for (const AgentLogEntry* const entry : GetSteps(run)) {
+  for (const AgentLogEntry* const entry : GetStepsToShow(run.entries)) {
     counts.Add(*entry);
     Place place = GetPlace(*entry);
     if (place.site.empty() || std::ranges::contains(places, place)) {
@@ -294,13 +243,15 @@ base::DictValue DescribeRun(const AgentRun& run,
       .Set("time", GetTimes(run))
       .Set("isWorking", is_working)
       .Set("summary",
-           Join({Count(IDS_MUNKIN_AGENTS_WATCH_COUNT_STEPS, counts.steps),
-                 GetPlacesText(names, places.size())}))
-      .Set("failures",
-           Count(IDS_MUNKIN_AGENTS_WATCH_COUNT_FAILURES, counts.failures))
-      .Set("questions",
-           Count(IDS_MUNKIN_AGENTS_WATCH_COUNT_QUESTIONS, counts.questions))
-      .Set("files", Count(IDS_MUNKIN_AGENTS_WATCH_COUNT_FILES, counts.files))
+           JoinDetails({DescribeCount(IDS_MUNKIN_AGENTS_WATCH_COUNT_STEPS,
+                                      counts.steps),
+                        GetPlacesText(names, places.size())}))
+      .Set("failures", DescribeCount(IDS_MUNKIN_AGENTS_WATCH_COUNT_FAILURES,
+                                     counts.failures))
+      .Set("questions", DescribeCount(IDS_MUNKIN_AGENTS_WATCH_COUNT_QUESTIONS,
+                                      counts.questions))
+      .Set("files",
+           DescribeCount(IDS_MUNKIN_AGENTS_WATCH_COUNT_FILES, counts.files))
       .Set("places", std::move(ids));
 }
 
@@ -323,7 +274,7 @@ base::ListValue DescribeSites(const std::vector<AgentRun>& runs,
   for (const AgentRun& run : runs) {
     const std::string& profile = run.entries.front().profile;
     std::set<Place> visited;
-    for (const AgentLogEntry* const entry : GetSteps(run)) {
+    for (const AgentLogEntry* const entry : GetStepsToShow(run.entries)) {
       const Place place = GetPlace(*entry);
       if (place.site.empty() || !visited.insert(place).second) {
         continue;
@@ -343,7 +294,7 @@ base::ListValue DescribeSites(const std::vector<AgentRun>& runs,
   for (const Visits& each : all) {
     const std::u16string times = l10n_util::GetStringFUTF16(
         IDS_MUNKIN_AGENTS_WATCH_LAST,
-        Count(IDS_MUNKIN_AGENTS_WATCH_COUNT_TIMES, each.times),
+        DescribeCount(IDS_MUNKIN_AGENTS_WATCH_COUNT_TIMES, each.times),
         GetShortDay(each.last, today));
     // Otherwise, there would be two that look the same.
     const std::u16string profile =
@@ -352,7 +303,7 @@ base::ListValue DescribeSites(const std::vector<AgentRun>& runs,
                                          base::UTF8ToUTF16(each.profile))
             : std::u16string();
     sites.Append(describer.Describe(each.place, each.host, each.profile,
-                                    Join({profile, times})));
+                                    JoinDetails({profile, times})));
   }
   return sites;
 }
@@ -440,7 +391,8 @@ void AgentsHistoryHandler::GetRun(const base::ListValue& args) {
 void AgentsHistoryHandler::OnRun(const std::string& callback,
                                  const std::string& id,
                                  std::vector<AgentRun> runs) {
-  const auto run = std::ranges::find(runs, id, &GetId);
+  const auto run = std::ranges::find_if(
+      runs, [&](const AgentRun& each) { return IsIdOf(id, each); });
   if (run == runs.end()) {
     ResolveJavascriptCallback(base::Value(callback), base::Value());
     return;
@@ -459,7 +411,7 @@ void AgentsHistoryHandler::OnRun(const std::string& callback,
   };
   std::vector<Visit> visits;
   base::ListValue steps;
-  for (const AgentLogEntry* const entry : GetSteps(*run)) {
+  for (const AgentLogEntry* const entry : GetStepsToShow(run->entries)) {
     const Place place = GetPlace(*entry);
     if (!place.site.empty()) {
       auto visit = std::ranges::find(visits, place, &Visit::place);
@@ -470,12 +422,8 @@ void AgentsHistoryHandler::OnRun(const std::string& callback,
       visit->counts.Add(*entry);
     }
     steps.Append(
-        base::DictValue()
+        DescribeStepForPage(*entry)
             .Set("time", base::TimeFormatTimeOfDay(entry->time))
-            .Set("text", DescribeStep(*entry))
-            .Set("result", GetStepResult(*entry))
-            .Set("error", GetStepError(*entry))
-            .Set("kind", GetKind(*entry))
             .Set("place", place.site.empty() ? std::string() : place.GetId()));
   }
 
@@ -484,11 +432,12 @@ void AgentsHistoryHandler::OnRun(const std::string& callback,
   for (const Visit& each : visits) {
     sites.Append(describer.Describe(
         each.place, each.host, first.profile,
-        Join({Count(IDS_MUNKIN_AGENTS_WATCH_COUNT_STEPS, each.counts.steps),
-              Count(IDS_MUNKIN_AGENTS_WATCH_COUNT_QUESTIONS,
-                    each.counts.questions),
-              Count(IDS_MUNKIN_AGENTS_WATCH_COUNT_FAILURES,
-                    each.counts.failures)})));
+        JoinDetails({DescribeCount(IDS_MUNKIN_AGENTS_WATCH_COUNT_STEPS,
+                                   each.counts.steps),
+                     DescribeCount(IDS_MUNKIN_AGENTS_WATCH_COUNT_QUESTIONS,
+                                   each.counts.questions),
+                     DescribeCount(IDS_MUNKIN_AGENTS_WATCH_COUNT_FAILURES,
+                                   each.counts.failures)})));
   }
 
   const std::u16string day =
@@ -502,12 +451,12 @@ void AgentsHistoryHandler::OnRun(const std::string& callback,
           .Set("hasProfile",
                !!service_->settings().FindProfileByName(first.profile))
           .Set("time",
-               Join({base::StrCat({day, u", ", GetTimes(*run)}),
-                     duration < base::Minutes(1)
-                         ? std::u16string()
-                         : ui::TimeFormat::Simple(
-                               ui::TimeFormat::FORMAT_DURATION,
-                               ui::TimeFormat::LENGTH_SHORT, duration)}))
+               JoinDetails({base::StrCat({day, u", ", GetTimes(*run)}),
+                            duration < base::Minutes(1)
+                                ? std::u16string()
+                                : ui::TimeFormat::Simple(
+                                      ui::TimeFormat::FORMAT_DURATION,
+                                      ui::TimeFormat::LENGTH_SHORT, duration)}))
           .Set("isWorking",
                is_last && GetWorking(*service_).contains(first.agent))
           .Set("steps", std::move(steps))
@@ -565,7 +514,8 @@ void AgentsHistoryHandler::ChangeSites(const base::ListValue& args) {
             ? (state.empty()
                    ? base::UTF8ToUTF16(*sites[0].GetDict().FindString("rules"))
                    : changed[0])
-            : Count(IDS_MUNKIN_AGENTS_WATCH_COUNT_SITES, changed.size());
+            : DescribeCount(IDS_MUNKIN_AGENTS_WATCH_COUNT_SITES,
+                            changed.size());
     if (state == "everywhere") {
       message = l10n_util::GetStringFUTF16(
           IDS_MUNKIN_AGENTS_HISTORY_BLOCKED_EVERYWHERE, names);

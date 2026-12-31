@@ -10,6 +10,8 @@
 
 #include "base/base64.h"
 #include "base/json/values_util.h"
+#include "base/strings/strcat.h"
+#include "base/strings/string_number_conversions.h"
 #include "base/strings/string_util.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/uuid.h"
@@ -25,6 +27,9 @@
 namespace munkin {
 
 namespace {
+
+// What the ids of the profiles that only use a space begin with.
+constexpr std::string_view kSpaceProfile = "space-";
 
 constexpr char kOnPref[] = "munkin.agents.enabled";
 constexpr char kChannelPref[] = "munkin.agents.channel";
@@ -338,24 +343,61 @@ void AgentSettings::RemoveSpace(std::string_view space) {
       return permissions.first == space;
     });
   }
-  if (removed) {
+  // Nobody else has a use for it. It stays if some program has it.
+  if (!RemoveProfile(GetSpaceProfileId(space)) && removed) {
     SaveProfiles();
   }
 }
 
+// static
+std::string AgentSettings::GetSpaceProfileId(std::string_view space) {
+  return base::StrCat({kSpaceProfile, space});
+}
+
+// static
+bool AgentSettings::IsSpaceProfileId(std::string_view id) {
+  return id.starts_with(kSpaceProfile);
+}
+
+std::string AgentSettings::AddSpaceProfile(const std::string& space,
+                                           const std::string& name) {
+  AgentProfile profile;
+  profile.id = GetSpaceProfileId(space);
+  if (FindProfile(profile.id)) {
+    return profile.id;
+  }
+  SpacePermissions& permissions = profile.spaces[space];
+  permissions.access = SpaceAccess::kAct;
+  permissions.asks_for_others = true;
+  const std::string clean_name = CleanName(name);
+  profile.name = clean_name;
+  for (int i = 2; FindProfileByName(profile.name); ++i) {
+    profile.name = base::StrCat({clean_name, " ", base::NumberToString(i)});
+  }
+  return SaveProfile(profile) ? profile.id : std::string();
+}
+
 const AuthorizedProgram* AgentSettings::FindProgram(std::string_view id) const {
-  const auto program = std::ranges::find(programs_, id, &AuthorizedProgram::id);
-  return program == programs_.end() ? nullptr : &*program;
+  for (const auto* const programs : {&programs_, &own_programs_}) {
+    const auto program =
+        std::ranges::find(*programs, id, &AuthorizedProgram::id);
+    if (program != programs->end()) {
+      return &*program;
+    }
+  }
+  return nullptr;
 }
 
 const AuthorizedProgram* AgentSettings::FindProgramBySecret(
     std::string_view secret) const {
   const std::string hash = GetHash(secret);
   const AuthorizedProgram* found = nullptr;
-  for (const AuthorizedProgram& program : programs_) {
-    if (crypto::SecureMemEqual(base::as_byte_span(program.key_hash),
-                               base::as_byte_span(hash))) {
-      found = &program;
+  for (const auto* const programs : {&programs_, &own_programs_}) {
+    for (const AuthorizedProgram& program : *programs) {
+      if (crypto::SecureMemEqual(base::as_byte_span(program.key_hash),
+                                 base::as_byte_span(hash))) {
+        found = &program;
+      }
     }
   }
   return found;
@@ -410,6 +452,39 @@ void AgentSettings::RemoveProgram(std::string_view id) {
         return program.id == id;
       })) {
     SavePrograms();
+  }
+}
+
+std::optional<AgentSettings::OwnProgram> AgentSettings::AddOwnProgram(
+    const std::string& name,
+    const std::string& kind,
+    const std::string& profile) {
+  if (!FindProfile(profile)) {
+    return std::nullopt;
+  }
+  const AgentKey key = AgentKey::Create(channel_);
+  AuthorizedProgram program;
+  program.id = base::Uuid::GenerateRandomV4().AsLowercaseString();
+  program.name = name;
+  program.kind = kind;
+  program.key_hash = GetHash(key.secret);
+  program.profile = profile;
+  // The person sees it next to its questions, which are in the browser.
+  program.ask_place = AskPlace::kMunkin;
+  own_programs_.push_back(program);
+  changed_callbacks_.Notify();
+  return OwnProgram{program.id, key.ToString()};
+}
+
+bool AgentSettings::IsOwnProgram(std::string_view id) const {
+  return std::ranges::contains(own_programs_, id, &AuthorizedProgram::id);
+}
+
+void AgentSettings::RemoveOwnProgram(std::string_view id) {
+  if (std::erase_if(own_programs_, [&](const AuthorizedProgram& program) {
+        return program.id == id;
+      })) {
+    changed_callbacks_.Notify();
   }
 }
 

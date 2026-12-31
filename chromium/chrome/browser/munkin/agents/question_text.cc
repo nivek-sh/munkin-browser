@@ -7,12 +7,13 @@
 #include <cstdint>
 #include <optional>
 #include <string_view>
+#include <utility>
 
 #include "base/byte_size.h"
 #include "base/files/file_path.h"
 #include "base/strings/string_util.h"
 #include "base/strings/utf_string_conversions.h"
-#include "chrome/browser/munkin/agents/agent_questions.h"
+#include "chrome/browser/munkin/agents/agent_profile.h"
 #include "chrome/browser/munkin/agents/agent_sites.h"
 #include "chrome/browser/munkin/agents/page_tree.h"
 #include "chrome/browser/ui/munkin/spaces/spaces_service.h"
@@ -160,6 +161,98 @@ QuestionText DescribeQuestion(Profile* profile, const AgentQuestion& question) {
         IDS_MUNKIN_AGENTS_ASK_REASON, Shorten(question.reason, kMaxTextSize));
   }
   return text;
+}
+
+QuestionButtons::QuestionButtons() = default;
+QuestionButtons::QuestionButtons(QuestionButtons&&) = default;
+QuestionButtons::~QuestionButtons() = default;
+
+QuestionButtons GetQuestionButtons(const AgentQuestion& question,
+                                   const std::string& agent_profile,
+                                   bool has_page,
+                                   bool is_own) {
+  using Action = QuestionButton::Action;
+  using Kind = AgentQuestion::Kind;
+  QuestionButtons result;
+  const auto add = [&](Action action, int text, bool is_main = false) {
+    result.buttons.push_back({.action = action,
+                              .text = l10n_util::GetStringUTF16(text),
+                              .is_main = is_main});
+  };
+  const auto add_reply = [&](AgentReply reply, int text, bool is_main = false) {
+    add(Action::kReply, text, is_main);
+    result.buttons.back().reply = reply;
+  };
+  const auto add_lasting = [&](AgentReply reply, std::u16string text) {
+    result.lasting.push_back({.reply = reply, .text = std::move(text)});
+  };
+
+  switch (question.kind) {
+    case Kind::kVisit:
+    case Kind::kFrame:
+    case Kind::kRead:
+      add_reply(AgentReply::kWhileConnected,
+                is_own ? IDS_MUNKIN_AGENTS_TASK_THIS_CONVERSATION
+                       : IDS_MUNKIN_AGENTS_ASK_WHILE_CONNECTED,
+                /*is_main=*/true);
+      add_reply(AgentReply::kOnce, IDS_MUNKIN_AGENTS_ASK_ONCE);
+      break;
+    case Kind::kUse:
+    case Kind::kSend:
+      add_reply(AgentReply::kOnce, IDS_MUNKIN_AGENTS_ASK_ALLOW);
+      break;
+    case Kind::kDialog:
+      add_reply(AgentReply::kOnce, IDS_MUNKIN_AGENTS_ASK_ACCEPT);
+      break;
+    case Kind::kDownload:
+      add_reply(AgentReply::kOnce, IDS_MUNKIN_AGENTS_ASK_DO_DOWNLOAD,
+                /*is_main=*/true);
+      break;
+    case Kind::kUpload:
+      if (!question.file.empty()) {
+        add_reply(AgentReply::kOnce, IDS_MUNKIN_AGENTS_ASK_DO_UPLOAD,
+                  /*is_main=*/true);
+      }
+      add(Action::kChooseFile, question.file.empty()
+                                   ? IDS_MUNKIN_AGENTS_ASK_CHOOSE
+                                   : IDS_MUNKIN_AGENTS_ASK_CHOOSE_OTHER);
+      break;
+    case Kind::kHelp:
+      if (has_page) {
+        add(Action::kTakeControl, IDS_MUNKIN_AGENTS_WATCH_TAKE,
+            /*is_main=*/true);
+      } else if (question.url.SchemeIsHTTPOrHTTPS()) {
+        add(Action::kOpenPage, IDS_MUNKIN_AGENTS_ASK_OPEN);
+      }
+      add_reply(AgentReply::kOnce, IDS_MUNKIN_AGENTS_ASK_DONE);
+      break;
+    case Kind::kPaused:
+      add_reply(AgentReply::kOnce, IDS_MUNKIN_AGENTS_ASK_GO_ON);
+      add(Action::kClose, IDS_MUNKIN_AGENTS_ASK_LEAVE);
+      return result;
+  }
+  add_reply(AgentReply::kNo, IDS_MUNKIN_AGENTS_ASK_NO);
+
+  if (CanLastWhileConnected(question)) {
+    add_lasting(AgentReply::kAlways,
+                l10n_util::GetStringFUTF16(IDS_MUNKIN_AGENTS_ASK_ALWAYS,
+                                           base::UTF8ToUTF16(agent_profile)));
+    add_lasting(AgentReply::kNever,
+                l10n_util::GetStringUTF16(IDS_MUNKIN_AGENTS_ASK_NEVER));
+  } else if (question.kind == Kind::kUpload && !question.file.empty()) {
+    if (CanListPath(question.file)) {
+      add_lasting(AgentReply::kAlways,
+                  l10n_util::GetStringUTF16(IDS_MUNKIN_AGENTS_ASK_ALWAYS_FILE));
+    }
+    const base::FilePath folder = question.file.DirName();
+    if (CanListPath(folder)) {
+      add_lasting(
+          AgentReply::kAlwaysFolder,
+          l10n_util::GetStringFUTF16(IDS_MUNKIN_AGENTS_ASK_ALWAYS_FOLDER,
+                                     folder.BaseName().LossyDisplayName()));
+    }
+  }
+  return result;
 }
 
 std::u16string GetQuestionHeader(const std::string& program,

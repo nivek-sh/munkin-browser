@@ -9,12 +9,17 @@
 
 #include "base/files/file_util.h"
 #include "base/functional/bind.h"
+#include "base/hash/sha1.h"
 #include "base/json/json_reader.h"
 #include "base/json/json_writer.h"
+#include "base/strings/string_number_conversions.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/task/thread_pool.h"
 #include "base/time/time.h"
 #include "base/timer/timer.h"
+#include "chrome/browser/munkin/agents/agent_settings.h"
+#include "chrome/browser/munkin/agents/agents_service.h"
+#include "chrome/browser/munkin/agents/program_setup.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/munkin/ai/agent_process.h"
 #include "chrome/browser/ui/munkin/ai/ai_prefs.h"
@@ -229,6 +234,51 @@ base::FilePath AiService::GetPath(AgentProgram program) const {
 
 const base::FilePath& AiService::GetProgramsDirectory() const {
   return directory_;
+}
+
+AgentsService* AiService::GetAgents() const {
+  return AgentsServiceFactory::GetForProfile(&*profile_);
+}
+
+base::FilePath AiService::GetBridge() const {
+  return GetBridgePath();
+}
+
+base::FilePath AiService::GetTasksDirectory(const std::string& space) const {
+  return directory_.Append(FILE_PATH_LITERAL("Tasks"))
+      .AppendASCII(base::HexEncode(base::SHA1HashString(space)).substr(0, 16));
+}
+
+std::string AiService::GetSpaceProfile(const std::string& space) {
+  AgentsService* const agents = GetAgents();
+  const SpacesService* const spaces =
+      SpacesServiceFactory::GetForProfile(&*profile_);
+  const std::optional<size_t> index =
+      spaces ? spaces->GetIndex(space) : std::nullopt;
+  return agents && agents->settings().is_on() && index
+             ? agents->settings().AddSpaceProfile(
+                   space, l10n_util::GetStringFUTF8(
+                              IDS_MUNKIN_AGENTS_TASK_SPACE_PROFILE,
+                              spaces->GetDisplayName(*index)))
+             : std::string();
+}
+
+std::string AiService::GetAgentProfileName(const std::string& id) const {
+  AgentsService* const agents = GetAgents();
+  const AgentProfile* const profile =
+      agents ? agents->settings().FindProfile(id) : nullptr;
+  return profile ? profile->name : std::string();
+}
+
+std::vector<std::pair<std::string, Conversation*>> AiService::GetLiveTasks()
+    const {
+  std::vector<std::pair<std::string, Conversation*>> tasks;
+  for (const auto& [space, conversation] : conversations_) {
+    if (conversation->HasLiveTask()) {
+      tasks.emplace_back(space, conversation.get());
+    }
+  }
+  return tasks;
 }
 
 AgentChoice AiService::GetDefaultChoice() const {
@@ -451,6 +501,8 @@ AiServiceFactory* AiServiceFactory::GetInstance() {
 AiServiceFactory::AiServiceFactory()
     : ProfileKeyedServiceFactory("MunkinAiService") {
   DependsOn(SpacesServiceFactory::GetInstance());
+  // Its conversations let go of their agents when they go away.
+  DependsOn(AgentsServiceFactory::GetInstance());
 }
 
 AiServiceFactory::~AiServiceFactory() = default;
@@ -465,6 +517,7 @@ void AiServiceFactory::RegisterProfilePrefs(
     user_prefs::PrefRegistrySyncable* registry) {
   registry->RegisterBooleanPref(kAiPref, true);
   registry->RegisterDictionaryPref(kAiChoicePref);
+  registry->RegisterDictionaryPref(kAiAgentModePref);
   registry->RegisterDictionaryPref(kAiModelsPref);
   registry->RegisterDictionaryPref(kAiLeftoversPref);
   registry->RegisterIntegerPref(kAiColumnWidthPref, kDefaultColumnWidth);

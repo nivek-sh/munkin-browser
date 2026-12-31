@@ -58,6 +58,8 @@ struct Prompt {
 
 // What the AI has to know before the first question.
 std::string GetAiInstructions();
+// The same if it can use the browser. Its tools come with their own.
+std::string GetTaskInstructions();
 
 // Returns what to send to the program. `mark` is something that the pages can't
 // guess, so that they can't pretend to be anything else.

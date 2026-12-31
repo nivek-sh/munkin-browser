@@ -4412,6 +4412,356 @@
     "message": "Empezar desde"
   },
   {
+    "name": "IDS_MUNKIN_AGENTS_TASK_SPACE_PROFILE",
+    "source": "Only <ph name=\"SPACE\">$1<ex>Shopping</ex></ph>",
+    "message": "Solo <ph name=\"SPACE\">$1<ex>Shopping</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_ONLY_SPACE",
+    "source": "Only this space, asking for each site",
+    "message": "Solo este espacio, preguntar cada sitio"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_ONLY_SPACE_SHORT",
+    "source": "Only this space",
+    "message": "Solo este espacio"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_ACTS",
+    "source": "It works in <ph name=\"SPACES\">$1<ex>Work and Shopping</ex></ph>.",
+    "message": "Actúa en <ph name=\"SPACES\">$1<ex>Trabajo y Compras</ex></ph>."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_ACTS_NOWHERE",
+    "source": "It can’t open pages in any space.",
+    "message": "No puede abrir páginas en ningún espacio."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_READS",
+    "source": "In <ph name=\"SPACES\">$1<ex>Work and Shopping</ex></ph>, it only reads your tabs.",
+    "message": "En <ph name=\"SPACES\">$1<ex>Trabajo y Compras</ex></ph>, solo lee tus pestañas."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_ASKS_ALL",
+    "source": "It asks before it goes to each site.",
+    "message": "Pregunta antes de entrar en cada sitio."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_ASKS_OTHERS",
+    "source": "{COUNT, plural, =1 {It goes to 1 site without asking, and asks for the others.} other {It goes to # sites without asking, and asks for the others.}}",
+    "message": "{COUNT, plural, =1 {Entra sin preguntar en 1 sitio; en los demás pregunta.} other {Entra sin preguntar en # sitios; en los demás pregunta.}}"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_ONLY_SITES",
+    "source": "{COUNT, plural, =0 {It can’t go to any site.} =1 {It only goes to 1 site.} other {It only goes to # sites.}}",
+    "message": "{COUNT, plural, =0 {No puede entrar en ningún sitio.} =1 {Solo entra en 1 sitio.} other {Solo entra en # sitios.}}"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_THIS_CONVERSATION",
+    "source": "In this conversation",
+    "message": "En esta conversación"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_MODE",
+    "source": "What the AI does",
+    "message": "Qué hace la IA"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_MODE_ASK",
+    "source": "Ask",
+    "message": "Preguntar"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_MODE_ASK_HELP",
+    "source": "It only answers. It doesn’t open or touch anything",
+    "message": "Solo responde. No abre ni toca nada"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_MODE_AGENT",
+    "source": "Agent",
+    "message": "Agente"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_MODE_AGENT_HELP",
+    "source": "It opens pages of its own and uses them",
+    "message": "Abre páginas suyas y actúa en ellas"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_PLACEHOLDER",
+    "source": "Say what you want it to do on the web",
+    "message": "Di qué quieres que haga en la web"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_SEND",
+    "source": "Do it",
+    "message": "Encargar"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_SEND_HELP",
+    "source": "Give it to the agent, with the profile <ph name=\"PROFILE\">$1<ex>Shopping</ex></ph>",
+    "message": "Encargar al agente, con el perfil <ph name=\"PROFILE\">$1<ex>Shopping</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_OPTIONS",
+    "source": "Choose what the agent works with",
+    "message": "Elegir con qué trabaja el agente"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_PROFILE",
+    "source": "Agent’s profile",
+    "message": "Perfil"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_PROFILES",
+    "source": "See or change the profiles…",
+    "message": "Ver o cambiar los perfiles…"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_CHANGED",
+    "source": "Changed only for this space, until you choose another profile.",
+    "message": "Cambiado solo para este espacio, hasta que elijas otro perfil."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_RESET",
+    "source": "Go back to the one of the profile",
+    "message": "Volver a lo del perfil"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_NOT_YET",
+    "source": "<ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> (not in this mode yet)",
+    "message": "<ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> (aún no en este modo)"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_SUMMARIZED",
+    "source": "Antigravity gets a shorter version of the pages, so it can fail more on long ones.",
+    "message": "Antigravity recibe las páginas más resumidas, así que puede fallar más en webs largas."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_FIRST_TITLE",
+    "source": "Let the AI do it",
+    "message": "Que lo haga la IA"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_FIRST_BODY",
+    "source": "In agent mode, <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> opens pages of its own, apart from your tabs, does what you ask and tells you the result.",
+    "message": "En modo agente, <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> abre páginas suyas, aparte de tus pestañas, hace lo que le pidas y te cuenta el resultado."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_FIRST_SPACE",
+    "source": "Only in this space, <ph name=\"SPACES\">$1<ex>Personal</ex></ph>, with the accounts where you are signed in there.",
+    "message": "Solo en este espacio, <ph name=\"SPACES\">$1<ex>Personal</ex></ph>, con las sesiones que tengas iniciadas en él."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_FIRST_ASKS",
+    "source": "It asks you before it goes to each site, and before it buys, sends, downloads or uploads something.",
+    "message": "Te pregunta antes de entrar en cada sitio, y antes de comprar, enviar, descargar o subir algo."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_FIRST_NOT",
+    "source": "It doesn’t see passwords or cards, or anything else in your computer.",
+    "message": "No ve contraseñas ni tarjetas, ni nada más de tu equipo."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_FIRST_START",
+    "source": "Start",
+    "message": "Empezar"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_FIRST_SITES",
+    "source": "Choose the sites myself…",
+    "message": "Elegir yo los sitios…"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_FIRST_ACCOUNT",
+    "source": "What it reads in those pages goes to <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> with your own account. You can watch it, pause it or stop it whenever you want.",
+    "message": "Lo que lea en esas páginas va a <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> con tu propia cuenta. Puedes mirarlo, pausarlo o pararlo cuando quieras."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_NOTE",
+    "source": "It works in pages of its own, with the profile “<ph name=\"PROFILE\">$1<ex>Shopping</ex></ph>”. What it reads goes to <ph name=\"PROGRAM\">$2<ex>Claude</ex></ph> with your own account.",
+    "message": "Trabaja en páginas suyas, con el perfil «<ph name=\"PROFILE\">$1<ex>Shopping</ex></ph>». Lo que lea va a <ph name=\"PROGRAM\">$2<ex>Claude</ex></ph> con tu propia cuenta."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_SUGGEST_PRICE",
+    "source": "Look for this same thing cheaper in other stores",
+    "message": "Busca esto mismo más barato en otras tiendas"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_SUGGEST_OPINIONS",
+    "source": "Look for opinions about this on other sites",
+    "message": "Busca opiniones sobre esto en otros sitios"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_BY_AGENT",
+    "source": "Agent · <ph name=\"PROFILE\">$1<ex>Shopping</ex></ph>",
+    "message": "Agente · <ph name=\"PROFILE\">$1<ex>Shopping</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_CARD",
+    "source": "Task of <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph>",
+    "message": "Tarea de <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_WORKING",
+    "source": "Working",
+    "message": "Trabajando"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_STARTING",
+    "source": "It’s thinking about how to do it…",
+    "message": "Está pensando cómo hacerlo…"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_SEE_HELP",
+    "source": "See its page live, and take control",
+    "message": "Ver su página en vivo y tomar el control"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_MORE",
+    "source": "More answers",
+    "message": "Más respuestas"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_JUMP",
+    "source": "It asks you something",
+    "message": "Te pregunta algo"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_NOTHING_NOTABLE",
+    "source": "Nothing important here: it didn’t ask, nothing failed and it didn’t move files.",
+    "message": "Nada importante aquí: no preguntó, no falló y no movió archivos."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_ALL_STEPS",
+    "source": "All · <ph name=\"NUMBER\">$1<ex>47</ex></ph>",
+    "message": "Todo · <ph name=\"NUMBER\">$1<ex>47</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_NOTABLE_STEPS",
+    "source": "Important · <ph name=\"NUMBER\">$1<ex>3</ex></ph>",
+    "message": "Lo importante · <ph name=\"NUMBER\">$1<ex>3</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_WHICH_STEPS",
+    "source": "Which steps are shown",
+    "message": "Qué pasos se ven"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_OPEN_RUN",
+    "source": "See this task in the history",
+    "message": "Ver esta tarea en el historial"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_DONE",
+    "source": "Done",
+    "message": "Hecho"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_DONE_IN",
+    "source": "Done in <ph name=\"TIME\">$1<ex>4 min</ex></ph>",
+    "message": "Hecho en <ph name=\"TIME\">$1<ex>4 min</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_STOPPED",
+    "source": "You stopped it",
+    "message": "Lo paraste"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_PAGES_CLOSED",
+    "source": "its pages are closed",
+    "message": "sus páginas se han cerrado"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_UNFINISHED",
+    "source": "It was left halfway",
+    "message": "Se quedó a medias"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_DETAILS",
+    "source": "Details",
+    "message": "Detalles"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_AGAIN",
+    "source": "Do it again",
+    "message": "Encargarlo otra vez"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_WORKS_THERE",
+    "source": "<ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> is working in “<ph name=\"SPACE\">$2<ex>Personal</ex></ph>”",
+    "message": "<ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> trabaja en «<ph name=\"SPACE\">$2<ex>Personal</ex></ph>»"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_ASKS_THERE",
+    "source": "<ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> asks you something in “<ph name=\"SPACE\">$2<ex>Personal</ex></ph>”",
+    "message": "<ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> te pregunta algo en «<ph name=\"SPACE\">$2<ex>Personal</ex></ph>»"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_GO",
+    "source": "Go there",
+    "message": "Ir"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_LIMIT",
+    "source": "{COUNT, plural, =1 {There’s 1 agent already, which is your limit.} other {There are # agents at once already, which is your limit.}}",
+    "message": "{COUNT, plural, =1 {Ya hay 1 agente, que es tu límite.} other {Ya hay # agentes a la vez, que es tu límite.}}"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_LIMIT_HELP",
+    "source": "Stop one of them or wait until it finishes. Each open program counts, even if it does nothing.",
+    "message": "Para alguno o espera a que termine. Cada programa abierto cuenta, aunque no haga nada."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_SEE_AGENTS",
+    "source": "See the agents",
+    "message": "Ver los agentes"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_OFF",
+    "source": "Agents are off in Munkin.",
+    "message": "Los agentes están apagados en Munkin."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_OFF_HELP",
+    "source": "You can turn them on in Settings, in “Agents”, or from here.",
+    "message": "Se encienden en Ajustes, en «Agentes», o desde aquí."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_TURN_ON",
+    "source": "Turn them on and do it",
+    "message": "Encenderlos y encargarlo"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_NO_PROFILE",
+    "source": "That profile doesn’t exist anymore.",
+    "message": "Ese perfil ya no existe."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_OTHER_PROFILE",
+    "source": "Choose another profile",
+    "message": "Elegir otro perfil"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_OTHER_PROVIDER",
+    "source": "Choose another provider",
+    "message": "Elegir otro proveedor"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_NOT_ISOLATED",
+    "source": "Munkin has stopped <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph>, because it couldn’t leave it with only its own tools.",
+    "message": "Munkin ha parado <ph name=\"PROGRAM\">$1<ex>Claude</ex></ph>, porque no pudo dejarlo solo con sus herramientas."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_NO_PROGRAM",
+    "source": "<ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> can’t work as an agent yet.",
+    "message": "<ph name=\"PROGRAM\">$1<ex>Claude</ex></ph> todavía no puede trabajar como agente."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_NO_PROGRAM_HELP",
+    "source": "It isn’t certain yet that it works with only the tools of Munkin. It’s fine for asking.",
+    "message": "Falta comprobar que funciona solo con las herramientas de Munkin. Para preguntar sí sirve."
+  },
+  {
     "name": "IDS_MUNKIN_AGENTS_FIRST_READ",
     "source": "Only read",
     "message": "Solo leer"
@@ -6035,6 +6385,11 @@
     "name": "IDS_MUNKIN_AGENTS_WATCH_REPLY_CONNECTED",
     "source": "you said yes while it was connected",
     "message": "dijiste que sí mientras siguiera conectado"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_REPLY_CONVERSATION",
+    "source": "you said yes in that conversation",
+    "message": "dijiste que sí en esa conversación"
   },
   {
     "name": "IDS_MUNKIN_AGENTS_WATCH_REPLY_ALWAYS",

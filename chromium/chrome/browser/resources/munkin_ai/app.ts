@@ -3,6 +3,9 @@
 // the terms of the GPL-3.0 license that can be found in the LICENSE file.
 
 import '/strings.m.js';
+import './agent_card.js';
+import './agent_question.js';
+import './agent_steps.js';
 
 import {ColorChangeUpdater} from 'chrome://resources/cr_components/color_change_listener/colors_css_updater.js';
 import {WebUiListenerMixinLit} from 'chrome://resources/cr_elements/web_ui_listener_mixin_lit.js';
@@ -15,7 +18,7 @@ import {getHtml} from './app.html.js';
 import type {Question} from './browser_proxy.js';
 import {browser} from './browser_proxy.js';
 import {isWebUrl} from './markdown.js';
-import type {Action, Choice, Message, Model, State, Tab, TabsToShare} from './types.js';
+import type {Action, AgentsState, Choice, Message, Model, State, Tab, TabsToShare, Task} from './types.js';
 
 // How far from the end the answers keep scrolling the list, in pixels.
 const SCROLL_MARGIN = 40;
@@ -25,6 +28,7 @@ const MENTION = /(?:^|\s)@([^@\n]{0,40})$/;
 
 export interface MunkinAiAppElement {
   $: {
+    list: HTMLElement,
     messages: HTMLElement,
     question: HTMLTextAreaElement,
   };
@@ -60,6 +64,10 @@ export class MunkinAiAppElement extends MunkinAiAppElementBase {
       models_: {type: Array},
       unticked_: {type: Object},
       copied_: {type: Number},
+      agents_: {type: Object},
+      agentSpaces_: {type: Object},
+      showsSteps_: {type: Boolean},
+      staysAtEnd_: {type: Boolean},
     };
   }
 
@@ -86,7 +94,15 @@ export class MunkinAiAppElement extends MunkinAiAppElementBase {
   // The message that has just been copied.
   protected accessor copied_: number = -1;
 
-  private staysAtEnd_: boolean = true;
+  // Null if agents can't be used.
+  protected accessor agents_: AgentsState|null = null;
+  // The spaces where the next question is for an agent.
+  protected accessor agentSpaces_: Set<string> = new Set();
+  protected accessor showsSteps_: boolean = false;
+
+  protected accessor staysAtEnd_: boolean = true;
+  // The one that has told `models_`.
+  private modelsProgram_: string = '';
 
   override connectedCallback() {
     super.connectedCallback();
@@ -107,7 +123,10 @@ export class MunkinAiAppElement extends MunkinAiAppElementBase {
         this.state_ = {...this.state_, page};
       }
     });
+    this.addWebUiListener(
+        'agents', (agents: AgentsState) => this.setAgents_(agents));
     browser.getState().then(state => this.setState_(state));
+    browser.getAgents().then(agents => this.setAgents_(agents));
     // The column takes the focus when it opens.
     window.addEventListener('focus', () => this.$.question.focus());
     document.addEventListener('pointerdown', e => {
@@ -120,10 +139,19 @@ export class MunkinAiAppElement extends MunkinAiAppElementBase {
         this.menu_ = 'none';
       }
     });
+    // Whatever has the focus.
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !e.defaultPrevented && this.menu_ !== 'none') {
+        e.preventDefault();
+        this.closeMenu_();
+      }
+    });
   }
 
   override firstUpdated() {
     this.$.question.focus();
+    // Some parts of it change on their own.
+    new ResizeObserver(() => this.scrollToEnd_()).observe(this.$.list);
   }
 
   override updated(changedProperties: PropertyValues<this>) {
@@ -131,9 +159,19 @@ export class MunkinAiAppElement extends MunkinAiAppElementBase {
     const question = this.$.question;
     question.style.height = 'auto';
     question.style.height = `${question.scrollHeight}px`;
+    this.scrollToEnd_();
+  }
+
+  private scrollToEnd_() {
     if (this.staysAtEnd_) {
       this.$.messages.scrollTop = this.$.messages.scrollHeight;
     }
+  }
+
+  private setAgents_(agents: AgentsState) {
+    // It's empty if they can't be used.
+    this.agents_ = agents.space ? agents : null;
+    this.updateModels_();
   }
 
   private setState_(state: State) {
@@ -148,6 +186,7 @@ export class MunkinAiAppElement extends MunkinAiAppElementBase {
       this.resetAttachments_();
       this.sharesPage_ = true;
       this.menu_ = 'none';
+      this.showsSteps_ = false;
       this.staysAtEnd_ = true;
     }
     const answer = state.messages.at(-1);
@@ -158,22 +197,23 @@ export class MunkinAiAppElement extends MunkinAiAppElementBase {
             return action.type === 'close' ? [i] : [];
           }));
     }
-    if (last &&
-        JSON.stringify(last.choice) !== JSON.stringify(state.choice)) {
-      const isSameProgram = last.choice.program === state.choice.program;
-      this.updateModels_(!isSameProgram);
-    }
+    this.updateModels_();
   }
 
   // ---- The program, its model and its effort ----
 
+  // What the next question is for.
+  protected getChoice_(): Choice {
+    return this.isAgentMode_() ? this.agents_!.choice : this.state_!.choice;
+  }
+
   protected getProgramName_(): string {
-    const id = this.state_?.choice.program;
+    const id = this.state_ && this.getChoice_().program;
     return this.state_?.programs.find(program => program.id === id)?.name ?? '';
   }
 
   protected getModel_(): Model|undefined {
-    return this.models_?.find(model => model.id === this.state_!.choice.model);
+    return this.models_?.find(model => model.id === this.getChoice_().model);
   }
 
   // The one of the program is also in the list with its own name.
@@ -186,7 +226,7 @@ export class MunkinAiAppElement extends MunkinAiAppElementBase {
 
   // The model and the effort, without those that the program decides.
   protected getModelText_(): string {
-    const {model, effort} = this.state_!.choice;
+    const {model, effort} = this.getChoice_();
     return [
       model && (this.getModel_()?.name || model),
       effort && this.getEffortName_(effort),
@@ -207,28 +247,38 @@ export class MunkinAiAppElement extends MunkinAiAppElementBase {
         choice.effort === defaultChoice.effort;
   }
 
-  private updateModels_(forget: boolean) {
-    if (forget) {
-      this.models_ = null;
+  // Gets the ones of the program, if there's a menu that shows them.
+  private updateModels_() {
+    if (!this.state_ || this.getChoice_().program === this.modelsProgram_) {
+      return;
     }
+    this.models_ = null;
+    this.modelsProgram_ = '';
     if (this.menu_ !== 'choice') {
       return;
     }
-    const {program} = this.state_!.choice;
+    const {program} = this.getChoice_();
+    this.modelsProgram_ = program;
     browser.getModels(program).then(models => {
-      if (program === this.state_!.choice.program) {
+      if (program === this.modelsProgram_) {
         this.models_ = models;
       }
     });
   }
 
   private setChoice_(choice: Choice, isDefault: boolean = false) {
-    browser.setChoice(choice, isDefault);
+    if (this.isAgentMode_()) {
+      browser.setAgentChoice(choice);
+    } else {
+      browser.setChoice(choice, isDefault);
+    }
   }
 
   protected onChoiceClick_() {
     this.menu_ = this.menu_ === 'choice' ? 'none' : 'choice';
-    this.updateModels_(/*forget=*/ false);
+    // They may have changed since the last time.
+    this.modelsProgram_ = '';
+    this.updateModels_();
   }
 
   protected onProgramChange_(e: Event) {
@@ -243,7 +293,7 @@ export class MunkinAiAppElement extends MunkinAiAppElementBase {
   protected onModelChange_(e: Event) {
     const id = (e.currentTarget as HTMLSelectElement).value;
     const model = this.models_?.find(model => model.id === id);
-    const {program, effort} = this.state_!.choice;
+    const {program, effort} = this.getChoice_();
     this.setChoice_({
       program,
       model: id,
@@ -254,11 +304,169 @@ export class MunkinAiAppElement extends MunkinAiAppElementBase {
 
   protected onEffortChange_(e: Event) {
     const effort = (e.currentTarget as HTMLSelectElement).value;
-    this.setChoice_({...this.state_!.choice, effort});
+    this.setChoice_({...this.getChoice_(), effort});
   }
 
   protected onUseAlwaysClick_() {
     this.setChoice_(this.state_!.choice, /*isDefault=*/ true);
+  }
+
+  // ---- What lets it use the browser ----
+
+  // Whether it's doing something on the web for this conversation.
+  protected isTaskLive_(): boolean {
+    return !!this.state_?.isBusy && !!this.getLastTask_();
+  }
+
+  protected getLastTask_(): Task|null {
+    return this.state_?.messages.at(-1)?.task ?? null;
+  }
+
+  protected isAgentMode_(): boolean {
+    return !!this.agents_ && !!this.state_ &&
+        (this.isTaskLive_() || this.agentSpaces_.has(this.state_.space));
+  }
+
+  private setAgentMode_(isAgent: boolean) {
+    const spaces = new Set(this.agentSpaces_);
+    if (isAgent) {
+      spaces.add(this.state_!.space);
+    } else {
+      spaces.delete(this.state_!.space);
+    }
+    this.agentSpaces_ = spaces;
+    this.menu_ = 'none';
+    // What explains it, or the question that was there.
+    this.staysAtEnd_ = true;
+  }
+
+  // Whether there's some program that can do it.
+  protected canUseAgents_(): boolean {
+    return !!this.agents_?.programs.length;
+  }
+
+  protected isAble_(program: string): boolean {
+    return !this.isAgentMode_() || this.agents_!.programs.includes(program);
+  }
+
+  protected canWrite_(): boolean {
+    return !this.isAgentMode_() || this.isTaskLive_() ||
+        (this.agents_!.hasStarted && this.canUseAgents_());
+  }
+
+  protected getProfileName_(): string {
+    const {profile, profiles} = this.agents_!;
+    return profile ? profiles.find(({id}) => id === profile)?.name ?? '' :
+                     loadTimeData.getString('taskOnlySpaceShort');
+  }
+
+  protected getHeader_(): string {
+    return this.isAgentMode_() ? this.getProfileName_() :
+                                 this.getProgramName_();
+  }
+
+  protected getHeaderHint_(): string {
+    return this.isAgentMode_() ?
+        [this.getProgramName_(), this.getModelText_()]
+            .filter(text => text)
+            .join(' · ') :
+        this.getModelText_();
+  }
+
+  protected getOptionsHelp_(): string {
+    return loadTimeData.getString(
+        this.isAgentMode_() ? 'taskOptions' : 'options');
+  }
+
+  protected getPlaceholder_(): string {
+    return loadTimeData.getString(
+        this.isAgentMode_() ? 'taskPlaceholder' : 'placeholder');
+  }
+
+  protected getSendHelp_(): string {
+    return loadTimeData.getStringF('taskSendHelp', this.getProfileName_());
+  }
+
+  protected onModeClick_(e: Event) {
+    this.setAgentMode_((e.currentTarget as HTMLElement).id === 'agentMode');
+    this.updateModels_();
+  }
+
+  protected async onModeKeydown_(e: KeyboardEvent) {
+    if (e.key.startsWith('Arrow')) {
+      e.preventDefault();
+      this.setAgentMode_(!this.isAgentMode_());
+      await this.updateComplete;
+      this.shadowRoot.querySelector<HTMLElement>('[role=radio][tabindex="0"]')
+          ?.focus();
+    }
+  }
+
+  protected onProfileChange_(e: Event) {
+    browser.setAgentProfile((e.currentTarget as HTMLSelectElement).value);
+  }
+
+  protected onResetChoiceClick_() {
+    browser.setAgentChoice(null);
+  }
+
+  protected onAgentSettingsClick_() {
+    this.menu_ = 'none';
+    browser.openAgentSettings();
+  }
+
+  protected async onStartClick_() {
+    browser.startAgents();
+    this.agents_ = {...this.agents_!, hasStarted: true};
+    await this.updateComplete;
+    this.$.question.focus();
+  }
+
+  protected onSuggestionClick_(e: Event) {
+    this.question_ = (e.currentTarget as HTMLElement).textContent.trim();
+    this.$.question.focus();
+  }
+
+  protected onOtherClick_(e: Event) {
+    browser.goToSpace((e.currentTarget as HTMLElement).dataset['space']!);
+  }
+
+  protected onRunClick_(e: Event) {
+    browser.openRun((e.currentTarget as HTMLElement).dataset['run']!);
+  }
+
+  protected onSeeSteps_() {
+    this.showsSteps_ = true;
+  }
+
+  protected onStepsClose_() {
+    this.showsSteps_ = false;
+    this.$.question.focus();
+  }
+
+  protected onSeeAgentsClick_() {
+    browser.seeAgents();
+  }
+
+  protected onTurnOnClick_() {
+    browser.startAgents();
+    this.askAgain_(/*sharesTabList=*/ false);
+  }
+
+  protected onOtherChoiceClick_() {
+    this.setAgentMode_(true);
+    this.onChoiceClick_();
+  }
+
+  // Whether it asks something that is further down.
+  protected isQuestionHidden_(): boolean {
+    return this.isTaskLive_() && !!this.agents_?.live?.question &&
+        !this.staysAtEnd_;
+  }
+
+  protected onJumpClick_() {
+    this.staysAtEnd_ = true;
+    this.scrollToEnd_();
   }
 
   // ---- What goes with the question ----
@@ -344,11 +552,6 @@ export class MunkinAiAppElement extends MunkinAiAppElementBase {
   }
 
   protected onMenuKeydown_(e: KeyboardEvent) {
-    if (e.key === 'Escape') {
-      e.preventDefault();
-      this.closeMenu_();
-      return;
-    }
     const step = {ArrowDown: 1, ArrowUp: -1}[e.key];
     if (step && this.menu_ === 'add') {
       e.preventDefault();
@@ -422,7 +625,8 @@ export class MunkinAiAppElement extends MunkinAiAppElementBase {
   // ---- The question ----
 
   protected canSend_(): boolean {
-    return !!this.state_ && !this.state_.isBusy && !!this.question_.trim();
+    return !!this.state_ && !this.state_.isBusy && this.canWrite_() &&
+        !!this.question_.trim();
   }
 
   protected onQuestionInput_() {
@@ -462,9 +666,17 @@ export class MunkinAiAppElement extends MunkinAiAppElementBase {
       tabs: this.getTabsToAsk_(),
       selection: this.sharesSelection_,
       tabList: this.sharesTabList_,
+      task: this.getTask_(),
     });
     this.question_ = '';
     this.resetAttachments_();
+  }
+
+  // Nothing if it only has to answer.
+  private getTask_(): Question['task'] {
+    return this.isAgentMode_() ?
+        {profile: this.agents_!.profile, ...this.agents_!.choice} :
+        undefined;
   }
 
   private getTabsToAsk_(): number[] {
@@ -475,6 +687,7 @@ export class MunkinAiAppElement extends MunkinAiAppElementBase {
   private ask_(question: Question) {
     this.staysAtEnd_ = true;
     this.menu_ = 'none';
+    this.showsSteps_ = false;
     browser.ask(question);
   }
 
@@ -502,6 +715,7 @@ export class MunkinAiAppElement extends MunkinAiAppElementBase {
   private askAgain_(sharesTabList: boolean) {
     const question = this.state_!.messages.at(-2);
     if (question) {
+      this.setAgentMode_(question.agentProfile !== undefined);
       const sources = question.sources ?? [];
       this.ask_({
         text: question.text,
@@ -509,6 +723,7 @@ export class MunkinAiAppElement extends MunkinAiAppElementBase {
         selection: sources.some(({type}) => type === 'selection'),
         tabList: sharesTabList || sources.some(({type}) => type === 'tabs'),
         isRetry: true,
+        task: this.getTask_(),
       });
     }
   }
@@ -520,6 +735,8 @@ export class MunkinAiAppElement extends MunkinAiAppElementBase {
 
   protected onClearClick_() {
     browser.clear();
+    this.setAgentMode_(false);
+    this.showsSteps_ = false;
     this.resetAttachments_();
     this.sharesPage_ = true;
     this.$.question.focus();
@@ -564,15 +781,32 @@ export class MunkinAiAppElement extends MunkinAiAppElementBase {
   }
 
   protected getErrorText_(message: Message): string {
+    if (message.error === 'too_many_agents' && this.agents_) {
+      return this.agents_.limit;
+    }
     const id = {
+      agents_off: 'taskOff',
       closed: 'errorClosed',
       empty: 'errorEmpty',
       missing: 'errorMissing',
-      not_isolated: 'errorNotIsolated',
+      no_profile: 'taskNoProfile',
+      not_isolated: message.task ? 'taskNotIsolated' : 'errorNotIsolated',
       proposal: 'errorProposal',
     }[message.error!] ??
         'errorFailed';
-    return loadTimeData.getStringF(id, this.getProgramName_());
+    return loadTimeData.getStringF(
+        id, message.task?.program ?? this.getProgramName_());
+  }
+
+  protected getErrorHelp_(message: Message): string {
+    switch (message.error) {
+      case 'agents_off':
+        return loadTimeData.getString('taskOffHelp');
+      case 'too_many_agents':
+        return loadTimeData.getString('taskLimitHelp');
+      default:
+        return message.errorDetail ?? '';
+    }
   }
 
   // ---- What the AI proposes ----

@@ -21,7 +21,7 @@
      "includes": [7510],
    },
 +  "<(SHARED_INTERMEDIATE_DIR)/chrome/browser/resources/munkin_ai/resources.grd": {
-+    "META": {"sizes": {"includes": [15],}},
++    "META": {"sizes": {"includes": [40]}},
 +    "includes": [7520],
 +  },
    # END components/ section.

@@ -6,6 +6,7 @@
 
 #include <memory>
 
+#include "build/build_config.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/munkin/ai/ai_page_handler.h"
 #include "chrome/browser/ui/munkin/ai/ai_service.h"
@@ -22,6 +23,10 @@
 #include "content/public/browser/web_ui_data_source.h"
 #include "content/public/common/url_constants.h"
 #include "ui/webui/webui_util.h"
+
+#if BUILDFLAG(IS_WIN)
+#include "chrome/browser/ui/munkin/ai/ai_agents_handler.h"
+#endif
 
 namespace munkin {
 
@@ -94,6 +99,77 @@ AiPage::AiPage(content::WebUI* web_ui) : content::WebUIController(web_ui) {
       {"suggestTabs", IDS_MUNKIN_AI_SUGGEST_TABS},
       {"tabCount", IDS_MUNKIN_AI_TAB_COUNT},
       {"tabList", IDS_MUNKIN_AI_TAB_LIST},
+      {"taskAgain", IDS_MUNKIN_AGENTS_TASK_AGAIN},
+      {"taskAllSteps", IDS_MUNKIN_AGENTS_TASK_ALL_STEPS},
+      {"taskAsks", IDS_MUNKIN_AGENTS_WATCH_ASKS},
+      {"taskByAgent", IDS_MUNKIN_AGENTS_TASK_BY_AGENT},
+      {"taskCard", IDS_MUNKIN_AGENTS_TASK_CARD},
+      {"taskChanged", IDS_MUNKIN_AGENTS_TASK_CHANGED},
+      {"taskDetails", IDS_MUNKIN_AGENTS_TASK_DETAILS},
+      {"taskDone", IDS_MUNKIN_AGENTS_TASK_DONE},
+      {"taskDoneIn", IDS_MUNKIN_AGENTS_TASK_DONE_IN},
+      {"taskFirstAccount", IDS_MUNKIN_AGENTS_TASK_FIRST_ACCOUNT},
+      {"taskFirstAsks", IDS_MUNKIN_AGENTS_TASK_FIRST_ASKS},
+      {"taskFirstBody", IDS_MUNKIN_AGENTS_TASK_FIRST_BODY},
+      {"taskFirstNot", IDS_MUNKIN_AGENTS_TASK_FIRST_NOT},
+      {"taskFirstSites", IDS_MUNKIN_AGENTS_TASK_FIRST_SITES},
+      {"taskFirstSpace", IDS_MUNKIN_AGENTS_TASK_FIRST_SPACE},
+      {"taskFirstStart", IDS_MUNKIN_AGENTS_TASK_FIRST_START},
+      {"taskFirstTitle", IDS_MUNKIN_AGENTS_TASK_FIRST_TITLE},
+      {"taskGo", IDS_MUNKIN_AGENTS_TASK_GO},
+      {"taskInControl", IDS_MUNKIN_AGENTS_WATCH_IN_CONTROL},
+      {"taskJump", IDS_MUNKIN_AGENTS_TASK_JUMP},
+      {"taskLimitHelp", IDS_MUNKIN_AGENTS_TASK_LIMIT_HELP},
+      {"taskMarkFailure", IDS_MUNKIN_AGENTS_HISTORY_FAILURE},
+      {"taskMarkFile", IDS_MUNKIN_AGENTS_HISTORY_FILE},
+      {"taskMarkQuestion", IDS_MUNKIN_AGENTS_HISTORY_QUESTION},
+      {"taskMode", IDS_MUNKIN_AGENTS_TASK_MODE},
+      {"taskModeAgent", IDS_MUNKIN_AGENTS_TASK_MODE_AGENT},
+      {"taskModeAgentHelp", IDS_MUNKIN_AGENTS_TASK_MODE_AGENT_HELP},
+      {"taskModeAsk", IDS_MUNKIN_AGENTS_TASK_MODE_ASK},
+      {"taskModeAskHelp", IDS_MUNKIN_AGENTS_TASK_MODE_ASK_HELP},
+      {"taskMore", IDS_MUNKIN_AGENTS_TASK_MORE},
+      {"taskNoSite", IDS_MUNKIN_AGENTS_HISTORY_NO_SITE},
+      {"taskNoProfile", IDS_MUNKIN_AGENTS_TASK_NO_PROFILE},
+      {"taskNoProgram", IDS_MUNKIN_AGENTS_TASK_NO_PROGRAM},
+      {"taskNoProgramHelp", IDS_MUNKIN_AGENTS_TASK_NO_PROGRAM_HELP},
+      {"taskNotIsolated", IDS_MUNKIN_AGENTS_TASK_NOT_ISOLATED},
+      {"taskNotYet", IDS_MUNKIN_AGENTS_TASK_NOT_YET},
+      {"taskNotableSteps", IDS_MUNKIN_AGENTS_TASK_NOTABLE_STEPS},
+      {"taskNote", IDS_MUNKIN_AGENTS_TASK_NOTE},
+      {"taskNothingNotable", IDS_MUNKIN_AGENTS_TASK_NOTHING_NOTABLE},
+      {"taskNowAsks", IDS_MUNKIN_AGENTS_WATCH_NOW_ASKS},
+      {"taskNowPaused", IDS_MUNKIN_AGENTS_WATCH_NOW_PAUSED},
+      {"taskOff", IDS_MUNKIN_AGENTS_TASK_OFF},
+      {"taskOffHelp", IDS_MUNKIN_AGENTS_TASK_OFF_HELP},
+      {"taskOnlySpaceShort", IDS_MUNKIN_AGENTS_TASK_ONLY_SPACE_SHORT},
+      {"taskOpenRun", IDS_MUNKIN_AGENTS_TASK_OPEN_RUN},
+      {"taskOptions", IDS_MUNKIN_AGENTS_TASK_OPTIONS},
+      {"taskOtherProfile", IDS_MUNKIN_AGENTS_TASK_OTHER_PROFILE},
+      {"taskOtherProvider", IDS_MUNKIN_AGENTS_TASK_OTHER_PROVIDER},
+      {"taskPagesClosed", IDS_MUNKIN_AGENTS_TASK_PAGES_CLOSED},
+      {"taskPause", IDS_MUNKIN_AGENTS_WATCH_PAUSE},
+      {"taskPlaceholder", IDS_MUNKIN_AGENTS_TASK_PLACEHOLDER},
+      {"taskProfile", IDS_MUNKIN_AGENTS_TASK_PROFILE},
+      {"taskProfiles", IDS_MUNKIN_AGENTS_TASK_PROFILES},
+      {"taskReset", IDS_MUNKIN_AGENTS_TASK_RESET},
+      {"taskResume", IDS_MUNKIN_AGENTS_WATCH_RESUME},
+      {"taskSee", IDS_MUNKIN_AGENTS_WATCH_SEE},
+      {"taskSeeAgents", IDS_MUNKIN_AGENTS_TASK_SEE_AGENTS},
+      {"taskSeeHelp", IDS_MUNKIN_AGENTS_TASK_SEE_HELP},
+      {"taskSeePage", IDS_MUNKIN_AGENTS_ASK_SEE},
+      {"taskSend", IDS_MUNKIN_AGENTS_TASK_SEND},
+      {"taskSendHelp", IDS_MUNKIN_AGENTS_TASK_SEND_HELP},
+      {"taskSteps", IDS_MUNKIN_AGENTS_WATCH_STEPS},
+      {"taskStop", IDS_MUNKIN_AGENTS_WATCH_STOP},
+      {"taskStopped", IDS_MUNKIN_AGENTS_TASK_STOPPED},
+      {"taskSuggestOpinions", IDS_MUNKIN_AGENTS_TASK_SUGGEST_OPINIONS},
+      {"taskSuggestPrice", IDS_MUNKIN_AGENTS_TASK_SUGGEST_PRICE},
+      {"taskSummarized", IDS_MUNKIN_AGENTS_TASK_SUMMARIZED},
+      {"taskTurnOn", IDS_MUNKIN_AGENTS_TASK_TURN_ON},
+      {"taskUnfinished", IDS_MUNKIN_AGENTS_TASK_UNFINISHED},
+      {"taskWhichSteps", IDS_MUNKIN_AGENTS_TASK_WHICH_STEPS},
+      {"taskWorking", IDS_MUNKIN_AGENTS_TASK_WORKING},
       {"thinking", IDS_MUNKIN_AI_THINKING},
       {"title", IDS_MUNKIN_AI_TITLE},
       {"useAlways", IDS_MUNKIN_AI_USE_ALWAYS},
@@ -108,6 +184,9 @@ AiPage::AiPage(content::WebUI* web_ui) : content::WebUIController(web_ui) {
   content::URLDataSource::Add(profile, std::make_unique<ThemeSource>(profile));
 
   web_ui->AddMessageHandler(std::make_unique<AiPageHandler>());
+#if BUILDFLAG(IS_WIN)
+  web_ui->AddMessageHandler(std::make_unique<AiAgentsHandler>());
+#endif
 }
 
 AiPage::~AiPage() = default;

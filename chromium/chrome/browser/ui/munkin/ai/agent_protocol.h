@@ -5,7 +5,9 @@
 #ifndef CHROME_BROWSER_UI_MUNKIN_AI_AGENT_PROTOCOL_H_
 #define CHROME_BROWSER_UI_MUNKIN_AI_AGENT_PROTOCOL_H_
 
+#include <cstdint>
 #include <memory>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -44,22 +46,49 @@ struct AgentEvent {
     // There won't be more answer. The text is what the program says about it,
     // and may be empty.
     kError,
-    // The program doesn't confirm that it has no tools, so it can't be used.
+    // The program doesn't confirm that it only has the tools that it should, so
+    // it can't be used.
     kNotIsolated,
+    // It uses a tool, so what it has said until now wasn't the answer.
+    kTool,
   };
 
   Type type;
   std::string text;
 };
 
+// Something that the browser has to do for the program, and then give the
+// result to AgentProtocol::AnswerTool().
+struct AgentToolCall {
+  base::Value id;
+  std::string tool;
+  base::DictValue arguments;
+};
+
+struct AgentToolResult {
+  AgentToolResult();
+  AgentToolResult(AgentToolResult&&);
+  AgentToolResult& operator=(AgentToolResult&&);
+  ~AgentToolResult();
+
+  bool is_error = false;
+  std::vector<std::string> texts;
+  // A JPEG, or empty.
+  std::vector<uint8_t> picture;
+};
+
 // Translates between a conversation and the lines that a program reads and
 // writes, each of them with some JSON. It doesn't run anything.
 class AgentProtocol {
  public:
-  // `directory` is where the program runs.
-  static std::unique_ptr<AgentProtocol> Create(const AgentChoice& choice,
-                                               const base::FilePath& directory,
-                                               const std::string& instructions);
+  // `directory` is where the program runs. `tools` are the ones of the browser,
+  // as in the Model Context Protocol, or nothing for a conversation without
+  // them.
+  static std::unique_ptr<AgentProtocol> Create(
+      const AgentChoice& choice,
+      const base::FilePath& directory,
+      const std::string& instructions,
+      std::optional<base::ListValue> tools = std::nullopt);
   // The same only to know the models, that some programs tell in another way.
   static std::unique_ptr<AgentProtocol> CreateForModels(
       AgentProgram program,
@@ -78,9 +107,13 @@ class AgentProtocol {
   // Reads what the program has written.
   void Read(std::string_view line);
 
-  // Return what there is since the last time.
+  // Return what there is since the last time. Only the programs that don't use
+  // the bridge have calls.
   std::vector<std::string> TakeLines();
   std::vector<AgentEvent> TakeEvents();
+  std::vector<AgentToolCall> TakeToolCalls();
+  // Gives the result of the call with the id `id`.
+  virtual void AnswerTool(const base::Value& id, const AgentToolResult& result);
 
   // Empty if the program hasn't told anything new about them. Some of them only
   // tell the efforts of the model in use, see `MergeModels()`.
@@ -102,6 +135,8 @@ class AgentProtocol {
   void AddText(std::string_view text);
   // Leaves an empty line before the next text, if there's already some.
   void StartParagraph();
+  void AddTool();
+  void AddToolCall(AgentToolCall call);
   void AddDone();
   void AddError(std::string_view text,
                 AgentEvent::Type type = AgentEvent::Type::kError);
@@ -116,6 +151,7 @@ class AgentProtocol {
   std::vector<std::string> waiting_;
   std::vector<std::string> lines_;
   std::vector<AgentEvent> events_;
+  std::vector<AgentToolCall> tool_calls_;
 };
 
 // Puts `models` in the place of `known`, that keeps what they don't tell.

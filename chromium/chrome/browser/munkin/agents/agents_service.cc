@@ -236,11 +236,10 @@ void AgentsService::Connect(const std::string& version,
   if (returned != agents_.end()) {
     Agent* const agent = returned->get();
     agent->ComeBack(std::move(asker));
-    Bind(agent, std::move(callback));
+    Answer(agent, std::move(callback));
     return;
   }
-  if (std::ranges::count_if(agents_, &Agent::is_connected) >=
-      settings_.max_agents()) {
+  if (!HasRoom()) {
     std::move(callback).Run(
         base::unexpected(mojom::ConnectError::kTooManyAgents));
     return;
@@ -257,12 +256,50 @@ void AgentsService::Connect(const std::string& version,
   }
 
   agents_.push_back(std::move(agent));
-  Bind(agents_.back().get(), std::move(callback));
+  Answer(agents_.back().get(), std::move(callback));
 }
 
-void AgentsService::Bind(Agent* agent, ConnectCallback callback) {
-  std::move(callback).Run(agent->Bind(base::BindOnce(
-      &AgentsService::OnDisconnected, base::Unretained(this), agent)));
+Agent* AgentsService::FindAgent(const std::string& program) const {
+  const auto agent = std::ranges::find(
+      agents_, program,
+      [](const auto& each) -> const std::string& { return each->program(); });
+  return agent == agents_.end() ? nullptr : agent->get();
+}
+
+bool AgentsService::HasRoom() const {
+  return std::ranges::count_if(agents_, &Agent::is_connected) <
+         settings_.max_agents();
+}
+
+mojo::PendingRemote<mojom::AgentHost> AgentsService::ConnectOwn(
+    const std::string& program) {
+  const AuthorizedProgram* const found = settings_.FindProgram(program);
+  if (!settings_.is_on() || !found || !HasRoom()) {
+    return mojo::NullRemote();
+  }
+  agents_.push_back(std::make_unique<Agent>(this, program,
+                                            /*profile=*/std::string(),
+                                            found->name, mojo::NullRemote()));
+  return Bind(agents_.back().get());
+}
+
+void AgentsService::RemoveOwn(const std::string& program) {
+  settings_.RemoveOwnProgram(program);
+  // After its agent, which uses it.
+  if (!FindAgent(program)) {
+    patience_.erase(program);
+  }
+}
+
+mojo::PendingRemote<mojom::AgentHost> AgentsService::Bind(Agent* agent) {
+  auto remote = agent->Bind(base::BindOnce(&AgentsService::OnDisconnected,
+                                           base::Unretained(this), agent));
+  OnChanged();
+  return remote;
+}
+
+void AgentsService::Answer(Agent* agent, ConnectCallback callback) {
+  std::move(callback).Run(Bind(agent));
   base::ThreadPool::PostTaskAndReplyWithResult(
       FROM_HERE, {base::MayBlock(), base::TaskPriority::USER_VISIBLE},
       base::BindOnce(&FindOpener, server_->current_connection_info().pid),
@@ -275,7 +312,6 @@ void AgentsService::Bind(Agent* agent, ConnectCallback callback) {
             }
           },
           weak_factory_.GetWeakPtr(), agent->GetWeakPtr()));
-  OnChanged();
 }
 
 void AgentsService::DeleteHistory(base::Time begin, base::Time end) {
@@ -307,7 +343,7 @@ void AgentsService::OnSettingsChanged() {
   }
   // Once it's there, it stays: Windows doesn't let anybody create it again
   // while a bridge is open. Connect() rejects them in the meantime.
-  if (!server_ && settings_.is_on() && !settings_.programs().empty()) {
+  if (!server_ && settings_.is_on() && settings_.HasPrograms()) {
     named_mojo_ipc_server::EndpointOptions options(
         GetAgentPipeName(settings_.channel()), std::string(kAgentDoorPipe),
         MOJO_SEND_INVITATION_FLAG_UNTRUSTED_PROCESS, GetPipeAccess());

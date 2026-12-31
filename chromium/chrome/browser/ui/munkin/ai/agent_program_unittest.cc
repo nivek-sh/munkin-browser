@@ -112,6 +112,73 @@ TEST(AgentProgramTest, AsksForTheModelsWithoutTools) {
   }
 }
 
+std::string GetFile(const AgentLaunch& launch, std::string_view name) {
+  for (const auto& [path, text] : launch.files) {
+    if (path.BaseName().AsUTF8Unsafe() == name) {
+      return text;
+    }
+  }
+  return std::string();
+}
+
+TEST(AgentProgramTest, TasksOnlyHaveTheBrowser) {
+  BrowserAccess access;
+  access.bridge = base::FilePath(FILE_PATH_LITERAL("bridge.exe"));
+  access.key = "secret";
+  access.other_servers = {"mail"};
+  access.tools = "[the tools]";
+  for (const AgentProgram program : kAgentPrograms) {
+    if (!CanUseBrowser(program)) {
+      continue;
+    }
+    const AgentChoice choice = {program, "", ""};
+    const AgentLaunch launch =
+        GetTaskLaunch(choice, base::FilePath(kPath), base::FilePath(kDirectory),
+                      "Be brief.", access);
+    // It's the same as without it, and something more.
+    for (const std::string& arg : Launch(choice).args) {
+      EXPECT_THAT(launch.args, Contains(arg));
+    }
+    // The key is only in the files.
+    EXPECT_THAT(launch.args, Not(Contains(HasSubstr("secret"))));
+    if (program == AgentProgram::kClaude) {
+      EXPECT_THAT(launch.args, Contains("mcp__munkin_column"));
+      EXPECT_THAT(GetFile(launch, "mcp.json"), HasSubstr("--key=secret"));
+      EXPECT_EQ("", GetFile(Launch(choice), "mcp.json"));
+    } else if (program == AgentProgram::kAntigravity) {
+      EXPECT_THAT(GetFile(launch, "mcp_config.json"),
+                  HasSubstr("--key=secret"));
+      // It doesn't tell the model on its own.
+      EXPECT_THAT(GetFile(launch, "munkin.md"), HasSubstr("[the tools]"));
+      EXPECT_THAT(GetFile(Launch(choice), "munkin.md"),
+                  Not(HasSubstr("munkin_column")));
+      const std::string settings = GetFile(launch, "settings.json");
+      EXPECT_THAT(settings, HasSubstr(R"x("allow":["mcp(munkin_column/*)"])x"));
+      EXPECT_THAT(settings, HasSubstr(R"x("mcp(mail/*)")x"));
+      EXPECT_THAT(settings, HasSubstr(R"x("command(*)")x"));
+      EXPECT_THAT(settings, Not(HasSubstr(R"x("mcp(*)")x")));
+      EXPECT_THAT(GetFile(Launch(choice), "settings.json"),
+                  HasSubstr(R"x("mcp(*)")x"));
+    }
+  }
+}
+
+TEST(AgentProgramTest, ReadsTheNamesOfOtherServers) {
+  using Names = std::vector<std::string>;
+  EXPECT_EQ(Names(), ReadServerNames(""));
+  EXPECT_EQ(Names(), ReadServerNames("{}"));
+  EXPECT_EQ(Names({"a", "my mail"}),
+            ReadServerNames(
+                R"({"mcpServers": {"a": {}, "my mail": {"disabled": true}}})"));
+  // Better not to use the program than to leave one out.
+  EXPECT_FALSE(ReadServerNames("{").has_value());
+  EXPECT_FALSE(ReadServerNames(R"({"mcpServers": []})").has_value());
+  EXPECT_FALSE(
+      ReadServerNames(R"x({"mcpServers": {"a/*)": {}}})x").has_value());
+  EXPECT_FALSE(
+      ReadServerNames(R"({"mcpServers": {"munkin_column": {}}})").has_value());
+}
+
 TEST(AgentProgramTest, OnlyCleansUpOneConversation) {
   for (const AgentProgram program :
        {AgentProgram::kAntigravity, AgentProgram::kOpenCode}) {

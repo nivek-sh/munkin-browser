@@ -10,6 +10,7 @@
 #include <optional>
 #include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "base/containers/unique_ptr_adapters.h"
@@ -32,6 +33,7 @@ class Profile;
 
 namespace munkin {
 
+class AgentsService;
 class Conversation;
 
 // Has the conversations of a profile, and knows which programs can answer.
@@ -64,6 +66,20 @@ class AiService : public KeyedService,
   base::FilePath GetPath(AgentProgram program) const;
   // The programs run in folders inside this one.
   const base::FilePath& GetProgramsDirectory() const;
+
+  // What the programs need to use the browser. The first one is null if agents
+  // can't be used.
+  AgentsService* GetAgents() const;
+  base::FilePath GetBridge() const;
+  // The ones that do something in `space` run in folders inside this one.
+  base::FilePath GetTasksDirectory(const std::string& space) const;
+  // Returns the id of the agent profile that only uses `space`, or an empty
+  // string if there can't be one.
+  std::string GetSpaceProfile(const std::string& space);
+  // Returns an empty string if it doesn't exist.
+  std::string GetAgentProfileName(const std::string& id) const;
+  // The ones of the spaces where the AI does something in the browser now.
+  std::vector<std::pair<std::string, Conversation*>> GetLiveTasks() const;
 
   AgentChoice GetDefaultChoice() const;
   void SetDefaultChoice(const AgentChoice& choice);

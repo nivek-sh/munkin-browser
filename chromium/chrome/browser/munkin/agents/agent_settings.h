@@ -5,6 +5,7 @@
 #ifndef CHROME_BROWSER_MUNKIN_AGENTS_AGENT_SETTINGS_H_
 #define CHROME_BROWSER_MUNKIN_AGENTS_AGENT_SETTINGS_H_
 
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -103,6 +104,12 @@ class AgentSettings {
   void ForgetSite(std::string_view id, std::string_view space, const GURL& url);
   // Doesn't let any agent go to the site of `url`.
   void BlockSiteEverywhere(const GURL& url);
+  // Returns the id of the profile that only uses `space` and asks for each
+  // site. The first time it makes it, with `name` or something like it.
+  static std::string GetSpaceProfileId(std::string_view space);
+  static bool IsSpaceProfileId(std::string_view id);
+  std::string AddSpaceProfile(const std::string& space,
+                              const std::string& name);
   // Forgets a space that doesn't exist anymore.
   void RemoveSpace(std::string_view space);
 
@@ -122,6 +129,23 @@ class AgentSettings {
                    const std::vector<std::string>& other_profiles,
                    AskPlace ask_place);
   void RemoveProgram(std::string_view id);
+
+  // A program that Munkin runs, only while it does. It isn't in programs() nor
+  // written down, but it's found like the others.
+  struct OwnProgram {
+    std::string id;
+    std::string key;
+  };
+  // Returns nothing if the profile doesn't exist.
+  std::optional<OwnProgram> AddOwnProgram(const std::string& name,
+                                          const std::string& kind,
+                                          const std::string& profile);
+  bool IsOwnProgram(std::string_view id) const;
+  void RemoveOwnProgram(std::string_view id);
+  // Whether anything can connect.
+  bool HasPrograms() const {
+    return !programs_.empty() || !own_programs_.empty();
+  }
   void SetUsed(std::string_view id, base::Time time);
 
   // What happens to the agents that are working when the person closes the last
@@ -159,6 +183,7 @@ class AgentSettings {
   std::string channel_;
   std::vector<AgentProfile> profiles_;
   std::vector<AuthorizedProgram> programs_;
+  std::vector<AuthorizedProgram> own_programs_;
   std::vector<std::string> blocked_sites_;
   base::RepeatingClosureList changed_callbacks_;
 };
