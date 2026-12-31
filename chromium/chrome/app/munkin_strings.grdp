@@ -2614,4 +2614,52 @@
   <message name="IDS_MUNKIN_AGENTS_WATCH_SHORTCUT_TAKEN_BODY" desc="Text of the notification about a keyboard shortcut that doesn’t work.">
     Another program is using it. Choose a different one in the settings of the agents.
   </message>
+  <message name="IDS_MUNKIN_AGENTS_GIVE_MENU" desc="Menu item of a tab. It opens the list of AI programs that can use the tab for the person.">
+    Give to an agent
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_GIVE_HOLDER" desc="Second line of a tab that an AI program is using for the person, and its menu item with what to do about it. It’s very short.">
+    <ph name="NAME">$1<ex>Claude Code</ex></ph> has it
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_GIVE_BACK" desc="Button and menu item of a tab that an AI program is using for the person.">
+    Take it back
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_GIVE_COLUMN" desc="Menu item of a tab. It opens the column of the AI to ask it for something to do in the tab.">
+    Ask for something in the column…
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_GIVE_NOBODY" desc="Text of the menu to give a tab to an AI program.">
+    No agent is connected
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_GIVE_NO_PROFILE" desc="Why an AI program can’t use a tab. A profile is what the person lets it do.">
+    <ph name="NAME">$1<ex>Codex</ex></ph> can’t: its profile doesn’t take tabs of yours
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_GIVE_NO_SPACE" desc="Why an AI program can’t use a tab. A profile is what the person lets it do, and spaces are groups of tabs.">
+    <ph name="NAME">$1<ex>Codex</ex></ph> can’t: its profile can’t act in this space
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_GIVE_NO_SITE" desc="Why an AI program can’t use a tab. A profile is what the person lets it do.">
+    <ph name="NAME">$1<ex>Codex</ex></ph> can’t: its profile can’t use this site
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_GIVE_NO_ROOM" desc="Why an AI program can’t use a tab.">
+    <ph name="NAME">$1<ex>Codex</ex></ph> can’t: it has too many pages open
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_GIVEN_TITLE" desc="Title of what a tab shows while an AI program is using it for the person.">
+    <ph name="NAME">$1<ex>Claude Code</ex></ph> has this tab
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_GIVEN_TELL" desc="What a tab shows until the AI program that has it uses it. The person has to go to that program.">
+    It can already use it, but it doesn’t know. Ask it there for what you want it to do with this tab.
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_STEP_GIVEN" desc="A step in the list of what an agent has done, in the past.">
+    Got a tab from you
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_WATCH_STEP_BACK" desc="A step in the list of what an agent has done, in the past.">
+    Gave the tab back to you
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_TASK_GIVE_THIS" desc="Menu item of the column of the AI. The AI uses the tab that’s showing to do what the person asks for.">
+    Give it this tab
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_TASK_GIVE" desc="What goes with what the person asks the AI to do: a tab for it to use.">
+    Give it “<ph name="TITLE">$1<ex>Application form</ex></ph>”
+  </message>
+  <message name="IDS_MUNKIN_AGENTS_TASK_GAVE" desc="What went with what the person asked the AI to do: a tab for it to use.">
+    You gave it “<ph name="TITLE">$1<ex>Application form</ex></ph>”
+  </message>
 </grit-part>

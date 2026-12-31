@@ -216,6 +216,17 @@ std::string BuildPrompt(const Prompt& prompt, std::string_view mark) {
     }
     base::StrAppend(&text, {"</page", close});
   }
+  if (!prompt.given_url.empty()) {
+    base::StrAppend(
+        &text,
+        {"<given-tab", open, " title=\"", Attribute(prompt.given_title),
+         "\" url=\"", Attribute(prompt.given_url), "\"></given-tab", close,
+         "The person gives you that tab to do it there, as it is now, with "
+         "what they had typed. It's a page of yours until you finish: "
+         "tabs_list has it in your_pages, with given_by_person. Look at it "
+         "with page_snapshot, and don't load it again or open another one for "
+         "the same.\n\n"});
+  }
   if (!prompt.selection.empty()) {
     base::StrAppend(&text, {"<selected-text", open, ">\n", prompt.selection,
                             "\n</selected-text", close});

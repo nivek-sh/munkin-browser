@@ -24,6 +24,7 @@
 #include "base/win/win_util.h"
 #include "chrome/browser/lifetime/termination_notification.h"
 #include "chrome/browser/munkin/agents/agent.h"
+#include "chrome/browser/munkin/agents/agent_page.h"
 #include "chrome/browser/munkin/agents/agent_profile.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/munkin/spaces/spaces_service.h"
@@ -205,11 +206,23 @@ void AgentsService::OnChanged() {
   OnActivity();
 }
 
+bool AgentsService::Forget(base::FunctionRef<bool(const Agent&)> is_gone) {
+  // Out of the list first, because the tabs that they have go back to the
+  // person, and whoever sees it can look here.
+  const auto gone = std::ranges::stable_partition(
+      agents_, [&](const auto& agent) { return !is_gone(*agent); });
+  const std::vector<std::unique_ptr<Agent>> forgotten(
+      std::make_move_iterator(gone.begin()),
+      std::make_move_iterator(gone.end()));
+  agents_.erase(gone.begin(), gone.end());
+  return !forgotten.empty();
+}
+
 void AgentsService::ForgetGone() {
   const base::TimeTicks limit = base::TimeTicks::Now() - kTimeToComeBack;
-  if (std::erase_if(agents_, [&](const std::unique_ptr<Agent>& agent) {
-        return !agent->is_connected() && !agent->is_watched() &&
-               agent->gone_time() <= limit;
+  if (Forget([&](const Agent& agent) {
+        return !agent.is_connected() && !agent.is_watched() &&
+               agent.gone_time() <= limit;
       })) {
     OnChanged();
   }
@@ -276,6 +289,19 @@ Agent* AgentsService::FindAgent(const std::string& program) const {
   return agent == agents_.end() ? nullptr : agent->get();
 }
 
+AgentsService::GivenPage AgentsService::FindGivenPage(
+    content::WebContents* contents) const {
+  for (const std::unique_ptr<Agent>& agent : agents_) {
+    for (const std::unique_ptr<AgentPage>& page : agent->pages().pages()) {
+      const tabs::TabInterface* const tab = agent->pages().GetTab(*page);
+      if (tab && tab->GetContents() == contents) {
+        return {agent.get(), page.get()};
+      }
+    }
+  }
+  return {};
+}
+
 bool AgentsService::HasRoom() const {
   return std::ranges::count_if(agents_, &Agent::is_connected) <
          settings_.max_agents();
@@ -339,15 +365,13 @@ void AgentsService::Stop() {
   terminating_subscription_ = {};
   settings_subscription_ = {};
   spaces_subscription_ = {};
-  agents_.clear();
+  Forget([](const Agent&) { return true; });
   server_.reset();
 }
 
 void AgentsService::OnSettingsChanged() {
   log_.SetDaysToKeep(settings_.days_to_keep());
-  std::erase_if(agents_, [&](const std::unique_ptr<Agent>& agent) {
-    return !agent->GetProfile();
-  });
+  Forget([](const Agent& agent) { return !agent.GetProfile(); });
   for (const std::unique_ptr<Agent>& agent : agents_) {
     agent->OnSettingsChanged();
   }
@@ -373,9 +397,7 @@ void AgentsService::OnDisconnected(Agent* agent) {
   agent->OnProgramGone();
   if (agent->pages().pages().empty() && agent->order() != Agent::Order::kStop) {
     // There's nothing to come back to.
-    std::erase_if(agents_, [&](const std::unique_ptr<Agent>& other) {
-      return other.get() == agent;
-    });
+    Forget([&](const Agent& other) { return &other == agent; });
   } else {
     base::SequencedTaskRunner::GetCurrentDefault()->PostDelayedTask(
         FROM_HERE,

@@ -51,6 +51,17 @@ TEST(PromptTest, DoesNotRepeatAPage) {
   EXPECT_THAT(BuildPrompt(prompt, "m"), HasSubstr("couldn't read"));
 }
 
+TEST(PromptTest, TellsOfTheTabThatItHas) {
+  Prompt prompt;
+  prompt.question = "Finish it";
+  EXPECT_THAT(BuildPrompt(prompt, "m"), Not(HasSubstr("given-tab")));
+  prompt.given_title = "A \"form\"";
+  prompt.given_url = "https://a.example/";
+  EXPECT_THAT(BuildPrompt(prompt, "m"),
+              HasSubstr("<given-tab mark=\"m\" title=\"A 'form'\" "
+                        "url=\"https://a.example/\"></given-tab m>"));
+}
+
 TEST(PromptTest, SplitsTheProposal) {
   SplitAnswer split = SplitProposal("Sure.\n\n```munkin\n{\"a\": 1}\n```\n",
                                     /*is_complete=*/true);

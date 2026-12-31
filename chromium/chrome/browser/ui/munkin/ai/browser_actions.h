@@ -23,6 +23,8 @@ namespace munkin {
 
 // Whether the page at `url` can be shared. The browser's own can't.
 bool CanSharePage(const GURL& url);
+// The same for the page in `tab`, which can also be in the hands of an agent.
+bool CanShareTab(tabs::TabInterface* tab);
 
 // Returns the tabs of the space that `browser` shows whose pages can be shared.
 std::vector<tabs::TabInterface*> GetTabsToShare(

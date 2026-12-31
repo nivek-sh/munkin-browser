@@ -342,6 +342,13 @@ footer > .menu {
   width: 14px;
 }
 
+.chips .problem {
+  color: var(--color-sys-error);
+  flex-basis: 100%;
+  font-size: 12px;
+  padding: 0 4px;
+}
+
 textarea {
   background: none;
   border: 0;

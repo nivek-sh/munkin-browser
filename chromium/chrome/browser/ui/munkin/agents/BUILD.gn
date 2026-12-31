@@ -10,6 +10,47 @@ source_set("exit") {
   public_deps = [ "//base" ]
 }
 
+# What the menu of the tabs needs. It's in :given_tab.
+source_set("give_tab_menu") {
+  public = [ "give_tab_menu.h" ]
+  public_deps = [
+    "//base",
+    "//components/tabs:public",
+  ]
+}
+
+# What the person sees of the tabs that agents have.
+source_set("given_tab") {
+  sources = [
+    "give_tab_menu.cc",
+    "given_tab_page.cc",
+    "given_tab_page.h",
+  ]
+  public_deps = [ "//content/public/browser" ]
+  deps = [
+    ":give_tab_menu",
+    ":presence",
+    ":step_text",
+    "//base",
+    "//chrome/app:generated_resources",
+    "//chrome/browser/munkin/agents",
+    "//chrome/browser/munkin/agents:given_tab_mark",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/resources/munkin_ai:resources",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/munkin/ai:views",
+    "//chrome/browser/ui/webui:theme_source",
+    "//chrome/browser/ui/webui:webui_util",
+    "//content/public/common",
+    "//net",
+    "//ui/base",
+    "//ui/menus",
+    "//ui/views",
+    "//ui/webui",
+    "//url",
+  ]
+}
+
 # What agents do, as text.
 source_set("step_text") {
   sources = [
@@ -99,6 +140,8 @@ source_set("presence") {
     "//chrome/browser/ui/munkin/spaces",
     "//chrome/browser/ui/munkin/themes:theme",
     "//chrome/browser/ui/navigator",
+    "//chrome/browser/ui/tabs:tab_strip",
+    "//components/tabs:public",
     "//components/constrained_window",
     "//components/javascript_dialogs",
     "//components/keep_alive_registry",

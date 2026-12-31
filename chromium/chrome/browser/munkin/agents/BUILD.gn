@@ -105,6 +105,16 @@ source_set("page_guard") {
   ]
 }
 
+# Apart for the same reason.
+source_set("given_tab_mark") {
+  sources = [
+    "given_tab_mark.cc",
+    "given_tab_mark.h",
+  ]
+  public_deps = [ "//base" ]
+  deps = [ "//content/public/browser" ]
+}
+
 # What agents have done.
 source_set("steps") {
   sources = [
@@ -134,6 +144,8 @@ source_set("agents") {
     "agent_tabs.h",
     "agents_service.cc",
     "agents_service.h",
+    "given_tab.cc",
+    "given_tab.h",
     "page_driver.cc",
     "page_driver.h",
     "question_text.cc",
@@ -155,14 +167,17 @@ source_set("agents") {
     "//components/keyed_service/core",
     "//components/named_mojo_ipc_server",
     "//components/optimization_guide/content/browser",
+    "//components/tabs:public",
     "//content/public/browser",
     "//mojo/public/cpp/bindings",
     "//ui/gfx/geometry",
     "//url",
   ]
   deps = [
+    ":given_tab_mark",
     "//base:i18n",
     "//chrome/app:generated_resources",
+    "//chrome/browser/devtools",
     "//chrome/browser/lifetime:termination_notification",
     "//chrome/browser/ui/browser_window",
     "//chrome/browser/ui/munkin/spaces",
@@ -174,7 +189,6 @@ source_set("agents") {
     "//components/input",
     "//components/page_content_annotations/content/browser",
     "//components/pref_registry",
-    "//components/tabs:public",
     "//components/url_formatter",
     "//components/version_info",
     "//components/viz/common",

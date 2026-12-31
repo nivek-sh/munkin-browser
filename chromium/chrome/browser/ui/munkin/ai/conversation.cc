@@ -134,7 +134,7 @@ void Conversation::Ask(BrowserWindowInterface* browser,
   for (const tabs::TabHandle handle : attachments.pages) {
     tabs::TabInterface* const tab = handle.Get();
     if (tab && tab->GetBrowserWindowInterface() == browser &&
-        CanSharePage(tab->GetContents()->GetLastCommittedURL())) {
+        CanShareTab(tab)) {
       tabs.push_back(tab);
       known_tabs_.insert(handle.raw_value());
       sources.Append(
@@ -144,6 +144,18 @@ void Conversation::Ask(BrowserWindowInterface* browser,
               .Set("title", tab->GetContents()->GetTitle())
               .Set("url", tab->GetContents()->GetLastCommittedURL().spec()));
     }
+  }
+
+  given_tab_ = turn_task_ ? attachments.given_tab : tabs::TabHandle::Null();
+  if (tabs::TabInterface* const tab = given_tab_.Get()) {
+    content::WebContents* const contents = tab->GetContents();
+    prompt.given_title = base::UTF16ToUTF8(contents->GetTitle());
+    prompt.given_url = contents->GetLastCommittedURL().spec();
+    sources.Append(base::DictValue()
+                       .Set("type", "given")
+                       .Set(kTab, given_tab_.raw_value())
+                       .Set("title", prompt.given_title)
+                       .Set("url", prompt.given_url));
   }
 
   base::DictValue& message = AddMessage(/*is_answer=*/false);
@@ -318,6 +330,7 @@ void Conversation::SendWith(
   if (task_) {
     task_->SetMode(turn_task_->mode);
     task_->Begin();
+    task_->Give(std::exchange(given_tab_, tabs::TabHandle::Null()));
   }
 
   for (SharedPage& page : pages) {

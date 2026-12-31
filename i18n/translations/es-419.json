@@ -6454,5 +6454,85 @@
     "name": "IDS_MUNKIN_AGENTS_WATCH_SHORTCUT_TAKEN_BODY",
     "source": "Another program is using it. Choose a different one in the settings of the agents.",
     "message": "Lo está usando otro programa. Elige uno distinto en los ajustes de agentes."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_GIVE_MENU",
+    "source": "Give to an agent",
+    "message": "Dar a un agente"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_GIVE_HOLDER",
+    "source": "<ph name=\"NAME\">$1<ex>Claude Code</ex></ph> has it",
+    "message": "La tiene <ph name=\"NAME\">$1<ex>Claude Code</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_GIVE_BACK",
+    "source": "Take it back",
+    "message": "Recuperarla"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_GIVE_COLUMN",
+    "source": "Ask for something in the column…",
+    "message": "Encargarle algo en la columna…"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_GIVE_NOBODY",
+    "source": "No agent is connected",
+    "message": "No hay ningún agente conectado"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_GIVE_NO_PROFILE",
+    "source": "<ph name=\"NAME\">$1<ex>Codex</ex></ph> can’t: its profile doesn’t take tabs of yours",
+    "message": "<ph name=\"NAME\">$1<ex>Codex</ex></ph> no puede: su perfil no admite pestañas tuyas"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_GIVE_NO_SPACE",
+    "source": "<ph name=\"NAME\">$1<ex>Codex</ex></ph> can’t: its profile can’t act in this space",
+    "message": "<ph name=\"NAME\">$1<ex>Codex</ex></ph> no puede: su perfil no actúa en este espacio"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_GIVE_NO_SITE",
+    "source": "<ph name=\"NAME\">$1<ex>Codex</ex></ph> can’t: its profile can’t use this site",
+    "message": "<ph name=\"NAME\">$1<ex>Codex</ex></ph> no puede: su perfil no entra en este sitio"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_GIVE_NO_ROOM",
+    "source": "<ph name=\"NAME\">$1<ex>Codex</ex></ph> can’t: it has too many pages open",
+    "message": "<ph name=\"NAME\">$1<ex>Codex</ex></ph> no puede: tiene demasiadas páginas abiertas"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_GIVEN_TITLE",
+    "source": "<ph name=\"NAME\">$1<ex>Claude Code</ex></ph> has this tab",
+    "message": "<ph name=\"NAME\">$1<ex>Claude Code</ex></ph> tiene esta pestaña"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_GIVEN_TELL",
+    "source": "It can already use it, but it doesn’t know. Ask it there for what you want it to do with this tab.",
+    "message": "Ya puede usarla, pero no lo sabe. Pídele allí lo que quieras que haga con ella."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_STEP_GIVEN",
+    "source": "Got a tab from you",
+    "message": "Recibió una pestaña tuya"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_STEP_BACK",
+    "source": "Gave the tab back to you",
+    "message": "Te devolvió la pestaña"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_GIVE_THIS",
+    "source": "Give it this tab",
+    "message": "Darle esta pestaña"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_GIVE",
+    "source": "Give it “<ph name=\"TITLE\">$1<ex>Application form</ex></ph>”",
+    "message": "Darle «<ph name=\"TITLE\">$1<ex>Application form</ex></ph>»"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_GAVE",
+    "source": "You gave it “<ph name=\"TITLE\">$1<ex>Application form</ex></ph>”",
+    "message": "Le diste «<ph name=\"TITLE\">$1<ex>Application form</ex></ph>»"
   }
 ]

@@ -52,6 +52,8 @@ class Conversation {
     // Whether it's the last question again, with more things.
     bool is_retry = false;
     std::optional<Task> task;
+    // The tab that the agent of the task has until it finishes.
+    tabs::TabHandle given_tab = tabs::TabHandle::Null();
   };
 
   Conversation(AiService* service, const std::string& space);
@@ -134,6 +136,7 @@ class Conversation {
   std::string said_;
   // What it's doing, or has just done.
   std::optional<Task> turn_task_;
+  tabs::TabHandle given_tab_ = tabs::TabHandle::Null();
 
   // What the last answer proposes, while it can be done.
   std::optional<Proposal> proposal_;

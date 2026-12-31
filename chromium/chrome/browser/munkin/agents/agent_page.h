@@ -60,6 +60,10 @@ class AgentPage : public content::WebContentsDelegate,
         std::unique_ptr<content::WebContents> contents) = 0;
     // Destroys `page`.
     virtual void ClosePage(AgentPage* page) = 0;
+    // `page` wants to close.
+    virtual void OnPageDone(AgentPage* page) = 0;
+    // Nobody has used `page` in a while. It may destroy it.
+    virtual void OnPageAsleep(AgentPage* page) = 0;
 
     // Whether the person is seeing what the agent does.
     virtual bool IsWatched() = 0;
@@ -78,6 +82,8 @@ class AgentPage : public content::WebContentsDelegate,
         scoped_refptr<content::FileSelectListener> listener,
         const blink::mojom::FileChooserParams& params) = 0;
     virtual content::JavaScriptDialogManager* GetDialogManager() = 0;
+    // `contents` are going somewhere else, so no window can have them.
+    virtual void LetGo(content::WebContents* contents) = 0;
 
    protected:
     virtual ~Helper() = default;
@@ -95,6 +101,10 @@ class AgentPage : public content::WebContentsDelegate,
   // Returns contents with the sessions of `space`, for a new page.
   static std::unique_ptr<content::WebContents>
   CreateContents(Owner* owner, Profile* profile, const Space& space);
+  // Prepares `contents` that are from a tab of the person in `space`.
+  static void PrepareTaken(Owner* owner,
+                           const std::string& space,
+                           content::WebContents* contents);
 
   const std::string& id() const { return id_; }
   // The id of the space.

@@ -15,6 +15,7 @@
 namespace munkin {
 
 class Agent;
+enum class NoTab;
 struct AgentLogEntry;
 
 // What a step is, like "Typed in “Subject”".
@@ -42,6 +43,9 @@ std::u16string DescribeCount(int message, int count);
 std::u16string JoinDetails(std::vector<std::u16string> details);
 // Puts some of the names in a sentence, when there are too many of them.
 std::u16string JoinNames(std::vector<std::u16string> names);
+
+// Why the program that the person calls `name` can't have a tab of them.
+std::u16string DescribeNoTab(NoTab reason, const std::u16string& name);
 
 // What the person calls the program of `agent`.
 std::u16string GetAgentName(Agent& agent);

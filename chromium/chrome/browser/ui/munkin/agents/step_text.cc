@@ -76,6 +76,7 @@ constexpr auto kSentences = base::MakeFixedFlatMap<std::string_view, int>({
     {"page_text", IDS_MUNKIN_AGENTS_WATCH_STEP_READ},
     {"scroll", IDS_MUNKIN_AGENTS_WATCH_STEP_SCROLL},
     {"spaces_list", IDS_MUNKIN_AGENTS_WATCH_STEP_SPACES},
+    {kGivenTab, IDS_MUNKIN_AGENTS_WATCH_STEP_GIVEN},
     {"tabs_list", IDS_MUNKIN_AGENTS_WATCH_STEP_TABS},
     {"user_help", IDS_MUNKIN_AGENTS_WATCH_STEP_HELP},
     {"wait_for", IDS_MUNKIN_AGENTS_WATCH_STEP_WAIT},
@@ -146,6 +147,9 @@ std::u16string DescribeAsked(std::string_view about,
 
 std::u16string DescribeStep(const AgentLogEntry& step) {
   const std::string& tool = step.tool;
+  if (tool == "page_close" && step.detail == kBackInTab) {
+    return l10n_util::GetStringUTF16(IDS_MUNKIN_AGENTS_WATCH_STEP_BACK);
+  }
   if (const auto sentence = kSentences.find(tool);
       sentence != kSentences.end()) {
     return l10n_util::GetStringUTF16(sentence->second);
@@ -265,6 +269,26 @@ std::u16string JoinNames(std::vector<std::u16string> names) {
     names.back() += u"\u2026";
   }
   return base::JoinString(names, u", ");
+}
+
+std::u16string DescribeNoTab(NoTab reason, const std::u16string& name) {
+  int message = 0;
+  switch (reason) {
+    case NoTab::kPage:
+    case NoTab::kProfile:
+      message = IDS_MUNKIN_AGENTS_GIVE_NO_PROFILE;
+      break;
+    case NoTab::kSpace:
+      message = IDS_MUNKIN_AGENTS_GIVE_NO_SPACE;
+      break;
+    case NoTab::kSite:
+      message = IDS_MUNKIN_AGENTS_GIVE_NO_SITE;
+      break;
+    case NoTab::kTooMany:
+      message = IDS_MUNKIN_AGENTS_GIVE_NO_ROOM;
+      break;
+  }
+  return l10n_util::GetStringFUTF16(message, name);
 }
 
 std::u16string GetAgentName(Agent& agent) {

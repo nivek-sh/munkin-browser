@@ -62,7 +62,9 @@ class AgentsPresence : public KeyedService,
 
   void ShowAgent(Agent& agent);
   void ShowAll();
-  // Shows the page with the id `page` of `agent`, for the person to use it.
+  // Shows the page with the id `page` of `agent`.
+  void ShowPage(Agent& agent, const std::string& page);
+  // The same, for the person to use it.
   void TakeControl(Agent& agent, const std::string& page);
   // Shows the question with the id `id`, or the first one if it's gone.
   void ShowQuestion(int id);

@@ -15,6 +15,7 @@
 #include "base/feature_list.h"
 #include "base/files/file_path.h"
 #include "base/functional/callback.h"
+#include "base/functional/function_ref.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/raw_ref.h"
 #include "base/memory/weak_ptr.h"
@@ -31,9 +32,14 @@
 
 class Profile;
 
+namespace content {
+class WebContents;
+}  // namespace content
+
 namespace munkin {
 
 class Agent;
+class AgentPage;
 
 // To turn them off for good, whatever the settings say.
 BASE_DECLARE_FEATURE(kMunkinAgents);
@@ -91,6 +97,13 @@ class AgentsService : public KeyedService, public mojom::AgentDoor {
 
   // Returns the one of the program with the id `program`, or null.
   Agent* FindAgent(const std::string& program) const;
+  // Returns the page that was in the tab where `contents` are now, and its
+  // agent. Both are null if there's none.
+  struct GivenPage {
+    raw_ptr<Agent> agent;
+    raw_ptr<AgentPage> page;
+  };
+  GivenPage FindGivenPage(content::WebContents* contents) const;
   // Whether there can be another one.
   bool HasRoom() const;
   // Lets in a program that Munkin runs, without the bridge. The remote is null
@@ -134,6 +147,9 @@ class AgentsService : public KeyedService, public mojom::AgentDoor {
   // The same for one that has come through the bridge.
   void Answer(Agent* agent, ConnectCallback callback);
   void OnDisconnected(Agent* agent);
+  // Lets go of the agents that `is_gone` returns true for. Returns whether
+  // there was any.
+  bool Forget(base::FunctionRef<bool(const Agent&)> is_gone);
   void OnChanged();
 
   const raw_ref<Profile> profile_;

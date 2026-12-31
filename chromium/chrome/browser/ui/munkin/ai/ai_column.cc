@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <memory>
+#include <utility>
 
 #include "base/functional/bind.h"
 #include "base/i18n/rtl.h"
@@ -204,6 +205,25 @@ void AiColumn::Ask(const std::string& question) {
   conversation.Ask(&browser_.get(), question, attachments);
 }
 
+bool AiColumn::CanOpen() const {
+  return service_->IsAvailable();
+}
+
+void AiColumn::OfferTab(tabs::TabHandle tab) {
+  offered_tab_ = tab;
+  SetOpen(true);
+  tab_offered_callbacks_.Notify();
+}
+
+tabs::TabHandle AiColumn::TakeOfferedTab() {
+  return std::exchange(offered_tab_, tabs::TabHandle::Null());
+}
+
+base::CallbackListSubscription AiColumn::RegisterTabOffered(
+    base::RepeatingClosure callback) {
+  return tab_offered_callbacks_.Add(std::move(callback));
+}
+
 bool AiColumn::IsRightAligned() const {
   const auto* const tab_strip =
       tabs::VerticalTabStripStateController::From(&browser_.get());
@@ -288,9 +308,7 @@ Conversation& AiColumn::GetConversation() const {
 
 tabs::TabInterface* AiColumn::GetPageToShare() const {
   tabs::TabInterface* const tab = browser_->GetActiveTabInterface();
-  return tab && CanSharePage(tab->GetContents()->GetLastCommittedURL())
-             ? tab
-             : nullptr;
+  return tab && CanShareTab(tab) ? tab : nullptr;
 }
 
 BEGIN_METADATA(AiColumn)

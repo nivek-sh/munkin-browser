@@ -8,7 +8,7 @@
 
 import {sendWithPromise} from 'chrome://resources/js/cr.js';
 
-import type {AgentsState, Choice, Mode, Model, QuestionButton, State, StepGroup, TabsToShare} from './types.js';
+import type {AgentsState, Choice, Mode, Model, QuestionButton, State, StepGroup, TabsToShare, TabToGive} from './types.js';
 
 export interface Question {
   text: string;
@@ -18,6 +18,8 @@ export interface Question {
   tabList?: boolean;
   // Asks the last question again.
   isRetry?: boolean;
+  // The id of the tab that the agent has until it finishes.
+  give?: number;
   // It has to do it on the web, with the profile that has this id.
   task?: Choice&{profile: string, mode: Mode};
 }
@@ -39,6 +41,10 @@ export const browser = {
 
   // It's empty if agents can't be used.
   getAgents: () => sendWithPromise<AgentsState>('getAgents'),
+  // The one that the person has chosen in the menu of the tabs, or the one that
+  // is showing.
+  getTabToGive: (isOffered: boolean) =>
+      sendWithPromise<TabToGive|null>('getTabToGive', isOffered),
   getSteps: () => sendWithPromise<StepGroup[]>('getSteps'),
   startAgents: () => chrome.send('startAgents'),
   setAgentProfile: (profile: string) =>

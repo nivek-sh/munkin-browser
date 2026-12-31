@@ -9,7 +9,11 @@ assert(!is_android)
 build_webui("build") {
   grd_prefix = "munkin_ai"
 
-  static_files = [ "munkin_ai.html" ]
+  static_files = [
+    "given_tab.html",
+    "given_tab.svg",
+    "munkin_ai.html",
+  ]
 
   ts_files = [
     "agent_card.html.ts",
@@ -23,6 +27,8 @@ build_webui("build") {
     "app.ts",
     "browser_proxy.ts",
     "duration.ts",
+    "given_tab.html.ts",
+    "given_tab.ts",
     "icons.ts",
     "markdown.ts",
     "templates.ts",
@@ -34,6 +40,7 @@ build_webui("build") {
     "agent_question.css",
     "agent_steps.css",
     "app.css",
+    "given_tab.css",
     "munkin_ai_style.css",
   ]
 

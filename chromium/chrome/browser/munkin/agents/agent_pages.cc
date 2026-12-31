@@ -15,6 +15,8 @@
 #include "chrome/browser/munkin/agents/sensitive_actions.h"
 #include "chrome/browser/ui/munkin/spaces/space_container.h"
 #include "chrome/browser/ui/munkin/spaces/spaces_service.h"
+#include "components/tabs/public/tab_interface.h"
+#include "content/public/browser/navigation_controller.h"
 #include "content/public/browser/web_contents.h"
 #include "url/gurl.h"
 
@@ -27,7 +29,9 @@ AgentPages::AgentPages(AgentsService* service,
       questions_(*questions),
       get_permissions_(std::move(get_permissions)) {}
 
-AgentPages::~AgentPages() = default;
+AgentPages::~AgentPages() {
+  ReturnAllTabs(MakeTakenBackError());
+}
 
 AgentPage* AgentPages::Find(std::string_view id) {
   const auto page = std::ranges::find(pages_, id, &AgentPage::id);
@@ -127,6 +131,7 @@ void AgentPages::CloseAll(const PageError& error) {
 
 void AgentPages::OnProgramGone() {
   allowed_sites_.clear();
+  ReturnAllTabs(MakeTakenBackError());
 }
 
 void AgentPages::GiveToPerson(AgentPage& page, AgentPage::Helper* helper) {
@@ -157,6 +162,84 @@ std::unique_ptr<content::WebContents> AgentPages::GiveAway(AgentPage& page) {
   std::unique_ptr<content::WebContents> contents = page.ReleaseContents();
   ClosePage(&page);
   return contents;
+}
+
+std::optional<NoTab> AgentPages::CheckTab(tabs::TabInterface* tab) {
+  const AgentProfile* const profile = get_permissions_.Run();
+  if (!profile) {
+    return NoTab::kProfile;
+  }
+  if (const std::optional<NoTab> reason =
+          CheckTabToGive(service_->profile(), *profile,
+                         service_->settings().blocked_sites(), tab)) {
+    return reason;
+  }
+  // It may need a container of its own.
+  if (CheckSpace(GetSpaceToUse(service_->profile(), tab))) {
+    return NoTab::kSpace;
+  }
+  return CanAddPage() ? std::nullopt : std::make_optional(NoTab::kTooMany);
+}
+
+AgentPage& AgentPages::TakeTab(tabs::TabInterface* tab,
+                               const std::u16string& name) {
+  const std::string space = GetSpaceToUse(service_->profile(), tab);
+  auto given = std::make_unique<GivenTab>(this, GetNextId());
+  std::unique_ptr<content::WebContents> contents = given->Take(tab, name);
+  AgentPage::PrepareTaken(this, space, contents.get());
+  // Giving it there is allowing it.
+  PageGuard::FromWebContents(contents.get())
+      ->AllowSite(GetAgentSiteOf(contents->GetLastCommittedURL()));
+  AgentPage* const page = Add(space, std::move(contents));
+  given_tabs_[page->id()] = std::move(given);
+  if (page->web_contents()->WasDiscarded()) {
+    page->web_contents()->GetController().SetNeedsReload();
+  }
+  page->web_contents()->GetController().LoadIfNecessary();
+  return *page;
+}
+
+tabs::TabInterface* AgentPages::GetTab(const AgentPage& page) const {
+  const auto given = given_tabs_.find(page.id());
+  return given == given_tabs_.end() ? nullptr : given->second->tab();
+}
+
+void AgentPages::ReturnTab(AgentPage& page, const PageError& error) {
+  const auto given = given_tabs_.extract(page.id());
+  if (!given) {
+    return;
+  }
+  page.driver().Interrupt(error);
+  std::unique_ptr<content::WebContents> contents = page.ReleaseContents();
+  ClosePage(&page);
+  given.mapped()->Return(std::move(contents));
+}
+
+void AgentPages::ReturnAllTabs(const PageError& error) {
+  while (!given_tabs_.empty()) {
+    ReturnTab(*Find(given_tabs_.begin()->first), error);
+  }
+}
+
+void AgentPages::OnTabClosed(const std::string& id, bool with_window) {
+  AgentPage* const page = Find(id);
+  given_tabs_.erase(id);
+  // Closing a window doesn't stop what the agents do.
+  if (page && !with_window) {
+    page->driver().Interrupt(
+        {"page_gone", "The person has closed the tab of this page."});
+    ClosePage(page);
+  }
+}
+
+void AgentPages::OnTabNavigated(const std::string& id, const GURL& url) {
+  AgentPage* const page = Find(id);
+  tabs::TabInterface* const tab = page ? GetTab(*page) : nullptr;
+  if (tab) {
+    ReturnTab(*page, MakeTakenBackError());
+    tab->GetContents()->GetController().LoadURLWithParams(
+        content::NavigationController::LoadURLParams(url));
+  }
 }
 
 SiteDecision AgentPages::Decide(const std::string& space,
@@ -375,7 +458,23 @@ std::string AgentPages::AddOpenedPage(
   return page->id();
 }
 
+void AgentPages::OnPageDone(AgentPage* page) {
+  tabs::TabInterface* const tab = GetTab(*page);
+  ClosePage(page);
+  if (tab) {
+    tab->Close();
+  }
+}
+
+void AgentPages::OnPageAsleep(AgentPage* page) {
+  ReturnTab(*page, MakeTakenBackError());
+}
+
 void AgentPages::ClosePage(AgentPage* page) {
+  if (given_tabs_.contains(page->id())) {
+    ReturnTab(*page, MakeTakenBackError());
+    return;
+  }
   const auto it =
       std::ranges::find(pages_, page, &std::unique_ptr<AgentPage>::get);
   if (it != pages_.end()) {
@@ -400,12 +499,16 @@ const SpacePermissions* AgentPages::GetPermissions(
              : &permissions->second;
 }
 
+std::string AgentPages::GetNextId() const {
+  return base::StrCat({"p", base::NumberToString(last_id_ + 1)});
+}
+
 AgentPage* AgentPages::Add(const std::string& space,
                            std::unique_ptr<content::WebContents> contents) {
+  pages_.push_back(std::make_unique<AgentPage>(this, GetNextId(), space,
+                                               std::move(contents)));
   // No other one takes its id later, so that the agent doesn't confuse them.
-  pages_.push_back(std::make_unique<AgentPage>(
-      this, base::StrCat({"p", base::NumberToString(++last_id_)}), space,
-      std::move(contents)));
+  ++last_id_;
   service_->OnActivity();
   return pages_.back().get();
 }
@@ -413,6 +516,12 @@ AgentPage* AgentPages::Add(const std::string& space,
 PageError MakeTooManyPagesError() {
   return {"too_many_pages",
           "You can't have more pages open. Close one with page_close first."};
+}
+
+PageError MakeTakenBackError() {
+  return {"page_gone",
+          "This page was in a tab of the person, and it's back there. You "
+          "can't use it anymore. If you hadn't finished, tell them."};
 }
 
 PageError MakeSiteError(std::string_view site) {

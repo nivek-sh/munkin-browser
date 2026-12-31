@@ -90,6 +90,9 @@ source_set("ai") {
     "//ui/base",
     "//url",
   ]
+  if (is_win) {
+    deps += [ "//chrome/browser/munkin/agents:given_tab_mark" ]
+  }
 }
 
 # The column, its page and the button that opens it.
@@ -109,6 +112,7 @@ source_set("views") {
     "//base",
     "//chrome/browser/ui/views/toolbar:toolbar_button",
     "//components/prefs",
+    "//components/tabs:public",
     "//content/public/browser",
     "//ui/base",
     "//ui/base/unowned_user_data",
@@ -134,7 +138,6 @@ source_set("views") {
     "//chrome/browser/ui/webui:webui_util",
     "//components/favicon_base",
     "//components/strings:components_strings_grit",
-    "//components/tabs:public",
     "//components/vector_icons",
     "//content/public/common",
     "//skia",

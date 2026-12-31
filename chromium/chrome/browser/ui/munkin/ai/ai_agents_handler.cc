@@ -21,6 +21,7 @@
 #include "chrome/browser/munkin/agents/agent_page.h"
 #include "chrome/browser/munkin/agents/agent_settings.h"
 #include "chrome/browser/munkin/agents/agent_steps.h"
+#include "chrome/browser/munkin/agents/agent_tabs.h"
 #include "chrome/browser/munkin/agents/agents_service.h"
 #include "chrome/browser/munkin/agents/question_text.h"
 #include "chrome/browser/profiles/profile.h"
@@ -30,7 +31,9 @@
 #include "chrome/browser/ui/munkin/agents/space_tabs.h"
 #include "chrome/browser/ui/munkin/agents/step_text.h"
 #include "chrome/browser/ui/munkin/ai/agent_task.h"
+#include "chrome/browser/ui/munkin/ai/ai_column.h"
 #include "chrome/browser/ui/munkin/ai/ai_prefs.h"
+#include "chrome/browser/ui/munkin/ai/browser_actions.h"
 #include "chrome/browser/ui/munkin/ai/conversation.h"
 #include "chrome/browser/ui/munkin/dialogs/file_chooser.h"
 #include "chrome/browser/ui/munkin/spaces/spaces_service.h"
@@ -39,6 +42,7 @@
 #include "chrome/grit/generated_resources.h"
 #include "components/prefs/pref_service.h"
 #include "components/prefs/scoped_user_pref_update.h"
+#include "components/tabs/public/tab_interface.h"
 #include "components/url_formatter/elide_url.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_ui.h"
@@ -211,6 +215,7 @@ void AiAgentsHandler::RegisterMessages() {
   add("openRun", &AiAgentsHandler::HandleOpenRun);
   add("openAgentSettings", &AiAgentsHandler::HandleOpenSettings);
   add("goToSpace", &AiAgentsHandler::HandleGoToSpace);
+  add("getTabToGive", &AiAgentsHandler::HandleGetTabToGive);
 }
 
 void AiAgentsHandler::OnJavascriptAllowed() {
@@ -220,6 +225,10 @@ void AiAgentsHandler::OnJavascriptAllowed() {
     return;
   }
   service_observation_.Observe(service);
+  if (AiColumn* const column = AiColumn::From(browser)) {
+    offered_subscription_ = column->RegisterTabOffered(base::BindRepeating(
+        &AiAgentsHandler::OnTabOffered, base::Unretained(this)));
+  }
   if (AgentsService* const agents = GetAgents()) {
     agents_subscription_ = agents->RegisterChanged(base::BindRepeating(
         &AiAgentsHandler::SendState, base::Unretained(this)));
@@ -237,6 +246,7 @@ void AiAgentsHandler::OnJavascriptAllowed() {
 void AiAgentsHandler::OnJavascriptDisallowed() {
   service_observation_.Reset();
   agents_subscription_ = {};
+  offered_subscription_ = {};
   spaces_subscription_ = {};
   weak_factory_.InvalidateWeakPtrs();
 }
@@ -409,6 +419,54 @@ void AiAgentsHandler::HandleGoToSpace(const base::ListValue& args) {
   if (spaces && spaces->GetIndex(args[0].GetString())) {
     spaces->GetOrCreate(browser)->SwitchTo(args[0].GetString());
   }
+}
+
+void AiAgentsHandler::HandleGetTabToGive(const base::ListValue& args) {
+  AllowJavascript();
+  BrowserWindowInterface* const browser = GetBrowser();
+  AiColumn* const column = browser ? AiColumn::From(browser) : nullptr;
+  // The one that the person has chosen in the menu of the tabs, or the one that
+  // is showing.
+  tabs::TabInterface* const tab = !column ? nullptr
+                                  : args[1].GetBool()
+                                      ? column->TakeOfferedTab().Get()
+                                      : browser->GetActiveTabInterface();
+  ResolveJavascriptCallback(
+      args[0],
+      tab && CanShareTab(tab)
+          ? base::Value(
+                base::DictValue()
+                    .Set("tab", tab->GetHandle().raw_value())
+                    .Set("title", tab->GetContents()->GetTitle())
+                    .Set("url",
+                         tab->GetContents()->GetLastCommittedURL().spec())
+                    .Set("problem", WhyNotGive(tab)))
+          : base::Value());
+}
+
+void AiAgentsHandler::OnTabOffered() {
+  FireWebUIListener("tab-offered");
+}
+
+std::u16string AiAgentsHandler::WhyNotGive(tabs::TabInterface* tab) {
+  const AgentProfile* const used = GetUsedProfile().profile;
+  // It's made the first time that it's needed.
+  AgentProfile only_space;
+  only_space.id = AgentSettings::GetSpaceProfileId(space_);
+  only_space.spaces[space_].access = SpaceAccess::kAct;
+  const std::optional<NoTab> reason =
+      CheckTabToGive(Profile::FromWebUI(web_ui()), used ? *used : only_space,
+                     GetAgents()->settings().blocked_sites(), tab);
+  const base::DictValue* const space = GetInSpace();
+  const base::DictValue* const changed =
+      space ? space->FindDict(kChoice) : nullptr;
+  const AgentChoice choice =
+      GetAble((changed ? AgentChoice::FromValue(*changed) : std::nullopt)
+                  .value_or(GetUsualChoice()));
+  return reason
+             ? DescribeNoTab(*reason,
+                             base::UTF8ToUTF16(GetProgramName(choice.program)))
+             : std::u16string();
 }
 
 AiAgentsHandler::UsedProfile AiAgentsHandler::GetUsedProfile() {

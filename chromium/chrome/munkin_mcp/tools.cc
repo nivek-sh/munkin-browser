@@ -268,7 +268,10 @@ constexpr std::array kTools = {
          .description =
              "Lists the tabs that the person has open in the spaces that you "
              "can use, which you can read, and the pages that you have opened, "
-             "which you can also use. The tabs with \"allowed\": false are of "
+             "which you can also use. The ones with \"given_by_person\": true "
+             "are tabs of the person that they have given you to work in: when "
+             "they talk about their tab or this page, they mean that one. The "
+             "tabs with \"allowed\": false are of "
              "sites that you can't read, so they have no title or address. If "
              "they have \"can_ask\": true, read them anyway: the browser "
              "itself asks the person.",
@@ -283,8 +286,10 @@ constexpr std::array kTools = {
          .is_read_only = false},
     Tool{.name = "page_close",
          .title = "Close a page",
-         .description = "Closes a page that you have opened. Do it when you "
-                        "don't need it anymore.",
+         .description =
+             "Closes a page that you have opened, or gives back a tab that the "
+             "person gave you, just as it is. Do it when you don't need it "
+             "anymore.",
          .parameters = kPageCloseParameters,
          .is_read_only = false},
     Tool{.name = "page_navigate",

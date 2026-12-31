@@ -673,7 +673,7 @@ El detalle de cada parte, sus pruebas y las decisiones tomadas están en [`AGENT
 - [x] 7.5 Historial de lo que hace cada agente, límites y atajo para pararlos a todos
 - [x] 7.6 Modo agente en la columna de la IA
 - [x] 7.6b Cuatro modos, como en T3 Code: supervisado, navegar sin preguntar, automático y acceso completo
-- [ ] 7.7 Dar una pestaña al agente
+- [x] 7.7 Dar una pestaña al agente, que vuelve sola y sin recargar
 
 **Hecho:** un agente rellena un formulario en un espacio permitido mientras se navega en otro, y no puede
 ver los que no tiene permitidos.

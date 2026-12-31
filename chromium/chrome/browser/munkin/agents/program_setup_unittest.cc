@@ -25,9 +25,9 @@ TEST(ProgramSetupTest, AddsTheBridgeForThePerson) {
   EXPECT_THAT(GetArgumentsToAdd(AgentProgram::kClaude, GetBridge(), "a.b"),
               ElementsAre("mcp", "add", "--scope", "user", "munkin", "--",
                           kBridgeText, "--key=a.b"));
-  EXPECT_THAT(GetArgumentsToAdd(AgentProgram::kCodex, GetBridge(), "a.b"),
-              ElementsAre("mcp", "add", "munkin", "--", kBridgeText,
-                          "--key=a.b"));
+  EXPECT_THAT(
+      GetArgumentsToAdd(AgentProgram::kCodex, GetBridge(), "a.b"),
+      ElementsAre("mcp", "add", "munkin", "--", kBridgeText, "--key=a.b"));
   EXPECT_THAT(GetArgumentsToAdd(AgentProgram::kOpenCode, GetBridge(), "a.b"),
               ElementsAre("mcp", "add", "--global", "munkin", "--", kBridgeText,
                           "--key=a.b"));

@@ -799,3 +799,654 @@
    }
  
    /**
+--- a/components/tabs/public/tab_context_menu_command.h
++++ b/components/tabs/public/tab_context_menu_command.h
+@@ -53,6 +53,7 @@
+   CommandOpenSiteInSpace,
+   CommandArchive,
+   CommandToggleStripSize,
++  CommandGiveTab,
+ };
+ // LINT.ThenChange(//tools/metrics/histograms/metadata/tab/histograms.xml:TabContextMenuCommand)
+ 
+--- a/chrome/browser/ui/tabs/tab_menu_model.h
++++ b/chrome/browser/ui/tabs/tab_menu_model.h
+@@ -115,6 +115,7 @@
+   std::unique_ptr<containers::ContainersOpenMenu> containers_menu_;
+   std::unique_ptr<ui::SimpleMenuModel> move_to_space_menu_;
+   std::unique_ptr<ui::SimpleMenuModel> site_space_menu_;
++  std::unique_ptr<ui::SimpleMenuModel> give_tab_menu_;
+ 
+   // `tab_strip_` needs to outlive this class.
+   raw_ptr<TabStripModel> tab_strip_;
+--- a/chrome/browser/ui/tabs/tab_menu_model.cc
++++ b/chrome/browser/ui/tabs/tab_menu_model.cc
+@@ -72,6 +72,10 @@
+ #include "ui/base/ui_base_features.h"
+ #include "ui/views/vector_icons.h"
+ 
++#if BUILDFLAG(IS_WIN)
++#include "chrome/browser/ui/munkin/agents/give_tab_menu.h"
++#endif
++
+ #if BUILDFLAG(ENABLE_EXTENSIONS)
+ #include "chrome/browser/extensions/context_menu_matcher.h"
+ #include "chrome/browser/extensions/menu_manager.h"
+@@ -541,6 +545,13 @@
+                munkin::TabSpaces::GetSiteMenuLabel(tabs),
+                site_space_menu_.get());
+   }
++#if BUILDFLAG(IS_WIN)
++  give_tab_menu_ = munkin::CreateGiveTabMenu(tabs);
++  if (give_tab_menu_) {
++    AddSubMenu(TabStripModel::CommandGiveTab,
++               munkin::GetGiveTabMenuLabel(tabs), give_tab_menu_.get());
++  }
++#endif
+ 
+   containers::ContainersOpenMenu::Params containers_params;
+   std::vector<content::WebContents*> tab_contents;
+--- a/chrome/browser/ui/tabs/tab_strip_model.cc
++++ b/chrome/browser/ui/tabs/tab_strip_model.cc
+@@ -138,6 +138,10 @@
+ #include "ui/base/page_transition_types.h"
+ #include "ui/gfx/range/range.h"
+ 
++#if BUILDFLAG(IS_WIN)
++#include "chrome/browser/munkin/agents/given_tab_mark.h"
++#endif
++
+ using base::UserMetricsAction;
+ using content::WebContents;
+ 
+@@ -255,6 +259,7 @@
+     case TabStripModel::CommandMoveToSpace:
+     case TabStripModel::CommandPinInSpace:
+     case TabStripModel::CommandOpenSiteInSpace:
++    case TabStripModel::CommandGiveTab:
+       return true;
+   }
+ }
+@@ -333,6 +338,13 @@
+     return nullptr;
+   }
+ 
++#if BUILDFLAG(IS_WIN)
++  // The page that an agent has isn't there to put it to sleep.
++  if (!munkin::GetGivenTabHolder(tab_ptr->GetContents()).empty()) {
++    return nullptr;
++  }
++#endif
++
+   base::WeakPtr<performance_manager::PageNode> page_node =
+       performance_manager::PerformanceManager::GetPrimaryPageNodeForWebContents(
+           tab_ptr->GetContents());
+@@ -3211,6 +3223,7 @@
+     case CommandMoveToSpace:
+     case CommandPinInSpace:
+     case CommandOpenSiteInSpace:
++    case CommandGiveTab:
+       return true;
+   }
+   SCOPED_CRASH_KEY_NUMBER("TabStripModel", "command_id", command_id);
+@@ -3482,7 +3495,8 @@
+     case CommandOpenInContainer:
+     case CommandMoveToSpace:
+     case CommandOpenSiteInSpace:
+-      // Its submenu's items open the tabs.
++    case CommandGiveTab:
++      // The items of their submenus do it.
+       break;
+ 
+     case CommandPinInSpace:
+--- a/chrome/browser/ui/tabs/BUILD.gn
++++ b/chrome/browser/ui/tabs/BUILD.gn
+@@ -202,6 +202,13 @@
+       "//components/feed:feature_list",
+       "//third_party/omnibox_proto",
+     ]
++
++    if (is_win) {
++      deps += [
++        "//chrome/browser/munkin/agents:given_tab_mark",
++        "//chrome/browser/ui/munkin/agents:give_tab_menu",
++      ]
++    }
+   }
+ 
+   source_set("tab_group") {
+--- a/chrome/browser/ui/webui/BUILD.gn
++++ b/chrome/browser/ui/webui/BUILD.gn
+@@ -107,6 +107,10 @@
+     deps += [ "//chrome/browser/ui/webui/signin:inline_login" ]
+   }
+ 
++  if (is_win) {
++    deps += [ "//chrome/browser/ui/munkin/agents:given_tab" ]
++  }
++
+   if (!is_android || is_desktop_android) {
+     deps += [ "//chrome/browser/ui/webui/ai_overlay_dialog" ]
+   }
+--- a/chrome/browser/ui/webui/chrome_web_ui_configs.cc
++++ b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
+@@ -181,6 +181,7 @@
+ #endif  // BUILDFLAG(CHROME_ROOT_STORE_CERT_MANAGEMENT_UI)
+ 
+ #if BUILDFLAG(IS_WIN)
++#include "chrome/browser/ui/munkin/agents/given_tab_page.h"
+ #include "chrome/browser/ui/webui/conflicts/conflicts_ui.h"
+ #include "chrome/browser/ui/webui/default_browser/visual_guided_setter_ui.h"
+ #endif  // BUILDFLAG(IS_WIN)
+@@ -405,6 +406,7 @@
+ #if BUILDFLAG(IS_WIN)
+   map.AddWebUIConfig(std::make_unique<ConflictsUIConfig>());
+   map.AddWebUIConfig(std::make_unique<VisualGuidedSetterUIConfig>());
++  map.AddWebUIConfig(std::make_unique<munkin::GivenTabPageConfig>());
+ #endif  // BUILDFLAG(IS_WIN)
+ 
+ #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
+--- a/chrome/browser/ui/views/tabs/common/BUILD.gn
++++ b/chrome/browser/ui/views/tabs/common/BUILD.gn
+@@ -183,6 +183,10 @@
+     "//ui/views",
+   ]
+ 
++  if (is_win) {
++    deps += [ "//chrome/browser/munkin/agents:given_tab_mark" ]
++  }
++
+   if (is_chromeos) {
+     deps += [
+       "//chrome/browser/ash/boca/on_task",
+--- a/chrome/browser/ui/views/tabs/common/tab_view.h
++++ b/chrome/browser/ui/views/tabs/common/tab_view.h
+@@ -193,6 +193,9 @@
+   void UpdateColors();
+   // Shows whether the tab is asleep, and what its button does.
+   void UpdateSleep();
++
++  // Shows which agent has the page of the tab.
++  void UpdateHolder();
+   void UpdateContrastRatioValues();
+ 
+   void CloseButtonPressed(const ui::Event& event);
+@@ -233,6 +236,8 @@
+   std::unique_ptr<TabStyleViews> tab_styling_;
+ 
+   const raw_ptr<TabTitle> title_;
++  // Who has the page of the tab, under its title. Usually, nobody.
++  const raw_ptr<TabTitle> holder_;
+   const raw_ptr<TabIcon> icon_;
+   const raw_ptr<AlertIndicatorButton> alert_indicator_;
+   const raw_ptr<TabCloseButton> close_button_;
+--- a/chrome/browser/ui/views/tabs/common/tab_view.cc
++++ b/chrome/browser/ui/views/tabs/common/tab_view.cc
+@@ -12,7 +12,9 @@
+ #include "base/metrics/histogram_functions.h"
+ #include "base/metrics/user_metrics.h"
+ #include "base/metrics/user_metrics_action.h"
++#include "base/strings/strcat.h"
+ #include "base/time/time.h"
++#include "build/build_config.h"
+ #include "chrome/app/vector_icons/vector_icons.h"
+ #include "chrome/browser/dictation/dictation_keyed_service.h"
+ #include "chrome/browser/glic/browser_ui/tab_underline_controller.h"
+@@ -104,9 +106,14 @@
+ #include "ui/views/view_class_properties.h"
+ #include "ui/views/view_utils.h"
+ 
++#if BUILDFLAG(IS_WIN)
++#include "chrome/browser/munkin/agents/given_tab_mark.h"
++#endif
++
+ namespace {
+ constexpr int kFocusRingInset = 0.0f;
+ constexpr SkAlpha kAsleepTitleAlpha = 0x8C;
++constexpr SkAlpha kHolderAlpha = 0xB3;
+ 
+ class TabHighlightPathGenerator : public views::HighlightPathGenerator {
+  public:
+@@ -334,6 +341,7 @@
+       // Title must be below the favicon in the z-order as the title should be
+       // drawn under the favicon during the title animation for horizontal tabs.
+       title_(AddChildView(std::make_unique<TabTitle>())),
++      holder_(AddChildView(std::make_unique<TabTitle>())),
+       icon_(AddChildView(std::make_unique<TabIcon>())),
+       alert_indicator_(
+           AddChildView(std::make_unique<AlertIndicatorButton>(this))),
+@@ -380,6 +388,9 @@
+   }
+ 
+   title_->SetProperty(views::kElementIdentifierKey, kVerticalTabTitleElementId);
++  holder_->SetText(std::u16string());
++  holder_->SetVisible(false);
++  holder_->SetFontList(title_->font_list().DeriveWithSizeDelta(-1));
+   SetProperty(views::kElementIdentifierKey, kTabElementId);
+   // Layout manager must be set after child views are created because the
+   // vertical layout stores pointers to those children.
+@@ -1195,6 +1206,9 @@
+ 
+   std::u16string name = tabs::GetAccessibleTabLabel(
+       GetTabInterface(), /*is_for_tab=*/true, &data());
++  if (!holder_->GetText().empty()) {
++    name = base::StrCat({name, u" - ", holder_->GetText()});
++  }
+   if (!name.empty()) {
+     GetViewAccessibility().SetName(name);
+   } else {
+@@ -1316,6 +1330,7 @@
+     UpdateAccessibleName();
+   }
+ 
++  UpdateHolder();
+   UpdateSleep();
+   tabs::TabData icon_data = tab_data_;
+   icon_data.should_dim_favicon |= is_asleep_;
+@@ -1392,6 +1407,8 @@
+   title_->SetEnabledColor(
+       is_asleep_ ? SkColorSetA(colors.foreground_color, kAsleepTitleAlpha)
+                  : colors.foreground_color);
++  holder_->SetEnabledColor(
++      SkColorSetA(colors.foreground_color, kHolderAlpha));
+   close_button_->SetColors(colors);
+   alert_indicator_->OnParentTabButtonColorChanged();
+ 
+@@ -1424,6 +1441,29 @@
+   }
+ }
+ 
++void TabView::UpdateHolder() {
++#if BUILDFLAG(IS_WIN)
++  if (!collection_node_) {
++    return;
++  }
++  const std::u16string name =
++      munkin::GetGivenTabHolder(GetTabInterface()->GetContents());
++  const std::u16string holder =
++      name.empty()
++          ? std::u16string()
++          : l10n_util::GetStringFUTF16(IDS_MUNKIN_AGENTS_GIVE_HOLDER, name);
++  if (holder_->GetText() == holder) {
++    return;
++  }
++  holder_->SetText(holder);
++  // There's no room for it in the horizontal strip.
++  holder_->SetVisible(!holder.empty() &&
++                      orientation_ == TabStripOrientation::kVertical);
++  UpdateAccessibleName();
++  InvalidateLayout();
++#endif
++}
++
+ void TabView::UpdateContrastRatioValues() {
+   auto [hover_opacity_min, hover_opacity_max, radial_highlight_opacity, _] =
+       tab_styling()->tab_style()->GetContrastRatioValues(IsFrameActive(),
+--- a/chrome/browser/ui/views/tabs/common/tab_view_vertical_layout.cc
++++ b/chrome/browser/ui/views/tabs/common/tab_view_vertical_layout.cc
+@@ -3,6 +3,8 @@
+ // found in the LICENSE file.
+ 
+ #include "chrome/browser/ui/views/tabs/common/tab_view_vertical_layout.h"
++
++#include <algorithm>
+ 
+ #include "base/command_line.h"
+ #include "chrome/browser/glic/browser_ui/tab_underline_view.h"
+@@ -22,6 +24,8 @@
+ constexpr int kTitleMinWidth = 10;
+ constexpr int kHorizontalInset = 7;
+ constexpr int kDefaultPadding = 4;
++// How much higher a tab is while an agent has its page.
++constexpr int kHolderHeight = 14;
+ }  // namespace
+ 
+ TabViewVerticalLayout::TabViewVerticalLayout() = default;
+@@ -50,9 +54,12 @@
+     const views::SizeBounds& size_bounds) const {
+   const int width =
+       size_bounds.width().value_or(tabs::kVerticalTabStripUncollapsedMaxWidth);
++  const bool shows_holder = !TabView().holder_->GetText().empty() &&
++                            !TabView().pinned_ && !TabView().collapsed_;
+   const int height = GetLayoutConstant(
+       TabView().pinned_ ? LayoutConstant::kVerticalTabPinnedHeight
+-                        : LayoutConstant::kVerticalTabHeight);
++                        : LayoutConstant::kVerticalTabHeight) +
++                     (shows_holder ? kHolderHeight : 0);
+   views::ProposedLayout layouts;
+   layouts.host_size = gfx::Size(width, height);
+ 
+@@ -95,6 +102,22 @@
+           gfx::Rect(bounds_remaining.x(), bounds_remaining.y(), 0, 0));
+     }
+   }
++
++  // It's under the title, which goes up to leave it room.
++  gfx::Rect holder_bounds;
++  if (shows_holder) {
++    const auto title =
++        std::ranges::find(layouts.child_layouts, TabView().title_.get(),
++                          &views::ChildLayout::child_view);
++    CHECK(title != layouts.child_layouts.end());
++    const int holder_height = TabView().holder_->GetLineHeight();
++    title->bounds.Offset(0, -holder_height / 2);
++    holder_bounds = title->bounds;
++    holder_bounds.set_y(title->bounds.bottom());
++    holder_bounds.set_height(holder_height);
++  }
++  layouts.child_layouts.emplace_back(
++      TabView().holder_.get(), !holder_bounds.IsEmpty(), holder_bounds);
+ 
+   if (TabView().glic_tab_underline_view_) {
+     const gfx::Rect glic_bounds =
+--- a/chrome/browser/password_manager/BUILD.gn
++++ b/chrome/browser/password_manager/BUILD.gn
+@@ -202,6 +202,10 @@
+     "//components/version_info",
+     "//extensions/buildflags",
+   ]
++
++  if (is_win) {
++    deps += [ "//chrome/browser/munkin/agents:page_guard" ]
++  }
+ 
+   if (is_android) {
+     sources += [
+--- a/chrome/browser/password_manager/chrome_password_manager_client.cc
++++ b/chrome/browser/password_manager/chrome_password_manager_client.cc
+@@ -157,6 +157,10 @@
+ #include "services/network/public/cpp/shared_url_loader_factory.h"
+ #include "ui/base/l10n/l10n_util.h"
+ 
++#if BUILDFLAG(IS_WIN)
++#include "chrome/browser/munkin/agents/page_guard.h"
++#endif
++
+ #if BUILDFLAG(SAFE_BROWSING_AVAILABLE)
+ #include "chrome/browser/safe_browsing/advanced_protection/advanced_protection_status_manager.h"
+ #include "chrome/browser/safe_browsing/advanced_protection/advanced_protection_status_manager_factory.h"
+@@ -304,6 +308,13 @@
+ bool ChromePasswordManagerClient::IsFillingEnabled(
+     const url::Origin& origin,
+     base::optional_ref<const GURL> url) const {
++#if BUILDFLAG(IS_WIN)
++  // An agent is using it.
++  if (munkin::PageGuard::IsAgentPage(web_contents())) {
++    return false;
++  }
++#endif
++
+   if (origin.opaque() &&
+       base::FeatureList::IsEnabled(
+           password_manager::features::kPasswordBlockOpaqueOrigins)) {
+--- a/chrome/browser/ui/autofill/BUILD.gn
++++ b/chrome/browser/ui/autofill/BUILD.gn
+@@ -279,6 +279,10 @@
+     ]
+   }
+ 
++  if (is_win) {
++    deps += [ "//chrome/browser/munkin/agents:page_guard" ]
++  }
++
+   if (is_mac) {
+     sources += [ "autofill_popup_controller_impl_mac.mm" ]
+     deps += [ "//chrome/browser/ui/cocoa" ]
+--- a/chrome/browser/ui/autofill/chrome_autofill_client.cc
++++ b/chrome/browser/ui/autofill/chrome_autofill_client.cc
+@@ -212,6 +212,10 @@
+ #include "url/gurl.h"
+ #include "url/origin.h"
+ 
++#if BUILDFLAG(IS_WIN)
++#include "chrome/browser/munkin/agents/page_guard.h"
++#endif
++
+ #if BUILDFLAG(IS_ANDROID)
+ #include "chrome/browser/android/preferences/autofill/settings_navigation_helper.h"
+ #include "chrome/browser/android/tab_android.h"
+@@ -1108,6 +1112,13 @@
+ }
+ 
+ bool ChromeAutofillClient::IsAutofillEnabled() const {
++#if BUILDFLAG(IS_WIN)
++  // An agent is using it.
++  if (munkin::PageGuard::IsAgentPage(web_contents())) {
++    return false;
++  }
++#endif
++
+   if (IsAutofillProfileEnabled() || AutofillClient::GetPaymentsAutofillClient()
+                                         ->IsAutofillPaymentMethodsEnabled()) {
+     return true;
+@@ -1128,6 +1139,13 @@
+ }
+ 
+ bool ChromeAutofillClient::IsAutofillProfileEnabled() const {
++#if BUILDFLAG(IS_WIN)
++  // An agent is using it.
++  if (munkin::PageGuard::IsAgentPage(web_contents())) {
++    return false;
++  }
++#endif
++
+   if (!prefs::IsAutofillProfileEnabled(GetPrefs())) {
+     return false;
+   }
+@@ -1150,6 +1168,13 @@
+ }
+ 
+ bool ChromeAutofillClient::IsAutocompleteEnabled() const {
++#if BUILDFLAG(IS_WIN)
++  // An agent is using it.
++  if (munkin::PageGuard::IsAgentPage(web_contents())) {
++    return false;
++  }
++#endif
++
+   return prefs::IsAutocompleteEnabled(GetPrefs());
+ }
+ 
+@@ -1163,6 +1188,13 @@
+ }
+ 
+ bool ChromeAutofillClient::IsPasswordManagerEnabled() const {
++#if BUILDFLAG(IS_WIN)
++  // An agent is using it.
++  if (munkin::PageGuard::IsAgentPage(web_contents())) {
++    return false;
++  }
++#endif
++
+   password_manager::PasswordManagerSettingsService* settings_service =
+       PasswordManagerSettingsServiceFactory::GetForProfile(GetProfile());
+   return settings_service &&
+--- a/chrome/browser/ui/autofill/payments/BUILD.gn
++++ b/chrome/browser/ui/autofill/payments/BUILD.gn
+@@ -130,6 +130,10 @@
+     "//components/user_prefs",
+     "//components/webauthn/content/browser",
+   ]
++
++  if (is_win) {
++    deps += [ "//chrome/browser/munkin/agents:page_guard" ]
++  }
+ 
+   if (is_android) {
+     sources += [
+--- a/chrome/browser/ui/autofill/payments/chrome_payments_autofill_client.cc
++++ b/chrome/browser/ui/autofill/payments/chrome_payments_autofill_client.cc
+@@ -81,6 +81,10 @@
+ #include "services/network/public/cpp/shared_url_loader_factory.h"
+ #include "url/gurl.h"
+ 
++#if BUILDFLAG(IS_WIN)
++#include "chrome/browser/munkin/agents/page_guard.h"
++#endif
++
+ #if BUILDFLAG(IS_ANDROID)
+ #include "chrome/browser/android/preferences/autofill/settings_navigation_helper.h"
+ #include "chrome/browser/keyboard_accessory/android/manual_filling_controller.h"
+@@ -874,6 +878,13 @@
+ }
+ 
+ bool ChromePaymentsAutofillClient::IsAutofillPaymentMethodsEnabled() const {
++#if BUILDFLAG(IS_WIN)
++  // An agent is using it.
++  if (munkin::PageGuard::IsAgentPage(web_contents())) {
++    return false;
++  }
++#endif
++
+   if (!autofill_payment_methods_supported_ ||
+       !prefs::IsAutofillPaymentMethodsEnabled(
+           Profile::FromBrowserContext(web_contents()->GetBrowserContext())
+--- a/chrome/browser/permissions/BUILD.gn
++++ b/chrome/browser/permissions/BUILD.gn
+@@ -180,6 +180,10 @@
+     deps += [ "//extensions/browser/mime_handler" ]
+   }
+ 
++  if (is_win) {
++    deps += [ "//chrome/browser/munkin/agents:page_guard" ]
++  }
++
+   if (is_chromeos) {
+     deps += [
+       "//chrome/browser/ash/app_mode/isolated_web_app",
+--- a/chrome/browser/permissions/chrome_permissions_client.cc
++++ b/chrome/browser/permissions/chrome_permissions_client.cc
+@@ -90,6 +90,10 @@
+ #include "net/base/registry_controlled_domains/registry_controlled_domain.h"
+ #include "services/metrics/public/cpp/ukm_recorder.h"
+ #include "ui/base/l10n/l10n_util.h"
++
++#if BUILDFLAG(IS_WIN)
++#include "chrome/browser/munkin/agents/page_guard.h"
++#endif
+ #include "url/origin.h"
+ 
+ #if BUILDFLAG(IS_ANDROID)
+@@ -1150,6 +1154,12 @@
+ 
+ bool ChromePermissionsClient::IsActorOperatingOnWebContents(
+     content::WebContents* web_contents) const {
++#if BUILDFLAG(IS_WIN)
++  if (munkin::PageGuard::IsAgentPage(web_contents)) {
++    return true;
++  }
++#endif
++
+   auto* actor_service =
+       actor::ActorKeyedService::Get(web_contents->GetBrowserContext());
+   if (!actor_service) {
+--- a/chrome/browser/tab_contents/form_interaction_tab_helper.h
++++ b/chrome/browser/tab_contents/form_interaction_tab_helper.h
+@@ -7,7 +7,12 @@
+ 
+ #include <memory>
+ 
++#include "base/callback_list.h"
+ #include "ui/base/unowned_user_data/scoped_unowned_user_data.h"
++
++namespace content {
++class WebContents;
++}
+ 
+ namespace performance_manager {
+ class GraphOwned;
+@@ -42,7 +47,12 @@
+  private:
+   class GraphObserver;
+ 
++  void OnWillDiscardContents(tabs::TabInterface* tab,
++                             content::WebContents* old_contents,
++                             content::WebContents* new_contents);
++
+   bool had_form_interaction_ = false;
++  base::CallbackListSubscription will_discard_subscription_;
+ 
+   ui::ScopedUnownedUserData<FormInteractionTabHelper> scoped_unowned_user_data_;
+ };
+--- a/chrome/browser/tab_contents/form_interaction_tab_helper.cc
++++ b/chrome/browser/tab_contents/form_interaction_tab_helper.cc
+@@ -6,6 +6,7 @@
+ 
+ #include "base/check.h"
+ #include "base/check_op.h"
++#include "base/functional/bind.h"
+ #include "base/memory/weak_ptr.h"
+ #include "components/performance_manager/public/graph/graph.h"
+ #include "components/performance_manager/public/graph/page_node.h"
+@@ -87,7 +88,10 @@
+ }
+ 
+ FormInteractionTabHelper::FormInteractionTabHelper(tabs::TabInterface& tab)
+-    : scoped_unowned_user_data_(tab.GetUnownedUserDataHost(), *this) {}
++    : will_discard_subscription_(tab.RegisterWillDiscardContents(
++          base::BindRepeating(&FormInteractionTabHelper::OnWillDiscardContents,
++                              base::Unretained(this)))),
++      scoped_unowned_user_data_(tab.GetUnownedUserDataHost(), *this) {}
+ 
+ FormInteractionTabHelper::~FormInteractionTabHelper() = default;
+ 
+@@ -95,6 +99,19 @@
+ FormInteractionTabHelper* FormInteractionTabHelper::From(
+     tabs::TabInterface* tab) {
+   return Get(tab->GetUnownedUserDataHost());
++}
++
++void FormInteractionTabHelper::OnWillDiscardContents(
++    tabs::TabInterface* tab,
++    content::WebContents* old_contents,
++    content::WebContents* new_contents) {
++  // What someone gives to an agent comes back with what it has typed.
++  const base::WeakPtr<performance_manager::PageNode> page_node =
++      performance_manager::PerformanceManager::IsAvailable()
++          ? performance_manager::PerformanceManager::
++                GetPrimaryPageNodeForWebContents(new_contents)
++          : nullptr;
++  had_form_interaction_ = page_node && page_node->HadFormInteraction();
+ }
+ 
+ bool FormInteractionTabHelper::had_form_interaction() const {
+--- a/chrome/browser/resource_coordinator/BUILD.gn
++++ b/chrome/browser/resource_coordinator/BUILD.gn
+@@ -137,6 +137,10 @@
+       "//components/ukm/content",
+       "//ui/message_center",
+     ]
++
++    if (is_win) {
++      deps += [ "//chrome/browser/munkin/agents:given_tab_mark" ]
++    }
+   }
+ }
+ 
+--- a/chrome/browser/resource_coordinator/tab_lifecycle_unit.cc
++++ b/chrome/browser/resource_coordinator/tab_lifecycle_unit.cc
+@@ -46,6 +46,10 @@
+ #include "third_party/abseil-cpp/absl/cleanup/cleanup.h"
+ #include "url/gurl.h"
+ 
++#if BUILDFLAG(IS_WIN)
++#include "chrome/browser/munkin/agents/given_tab_mark.h"
++#endif
++
+ namespace resource_coordinator {
+ 
+ namespace {
+@@ -364,6 +368,13 @@
+     return false;
+   }
+ 
++#if BUILDFLAG(IS_WIN)
++  // An agent has what was in the tab, which has to come back to it.
++  if (!munkin::GetGivenTabHolder(web_contents()).empty()) {
++    return false;
++  }
++#endif
++
+   const base::TimeTicks discard_start_time = NowTicks();
+ 
+   last_discard_time_ = discard_start_time;

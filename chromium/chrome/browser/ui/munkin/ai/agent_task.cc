@@ -90,11 +90,14 @@ AgentTask::AgentTask(AgentsService* service,
       profile_(profile) {
   log_subscription_ = service->log().RegisterAdded(
       base::BindRepeating(&AgentTask::OnLogged, base::Unretained(this)));
+  agents_subscription_ = service->RegisterChanged(
+      base::BindRepeating(&AgentTask::GiveTab, base::Unretained(this)));
   // It may destroy this.
   activity_subscription_ = service->RegisterActivity(std::move(on_changed));
 }
 
 AgentTask::~AgentTask() {
+  agents_subscription_ = {};
   log_subscription_ = {};
   activity_subscription_ = {};
   host_.reset();
@@ -135,9 +138,28 @@ void AgentTask::Begin() {
   }
 }
 
+void AgentTask::Give(tabs::TabHandle tab) {
+  given_tab_ = tab;
+  GiveTab();
+}
+
+void AgentTask::GiveTab() {
+  tabs::TabInterface* const tab = given_tab_.Get();
+  Agent* const agent = GetAgent();
+  if (!tab || !agent) {
+    return;
+  }
+  given_tab_ = tabs::TabHandle::Null();
+  if (!agent->pages().CheckTab(tab)) {
+    agent->TakeTab(tab);
+  }
+}
+
 void AgentTask::End() {
   end_ = base::Time::Now();
+  given_tab_ = tabs::TabHandle::Null();
   if (Agent* const agent = GetAgent()) {
+    agent->pages().ReturnAllTabs(MakeTakenBackError());
     agent->set_is_resting(true);
     service_->OnActivity();
   }

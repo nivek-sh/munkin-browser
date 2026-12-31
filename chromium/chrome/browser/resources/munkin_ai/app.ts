@@ -19,7 +19,7 @@ import {getHtml} from './app.html.js';
 import type {Question} from './browser_proxy.js';
 import {browser} from './browser_proxy.js';
 import {isWebUrl} from './markdown.js';
-import type {Action, AgentsState, Choice, Message, Model, State, Tab, TabsToShare, Task} from './types.js';
+import type {Action, AgentsState, Choice, Message, Model, State, Tab, TabsToShare, TabToGive, Task} from './types.js';
 
 // How far from the end the answers keep scrolling the list, in pixels.
 const SCROLL_MARGIN = 40;
@@ -58,6 +58,8 @@ export class MunkinAiAppElement extends MunkinAiAppElementBase {
       sharesSelection_: {type: Boolean},
       sharesTabList_: {type: Boolean},
       sharedTabs_: {type: Array},
+      givenTab_: {type: Object},
+      tabToGive_: {type: Object},
       menu_: {type: String},
       menuIndex_: {type: Number},
       mention_: {type: String},
@@ -81,6 +83,10 @@ export class MunkinAiAppElement extends MunkinAiAppElementBase {
   protected accessor sharesSelection_: boolean = false;
   protected accessor sharesTabList_: boolean = false;
   protected accessor sharedTabs_: Tab[] = [];
+  // The one that the agent uses to do what it's asked for, or that it can't.
+  protected accessor givenTab_: TabToGive|null = null;
+  // The one that's showing, while there's a menu to choose it.
+  protected accessor tabToGive_: TabToGive|null = null;
 
   protected accessor menu_: 'none'|'add'|'mention'|'choice' = 'none';
   // The tab that Enter chooses in the menu of the mentions.
@@ -127,7 +133,11 @@ export class MunkinAiAppElement extends MunkinAiAppElementBase {
     this.addWebUiListener(
         'agents', (agents: AgentsState) => this.setAgents_(agents));
     browser.getState().then(state => this.setState_(state));
-    browser.getAgents().then(agents => this.setAgents_(agents));
+    browser.getAgents().then(agents => {
+      this.setAgents_(agents);
+      this.takeOfferedTab_();
+    });
+    this.addWebUiListener('tab-offered', () => this.takeOfferedTab_());
     // The column takes the focus when it opens.
     window.addEventListener('focus', () => this.$.question.focus());
     document.addEventListener('pointerdown', e => {
@@ -485,13 +495,41 @@ export class MunkinAiAppElement extends MunkinAiAppElementBase {
   // The page, unless it's one of the browser or someone has taken it out.
   protected getPage_(): Tab|null {
     const page = this.state_?.page ?? null;
-    return this.sharesPage_ && page &&
+    // It's more than seeing it.
+    return this.sharesPage_ && page && this.getGivenTab_()?.tab !== page.tab &&
             !this.sharedTabs_.some(tab => tab.tab === page.tab) ?
         page :
         null;
   }
 
+  // Someone has chosen to give a tab in its menu.
+  private async takeOfferedTab_() {
+    const tab = this.agents_ ? await browser.getTabToGive(true) : null;
+    if (tab) {
+      this.setAgentMode_(true);
+      this.givenTab_ = tab;
+      this.updateModels_();
+      this.$.question.focus();
+    }
+  }
+
+  // It isn't for the questions that nobody does anything for.
+  protected getGivenTab_(): TabToGive|null {
+    return this.isAgentMode_() && !this.isTaskLive_() ? this.givenTab_ : null;
+  }
+
+  protected onGiveClick_() {
+    this.givenTab_ = this.tabToGive_;
+    this.closeMenu_();
+  }
+
+  protected onRemoveGivenClick_() {
+    this.givenTab_ = null;
+    this.$.question.focus();
+  }
+
   private resetAttachments_() {
+    this.givenTab_ = null;
     this.sharedTabs_ = [];
     this.sharesSelection_ = false;
     this.sharesTabList_ = false;
@@ -519,7 +557,12 @@ export class MunkinAiAppElement extends MunkinAiAppElementBase {
       this.menu_ = 'none';
       return;
     }
-    this.available_ = await browser.getTabs();
+    const [available, tabToGive] = await Promise.all([
+      browser.getTabs(),
+      this.isAgentMode_() ? browser.getTabToGive(false) : null,
+    ]);
+    this.available_ = available;
+    this.tabToGive_ = tabToGive;
     this.menu_ = 'add';
     await this.updateComplete;
     this.shadowRoot.querySelector<HTMLElement>('.menu button')?.focus();
@@ -637,7 +680,7 @@ export class MunkinAiAppElement extends MunkinAiAppElementBase {
 
   protected canSend_(): boolean {
     return !!this.state_ && !this.state_.isBusy && this.canWrite_() &&
-        !!this.question_.trim();
+        !this.getGivenTab_()?.problem && !!this.question_.trim();
   }
 
   protected onQuestionInput_() {
@@ -677,6 +720,7 @@ export class MunkinAiAppElement extends MunkinAiAppElementBase {
       tabs: this.getTabsToAsk_(),
       selection: this.sharesSelection_,
       tabList: this.sharesTabList_,
+      give: this.getGivenTab_()?.tab,
       task: this.getTask_(),
     });
     this.question_ = '';
@@ -694,7 +738,9 @@ export class MunkinAiAppElement extends MunkinAiAppElementBase {
 
   private getTabsToAsk_(): number[] {
     const page = this.getPage_();
-    return [...(page ? [page] : []), ...this.sharedTabs_].map(tab => tab.tab);
+    return [...(page ? [page] : []), ...this.sharedTabs_]
+        .map(tab => tab.tab)
+        .filter(tab => tab !== this.getGivenTab_()?.tab);
   }
 
   private ask_(question: Question) {
@@ -732,7 +778,10 @@ export class MunkinAiAppElement extends MunkinAiAppElementBase {
       const sources = question.sources ?? [];
       this.ask_({
         text: question.text,
-        tabs: sources.flatMap(({tab}) => tab === undefined ? [] : [tab]),
+        tabs: sources.flatMap(
+            ({type, tab}) =>
+                tab === undefined || type === 'given' ? [] : [tab]),
+        give: sources.find(({type}) => type === 'given')?.tab,
         selection: sources.some(({type}) => type === 'selection'),
         tabList: sharesTabList || sources.some(({type}) => type === 'tabs'),
         isRetry: true,

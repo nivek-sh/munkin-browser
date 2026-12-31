@@ -170,6 +170,9 @@ void AiPageHandler::HandleAsk(const base::ListValue& args) {
   attachments.selection = question.FindBool("selection").value_or(false);
   attachments.tab_list = question.FindBool("tabList").value_or(false);
   attachments.is_retry = question.FindBool("isRetry").value_or(false);
+  if (const std::optional<int> given = question.FindInt("give")) {
+    attachments.given_tab = tabs::TabHandle(*given);
+  }
   if (const base::DictValue* const task = question.FindDict("task")) {
     const std::string* const profile = task->FindString("profile");
     const std::string* const mode = task->FindString("mode");
@@ -291,9 +294,8 @@ base::Value AiPageHandler::GetPage() {
   BrowserWindowInterface* const browser = GetBrowser();
   tabs::TabInterface* const tab =
       browser ? browser->GetActiveTabInterface() : nullptr;
-  return tab && CanSharePage(tab->GetContents()->GetLastCommittedURL())
-             ? base::Value(DescribeTab(tab))
-             : base::Value();
+  return tab && CanShareTab(tab) ? base::Value(DescribeTab(tab))
+                                 : base::Value();
 }
 
 void AiPageHandler::SendState() {

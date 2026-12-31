@@ -186,6 +186,13 @@ AgentPage::CreateContents(Owner* owner, Profile* profile, const Space& space) {
   return contents;
 }
 
+// static
+void AgentPage::PrepareTaken(Owner* owner,
+                             const std::string& space,
+                             content::WebContents* contents) {
+  PrepareContents(owner, space, /*opener=*/nullptr, contents);
+}
+
 base::ListValue AgentPage::TakeEvents() {
   return std::exchange(events_, base::ListValue());
 }
@@ -223,6 +230,7 @@ void AgentPage::Sleep() {
   is_asleep_ = true;
   capturer_.RunAndReset();
   contents_->UpdateWebContentsVisibility(content::Visibility::HIDDEN);
+  owner_->OnPageAsleep(this);
 }
 
 void AgentPage::GiveToPerson(Helper* helper) {
@@ -254,6 +262,9 @@ void AgentPage::TakeBack() {
 }
 
 std::unique_ptr<content::WebContents> AgentPage::ReleaseContents() {
+  if (helper_) {
+    helper_->LetGo(contents_.get());
+  }
   sleep_timer_.Stop();
   driver_.reset();
   capturer_.RunAndReset();
@@ -461,7 +472,7 @@ void AgentPage::CloseContents(content::WebContents* source) {
       FROM_HERE, base::BindOnce(
                      [](base::WeakPtr<AgentPage> page) {
                        if (page) {
-                         page->owner_->ClosePage(page.get());
+                         page->owner_->OnPageDone(page.get());
                        }
                      },
                      weak_factory_.GetWeakPtr()));

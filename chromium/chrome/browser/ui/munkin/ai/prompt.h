@@ -50,6 +50,9 @@ struct Prompt {
   std::vector<PromptMessage> history;
   std::vector<SharedPage> pages;
   std::string selection;
+  // The tab that the person gives it to work there, or empty.
+  std::string given_title;
+  std::string given_url;
   // The tabs of the space, and the names of the spaces.
   std::vector<ListedTab> tabs;
   std::vector<std::string> spaces;

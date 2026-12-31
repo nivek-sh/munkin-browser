@@ -648,16 +648,24 @@ Con la A, en la pregunta de un sitio: «Solo esta vez», «Mientras siga conecta
 | | Opción | Notas |
 |---|---|---|
 | **A** (elegida) | Leerlas, si el espacio lo permite. Actuar, solo en páginas propias | Lo que pide el «hecho» de la fase. Nadie pelea por una pestaña |
-| **B** (elegida también, si el perfil lo permite) | Además, «Dar esta pestaña al agente» desde su menú: sale de la barra, pasa a ser del agente y vuelve al terminar | Útil para «termina tú este formulario». Es la parte 7.7 |
+| **B** (elegida también, si el perfil lo permite) | Además, «Dar esta pestaña al agente» desde su menú: se queda en su sitio, marcada con quién la tiene, y vuelve al terminar | Útil para «termina tú este formulario». Es la parte 7.7 |
 | C | Actuar en cualquier pestaña de un espacio con permiso | Dos manos en la misma página. No se recomienda |
 
-Con la B:
+Con la B, según la maqueta aprobada el 2026-12-31 (1A, 2A y 3A):
 
+- La pestaña no sale de la lista: lleva un cursor y una segunda línea, «La tiene Claude Code». Al abrirla hay una
+  página tranquila con lo último que ha hecho el agente, «Ver» y «Recuperarla».
 - Solo la persona la da: desde el menú de la pestaña, o con «+» en la columna antes de lanzar. El agente
   no puede pedirla.
 - El menú solo ofrece los agentes cuyo perfil tiene «Darle pestañas», acceso «Actuar» a ese espacio y ese
   sitio permitido.
-- Vuelve a su sitio cuando el agente la cierra, termina, se le para o la persona la reclama.
+- Vuelve sola cuando el agente la cierra, termina, se le para, se desconecta o lleva 10 minutos sin usarla, o cuando
+  la persona la recupera. Vuelve como la dejó el agente, sin recargar, y con un punto si no se estaba mirando.
+- Darla permite el sitio en el que está, solo para esa página. En los demás se pregunta como siempre.
+- Escribir otra dirección en la pestaña también la recupera. Si se cierra, el agente se queda sin ella; si se cierra su
+  ventana entera, el agente termina con la página aparte.
+- Mientras está dada no se puede hibernar, ni a mano, ni por memoria, ni desde una extensión.
+- Al agente de otro programa hay que decirle allí qué hacer con ella: la página lo recuerda.
 
 ### 6.4 El icono junto al reloj
 
@@ -1323,6 +1331,20 @@ Resultado (2026-12-31), en claro y en oscuro:
 - Pruebas: dar y recuperar en mitad de una acción, con el agente parado, cerrando Munkin y en una carpeta.
   Que con el perfil sin «Darle pestañas» el menú no la ofrezca y el servicio la rechace.
 - Hecho: un formulario a medias en una pestaña lo termina el agente y la pestaña vuelve a donde estaba.
+
+Resultado (2026-12-31), en claro y en oscuro, en `build/pruebas/agentes` (`give…` y `colgive`). Cómo funciona: 6.3.
+
+- **Un formulario a medias** pasa al agente con lo que tenía escrito, y vuelve sin recargar con lo que él ha añadido.
+- **Vuelve bien** al terminar, al pararlo, al cerrarse el programa, al apagar los agentes y al recuperarla mientras
+  espera, escribe o pregunta algo. También si está hibernada, fijada, en una carpeta, al lado de otra, en otra
+  ventana o en un contenedor, que conserva su sesión.
+- **Si Munkin se cierra de golpe** con una pestaña dada, al restaurarla abre su dirección, sin lo que estaba a medias.
+- **Direcciones y tarjetas:** una dirección guardada se le ofrece a la persona, no mientras tiene la pestaña el agente, y
+  otra vez al volver. Las tarjetas van por el mismo camino, pero no se han probado aparte. El gestor de contraseñas
+  viene apagado de Helium; aun así, tampoco rellenaría ahí.
+- **En la columna**, «Darle esta pestaña» está en el «+» y se ve qué se le dio.
+- **Con las pestañas en horizontal** funciona igual, pero solo se marca con el cursor: no hay sitio para la segunda línea.
+- Sin probar: dársela a Claude Code o Codex de verdad desde T3 Code.
 
 ### 8.3 Tamaño
 

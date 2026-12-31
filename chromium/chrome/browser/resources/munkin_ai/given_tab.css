@@ -1,0 +1,57 @@
+/* Copyright 2026 The Munkin Authors
+ * You can use, redistribute, and/or modify this source code under
+ * the terms of the GPL-3.0 license that can be found in the LICENSE file. */
+
+/* #css_wrapper_metadata_start
+ * #type=style-lit
+ * #import=./munkin_ai_style.css.js
+ * #include=munkin-ai-style
+ * #css_wrapper_metadata_end */
+
+:host {
+  align-items: center;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+  height: 100%;
+  justify-content: center;
+  line-height: 1.5;
+  padding: 24px 24px 12vh;
+  text-align: center;
+}
+
+.icon {
+  color: var(--dim);
+  height: 32px;
+  stroke-width: 1.2;
+  width: 32px;
+}
+
+h1 {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.35;
+  margin: 14px 0 6px;
+  max-width: 460px;
+}
+
+p {
+  color: var(--dim);
+  margin: 0;
+  max-width: 460px;
+  overflow-wrap: anywhere;
+}
+
+.time {
+  white-space: nowrap;
+}
+
+.buttons {
+  justify-content: center;
+  margin-top: 20px;
+}
+
+.buttons button {
+  padding: 7px 16px;
+}

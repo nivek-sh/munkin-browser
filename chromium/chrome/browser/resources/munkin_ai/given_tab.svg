@@ -1,0 +1,6 @@
+<!-- Copyright 2026 The Munkin Authors
+     You can use, redistribute, and/or modify this source code under
+     the terms of the GPL-3.0 license that can be found in the LICENSE file. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+  <path d="M4.5 3l12 6.7-5.3 1.5L9.7 16.5z" fill="#6a58c9" stroke="#fff" stroke-width="1.6" paint-order="stroke" stroke-linejoin="round"/>
+</svg>

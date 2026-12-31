@@ -27,6 +27,10 @@
 #include "mojo/public/cpp/bindings/receiver.h"
 #include "mojo/public/cpp/bindings/remote.h"
 
+namespace tabs {
+class TabInterface;
+}  // namespace tabs
+
 namespace munkin {
 
 class AgentsService;
@@ -117,6 +121,9 @@ class Agent : public mojom::AgentHost {
   // Returns the page that the person is using, or else the last one that the
   // agent has used. It's null if there's none.
   AgentPage* GetCurrentPage();
+
+  // The person gives it `tab`, which has to be one for AgentPages::CheckTab().
+  void TakeTab(tabs::TabInterface* tab);
 
   // Closes its pages that can't be where they are anymore.
   void OnSettingsChanged();

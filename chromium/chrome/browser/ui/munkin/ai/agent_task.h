@@ -22,6 +22,7 @@
 #include "chrome/browser/ui/munkin/ai/agent_protocol.h"
 #include "chrome/common/munkin/agent_mode.h"
 #include "chrome/common/munkin/agents.mojom.h"
+#include "components/tabs/public/tab_interface.h"
 #include "mojo/public/cpp/bindings/remote.h"
 
 namespace munkin {
@@ -59,6 +60,9 @@ class AgentTask {
   // The person has asked for something else, or it has finished with it.
   void Begin();
   void End();
+  // The person gives it `tab` for it. It has it as soon as it uses the browser,
+  // and until it finishes.
+  void Give(tabs::TabHandle tab);
 
   // Does it for a program that doesn't use the bridge.
   void CallTool(
@@ -79,6 +83,7 @@ class AgentTask {
             base::RepeatingClosure on_changed);
 
   void OnLogged(const AgentLogEntry& entry);
+  void GiveTab();
 
   const raw_ref<AgentsService> service_;
   // The one of the program in the settings.
@@ -92,6 +97,10 @@ class AgentTask {
   base::Time end_;
   std::vector<AgentLogEntry> entries_;
 
+  // What the agent doesn't have yet.
+  tabs::TabHandle given_tab_ = tabs::TabHandle::Null();
+
+  base::CallbackListSubscription agents_subscription_;
   base::CallbackListSubscription log_subscription_;
   base::CallbackListSubscription activity_subscription_;
   base::WeakPtrFactory<AgentTask> weak_factory_{this};

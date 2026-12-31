@@ -23,6 +23,10 @@
 
 class BrowserWindowInterface;
 
+namespace tabs {
+class TabInterface;
+}  // namespace tabs
+
 namespace munkin {
 
 class Agent;
@@ -66,6 +70,12 @@ class AiAgentsHandler : public content::WebUIMessageHandler,
   void HandleOpenRun(const base::ListValue& args);
   void HandleOpenSettings(const base::ListValue& args);
   void HandleGoToSpace(const base::ListValue& args);
+  void HandleGetTabToGive(const base::ListValue& args);
+
+  // Returns why the person can't give `tab` to the agent of the space, or an
+  // empty string if they can.
+  std::u16string WhyNotGive(tabs::TabInterface* tab);
+  void OnTabOffered();
 
   // The agent profile that the space uses. It's null for the one that only
   // uses the space, if it doesn't exist yet. `id` is what the page calls it.
@@ -117,6 +127,7 @@ class AiAgentsHandler : public content::WebUIMessageHandler,
   base::ScopedObservation<AiService, AiService::Observer> service_observation_{
       this};
   base::CallbackListSubscription agents_subscription_;
+  base::CallbackListSubscription offered_subscription_;
   base::CallbackListSubscription spaces_subscription_;
   base::WeakPtrFactory<AiAgentsHandler> weak_factory_{this};
 };

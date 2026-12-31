@@ -17,6 +17,7 @@
 #include "base/task/sequenced_task_runner.h"
 #include "base/time/time.h"
 #include "base/values.h"
+#include "build/build_config.h"
 #include "chrome/browser/bookmarks/bookmark_model_factory.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
@@ -43,6 +44,10 @@
 #include "ui/base/window_open_disposition.h"
 #include "url/gurl.h"
 #include "url/url_constants.h"
+
+#if BUILDFLAG(IS_WIN)
+#include "chrome/browser/munkin/agents/given_tab_mark.h"
+#endif
 
 namespace munkin {
 
@@ -153,14 +158,23 @@ bool CanSharePage(const GURL& url) {
   return url.SchemeIsHTTPOrHTTPS() || url.SchemeIsFile();
 }
 
+bool CanShareTab(tabs::TabInterface* tab) {
+  content::WebContents* const contents = tab->GetContents();
+#if BUILDFLAG(IS_WIN)
+  if (!GetGivenTabHolder(contents).empty()) {
+    return false;
+  }
+#endif
+  return CanSharePage(contents->GetLastCommittedURL());
+}
+
 std::vector<tabs::TabInterface*> GetTabsToShare(
     BrowserWindowInterface* browser) {
   const TabStripModel* const model = browser->GetTabStripModel();
   std::vector<tabs::TabInterface*> tabs;
   for (int i = 0; i < model->count(); ++i) {
     tabs::TabInterface* const tab = model->GetTabAtIndex(i);
-    if (!TabSpaces::IsTabHidden(tab) &&
-        CanSharePage(tab->GetContents()->GetLastCommittedURL())) {
+    if (!TabSpaces::IsTabHidden(tab) && CanShareTab(tab)) {
       tabs.push_back(tab);
     }
   }
@@ -199,9 +213,8 @@ void ReadPage(tabs::TabInterface* tab,
 
 std::string GetSelection(tabs::TabInterface* tab) {
   content::RenderWidgetHostView* const view =
-      tab && CanSharePage(tab->GetContents()->GetLastCommittedURL())
-          ? tab->GetContents()->GetRenderWidgetHostView()
-          : nullptr;
+      tab && CanShareTab(tab) ? tab->GetContents()->GetRenderWidgetHostView()
+                              : nullptr;
   return view ? Cut(base::UTF16ToUTF8(view->GetSelectedText()),
                     kMaxSelectionSize)
               : std::string();

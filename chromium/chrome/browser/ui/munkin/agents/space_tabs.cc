@@ -16,8 +16,11 @@
 #include "chrome/browser/ui/navigator/browser_navigator.h"
 #include "chrome/browser/ui/navigator/browser_navigator_params.h"
 #include "chrome/browser/ui/scoped_tabbed_browser_displayer.h"
+#include "chrome/browser/ui/tabs/tab_strip_model.h"
+#include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/storage_partition_config.h"
 #include "content/public/browser/web_contents.h"
+#include "ui/base/base_window.h"
 #include "ui/base/mojom/window_open_disposition.mojom.h"
 #include "ui/base/page_transition_types.h"
 #include "url/gurl.h"
@@ -69,6 +72,13 @@ void AddTabInSpace(Profile* profile,
                    std::unique_ptr<content::WebContents> contents) {
   const GURL url = contents->GetVisibleURL();
   Open(profile, space, url, std::move(contents));
+}
+
+void ActivateTab(tabs::TabInterface* tab) {
+  BrowserWindowInterface* const browser = tab->GetBrowserWindowInterface();
+  TabStripModel* const model = browser->GetTabStripModel();
+  model->ActivateTabAt(model->GetIndexOfTab(tab));
+  browser->GetWindow()->Activate();
 }
 
 }  // namespace munkin

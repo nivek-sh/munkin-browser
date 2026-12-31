@@ -7345,6 +7345,102 @@
     "message": "Another program is using it. Choose a different one in the settings of the agents."
   },
   {
+    "name": "IDS_MUNKIN_AGENTS_GIVE_MENU",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Menu item of a tab. It opens the list of AI programs that can use the tab for the person.",
+    "message": "Give to an agent"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_GIVE_HOLDER",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Second line of a tab that an AI program is using for the person, and its menu item with what to do about it. It’s very short.",
+    "message": "<ph name=\"NAME\">$1<ex>Claude Code</ex></ph> has it"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_GIVE_BACK",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Button and menu item of a tab that an AI program is using for the person.",
+    "message": "Take it back"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_GIVE_COLUMN",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Menu item of a tab. It opens the column of the AI to ask it for something to do in the tab.",
+    "message": "Ask for something in the column…"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_GIVE_NOBODY",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Text of the menu to give a tab to an AI program.",
+    "message": "No agent is connected"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_GIVE_NO_PROFILE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Why an AI program can’t use a tab. A profile is what the person lets it do.",
+    "message": "<ph name=\"NAME\">$1<ex>Codex</ex></ph> can’t: its profile doesn’t take tabs of yours"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_GIVE_NO_SPACE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Why an AI program can’t use a tab. A profile is what the person lets it do, and spaces are groups of tabs.",
+    "message": "<ph name=\"NAME\">$1<ex>Codex</ex></ph> can’t: its profile can’t act in this space"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_GIVE_NO_SITE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Why an AI program can’t use a tab. A profile is what the person lets it do.",
+    "message": "<ph name=\"NAME\">$1<ex>Codex</ex></ph> can’t: its profile can’t use this site"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_GIVE_NO_ROOM",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Why an AI program can’t use a tab.",
+    "message": "<ph name=\"NAME\">$1<ex>Codex</ex></ph> can’t: it has too many pages open"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_GIVEN_TITLE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Title of what a tab shows while an AI program is using it for the person.",
+    "message": "<ph name=\"NAME\">$1<ex>Claude Code</ex></ph> has this tab"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_GIVEN_TELL",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "What a tab shows until the AI program that has it uses it. The person has to go to that program.",
+    "message": "It can already use it, but it doesn’t know. Ask it there for what you want it to do with this tab."
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_STEP_GIVEN",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "A step in the list of what an agent has done, in the past.",
+    "message": "Got a tab from you"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_WATCH_STEP_BACK",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "A step in the list of what an agent has done, in the past.",
+    "message": "Gave the tab back to you"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_GIVE_THIS",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Menu item of the column of the AI. The AI uses the tab that’s showing to do what the person asks for.",
+    "message": "Give it this tab"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_GIVE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "What goes with what the person asks the AI to do: a tab for it to use.",
+    "message": "Give it “<ph name=\"TITLE\">$1<ex>Application form</ex></ph>”"
+  },
+  {
+    "name": "IDS_MUNKIN_AGENTS_TASK_GAVE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "What went with what the person asked the AI to do: a tab for it to use.",
+    "message": "You gave it “<ph name=\"TITLE\">$1<ex>Application form</ex></ph>”"
+  },
+  {
     "name": "IDS_HELIUM_ONBOARDING_PAGE_TITLE",
     "source": "components/helium_onboarding/helium_onboarding_strings.grdp",
     "context": "The title of the Helium setup onboarding page.",

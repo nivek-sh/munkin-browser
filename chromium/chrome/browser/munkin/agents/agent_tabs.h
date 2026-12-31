@@ -45,6 +45,29 @@ std::optional<AgentTab> FindAgentTab(
     const std::vector<std::string>& blocked_everywhere,
     int id);
 
+// Returns the id of the space whose permissions count for `tab`, or an empty
+// string if its window doesn't have any. A tab that is pinned in all of them is
+// in the one that the window shows.
+std::string GetSpaceToUse(Profile* profile, tabs::TabInterface* tab);
+
+// Why an agent can't have a tab of the person.
+enum class NoTab {
+  // Nobody can: it isn't a page of the web, for example.
+  kPage,
+  // The person doesn't let it have any.
+  kProfile,
+  kSpace,
+  kSite,
+  kTooMany,
+};
+
+// Returns nothing if the person can give `tab` to an agent with `permissions`.
+std::optional<NoTab> CheckTabToGive(
+    Profile* profile,
+    const AgentProfile& permissions,
+    const std::vector<std::string>& blocked_everywhere,
+    tabs::TabInterface* tab);
+
 }  // namespace munkin
 
 #endif  // CHROME_BROWSER_MUNKIN_AGENTS_AGENT_TABS_H_

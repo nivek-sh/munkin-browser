@@ -67,6 +67,8 @@ class AgentWindow : public views::WidgetDelegate, public ThemeServiceObserver {
   // Shows `agent`, or all of them if it's null, and brings the window to the
   // front.
   void Show(Agent* agent);
+  // Shows `agent` with the page with the id `page`.
+  void ShowPageOf(Agent& agent, const std::string& page);
   // Shows `agent` with the page with the id `page` in the hands of the person.
   void ShowInControl(Agent& agent, const std::string& page);
 
@@ -152,6 +154,8 @@ class AgentWindow : public views::WidgetDelegate, public ThemeServiceObserver {
   raw_ptr<views::MdTextButton> stop_button_;
 
   base::CallbackListSubscription activity_subscription_;
+  // For the pages that go somewhere else while the person uses them.
+  base::CallbackListSubscription let_go_subscription_;
   std::unique_ptr<views::Widget> widget_;
   base::ScopedObservation<ThemeService, ThemeServiceObserver>
       theme_observation_{this};

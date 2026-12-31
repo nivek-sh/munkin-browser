@@ -15,6 +15,7 @@
 #include "base/scoped_observation.h"
 #include "chrome/browser/ui/munkin/ai/ai_service.h"
 #include "components/prefs/pref_change_registrar.h"
+#include "components/tabs/public/tab_interface.h"
 #include "ui/base/metadata/metadata_header_macros.h"
 #include "ui/base/unowned_user_data/scoped_unowned_user_data.h"
 #include "ui/views/controls/resize_area_delegate.h"
@@ -69,6 +70,16 @@ class AiColumn : public views::View,
   // page that's showing if it can be shared.
   void Ask(const std::string& question);
 
+  // Whether SetOpen() would open it.
+  bool CanOpen() const;
+  // Opens it to ask for something that an agent has to do in `tab`.
+  void OfferTab(tabs::TabHandle tab);
+  // Returns the last one of OfferTab(), which is null if the page of the column
+  // already has it.
+  tabs::TabHandle TakeOfferedTab();
+  base::CallbackListSubscription RegisterTabOffered(
+      base::RepeatingClosure callback);
+
   bool IsRightAligned() const;
 
   // The one that someone has chosen, or less if there isn't so much space. Zero
@@ -103,7 +114,10 @@ class AiColumn : public views::View,
   raw_ptr<views::WebView> web_view_ = nullptr;
   raw_ptr<views::ResizeArea> resize_area_ = nullptr;
 
+  tabs::TabHandle offered_tab_ = tabs::TabHandle::Null();
+
   base::RepeatingClosureList open_changed_callbacks_;
+  base::RepeatingClosureList tab_offered_callbacks_;
   PrefChangeRegistrar pref_registrar_;
   base::ScopedObservation<AiService, AiService::Observer> service_observation_{
       this};

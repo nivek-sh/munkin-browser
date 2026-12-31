@@ -56,6 +56,10 @@ struct AgentLogEntry {
 
 // What goes before AgentLogEntry::tool when it's a question.
 inline constexpr std::string_view kAsked = "ask_";
+// AgentLogEntry::tool of a tab that the person has given to the agent, and
+// AgentLogEntry::detail of a page that has gone back to its tab.
+inline constexpr std::string_view kGivenTab = "tab_given";
+inline constexpr std::string_view kBackInTab = "tab";
 // AgentLogEntry::detail of the questions that the person hasn't been asked. It
 // was the mode of the agent, its full access, or the AI that looks at them.
 inline constexpr std::string_view kModeReply = "mode";

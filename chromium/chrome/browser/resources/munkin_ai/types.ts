@@ -29,8 +29,13 @@ export interface Tab {
   url: string;
 }
 
+export interface TabToGive extends Tab {
+  // Why it can't be given to the agent, or empty if it can.
+  problem: string;
+}
+
 export interface Source {
-  type: 'page'|'selection'|'tabs';
+  type: 'page'|'selection'|'tabs'|'given';
   // None in the conversations that come from the disk.
   tab?: number;
   title?: string;

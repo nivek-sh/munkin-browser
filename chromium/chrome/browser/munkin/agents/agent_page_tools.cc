@@ -406,7 +406,12 @@ void AgentPageTools::CallNow(const std::string& tool,
     if (AgentPage* const page =
             FindPage(GetString(arguments, "page"), answer)) {
       base::DictValue about;
-      about.Set("closed", page->id());
+      if (pages_.GetTab(*page)) {
+        about.Set("given_back", page->id());
+        answer.SetDetail(std::string(kBackInTab));
+      } else {
+        about.Set("closed", page->id());
+      }
       pages_.ClosePage(page);
       answer.Succeed(about);
     }

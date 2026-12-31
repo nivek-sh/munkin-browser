@@ -116,6 +116,18 @@ class PersonHelper : public AgentPage::Helper {
   content::JavaScriptDialogManager* GetDialogManager() override {
     return javascript_dialogs::AppModalDialogManager::GetInstance();
   }
+  void LetGo(content::WebContents* contents) override {
+    callbacks_.Notify(contents);
+  }
+
+  // Runs `callback` when a window can't have some contents anymore.
+  base::CallbackListSubscription RegisterLetGo(
+      base::RepeatingCallback<void(content::WebContents*)> callback) {
+    return callbacks_.Add(std::move(callback));
+  }
+
+ private:
+  base::RepeatingCallbackList<void(content::WebContents*)> callbacks_;
 };
 
 std::unique_ptr<views::Label> CreateLabel(int style) {
@@ -376,6 +388,14 @@ AgentWindow::AgentWindow(AgentsService* service,
   web_view_ = middle_->AddChildView(
       std::make_unique<views::WebView>(service->profile()));
   web_view_->SetVisible(false);
+  let_go_subscription_ = PersonHelper::Get()->RegisterLetGo(base::BindRepeating(
+      [](views::WebView* view, content::WebContents* contents) {
+        if (view->web_contents() == contents) {
+          view->SetWebContents(nullptr);
+        }
+      },
+      // It's gone before the view.
+      base::Unretained(web_view_)));
   steps_ = middle_->AddChildView(std::make_unique<StepsView>(
       base::BindRepeating(&AgentWindow::ChooseStep, base::Unretained(this)),
       pressed(&AgentWindow::ToggleDock), pressed(&AgentWindow::ToggleSteps)));
@@ -457,6 +477,7 @@ AgentWindow::~AgentWindow() {
   page_buttons_ = nullptr;
   middle_ = nullptr;
   mirror_ = nullptr;
+  let_go_subscription_ = {};
   web_view_ = nullptr;
   no_pages_ = nullptr;
   steps_ = nullptr;
@@ -478,6 +499,11 @@ void AgentWindow::Show(Agent* agent) {
   }
   widget_->Show();
   widget_->Activate();
+}
+
+void AgentWindow::ShowPageOf(Agent& agent, const std::string& page) {
+  Show(&agent);
+  ChoosePage(page);
 }
 
 void AgentWindow::ShowInControl(Agent& agent, const std::string& page) {
@@ -859,6 +885,12 @@ void AgentWindow::GiveBack() {
 void AgentWindow::Keep() {
   AgentPage* const page = agent_ ? GetPage(*agent_) : nullptr;
   if (!page || !page->helper()) {
+    return;
+  }
+  if (tabs::TabInterface* const tab = agent_->pages().GetTab(*page)) {
+    agent_->pages().ReturnTab(*page, MakeTakenBackError());
+    ActivateTab(tab);
+    Update();
     return;
   }
   const std::string space = page->space();

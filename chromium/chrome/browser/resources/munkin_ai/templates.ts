@@ -122,6 +122,11 @@ export function addMenu(this: MunkinAiAppElement): Part {
       tab => !isShared(tab) && tab.tab !== page?.tab);
   return html`<div class="menu" role="menu" aria-label="${s('add')}"
       @keydown="${this.onMenuKeydown_}">
+    ${this.tabToGive_ && !this.tabToGive_.problem && !this.getGivenTab_() ?
+        html`
+      <button class="item" role="menuitem" @click="${this.onGiveClick_}">
+        ${ICONS.agent}<span class="name">${s('taskGiveThis')}</span></button>` :
+        nothing}
     ${page && !isShared(page) ? html`
       <button class="item" role="menuitem" @click="${this.onAddPageClick_}">
         ${ICONS.page}<span class="name">${s('addPage')}</span></button>` :
@@ -163,6 +168,10 @@ function source(this: MunkinAiAppElement, source: Source): TemplateResult {
       return html`<span class="source" title="${source.url!}">
         ${favicon(source.url!)}<span class="name">${source.title}</span>
       </span>`;
+    case 'given':
+      return html`<span class="source" title="${source.url!}">${ICONS.agent}
+        <span class="name">${
+          loadTimeData.getStringF('taskGave', source.title!)}</span></span>`;
     case 'selection':
       return html`<span class="source">${ICONS.text}
         <span class="name">${s('selection')}</span></span>`;
@@ -301,7 +310,15 @@ function question(
 // What goes with the next question.
 export function chips(this: MunkinAiAppElement): TemplateResult {
   const page = this.getPage_();
+  const given = this.getGivenTab_();
   return html`<div class="chips">
+    ${given ? chip(
+                  loadTimeData.getStringF('taskGive', given.title), ICONS.agent,
+                  this.onRemoveGivenClick_) :
+              nothing}
+    ${given?.problem ?
+        html`<span class="problem" role="alert">${given.problem}</span>` :
+        nothing}
     ${page ? chip(page.title, favicon(page.url), this.onRemovePageClick_) :
              nothing}
     ${this.sharedTabs_.map(

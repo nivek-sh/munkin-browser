@@ -176,6 +176,10 @@ void AgentsPresence::ShowAll() {
   }
 }
 
+void AgentsPresence::ShowPage(Agent& agent, const std::string& page) {
+  GetWindow().ShowPageOf(agent, page);
+}
+
 void AgentsPresence::TakeControl(Agent& agent, const std::string& page) {
   GetWindow().ShowInControl(agent, page);
 }

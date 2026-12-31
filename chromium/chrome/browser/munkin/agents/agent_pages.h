@@ -20,9 +20,15 @@
 #include "chrome/browser/munkin/agents/agent_page.h"
 #include "chrome/browser/munkin/agents/agent_questions.h"
 #include "chrome/browser/munkin/agents/agent_sites.h"
+#include "chrome/browser/munkin/agents/agent_tabs.h"
+#include "chrome/browser/munkin/agents/given_tab.h"
 #include "chrome/browser/munkin/agents/page_driver.h"
 
 class GURL;
+
+namespace tabs {
+class TabInterface;
+}  // namespace tabs
 
 namespace munkin {
 
@@ -30,8 +36,9 @@ class AgentsService;
 struct AgentProfile;
 struct SpacePermissions;
 
-// The pages of an agent. They close with it.
-class AgentPages : public AgentPage::Owner {
+// The pages of an agent. They close with it, except the ones of the tabs that
+// the person has given it, which go back there.
+class AgentPages : public AgentPage::Owner, public GivenTab::Delegate {
  public:
   // Returns what the agent can do now, or null if it's nothing.
   using GetPermissionsCallback = base::RepeatingCallback<const AgentProfile*()>;
@@ -81,6 +88,18 @@ class AgentPages : public AgentPage::Owner {
   // Takes `page` away from the agent, for good.
   std::unique_ptr<content::WebContents> GiveAway(AgentPage& page);
 
+  // Returns nothing if the person can give `tab` to the agent.
+  std::optional<NoTab> CheckTab(tabs::TabInterface* tab);
+  // Gives it to the agent, which is called `name`, and returns the page that it
+  // has now.
+  AgentPage& TakeTab(tabs::TabInterface* tab, const std::u16string& name);
+  // Returns the tab where `page` was, or null if it wasn't in one.
+  tabs::TabInterface* GetTab(const AgentPage& page) const;
+  // Puts `page` back in its tab as it is, and ends what the agent was doing
+  // there with `error`.
+  void ReturnTab(AgentPage& page, const PageError& error);
+  void ReturnAllTabs(const PageError& error);
+
   void set_is_watched(bool is_watched) { is_watched_ = is_watched; }
 
   // PageGuard::Delegate:
@@ -114,6 +133,12 @@ class AgentPages : public AgentPage::Owner {
       const AgentPage& opener,
       std::unique_ptr<content::WebContents> contents) override;
   void ClosePage(AgentPage* page) override;
+  void OnPageDone(AgentPage* page) override;
+  void OnPageAsleep(AgentPage* page) override;
+
+  // GivenTab::Delegate:
+  void OnTabClosed(const std::string& page, bool with_window) override;
+  void OnTabNavigated(const std::string& page, const GURL& url) override;
 
  private:
   SiteDecision Decide(const std::string& space,
@@ -129,6 +154,8 @@ class AgentPages : public AgentPage::Owner {
 
   // Returns null if the space doesn't exist for the agent.
   const SpacePermissions* GetPermissions(const std::string& space) const;
+  // The id of the next page.
+  std::string GetNextId() const;
   AgentPage* Add(const std::string& space,
                  std::unique_ptr<content::WebContents> contents);
 
@@ -139,6 +166,8 @@ class AgentPages : public AgentPage::Owner {
   std::map<std::string, std::vector<std::string>> allowed_sites_;
   int last_id_ = 0;
   bool is_watched_ = false;
+  // By the id of the page that was there.
+  std::map<std::string, std::unique_ptr<GivenTab>> given_tabs_;
   std::vector<std::unique_ptr<AgentPage>> pages_;
   base::WeakPtrFactory<AgentPages> weak_factory_{this};
 };
@@ -146,6 +175,8 @@ class AgentPages : public AgentPage::Owner {
 // Why an agent can't use `site`.
 PageError MakeSiteError(std::string_view site);
 PageError MakeTooManyPagesError();
+// Why it can't use the page of a tab anymore.
+PageError MakeTakenBackError();
 
 }  // namespace munkin
 

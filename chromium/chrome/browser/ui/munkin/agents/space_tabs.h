@@ -15,6 +15,10 @@ namespace content {
 class WebContents;
 }  // namespace content
 
+namespace tabs {
+class TabInterface;
+}  // namespace tabs
+
 namespace munkin {
 
 // These open a tab for the person in the space with the id `space`, in the last
@@ -25,6 +29,9 @@ void OpenTabInSpace(Profile* profile,
 void AddTabInSpace(Profile* profile,
                    const std::string& space,
                    std::unique_ptr<content::WebContents> contents);
+
+// Shows `tab`, with its window in front.
+void ActivateTab(tabs::TabInterface* tab);
 
 }  // namespace munkin
 

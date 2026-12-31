@@ -77,8 +77,8 @@ std::vector<std::string> GetArgumentsToAdd(AgentProgram program,
     case AgentProgram::kAntigravity:
       break;
   }
-  args.insert(args.end(), {kServerName, "--", bridge.AsUTF8Unsafe(),
-                           GetKeyArgument(key)});
+  args.insert(args.end(),
+              {kServerName, "--", bridge.AsUTF8Unsafe(), GetKeyArgument(key)});
   return args;
 }
 
@@ -106,11 +106,10 @@ std::string GetBridgeJson(const base::FilePath& bridge,
              base::DictValue().Set(
                  "mcpServers",
                  base::DictValue().Set(
-                     kServerName,
-                     base::DictValue()
-                         .Set("command", bridge.AsUTF8Unsafe())
-                         .Set("args", base::ListValue().Append(
-                                          GetKeyArgument(key))))),
+                     kServerName, base::DictValue()
+                                      .Set("command", bridge.AsUTF8Unsafe())
+                                      .Set("args", base::ListValue().Append(
+                                                       GetKeyArgument(key))))),
              base::JsonOptions::OPTIONS_PRETTY_PRINT)
       .value_or(std::string());
 }

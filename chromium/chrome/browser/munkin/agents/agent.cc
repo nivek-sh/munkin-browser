@@ -244,6 +244,22 @@ AgentPage* Agent::GetCurrentPage() {
   return all.empty() ? nullptr : all.back().get();
 }
 
+void Agent::TakeTab(tabs::TabInterface* tab) {
+  const AuthorizedProgram* const program =
+      service_->settings().FindProgram(program_);
+  const AgentPage& page = pages().TakeTab(
+      tab, base::UTF8ToUTF16(program ? program->name : client_));
+  AgentStep step;
+  step.entry = CreateLogEntry(base::Time::Now());
+  step.entry.tool = kGivenTab;
+  step.entry.space = page.space();
+  step.entry.site = page.web_contents()->GetLastCommittedURL().host();
+  step.page = page.id();
+  step.is_done = true;
+  steps_.Put(step);
+  service_->log().Add(std::move(step.entry));
+}
+
 void Agent::OnSettingsChanged() {
   page_tools_.pages().CloseNotAllowed();
   UpdateMode();
@@ -592,6 +608,9 @@ void Agent::ListTabs(const AgentProfile& profile,
     }
     base::DictValue value =
         base::DictValue().Set("id", page->id()).Set("space", page->space());
+    if (page_tools_.pages().GetTab(*page)) {
+      value.Set("given_by_person", true);
+    }
     const GURL& url = page->web_contents()->GetLastCommittedURL();
     if (page->helper()) {
       value.Set("used_by_person", true);
