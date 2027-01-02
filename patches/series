@@ -529,3 +529,5 @@ munkin/installer.patch
 munkin/start.patch
 munkin/welcome-donut.patch
 munkin/floating-top-bar.patch
+munkin/restore-tabs.patch
+munkin/search-commands-language.patch

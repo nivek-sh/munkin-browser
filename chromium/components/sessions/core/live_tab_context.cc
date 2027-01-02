@@ -10,4 +10,8 @@ bool LiveTabContext::HasSavedTabGroup(const base::Uuid& saved) const {
   return false;
 }
 
+bool LiveTabContext::ReopensByItself() const {
+  return false;
+}
+
 }  // namespace sessions

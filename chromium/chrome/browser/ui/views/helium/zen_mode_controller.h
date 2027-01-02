@@ -11,6 +11,7 @@
 #include "base/callback_list.h"
 #include "base/memory/raw_ref.h"
 #include "base/scoped_observation.h"
+#include "base/time/time.h"
 #include "base/timer/timer.h"
 #include "chrome/browser/ui/views/frame/app_menu_button_observer.h"
 #include "chrome/browser/ui/views/helium/zen_mode_state.h"
@@ -99,6 +100,8 @@ class ZenModeController : public ui::EventObserver,
   void UpdateTopChromeLayout();
   void UpdateTopChromeFloating();
   void RevealTopChromeIfHovered();
+  bool IsCursorAboveWindow() const;
+  void FollowCursorAboveWindow();
   void UpdateEventMonitor(bool enabled);
   void StartCollapseTimer(base::TimeDelta delay);
   bool IsLeavingSideGap(const gfx::Point& previous_point,
@@ -127,6 +130,9 @@ class ZenModeController : public ui::EventObserver,
   gfx::SlideAnimation side_chrome_animation_;
   base::OneShotTimer cursor_exit_timer_;
   base::OneShotTimer top_reveal_timer_;
+  // Runs while the cursor is right above the window, which gets no events then.
+  base::RepeatingTimer above_window_timer_;
+  base::TimeTicks above_window_since_;
   std::optional<gfx::Point> last_cursor_;
   bool enabled_ = false;
   bool reveal_paused_ = false;

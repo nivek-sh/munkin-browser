@@ -35,6 +35,7 @@
 #include "ui/views/controls/webview/webview.h"
 #include "ui/views/event_monitor.h"
 #include "ui/views/view_class_properties.h"
+#include "ui/views/widget/widget.h"
 
 #if BUILDFLAG(IS_MAC)
 #include "chrome/browser/ui/fullscreen_util_mac.h"
@@ -42,11 +43,15 @@
 
 namespace {
 constexpr int kRevealTriggerThickness = 6;
+constexpr int kTopRevealTriggerThickness = 10;
 constexpr int kDragRevealTriggerThickness = 16;
+// How far above the window the cursor can go and still reveal the top chrome,
+// so that there's no need to stop right at the edge.
+constexpr int kReachAboveWindow = 100;
 constexpr int kChromeHoverLeeway = 8;
 constexpr base::TimeDelta kRevealAnimationDuration = base::Milliseconds(200);
-// As in Zen, these two.
-constexpr base::TimeDelta kTopRevealDelay = base::Milliseconds(200);
+constexpr base::TimeDelta kTopRevealDelay = base::Milliseconds(150);
+constexpr base::TimeDelta kAboveWindowInterval = base::Milliseconds(50);
 constexpr base::TimeDelta kCursorExitGracePeriod = base::Milliseconds(1000);
 constexpr base::TimeDelta kHoverExitGracePeriod = base::Milliseconds(150);
 
@@ -127,6 +132,7 @@ void ZenModeController::OnFullscreenStateChanged() {
 
 void ZenModeController::OnWindowDeactivated() {
   top_reveal_timer_.Stop();
+  above_window_timer_.Stop();
   UpdateReveal(/*reveal_top=*/false, /*reveal_side=*/false);
 }
 
@@ -347,6 +353,7 @@ void ZenModeController::UpdateState() {
 
 void ZenModeController::UpdateEventMonitor(bool enabled) {
   if (!enabled) {
+    above_window_timer_.Stop();
     event_monitor_.reset();
     return;
   }
@@ -411,7 +418,7 @@ void ZenModeController::UpdateRevealFromCursor() {
   // Just passing by the edge isn't enough for the top chrome, or it would show
   // up on the way to anything that's near.
   if (GetTopChromeRevealRatio() == 0.f &&
-      IsPointInTopTrigger(cursor, kRevealTriggerThickness)) {
+      IsPointInTopTrigger(cursor, kTopRevealTriggerThickness)) {
     last_cursor_ = cursor;
     if (!top_reveal_timer_.IsRunning()) {
       top_reveal_timer_.Start(
@@ -431,8 +438,33 @@ void ZenModeController::RevealTopChromeIfHovered() {
   gfx::Point cursor;
   if (enabled_ && GetCursorLocationInBrowserView(&cursor) &&
       view_->GetLocalBounds().Contains(cursor) &&
-      IsPointInTopTrigger(cursor, kRevealTriggerThickness)) {
+      IsPointInTopTrigger(cursor, kTopRevealTriggerThickness)) {
     cursor_exit_timer_.Stop();
+    UpdateReveal(/*reveal_top=*/true, /*reveal_side=*/false);
+  }
+}
+
+bool ZenModeController::IsCursorAboveWindow() const {
+  const views::Widget* const widget = view_->GetWidget();
+  if (!widget || !widget->IsActive()) {
+    return false;
+  }
+  gfx::Point cursor = display::Screen::Get()->GetCursorScreenPoint();
+  views::View::ConvertPointFromScreen(&view_.get(), &cursor);
+  return cursor.y() < 0 && cursor.y() >= -kReachAboveWindow &&
+         cursor.x() >= 0 && cursor.x() < view_->width();
+}
+
+void ZenModeController::FollowCursorAboveWindow() {
+  if (!enabled_ || !IsCursorAboveWindow()) {
+    above_window_timer_.Stop();
+    StartCollapseTimer(kHoverExitGracePeriod);
+    return;
+  }
+
+  cursor_exit_timer_.Stop();
+  // Just passing by isn't enough here either.
+  if (base::TimeTicks::Now() - above_window_since_ >= kTopRevealDelay) {
     UpdateReveal(/*reveal_top=*/true, /*reveal_side=*/false);
   }
 }
@@ -859,6 +891,17 @@ void ZenModeController::OnEvent(const ui::Event& event) {
   // the longer window-exit grace period after confirming the cursor left the
   // BrowserView bounds.
   if (event.type() == ui::EventType::kMouseExited) {
+    if (IsCursorAboveWindow()) {
+      top_reveal_timer_.Stop();
+      cursor_exit_timer_.Stop();
+      last_cursor_.reset();
+      if (!above_window_timer_.IsRunning()) {
+        above_window_since_ = base::TimeTicks::Now();
+        above_window_timer_.Start(FROM_HERE, kAboveWindowInterval, this,
+                                  &ZenModeController::FollowCursorAboveWindow);
+      }
+      return;
+    }
     gfx::Point cursor;
     if (GetCursorLocationInBrowserView(&cursor) &&
         view_->GetLocalBounds().Contains(cursor)) {
@@ -873,6 +916,7 @@ void ZenModeController::OnEvent(const ui::Event& event) {
     return;
   }
 
+  above_window_timer_.Stop();
   UpdateRevealFromCursor();
 }
 

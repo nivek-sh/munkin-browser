@@ -1,0 +1,35 @@
+--- a/components/search_engines/util.cc
++++ b/components/search_engines/util.cc
+@@ -102,6 +102,22 @@
+   return out_metadata;
+ }
+ 
++// The names of "@history" and the like are stored in the language that the
++// browser had when they were added. Returns whether it has another one now.
++bool StarterPackHasAnotherLanguage(
++    const TemplateURLService::OwnedTemplateURLVector& template_urls) {
++  const std::vector<std::unique_ptr<TemplateURLData>> current =
++      template_url_starter_pack_data::GetStarterPackEngines();
++  return std::ranges::any_of(template_urls, [&](const auto& stored) {
++    return stored->safe_for_autoreplace() &&
++           std::ranges::any_of(current, [&](const auto& engine) {
++             return engine->starter_pack_id == stored->data().starter_pack_id &&
++                    (engine->keyword() != stored->keyword() ||
++                     engine->short_name() != stored->short_name());
++           });
++  });
++}
++
+ GURL GetBaseSearchUrl(TemplateURLService* turl_service,
+                       omnibox::ChromeAimEntryPoint aim_entrypoint,
+                       bool is_aim_search,
+@@ -1124,7 +1140,8 @@
+   }
+ 
+   if (required_metadata.HasStarterPackData() ||
+-      had_starter_pack_decryption_failure) {
++      had_starter_pack_decryption_failure ||
++      StarterPackHasAnotherLanguage(*template_urls)) {
+     bool overwrite_user_edits =
+         (in_out_keywords_metadata.starter_pack_version <
+          template_url_starter_pack_data::GetFirstCompatibleDataVersion());

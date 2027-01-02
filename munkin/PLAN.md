@@ -152,6 +152,9 @@ Chromium guarda una sola sesión; si su archivo se pierde, se pierden todas las 
 `SessionsService` (uno por perfil) guarda además archivos JSON en la carpeta `Munkin Sessions` del
 perfil, y `SessionsMenu` los muestra en el menú de Munkin, en «Sesiones».
 
+- **Las pestañas vuelven solas al abrir Munkin,** como en Zen. Es el valor de fábrica, y se cambia en
+  Ajustes, «Al iniciar». Helium abre una página nueva, y por eso la actualización a 0.23.4.2 pareció
+  llevarse las pestañas. El aviso de Chromium que lo explica está apagado (`restore-tabs.patch`).
 - **Copias automáticas:** cada 5 minutos y al salir, si algo ha cambiado. Quedan las 5 últimas y la
   que tiene más pestañas de cada hora del último día y de cada día de las últimas dos semanas. Así,
   las copias hechas después de perder las pestañas no echan a las que aún las tienen.
@@ -185,9 +188,11 @@ La barra de pestañas vertical y la superior son independientes, como en Zen:
   hace con Ctrl+Mayús+L (la superior) y Ctrl+Mayús+S (la de pestañas), o con el botón derecho sobre un
   hueco de la ventana, en «Disposición del navegador».
 - **La superior oculta flota, como en Zen:** baja por encima de la página, con su sombra, y la página no se
-  mueve. Solo baja si el cursor se queda 0,2 segundos en el borde, así que pasar por ahí de camino a otra
-  cosa no la trae. Se va al alejar el cursor, o un segundo después si sale de la ventana. Con un panel
-  lateral abierto se queda, y entonces la página sí le deja sitio.
+  mueve. Solo baja si el cursor se queda 0,15 segundos en el borde, así que pasar por ahí de camino a otra
+  cosa no la trae. No hace falta acertar: si el cursor se pasa y sale por arriba de la ventana, baja igual
+  y se queda mientras esté a menos de 100 píxeles de ella. Se va al alejar el cursor, o un segundo después
+  si sale de la ventana por otro lado. Con un panel lateral abierto se queda, y entonces la página sí le
+  deja sitio.
 - **Con la columna reducida a iconos** los botones no caben y vuelven a la barra superior.
 - **Para apagarlo:** en Ajustes, Apariencia, «Barra de pestañas de altura completa».
 - **Una sola barra de direcciones,** la de arriba. Se descartó repetirla en la columna.
