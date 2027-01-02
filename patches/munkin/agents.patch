@@ -704,7 +704,7 @@
 +#include "chrome/browser/munkin/agents/agent_history_prefs.h"
  #include "chrome/browser/ui/munkin/ai/ai_prefs.h"
  #include "chrome/browser/ui/munkin/archive/archive_prefs.h"
- #include "chrome/browser/ui/munkin/bookmarks/bookmark_place.h"
+ #include "chrome/browser/ui/munkin/bookmarks/bookmark_prefs.h"
 @@ -249,6 +250,10 @@
    (*s_allowlist)[::prefs::kHeliumZenModeTopChromePinned] =
        settings_api::PrefType::kBoolean;

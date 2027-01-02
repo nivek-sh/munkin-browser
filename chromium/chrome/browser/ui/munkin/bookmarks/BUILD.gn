@@ -8,74 +8,56 @@ source_set("commands") {
   sources = [ "bookmark_commands.h" ]
 }
 
-source_set("place") {
+source_set("prefs") {
   sources = [
-    "bookmark_place.cc",
-    "bookmark_place.h",
+    "bookmark_prefs.cc",
+    "bookmark_prefs.h",
   ]
-  deps = [
-    "//base",
-    "//components/bookmarks/browser",
-    "//components/prefs",
-  ]
+  deps = [ "//components/prefs" ]
 }
 
 # Apart because the code that shows the bookmarks bar looks for it.
-source_set("bookmarks_bar") {
+source_set("window_bookmarks") {
   sources = [
-    "bookmarks_bar.cc",
-    "bookmarks_bar.h",
-  ]
-  deps = [
-    ":place",
-    "//base",
-    "//chrome/browser/bookmarks",
-    "//chrome/browser/profiles:profile",
-    "//chrome/browser/tab_group_sync:factories",
-    "//components/bookmarks/browser",
-    "//components/bookmarks/common",
-    "//components/prefs",
-    "//components/saved_tab_groups/public",
-  ]
-}
-
-source_set("drop") {
-  sources = [
-    "bookmark_drop.cc",
-    "bookmark_drop.h",
+    "window_bookmarks.cc",
+    "window_bookmarks.h",
   ]
   public_deps = [
-    ":place",
-    "//ui/base/dragdrop/mojom:mojom_headers",
+    "//base",
+    "//components/prefs",
+    "//ui/base/unowned_user_data",
   ]
   deps = [
-    "//base",
+    ":prefs",
     "//chrome/browser/bookmarks",
     "//chrome/browser/profiles:profile",
-    "//chrome/browser/ui/bookmarks",
     "//chrome/browser/ui/browser_window",
-    "//components/bookmarks/browser",
-    "//components/prefs",
-    "//ui/base",
-    "//ui/base/dragdrop/mojom",
+    "//chrome/browser/ui/tabs",
+    "//chrome/common:constants",
+    "//components/bookmarks/common",
+    "//components/search",
   ]
 }
 
 source_set("column") {
   sources = [
+    "bookmarks_auto_hide.cc",
+    "bookmarks_auto_hide.h",
     "bookmarks_column.cc",
     "bookmarks_column.h",
   ]
   public_deps = [
+    ":window_bookmarks",
     "//base",
     "//components/bookmarks/browser",
     "//components/prefs",
     "//ui/base",
+    "//ui/events",
+    "//ui/gfx/animation",
     "//ui/views",
   ]
   deps = [
-    ":drop",
-    ":place",
+    ":prefs",
     "//chrome/app:generated_resources",
     "//chrome/browser/bookmarks",
     "//chrome/browser/favicon",
@@ -89,17 +71,22 @@ source_set("column") {
     "//chrome/browser/ui/tabs",
     "//chrome/browser/ui/views/bookmarks",
     "//chrome/browser/ui/views/frame:browser_view_header",
+    "//chrome/browser/ui/views/frame",
     "//chrome/browser/ui/views/frame:themed_background",
+    "//chrome/browser/ui/views/helium:frame_corner_radius",
     "//chrome/browser/ui/views/tabs/shared",
     "//components/bookmarks/common",
     "//components/browser_apis/ui_controllers/bookmark_bar",
     "//components/url_formatter",
     "//components/vector_icons",
+    "//skia",
     "//ui/accessibility",
     "//ui/base/dragdrop/mojom",
     "//ui/base/mojom",
+    "//ui/color",
     "//ui/compositor",
-    "//ui/events",
+    "//ui/decoration",
+    "//ui/display",
     "//ui/gfx",
     "//ui/gfx/geometry",
   ]

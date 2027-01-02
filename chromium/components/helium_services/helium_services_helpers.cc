@@ -28,13 +28,14 @@ namespace helium {
 #endif
 
 #if defined(UPDATES_SUPPORTED)
-// Munkin has no updates of its own yet.
-constexpr std::string_view kUpdateBaseUrl = "https://helium-services-are-disabled.qjz9zk/updates/";
+// The files of the last release. "munkin publish" adds the appcast to them.
+constexpr std::string_view kUpdateBaseUrl =
+    "https://github.com/nivek-sh/munkin-browser/releases/latest/download/";
 constexpr const char kUpdatePath[] =
 #if BUILDFLAG(IS_MAC)
-    "mac/appcast-" CPU_ARCH_STR ".xml";
+    "appcast-mac-" CPU_ARCH_STR ".xml";
 #elif BUILDFLAG(IS_WIN)
-    "win/appcast.xml";
+    "appcast-win-" CPU_ARCH_STR ".xml";
 #endif
 #endif
 
@@ -115,10 +116,7 @@ bool ShouldFetchBangs(const PrefService& prefs) {
 }
 
 bool ShouldAccessUpdateService(const PrefService& prefs) {
-  // Until there's a server for them, only ask if one has been given.
-  return base::CommandLine::ForCurrentProcess()->HasSwitch(
-             kUpdateServerUrlCommandLine) &&
-         ShouldAccessServices(prefs) &&
+  return ShouldAccessServices(prefs) &&
          prefs.GetBoolean(prefs::kHeliumUpdateFetchingEnabled);
 }
 

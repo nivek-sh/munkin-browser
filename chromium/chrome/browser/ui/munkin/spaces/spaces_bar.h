@@ -22,6 +22,10 @@
 class BrowserWindowInterface;
 class ExpandOnHoverLock;
 
+namespace tab_groups {
+class STGEverythingMenu;
+}  // namespace tab_groups
+
 namespace views {
 class MenuRunner;
 }  // namespace views
@@ -37,6 +41,9 @@ class WindowSpaces;
 // button to add one. When the tab strip is collapsed, they're in a column. Tabs
 // can be dropped on them. The name of the active one is above the tabs, unless
 // it's the only one.
+//
+// Between them there are two more buttons: one opens the column of bookmarks,
+// and the other one the menu of the saved tab groups.
 //
 // It also hides the tabs of the other spaces from the tab strip.
 class SpacesBar : public views::View,
@@ -76,6 +83,11 @@ class SpacesBar : public views::View,
   void OnMenuClosed();
   void SetStacked(bool stacked);
 
+  void AddBookmarksButton();
+  void UpdateBookmarksButton();
+  void AddTabGroupsButton();
+  void ShowTabGroups();
+
   void UpdateButtons();
   // Adds the header to the tab strip if it doesn't have it.
   void UpdateHeader();
@@ -84,6 +96,8 @@ class SpacesBar : public views::View,
   // The tab strip did it before the tabs of the space were visible.
   void ScrollToActiveTab();
 
+  // Counts the ones that are visible.
+  int GetButtonCount() const;
   // Returns how many buttons fit in each row, for a bar that's `width` wide.
   int GetColumns(int width) const;
 
@@ -93,6 +107,9 @@ class SpacesBar : public views::View,
 
   // One for each space.
   std::vector<raw_ptr<SpaceButton>> buttons_;
+  // Null if the window can't have them.
+  raw_ptr<SpaceButton> bookmarks_button_ = nullptr;
+  raw_ptr<SpaceButton> tab_groups_button_ = nullptr;
   raw_ptr<SpaceButton> new_space_button_ = nullptr;
   // The one that would take the tabs that are being dragged.
   raw_ptr<SpaceButton> drop_button_ = nullptr;
@@ -102,12 +119,14 @@ class SpacesBar : public views::View,
   std::unique_ptr<SpaceSlider> slider_;
   std::unique_ptr<SpacesMenu> menu_;
   std::unique_ptr<views::MenuRunner> menu_runner_;
+  std::unique_ptr<tab_groups::STGEverythingMenu> tab_groups_menu_;
   // Keeps a collapsed tab strip that the pointer has expanded as it is.
   std::unique_ptr<ExpandOnHoverLock> tab_strip_lock_;
 
   base::CallbackListSubscription changed_subscription_;
   base::CallbackListSubscription collapse_subscription_;
   base::CallbackListSubscription mode_subscription_;
+  base::CallbackListSubscription bookmarks_subscription_;
   base::WeakPtrFactory<SpacesBar> weak_factory_{this};
 };
 

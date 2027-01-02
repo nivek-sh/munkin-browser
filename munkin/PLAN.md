@@ -191,18 +191,24 @@ La barra de pestañas vertical y la superior son independientes, como en Zen:
 - **Con la columna reducida a iconos** los botones no caben y vuelven a la barra superior.
 - **Para apagarlo:** en Ajustes, Apariencia, «Barra de pestañas de altura completa».
 - **Una sola barra de direcciones,** la de arriba. Se descartó repetirla en la columna.
-- **Favoritos en dos sitios a la vez:** los que no tienen nombre, en la barra de arriba; los que lo
-  tienen, en una columna propia, en el mismo lado que las pestañas: pestañas | favoritos | página. Esa
-  columna no llega arriba: empieza debajo de la barra superior. Cada carpeta o favorito se puede pasar de
-  un sitio al otro. El panel de marcadores de Chromium no sirve: cualquier otro panel ocupa su lugar.
-  - Se enciende en Ajustes, Apariencia, con el clic derecho en la barra de favoritos o con un atajo que
-    cada quien elige. De fábrica está apagada.
-  - Las carpetas se abren ahí mismo. Un favorito cambia de sitio arrastrándolo o con su menú, y el sitio
-    se guarda con él; al apagar la columna todos vuelven a la barra, en el mismo orden.
-  - El borde cambia el ancho. Si la ventana es estrecha, la columna se encoge y al final se quita.
-  - Se esconde junto con las pestañas. Si arriba no queda nada que mostrar, la barra de favoritos se quita.
-  - El menú » de la barra, cuando no caben todos los que no tienen nombre, muestra también los que
-    vienen después y ya están en la columna.
+- **Los marcadores, en horizontal o en vertical, nunca los dos.** En horizontal, la barra de siempre. En
+  vertical esa barra se quita, y todos salen en una columna al lado de las pestañas, debajo de la barra
+  superior: pestañas | marcadores | página. El primer diseño los repartía entre los dos sitios según
+  tuvieran nombre, con la columna siempre a la vista. Se descartó el 2027-01-01: ocupaba demasiado.
+  - **Un botón los abre y los cierra,** al pie de las pestañas, junto a los espacios. También Ctrl+Mayús+B.
+    Vale para los dos sitios.
+  - **Se ocultan solos,** de fábrica. El botón los abre por encima de la página, que no se mueve, y se van
+    0,4 segundos después de sacar el cursor de ellos, o con un clic fuera. Mientras hay un menú abierto o se
+    arrastra algo, esperan. Los que se abren con el teclado esperan a que el cursor llegue a ellos.
+  - **Si no se ocultan solos,** empujan la página y se quedan hasta que alguien los cierra. En vertical cada
+    ventana tiene lo suyo, y las nuevas empiezan como quedó la última.
+  - Las dos cosas se eligen en Ajustes, Apariencia, «Marcadores» y «Ocultar los marcadores
+    automáticamente», o con el clic derecho en un marcador. Solo con pestañas verticales: sin ellas no hay
+    dónde poner el botón, y la barra es la de Chromium.
+  - Las carpetas se abren ahí mismo, y todo se ordena arrastrando. El borde cambia el ancho. Si la ventana
+    es estrecha, la columna se encoge y al final se quita. El panel de marcadores de Chromium no sirve:
+    cualquier otro panel ocupa su lugar.
+  - **Los grupos de pestañas guardados** tienen su botón al lado, en vez de estar en la barra de marcadores.
 - **Fallo de Helium, sin arreglar:** con las pestañas a la derecha y ocultas, el panel lateral de una
   extensión sale sin sus botones de fijar y cerrar. También pasa con su disposición original.
 - **Un solo fondo** para toda la ventana, sin cajas alrededor de cada barra.
@@ -713,7 +719,9 @@ ver los que no tiene permitidos.
       usuario y sin permiso de administrador (`munkin package`, en el README). Lleva `munkin_mcp.exe`.
       Munkin empieza vacío, y la bienvenida ofrece traer marcadores, historial y extensiones de los demás
       navegadores, ahora también de Helium
-- [ ] Actualizaciones propias
+- [x] 8.2 Actualizaciones propias: cada hora mira la última release de GitHub, la descarga, comprueba
+      nuestra firma y la deja lista para el próximo reinicio (`munkin publish`, en el README). Usa el
+      WinSparkle de Helium. Se compila en local; la nube queda para más adelante
 - [ ] Firma de código. Sin dinero para una de pago: solo SignPath Foundation, gratis para proyectos
       libres ya publicados, o Microsoft Store, que firma Microsoft
 - [ ] Compilación en la nube

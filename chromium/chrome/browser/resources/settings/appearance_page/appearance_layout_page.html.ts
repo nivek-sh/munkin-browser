@@ -73,10 +73,21 @@ export function getHtml(this: SettingsAppearanceLayoutPageElement) {
       label="$i18n{fullHeightTabs}"
       sub-label="$i18n{fullHeightTabsDescription}">
   </settings-toggle-button>
+  <div class="cr-row" ?hidden="${!this.showVerticalSettings_()}">
+    <div class="flex cr-padded-text" aria-hidden="true">
+      $i18n{bookmarksPlace}
+      <div class="cr-secondary-text">$i18n{bookmarksPlaceDescription}</div>
+    </div>
+    <settings-dropdown-menu id="bookmarksPlace" label="$i18n{bookmarksPlace}"
+        pref-key="munkin.bookmarks.column"
+        .menuOptions="${this.bookmarksPlaceOptions_}">
+    </settings-dropdown-menu>
+  </div>
   <settings-toggle-button class="hr"
-      pref-key="munkin.bookmarks.column"
-      label="$i18n{bookmarksColumn}"
-      sub-label="$i18n{bookmarksColumnDescription}">
+      ?hidden="${!this.showVerticalSettings_()}"
+      pref-key="munkin.bookmarks.auto_hide"
+      label="$i18n{autoHideBookmarks}"
+      sub-label="$i18n{autoHideBookmarksDescription}">
   </settings-toggle-button>
   <settings-toggle-button class="hr" disabled
       ?hidden="${!this.showVerticalTabsExpandOnHoverSetting_() ||

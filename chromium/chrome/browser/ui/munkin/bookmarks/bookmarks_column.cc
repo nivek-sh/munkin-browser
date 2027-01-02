@@ -23,19 +23,23 @@
 #include "chrome/browser/favicon/favicon_utils.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/bookmarks/bookmark_bar_controller.h"
+#include "chrome/browser/ui/bookmarks/bookmark_drag_drop.h"
+#include "chrome/browser/ui/bookmarks/bookmark_ui_operations_helper.h"
 #include "chrome/browser/ui/bookmarks/bookmark_utils.h"
 #include "chrome/browser/ui/bookmarks/controllers/bookmark_bar_node_id_conversions.h"
 #include "chrome/browser/ui/bookmarks/controllers/desktop_bookmark_bar_injector.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/color/chrome_color_id.h"
 #include "chrome/browser/ui/layout_constants.h"
-#include "chrome/browser/ui/munkin/bookmarks/bookmark_drop.h"
-#include "chrome/browser/ui/munkin/bookmarks/bookmark_place.h"
+#include "chrome/browser/ui/munkin/bookmarks/bookmark_prefs.h"
+#include "chrome/browser/ui/munkin/bookmarks/bookmarks_auto_hide.h"
 #include "chrome/browser/ui/munkin/section_header/section_header.h"
 #include "chrome/browser/ui/tabs/vertical_tab_strip_state_controller.h"
 #include "chrome/browser/ui/views/bookmarks/bookmark_bar_view.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/browser/ui/views/frame/themed_background.h"
+#include "chrome/browser/ui/views/helium/frame_corner_radius.h"
+#include "chrome/browser/ui/views/helium/zen_mode_controller.h"
 #include "chrome/browser/ui/views/tabs/shared/tab_strip_flat_edge_button.h"
 #include "chrome/grit/generated_resources.h"
 #include "components/bookmarks/browser/bookmark_node.h"
@@ -46,6 +50,7 @@
 #include "components/prefs/scoped_user_pref_update.h"
 #include "components/url_formatter/url_formatter.h"
 #include "components/vector_icons/vector_icons.h"
+#include "third_party/skia/include/core/SkColor.h"
 #include "ui/accessibility/ax_enums.mojom.h"
 #include "ui/base/dragdrop/drag_drop_types.h"
 #include "ui/base/dragdrop/drop_target_event.h"
@@ -56,11 +61,15 @@
 #include "ui/base/metadata/metadata_impl_macros.h"
 #include "ui/base/models/image_model.h"
 #include "ui/base/mojom/menu_source_type.mojom.h"
+#include "ui/color/color_provider.h"
 #include "ui/compositor/layer_tree_owner.h"
+#include "ui/decoration/decoration.h"
 #include "ui/events/event.h"
 #include "ui/events/keycodes/keyboard_codes.h"
+#include "ui/gfx/animation/tween.h"
 #include "ui/gfx/geometry/insets.h"
 #include "ui/gfx/geometry/rect.h"
+#include "ui/gfx/geometry/rounded_corners_f.h"
 #include "ui/gfx/geometry/size.h"
 #include "ui/gfx/image/image.h"
 #include "ui/views/accessibility/view_accessibility.h"
@@ -72,6 +81,7 @@
 #include "ui/views/controls/scroll_view.h"
 #include "ui/views/controls/scrollbar/overlay_scroll_bar.h"
 #include "ui/views/style/platform_style.h"
+#include "ui/views/view_decoration.h"
 #include "ui/views/view_utils.h"
 
 namespace munkin {
@@ -87,6 +97,11 @@ constexpr int kIconSize = 16;
 constexpr int kIconPadding = 7;
 constexpr int kIndent = 14;
 constexpr int kDropLineHeight = 2;
+// As the top bar, when it floats.
+constexpr int kElevation = 8;
+constexpr base::TimeDelta kFadeDuration = base::Milliseconds(120);
+// What the tabs have around when they float.
+constexpr int kDetachedPadding = 8;
 
 int GetRowHeight() {
   return GetLayoutConstant(LayoutConstant::kBookmarkBarButtonHeight);
@@ -232,9 +247,14 @@ struct BookmarksColumn::DropLocation {
 
 BookmarksColumn::BookmarksColumn(BrowserView* browser_view,
                                  BrowserWindowInterface* browser)
-    : browser_(*browser),
+    : views::AnimationDelegateViews(this),
+      browser_view_(*browser_view),
+      browser_(*browser),
       service_(BookmarkMergedSurfaceServiceFactory::GetForProfile(
           browser->GetProfile())),
+      bookmarks_(browser),
+      auto_hide_(
+          std::make_unique<BookmarksAutoHide>(browser_view, this, &bookmarks_)),
       controller_(
           DesktopBookmarkBarInjector::CreateBookmarkBarUIController(browser)) {
   GetViewAccessibility().SetRole(ax::mojom::Role::kTree);
@@ -291,13 +311,17 @@ BookmarksColumn::BookmarksColumn(BrowserView* browser_view,
   width_ = std::clamp(prefs->GetInteger(kBookmarksColumnWidthPref), kMinWidth,
                       kMaxWidth);
   pref_registrar_.Init(prefs);
-  for (const char* pref : {kBookmarksColumnPref, kBookmarksColumnWidthPref,
-                           kOpenBookmarkFoldersPref}) {
+  for (const char* pref :
+       {kBookmarksColumnWidthPref, kOpenBookmarkFoldersPref}) {
     pref_registrar_.Add(pref,
                         base::BindRepeating(&BookmarksColumn::OnPrefsChanged,
                                             base::Unretained(this)));
   }
+  bookmarks_subscription_ = bookmarks_.RegisterChanged(base::BindRepeating(
+      &BookmarksColumn::OnStateChanged, base::Unretained(this)));
   model_observation_.Observe(service_->bookmark_model());
+  fade_.SetSlideDuration(gfx::Animation::RichAnimationDuration(kFadeDuration));
+  UpdateFloating();
   Update();
 }
 
@@ -327,16 +351,60 @@ BookmarksColumn* BookmarksColumn::FindIn(const views::View* browser_view) {
   return nullptr;
 }
 
-bool BookmarksColumn::IsOn() const {
-  return IsBookmarksColumnOn(*pref_registrar_.prefs());
+bool BookmarksColumn::IsFloating() const {
+  return bookmarks_.IsInColumn() && bookmarks_.IsAutoHide();
+}
+
+bool BookmarksColumn::IsShown() const {
+  return bookmarks_.IsInColumn() &&
+         (bookmarks_.IsOpen() || fade_.is_animating());
+}
+
+bool BookmarksColumn::IsDetached() const {
+  return IsFloating() &&
+         browser_view_->zen_mode().IsSidebarFloatingOnSide(IsRightAligned());
 }
 
 int BookmarksColumn::GetWidthThatFits(int available_width) const {
   const int width = std::min(width_, available_width);
-  return width < kMinWidth ? 0 : width;
+  return !IsShown() || width < kMinWidth ? 0 : width;
+}
+
+gfx::Rect BookmarksColumn::GetFloatingBounds(const gfx::Rect& page,
+                                             const gfx::Rect& tabs) const {
+  const int padding = IsDetached() ? kDetachedPadding : 0;
+  gfx::Rect bounds = page;
+  bounds.Inset(padding);
+  // The tabs that float aren't in a place of their own.
+  const int left = std::max(bounds.x(), tabs.right() + padding);
+  const int right = std::min(bounds.right(), tabs.x() - padding);
+  const int width = GetWidthThatFits(IsRightAligned() ? right - bounds.x()
+                                                      : bounds.right() - left);
+  if (width == 0 || bounds.IsEmpty()) {
+    return gfx::Rect();
+  }
+  bounds.set_x(IsRightAligned() ? right - width : left);
+  bounds.set_width(width);
+  return bounds;
 }
 
 void BookmarksColumn::Layout(PassKey) {
+  if (shadow_) {
+    // As the tabs that float next to it.
+    const bool is_detached = IsDetached();
+    const gfx::RoundedCornersF corners(is_detached ? GetGenericFrameRadius()
+                                                   : 0);
+    shadow_->SetRoundedCorners(corners);
+    layer()->SetRoundedCornerRadius(corners);
+    layer()->SetIsFastRoundedCorner(true);
+    if (is_detached) {
+      shadow_->SetHighlightBorder(
+          SK_ColorTRANSPARENT,
+          GetColorProvider()->GetColor(kColorToolbarContentAreaSeparator));
+    } else {
+      shadow_->ClearHighlightBorder();
+    }
+  }
   const int padding = GetPadding();
   const int row_width = std::max(0, width() - 2 * padding);
   const int header_height = header_->GetPreferredSize().height();
@@ -351,7 +419,16 @@ void BookmarksColumn::Layout(PassKey) {
                           kResizeAreaWidth, height());
 }
 
+void BookmarksColumn::OnThemeChanged() {
+  views::View::OnThemeChanged();
+  InvalidateLayout();
+}
+
 bool BookmarksColumn::OnKeyPressed(const ui::KeyEvent& event) {
+  if (event.key_code() == ui::VKEY_ESCAPE && IsFloating()) {
+    bookmarks_.SetOpen(false);
+    return true;
+  }
   if (resize_area_->HasFocus() && (event.key_code() == ui::VKEY_LEFT ||
                                    event.key_code() == ui::VKEY_RIGHT)) {
     const bool forward =
@@ -508,9 +585,9 @@ std::optional<BookmarksColumn::DropLocation> BookmarksColumn::GetDropLocation(
           .row = row_index + is_after};
     }
   }
-  location.operation = GetBookmarkDropOperation(
+  location.operation = chrome::GetBookmarkDropOperation(
       browser_->GetProfile(), event, drop_data_, location.parent,
-      location.index, BookmarkPlace::kColumn);
+      location.index);
   if (location.operation == ui::mojom::DragOperation::kNone) {
     return std::nullopt;
   }
@@ -554,8 +631,11 @@ void BookmarksColumn::Drop(
     const ui::DropTargetEvent& event,
     ui::mojom::DragOperation& output_drag_op,
     std::unique_ptr<ui::LayerTreeOwner> drag_image_layer_owner) {
-  output_drag_op = DropBookmark(&browser_.get(), data, parent, index, copy,
-                                BookmarkPlace::kColumn);
+  output_drag_op =
+      BookmarkUIOperationsHelperMergedSurfaces(service_, &parent)
+          .DropBookmarks(browser_->GetProfile(), data, index, copy,
+                         chrome::BookmarkReorderDropTarget::kBookmarkBarView,
+                         &browser_.get());
 }
 
 void BookmarksColumn::ShowContextMenuForViewImpl(
@@ -661,10 +741,62 @@ void BookmarksColumn::OnPrefsChanged() {
         pref_registrar_.prefs()->GetInteger(kBookmarksColumnWidthPref),
         kMinWidth, kMaxWidth);
   }
+  OnStateChanged();
+}
+
+void BookmarksColumn::OnStateChanged() {
+  // The bookmarks are in the bar or here.
+  if (auto* const bar = BookmarkBarController::From(&browser_.get())) {
+    bar->UpdateBookmarkBarState(
+        BookmarkBarController::StateChangeReason::kPrefChange);
+  }
+  UpdateFloating();
   Update();
   PreferredSizeChanged();
   if (parent()) {
     parent()->InvalidateLayout();
+  }
+  auto_hide_->Update();
+}
+
+void BookmarksColumn::UpdateFloating() {
+  if (!IsFloating()) {
+    fade_.Reset();
+    if (shadow_) {
+      shadow_.reset();
+      DestroyLayer();
+    }
+    return;
+  }
+  if (!shadow_) {
+    // The pages are layers, so what's over them has to be one too.
+    shadow_ = std::make_unique<views::ViewDecoration>(this);
+    shadow_->SetShadow(kElevation);
+    layer()->SetFillsBoundsOpaquely(false);
+  }
+  if (bookmarks_.IsOpen()) {
+    fade_.Show();
+  } else {
+    fade_.Hide();
+  }
+  AnimationProgressed(&fade_);
+}
+
+void BookmarksColumn::AnimationProgressed(const gfx::Animation* animation) {
+  if (shadow_) {
+    layer()->SetOpacity(fade_.GetCurrentValue());
+    shadow_->decoration()->layer()->SetOpacity(fade_.GetCurrentValue());
+  }
+}
+
+void BookmarksColumn::AnimationEnded(const gfx::Animation* animation) {
+  AnimationProgressed(animation);
+  if (!IsShown()) {
+    Update();
+    PreferredSizeChanged();
+    if (parent()) {
+      parent()->InvalidateLayout();
+    }
   }
 }
 
@@ -679,15 +811,6 @@ void BookmarksColumn::Update() {
   if (!service_->loaded() || !model_observation_.IsObserving()) {
     return;
   }
-  // What's in the bar depends on the column, and it may be empty now.
-  if (auto* const bar = BookmarkBarController::From(&browser_.get())) {
-    bar->UpdateBookmarkBarState(
-        BookmarkBarController::StateChangeReason::kPrefChange);
-  }
-  if (auto* const browser_view = views::AsViewClass<BrowserView>(parent());
-      browser_view && browser_view->bookmark_bar()) {
-    browser_view->bookmark_bar()->UpdateBookmarkPlaces();
-  }
   ShowDropLocation(std::nullopt);
 
   struct Entry {
@@ -696,7 +819,7 @@ void BookmarksColumn::Update() {
     bool is_open;
   };
   std::vector<Entry> entries;
-  if (IsOn()) {
+  if (IsShown()) {
     const base::ListValue& open_folders =
         pref_registrar_.prefs()->GetList(kOpenBookmarkFoldersPref);
     const auto add = [&](this const auto& self,
@@ -714,9 +837,7 @@ void BookmarksColumn::Update() {
     };
     for (const bookmarks::BookmarkNode* node :
          service_->GetChildren(BookmarkParentFolder::BookmarkBarFolder())) {
-      if (GetBookmarkPlace(*node) == BookmarkPlace::kColumn) {
-        add(node, 0);
-      }
+      add(node, 0);
     }
     if (service_->GetChildrenCount(BookmarkParentFolder::OtherFolder())) {
       add(service_->bookmark_model()->other_node(), 0);

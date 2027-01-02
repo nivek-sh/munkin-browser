@@ -15,7 +15,6 @@
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/ui/helium/helium_layout_state_controller.h"
 #include "chrome/browser/ui/munkin/archive/archive_commands.h"
-#include "chrome/browser/ui/munkin/bookmarks/bookmark_commands.h"
 #include "chrome/browser/ui/munkin/layout/layout_commands.h"
 #include "chrome/browser/ui/munkin/spaces/space_commands.h"
 #include "chrome/browser/ui/munkin/strip/strip_commands.h"
@@ -303,8 +302,6 @@ std::optional<BrowserShortcutCommandLabel> GetBrowserShortcutCommandLabel(
       return Label(IDS_MUNKIN_LAYOUT_COMMAND_TOP_BAR);
     case munkin::kToggleTabsBarCommand:
       return Label(IDS_MUNKIN_LAYOUT_COMMAND_TABS_BAR);
-    case munkin::kToggleBookmarksColumnCommand:
-      return Label(IDS_MUNKIN_BOOKMARKS_COMMAND);
     case munkin::kArchiveTabCommand:
       return Label(IDS_MUNKIN_ARCHIVE_COMMAND);
     case munkin::kEditThemeCommand:
@@ -415,7 +412,6 @@ std::vector<int> GetBrowserShortcutCommandsWithoutDefault(
   commands.push_back(IDC_BROWSER_LAYOUT_VERTICAL);
   commands.push_back(IDC_TOGGLE_ZEN_MODE);
   commands.push_back(IDC_OPTIONS);
-  commands.push_back(munkin::kToggleBookmarksColumnCommand);
   commands.push_back(munkin::kArchiveTabCommand);
   commands.push_back(munkin::kEditThemeCommand);
   for (const int space_command : munkin::kSpaceCommands) {

@@ -106,7 +106,7 @@
  
 +  // The window buttons are beside the toolbar too when the tabs are hidden.
 +  if (gfx::Point top_point(point);
-+      zen_mode().IsEnabled() &&
++      (zen_mode().IsEnabled() || zen_mode().IsTopChromeFloating()) &&
 +      ConvertedHitTest(parent(), top_container_, &top_point) &&
 +      top_container_->IsPositionInWindowCaption(top_point)) {
 +    return HTNOWHERE;
@@ -129,36 +129,45 @@
    bool ShouldLayoutVerticalTabStrip() const {
      return !floating_vertical_tab_strip || side_chrome_ratio > 0.0f;
    }
-@@ -1020,6 +1025,8 @@
+@@ -1013,6 +1018,19 @@
                      show_organizer_tray);
    }
  
 +  const int top_without_chrome = params.visual_client_area.y();
++  const auto get_page_top = [&](const ProposedLayout& top_container) {
++    if (zen.top_over_page) {
++      return top_without_chrome;
++    }
++    const ProposedLayout* const bookmark_bar =
++        zen.bookmarks_over_page && views().bookmark_bar
++            ? top_container.GetLayoutFor(views().bookmark_bar)
++            : nullptr;
++    return top_container.bounds.bottom() -
++           (bookmark_bar ? bookmark_bar->bounds.height() : 0);
++  };
 +
    // Lay out horizontal tab strip region if present.
    if (!dynamic_tab_strip &&
        IsParentedTo(views().horizontal_tab_strip_region_view,
-@@ -1245,7 +1252,8 @@
+@@ -1238,7 +1256,7 @@
        }
      }
  
 -    params.SetTop(top_container_layout.bounds.bottom());
-+    params.SetTop(zen.top_over_page ? top_without_chrome
-+                                    : top_container_layout.bounds.bottom());
++    params.SetTop(get_page_top(top_container_layout));
  
      if (zen.enabled) {
        AdjustTopContainerForZenMode(top_container_layout, params,
-@@ -1445,7 +1453,8 @@
+@@ -1438,7 +1456,7 @@
          params.InLocalCoordinates(params.visual_client_area), needs_exclusion);
      top_container_layout.bounds =
          GetTopContainerBoundsInParent(top_container_local_bounds, params);
 -    params.SetTop(top_container_layout.bounds.bottom());
-+    params.SetTop(zen.top_over_page ? top_without_chrome
-+                                    : top_container_layout.bounds.bottom());
++    params.SetTop(get_page_top(top_container_layout));
    }
  
    if (!horizontal_layout.force_top_container_to_top) {
-@@ -1513,7 +1522,7 @@
+@@ -1530,7 +1548,7 @@
    views().multi_contents_view->SetTopChromeAttachmentState(
        infobar_visible && should_use_rounded_frame,
        separator_info.multi_contents_separator &&
@@ -167,7 +176,7 @@
  
    // Updating the top, left and right insets for contents container view when
    // in split view. This is dependent on a number of other browser states.
-@@ -1524,7 +1533,7 @@
+@@ -1541,7 +1559,7 @@
              ? MultiContentsView::kSplitViewContentInset
              : zen.enabled
                    ? ScaleExtent(MultiContentsView::kSplitViewContentInset,
@@ -176,7 +185,7 @@
                                             1.0f))
                    : 0;
      const bool include_leading_inset =
-@@ -1846,7 +1855,9 @@
+@@ -1863,7 +1881,9 @@
    CHECK(layout_data_);
    const bool frame_has_top_border = views().browser_view->bounds().y() > 0;
    const ZenModeState zen = delegate().GetZenModeState();
@@ -189,15 +198,16 @@
      background->SetVisible(false);
 --- a/chrome/browser/ui/views/frame/BUILD.gn
 +++ b/chrome/browser/ui/views/frame/BUILD.gn
-@@ -805,6 +805,7 @@
+@@ -805,6 +805,8 @@
      "//chrome/browser/ui/munkin/ai:views",
      "//chrome/browser/ui/munkin/bookmarks:column",
      "//chrome/browser/ui/munkin/folders:window_folders",
++    "//chrome/browser/ui/munkin/bookmarks:window_bookmarks",
 +    "//chrome/browser/ui/munkin/layout:floating_top_bar",
      "//chrome/browser/ui/munkin/links:impl",
      "//chrome/browser/ui/munkin/search:impl",
      "//chrome/browser/ui/munkin/start",
-@@ -1799,10 +1800,12 @@
+@@ -1799,10 +1801,12 @@
      ]
      deps = [
        ":browser_frame_view_win",

@@ -32,7 +32,6 @@ source_set("browser_shortcuts") {
     "//chrome/browser/ui:accelerator_table",
     "//chrome/browser/ui/helium:helium_layout_state_controller",
     "//chrome/browser/ui/munkin/archive:commands",
-    "//chrome/browser/ui/munkin/bookmarks:commands",
     "//chrome/browser/ui/munkin/layout:commands",
     "//chrome/browser/ui/munkin/spaces:space_commands",
     "//chrome/browser/ui/munkin/strip:commands",

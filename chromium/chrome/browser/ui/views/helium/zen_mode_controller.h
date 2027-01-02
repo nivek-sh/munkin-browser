@@ -44,6 +44,8 @@ class ZenModeController : public ui::EventObserver,
   // the page ignores it, which doesn't while it's there to stay.
   bool IsTopChromeFloating() const;
   bool IsTopChromeOverPage() const;
+  // Whether the page ignores the bookmarks bar, with or without zen mode.
+  bool IsBookmarksBarOverPage() const;
 
   // Toggles the side chrome (VTS) visibility in zen mode.
   void ToggleSideChrome();
@@ -74,6 +76,9 @@ class ZenModeController : public ui::EventObserver,
   void UpdateCollapseButtonVisibility();
   void UpdateRevealFromCursor();
   void RevealTopChromeImmediately();
+  // For the bookmarks that hide on their own. They take with them the chrome
+  // that they're in.
+  void OnBookmarksChanged();
 
  private:
   // ui::EventObserver:
@@ -89,6 +94,7 @@ class ZenModeController : public ui::EventObserver,
 
   void OnSideChromePinnedPrefChanged();
   void OnTopChromePinnedPrefChanged();
+  bool IsTopChromeHiding() const;
   void UpdatePinnedChromeLayout();
   void UpdateTopChromeLayout();
   void UpdateTopChromeFloating();

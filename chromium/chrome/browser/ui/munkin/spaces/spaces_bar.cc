@@ -8,10 +8,14 @@
 #include <utility>
 
 #include "base/functional/bind.h"
+#include "base/functional/callback_helpers.h"
 #include "base/task/sequenced_task_runner.h"
+#include "chrome/app/vector_icons/vector_icons.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/color/chrome_color_id.h"
 #include "chrome/browser/ui/layout_constants.h"
+#include "chrome/browser/ui/munkin/bookmarks/window_bookmarks.h"
+#include "chrome/browser/ui/munkin/icons/vector_icons.h"
 #include "chrome/browser/ui/munkin/spaces/listed_tabs.h"
 #include "chrome/browser/ui/munkin/spaces/space_editor.h"
 #include "chrome/browser/ui/munkin/spaces/space_header.h"
@@ -20,8 +24,10 @@
 #include "chrome/browser/ui/munkin/spaces/spaces_menu.h"
 #include "chrome/browser/ui/munkin/spaces/spaces_service.h"
 #include "chrome/browser/ui/munkin/spaces/window_spaces.h"
+#include "chrome/browser/ui/tabs/saved_tab_groups/saved_tab_group_utils.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/tabs/vertical_tab_strip_state_controller.h"
+#include "chrome/browser/ui/views/bookmarks/saved_tab_groups/saved_tab_group_everything_menu.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/browser/ui/views/frame/tab_strip_region_view.h"
 #include "chrome/browser/ui/views/tabs/common/tab_strip_view.h"
@@ -39,6 +45,7 @@
 #include "ui/gfx/geometry/rect.h"
 #include "ui/views/accessibility/view_accessibility.h"
 #include "ui/views/animation/ink_drop.h"
+#include "ui/views/controls/button/menu_button_controller.h"
 #include "ui/views/controls/menu/menu_runner.h"
 #include "ui/views/controls/menu/menu_types.h"
 #include "ui/views/controls/scroll_view.h"
@@ -61,9 +68,9 @@ int GetButtonSize() {
 
 }  // namespace
 
-// Looks like the other buttons of the tab strip, but only the active space has
-// a background. The one that tabs are dragged over looks like the pointer were
-// on it.
+// Looks like the other buttons of the tab strip, but only the active space and
+// what's open have a background. The one that tabs are dragged over looks like
+// the pointer were on it.
 class SpaceButton : public TabStripFlatEdgeButton {
   METADATA_HEADER(SpaceButton, TabStripFlatEdgeButton)
 
@@ -81,16 +88,24 @@ class SpaceButton : public TabStripFlatEdgeButton {
 
   void Update(const Space& space, const std::u16string& name, bool active) {
     space_ = space.id;
-    active_ = active;
     UpdateIcon(ui::ImageModel::FromVectorIcon(*GetSpaceIcon(space.icon).icon));
-    UpdateColors();
+    SetActive(active);
     SetLabelText(name);
-    SetTooltipText(name);
-    GetViewAccessibility().SetName(name);
+    SetName(name);
     GetViewAccessibility().SetRole(ax::mojom::Role::kRadioButton);
     GetViewAccessibility().SetCheckedState(
         active ? ax::mojom::CheckedState::kTrue
                : ax::mojom::CheckedState::kFalse);
+  }
+
+  void SetActive(bool active) {
+    active_ = active;
+    UpdateColors();
+  }
+
+  void SetName(const std::u16string& name) {
+    SetTooltipText(name);
+    GetViewAccessibility().SetName(name);
   }
 
   void SetHighlighted(bool highlighted) {
@@ -127,6 +142,8 @@ SpacesBar::SpacesBar(BrowserWindowInterface* browser, WindowSpaces* spaces)
   GetViewAccessibility().SetName(
       l10n_util::GetStringUTF16(IDS_MUNKIN_SPACES_ACCNAME));
 
+  AddBookmarksButton();
+  AddTabGroupsButton();
   new_space_button_ =
       AddChildView(std::make_unique<SpaceButton>(vector_icons::kAdd2Icon));
   new_space_button_->SetCallback(base::BindRepeating(
@@ -136,10 +153,8 @@ SpacesBar::SpacesBar(BrowserWindowInterface* browser, WindowSpaces* spaces)
         }
       },
       base::Unretained(this)));
-  const std::u16string new_space =
-      l10n_util::GetStringUTF16(IDS_MUNKIN_SPACES_NEW_TITLE);
-  new_space_button_->SetTooltipText(new_space);
-  new_space_button_->GetViewAccessibility().SetName(new_space);
+  new_space_button_->SetName(
+      l10n_util::GetStringUTF16(IDS_MUNKIN_SPACES_NEW_TITLE));
 
   auto* const tab_strip_state =
       tabs::VerticalTabStripStateController::From(browser);
@@ -192,7 +207,7 @@ views::View* SpacesBar::AddTo(views::View* parent,
 gfx::Size SpacesBar::CalculatePreferredSize(
     const views::SizeBounds& available_size) const {
   const int size = GetButtonSize();
-  const int count = buttons_.size() + 1;
+  const int count = GetButtonCount();
   const int columns =
       available_size.width().is_bounded()
           ? std::min(GetColumns(available_size.width().value()), count)
@@ -203,11 +218,11 @@ gfx::Size SpacesBar::CalculatePreferredSize(
 
 void SpacesBar::Layout(PassKey) {
   const int size = GetButtonSize();
-  const int count = buttons_.size() + 1;
+  const int count = GetButtonCount();
   const int columns = GetColumns(width());
 
-  // The width that's left goes before the last button, or to the name of the
-  // space if there's only one.
+  // The width that's left goes after the spaces, or to the name of the space if
+  // there's only one.
   const int extra = width() - (count * (size + kGap) - kGap);
   const bool show_name =
       !stacked_ && buttons_.size() == 1 && extra >= kMinLabelWidth;
@@ -218,13 +233,18 @@ void SpacesBar::Layout(PassKey) {
   int x = 0;
   int y = 0;
   int column = 0;
+  int spaces_left = buttons_.size();
   for (views::View* button : children()) {
+    if (!button->GetVisible()) {
+      continue;
+    }
     int button_width = cell_width;
-    if (show_name && button != new_space_button_) {
+    if (show_name && button == buttons_[0]) {
       button_width += extra;
-    } else if (has_one_row && !show_name && button == new_space_button_) {
+    } else if (has_one_row && !show_name && spaces_left == 0) {
       x += extra;
     }
+    --spaces_left;
     if (column == columns) {
       column = 0;
       x = 0;
@@ -280,7 +300,8 @@ bool SpacesBar::HighlightAt(const std::optional<gfx::Point>& point_in_screen) {
   if (point_in_screen) {
     for (views::View* child : children()) {
       auto* const button = views::AsViewClass<SpaceButton>(child);
-      if (!button->active() &&
+      if (button != bookmarks_button_ && button != tab_groups_button_ &&
+          !button->active() &&
           button->GetBoundsInScreen().Contains(*point_in_screen)) {
         target = button;
       }
@@ -328,6 +349,67 @@ void SpacesBar::SetStacked(bool stacked) {
     UpdateHeader();
     PreferredSizeChanged();
   }
+}
+
+void SpacesBar::AddBookmarksButton() {
+  auto* const bookmarks = WindowBookmarks::From(&browser_.get());
+  if (!bookmarks) {
+    return;
+  }
+  bookmarks_button_ =
+      AddChildView(std::make_unique<SpaceButton>(kBookmarkIcon));
+  bookmarks_button_->SetCallback(base::BindRepeating(
+      base::IgnoreResult(&ToggleBookmarks), base::Unretained(&browser_.get())));
+  bookmarks_button_->GetViewAccessibility().SetRole(
+      ax::mojom::Role::kToggleButton);
+  bookmarks_subscription_ = bookmarks->RegisterChanged(base::BindRepeating(
+      &SpacesBar::UpdateBookmarksButton, base::Unretained(this)));
+  UpdateBookmarksButton();
+}
+
+void SpacesBar::UpdateBookmarksButton() {
+  const auto* const bookmarks = WindowBookmarks::From(&browser_.get());
+  const bool is_open = bookmarks->IsOpen();
+  bookmarks_button_->SetActive(is_open);
+  bookmarks_button_->SetName(l10n_util::GetStringUTF16(
+      is_open ? IDS_MUNKIN_BOOKMARKS_HIDE : IDS_MUNKIN_BOOKMARKS_SHOW));
+  bookmarks_button_->GetViewAccessibility().SetCheckedState(
+      is_open ? ax::mojom::CheckedState::kTrue
+              : ax::mojom::CheckedState::kFalse);
+  if (bookmarks_button_->GetVisible() != bookmarks->HasButton()) {
+    bookmarks_button_->SetVisible(bookmarks->HasButton());
+    PreferredSizeChanged();
+  }
+}
+
+void SpacesBar::AddTabGroupsButton() {
+  if (!tab_groups::SavedTabGroupUtils::IsEnabledForProfile(
+          browser_->GetProfile())) {
+    return;
+  }
+  tab_groups_button_ =
+      AddChildView(std::make_unique<SpaceButton>(kGridViewIcon));
+  tab_groups_button_->SetButtonController(
+      std::make_unique<views::MenuButtonController>(
+          tab_groups_button_,
+          base::BindRepeating(&SpacesBar::ShowTabGroups,
+                              base::Unretained(this)),
+          std::make_unique<views::Button::DefaultButtonControllerDelegate>(
+              tab_groups_button_)));
+  tab_groups_button_->SetName(
+      l10n_util::GetStringUTF16(IDS_SAVED_TAB_GROUPS_MENU));
+}
+
+void SpacesBar::ShowTabGroups() {
+  if (tab_groups_menu_ && tab_groups_menu_->IsShowing()) {
+    return;
+  }
+  tab_groups_menu_ = std::make_unique<tab_groups::STGEverythingMenu>(
+      static_cast<views::MenuButtonController*>(
+          tab_groups_button_->button_controller()),
+      &browser_.get(),
+      tab_groups::STGEverythingMenu::MenuContext::kVerticalTabStrip);
+  tab_groups_menu_->RunMenu();
 }
 
 void SpacesBar::UpdateButtons() {
@@ -448,10 +530,13 @@ void SpacesBar::ScrollToActiveTab() {
   }
 }
 
+int SpacesBar::GetButtonCount() const {
+  return std::ranges::count_if(children(), &views::View::GetVisible);
+}
+
 int SpacesBar::GetColumns(int width) const {
-  const int count = buttons_.size() + 1;
   const int columns = (width + kGap) / (GetButtonSize() + kGap);
-  return stacked_ ? 1 : std::clamp(columns, 1, count);
+  return stacked_ ? 1 : std::clamp(columns, 1, GetButtonCount());
 }
 
 BEGIN_METADATA(SpacesBar)

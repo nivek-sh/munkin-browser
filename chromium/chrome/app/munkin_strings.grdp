@@ -500,28 +500,37 @@
     Bookmark options
   </message>
   <message name="IDS_MUNKIN_BOOKMARKS_EMPTY" desc="Shown in the column with bookmarks when it has none.">
-    Bookmarks with a name show up here
+    Your bookmarks show up here
   </message>
   <message name="IDS_MUNKIN_BOOKMARKS_RESIZE" desc="Accessible name of the edge of the column with bookmarks, that changes its width.">
     Width of the bookmarks column
   </message>
-  <message name="IDS_MUNKIN_BOOKMARKS_COLUMN" desc="Label of the setting that shows bookmarks in a column.">
-    Bookmarks column
+  <message name="IDS_MUNKIN_BOOKMARKS_SHOW" desc="Tooltip of the button next to the spaces that opens the column with bookmarks. Also in the menu of the browser.">
+    Show bookmarks
   </message>
-  <message name="IDS_MUNKIN_BOOKMARKS_COLUMN_DESCRIPTION" desc="Description of the setting that shows bookmarks in a column.">
-    Next to the tabs, with the bookmarks that have a name. The bookmarks bar keeps the ones without one
+  <message name="IDS_MUNKIN_BOOKMARKS_HIDE" desc="Tooltip of the button next to the spaces that closes the column with bookmarks. Also in the menu of the browser.">
+    Hide bookmarks
   </message>
-  <message name="IDS_MUNKIN_BOOKMARKS_SHOW_COLUMN" desc="Menu item with a check mark that shows bookmarks in a column.">
-    Show bookmarks column
+  <message name="IDS_MUNKIN_BOOKMARKS_VERTICAL" desc="Item of the menu of a bookmark, with a check mark, that shows the bookmarks in a column next to the tabs instead of in a bar above the page.">
+    Vertical bookmarks
   </message>
-  <message name="IDS_MUNKIN_BOOKMARKS_COMMAND" desc="Name of the keyboard shortcut that hides the column with bookmarks, or shows it again.">
-    Hide or show the bookmarks column
+  <message name="IDS_MUNKIN_BOOKMARKS_PLACE" desc="Label of the setting that chooses where the bookmarks are. The options are IDS_MUNKIN_BOOKMARKS_PLACE_BAR and IDS_MUNKIN_BOOKMARKS_PLACE_COLUMN.">
+    Bookmarks
   </message>
-  <message name="IDS_MUNKIN_BOOKMARKS_MOVE_TO_COLUMN" desc="Item of the menu of a bookmark or folder that takes it from the bookmarks bar to the column with bookmarks.">
-    Move to the column
+  <message name="IDS_MUNKIN_BOOKMARKS_PLACE_DESCRIPTION" desc="Description of the setting that chooses where the bookmarks are.">
+    A button next to the spaces shows and hides them
   </message>
-  <message name="IDS_MUNKIN_BOOKMARKS_MOVE_TO_BAR" desc="Item of the menu of a bookmark or folder that takes it from the column with bookmarks to the bookmarks bar.">
-    Move to the bar
+  <message name="IDS_MUNKIN_BOOKMARKS_PLACE_BAR" desc="Option of the setting that chooses where the bookmarks are: in a bar above the page.">
+    In the top bar
+  </message>
+  <message name="IDS_MUNKIN_BOOKMARKS_PLACE_COLUMN" desc="Option of the setting that chooses where the bookmarks are: in a column next to the vertical tabs.">
+    Vertical, next to the tabs
+  </message>
+  <message name="IDS_MUNKIN_BOOKMARKS_AUTO_HIDE" desc="Label of the setting that hides the bookmarks on their own. Also in the menu of a bookmark, with a check mark.">
+    Hide bookmarks automatically
+  </message>
+  <message name="IDS_MUNKIN_BOOKMARKS_AUTO_HIDE_DESCRIPTION" desc="Description of the setting that hides the bookmarks on their own.">
+    The button opens them over the page, and they hide when the mouse leaves them
   </message>
   <message name="IDS_MUNKIN_SPACES_ALWAYS_OPEN_IN" desc="Item of the menu of a tab that opens a menu with the spaces, to choose the one where the site of the tab always opens.">
     Always open <ph name="SITE">$1<ex>github.com</ex></ph> in

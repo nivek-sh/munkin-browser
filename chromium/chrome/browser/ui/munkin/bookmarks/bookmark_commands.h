@@ -7,12 +7,9 @@
 
 namespace munkin {
 
-// See the comment in space_commands.h.
-inline constexpr int kToggleBookmarksColumnCommand = 34550;
-
-// Only for the menu of a bookmark.
-inline constexpr int kMoveBookmarkToColumnCommand = 34551;
-inline constexpr int kMoveBookmarkToBarCommand = 34552;
+// Only for the menu of a bookmark. See the comment in space_commands.h.
+inline constexpr int kVerticalBookmarksCommand = 34550;
+inline constexpr int kAutoHideBookmarksCommand = 34551;
 
 }  // namespace munkin
 

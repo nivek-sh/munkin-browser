@@ -284,7 +284,7 @@
          ?hidden="${this.wallpaperSearchButtonEnabled_}"></div>
 --- a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
 +++ b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
-@@ -688,7 +688,7 @@
+@@ -693,7 +693,7 @@
        {"sidePanelAlignmentA11yLabel",
         IDS_SETTINGS_SIDE_PANEL_ALIGNMENT_A11Y_LABEL},
        {"tabSearchPosition", IDS_SETTINGS_TAB_SEARCH_POSITION},
@@ -293,7 +293,7 @@
        {"changeHomePage", IDS_SETTINGS_CHANGE_HOME_PAGE},
        {"pageZoom", IDS_SETTINGS_PAGE_ZOOM_LABEL},
        {"fontSize", IDS_SETTINGS_FONT_SIZE_LABEL},
-@@ -1684,7 +1684,7 @@
+@@ -1689,7 +1689,7 @@
  void AddOnStartupStrings(content::WebUIDataSource* html_source) {
    static constexpr webui::LocalizedString kLocalizedStrings[] = {
        {"onStartup", IDS_SETTINGS_ON_STARTUP},
@@ -384,7 +384,7 @@
        ":tab_strip",
 --- a/chrome/browser/ui/BUILD.gn
 +++ b/chrome/browser/ui/BUILD.gn
-@@ -1688,6 +1688,7 @@
+@@ -1687,6 +1687,7 @@
        "//chrome/browser/ui/browser_web_contents_delegate",
        "//chrome/browser/ui/browser_window",
        "//chrome/browser/ui/munkin/glance:glances",

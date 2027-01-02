@@ -89,19 +89,6 @@
      </message>
      <message name="IDS_SETTINGS_HELIUM_SERVICES_BANGS_TOGGLE" desc="Toggle for enabling/disabling of downloading bangs">
        Allow downloading the !bangs list
-@@ -1816,10 +1816,10 @@
-     </message>
-     <if expr="not is_linux">
-       <message name="IDS_SETTINGS_HELIUM_SERVICES_UPDATE" desc="Toggle for automatic update downloads">
--        Allow automatic browser updates
-+        Allow automatic component updates
-       </message>
-       <message name="IDS_SETTINGS_HELIUM_SERVICES_UPDATE_DESCRIPTION" desc="Description of the toggle for automatic update downloads">
--        Helium will automatically check for updates and install them. This includes browser and component updates. We recommend keeping this setting enabled to ensure you get the latest features and security updates.
-+        Helium will automatically update the list of revoked certificates, which protects you from fake websites, and other components. We recommend keeping this setting enabled. New versions of Helium aren't installed automatically yet.
-       </message>
-     </if>
-     <if expr="is_linux">
 @@ -1834,7 +1834,7 @@
        Allow downloading filter lists for uBlock Origin
      </message>
@@ -118,11 +105,11 @@
  </message>
  <message name="IDS_HELIUM_ONBOARDING_SERVICES_CONNECTION_DESC" desc="Description of the global Helium services toggle.">
 -  Helium services provide additional functionality, such as: extension downloads, native !bangs, filter list updates, and browser updates. When disabled, none of these features will work, but Helium will not make any web requests.
-+  Helium services provide additional functionality, such as: native !bangs, filter list updates, the list of revoked certificates, and push notifications. When disabled, none of these features will work.
++  Helium services provide additional functionality, such as: native !bangs, filter list updates, browser updates, the list of revoked certificates, and push notifications. When disabled, none of these features will work.
  </message>
  <message name="IDS_HELIUM_ONBOARDING_SERVICES_BANGS_TITLE" desc="Title of the toggle for downloading the Helium bangs list.">
    Allow downloading the !bangs list
-@@ -66,22 +66,22 @@
+@@ -66,16 +66,16 @@
    Helium will fetch a list of bangs that help you browse the Internet faster, such as !w or !gh. When disabled, bangs will not work.
  </message>
  <message name="IDS_HELIUM_ONBOARDING_SERVICES_EXTENSIONS_TITLE" desc="Title of the toggle for proxying extension downloads and updates.">
@@ -141,15 +128,7 @@
 +  Helium will fetch fresh filter lists for uBlock Origin from GitHub and from the authors of each list, who can see your IP address. When disabled, most lists are the ones that come with Helium, which are only updated along with it.
  </message>
  <message name="IDS_HELIUM_ONBOARDING_SERVICES_AUTOUPDATES_TITLE" desc="Title of the toggle for automatic browser updates on platforms where Helium updates the browser.">
--  Allow automatic browser updates
-+  Allow automatic component updates
- </message>
- <message name="IDS_HELIUM_ONBOARDING_SERVICES_AUTOUPDATES_DESC" desc="Description of the toggle for automatic browser updates on platforms where Helium updates the browser.">
--  Helium will automatically check for updates and install them. This includes browser and component updates. We recommend keeping this setting enabled to ensure you get the latest features and security updates.
-+  Helium will automatically update the list of revoked certificates, which protects you from fake websites, and other components. We recommend keeping this setting enabled. New versions of Helium aren't installed automatically yet.
- </message>
- <message name="IDS_HELIUM_ONBOARDING_SERVICES_AUTOUPDATES_TITLE_LINUX" desc="Title of the toggle for automatic component updates on Linux.">
-   Allow automatic component updates
+   Allow automatic browser updates
 --- a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
 +++ b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
 @@ -2847,6 +2847,8 @@ void AddPrivacyStrings(content::WebUIDat

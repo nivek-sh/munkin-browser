@@ -14,15 +14,19 @@
 #include <string>
 #include <vector>
 
+#include "base/callback_list.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/raw_ref.h"
 #include "base/memory/weak_ptr.h"
 #include "base/scoped_observation.h"
+#include "chrome/browser/ui/munkin/bookmarks/window_bookmarks.h"
 #include "components/bookmarks/browser/base_bookmark_model_observer.h"
 #include "components/bookmarks/browser/bookmark_model.h"
 #include "components/bookmarks/browser/bookmark_node_data.h"
 #include "components/prefs/pref_change_registrar.h"
 #include "ui/base/metadata/metadata_header_macros.h"
+#include "ui/gfx/animation/slide_animation.h"
+#include "ui/views/animation/animation_delegate_views.h"
 #include "ui/views/context_menu_controller.h"
 #include "ui/views/controls/resize_area_delegate.h"
 #include "ui/views/drag_controller.h"
@@ -41,6 +45,10 @@ namespace bookmarks {
 class BookmarkNode;
 }  // namespace bookmarks
 
+namespace gfx {
+class Rect;
+}  // namespace gfx
+
 namespace ui {
 class LayerTreeOwner;
 }  // namespace ui
@@ -49,17 +57,20 @@ namespace views {
 class Label;
 class ResizeArea;
 class ScrollView;
+class ViewDecoration;
 }  // namespace views
 
 namespace munkin {
 
 class BookmarkRow;
+class BookmarksAutoHide;
 class SectionHeader;
 
-// The bookmarks with a name, in a column between the tabs and the page. Folders
-// open in place. It's only shown if the preference says so, and never takes the
-// place of a side panel.
+// The bookmarks, in a column between the tabs and the page. Folders open in
+// place. WindowBookmarks says when it's open. If it hides on its own, it floats
+// over the page. It never takes the place of a side panel.
 class BookmarksColumn : public views::View,
+                        public views::AnimationDelegateViews,
                         public views::ContextMenuController,
                         public views::DragController,
                         public views::ResizeAreaDelegate,
@@ -75,16 +86,23 @@ class BookmarksColumn : public views::View,
   // Returns the one that `browser_view` has, or null.
   static BookmarksColumn* FindIn(const views::View* browser_view);
 
-  bool IsOn() const;
   // Whether it's at the right of the page, next to the tabs.
   bool IsRightAligned() const;
 
+  bool IsFloating() const;
+
   // The one that someone has chosen, or less if there isn't so much space. Zero
-  // if there isn't enough.
+  // if there isn't enough, or if it's closed.
   int GetWidthThatFits(int available_width) const;
+
+  // Where it goes when it floats: in `page`, next to `tabs`, which may be over
+  // it. Empty if it's closed.
+  gfx::Rect GetFloatingBounds(const gfx::Rect& page,
+                              const gfx::Rect& tabs) const;
 
   // views::View:
   void Layout(PassKey) override;
+  void OnThemeChanged() override;
   bool OnKeyPressed(const ui::KeyEvent& event) override;
   bool GetDropFormats(int* formats,
                       std::set<ui::ClipboardFormatType>* format_types) override;
@@ -97,6 +115,10 @@ class BookmarksColumn : public views::View,
  private:
   // Where what's being dragged would go.
   struct DropLocation;
+
+  // views::AnimationDelegateViews:
+  void AnimationProgressed(const gfx::Animation* animation) override;
+  void AnimationEnded(const gfx::Animation* animation) override;
 
   // views::ContextMenuController:
   void ShowContextMenuForViewImpl(
@@ -124,6 +146,12 @@ class BookmarksColumn : public views::View,
   void BookmarkNodeFaviconChanged(const bookmarks::BookmarkNode* node) override;
 
   void OnPrefsChanged();
+  void OnStateChanged();
+  void UpdateFloating();
+  // Whether it can be seen, which is a little longer than what it's open.
+  bool IsShown() const;
+  // Whether the tabs float too, apart from the edges of the window.
+  bool IsDetached() const;
   void UpdateSoon();
   void Update();
   void UpdateIcon(BookmarkRow* row, const bookmarks::BookmarkNode* node);
@@ -149,12 +177,19 @@ class BookmarksColumn : public views::View,
             ui::mojom::DragOperation& output_drag_op,
             std::unique_ptr<ui::LayerTreeOwner> drag_image_layer_owner);
 
+  const raw_ref<BrowserView> browser_view_;
   const raw_ref<BrowserWindowInterface> browser_;
   const raw_ptr<BookmarkMergedSurfaceService> service_;
+  WindowBookmarks bookmarks_;
+  const std::unique_ptr<BookmarksAutoHide> auto_hide_;
   // It opens the bookmarks and their menu, as in the bookmarks bar.
   const std::unique_ptr<bookmark_bar_api::BookmarkBarUIController> controller_;
   int width_ = 0;
   std::optional<int> width_before_resizing_;
+
+  // Only while it floats.
+  std::unique_ptr<views::ViewDecoration> shadow_;
+  gfx::SlideAnimation fade_{this};
 
   raw_ptr<SectionHeader> header_ = nullptr;
   raw_ptr<views::ScrollView> scroll_view_ = nullptr;
@@ -169,6 +204,7 @@ class BookmarksColumn : public views::View,
   bookmarks::BookmarkNodeData drop_data_;
 
   PrefChangeRegistrar pref_registrar_;
+  base::CallbackListSubscription bookmarks_subscription_;
   base::ScopedObservation<bookmarks::BookmarkModel,
                           bookmarks::BookmarkModelObserver>
       model_observation_{this};

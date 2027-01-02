@@ -5,7 +5,7 @@
        "//chrome/browser/ui/tabs:tab_model",
        "//chrome/browser/ui/munkin/ai:prefs",
 +      "//chrome/browser/ui/munkin/archive:prefs",
-       "//chrome/browser/ui/munkin/bookmarks:place",
+       "//chrome/browser/ui/munkin/bookmarks:prefs",
        "//chrome/browser/ui/munkin/layout:prefs",
        "//chrome/browser/ui/munkin/links",
 --- a/chrome/browser/profiles/BUILD.gn
@@ -44,9 +44,9 @@
        "//chrome/browser/ui/profiles",
 +      "//chrome/browser/ui/munkin/archive:commands",
 +      "//chrome/browser/ui/munkin/archive:tab_archive",
-       "//chrome/browser/ui/munkin/bookmarks:commands",
-       "//chrome/browser/ui/munkin/bookmarks:place",
+       "//chrome/browser/ui/munkin/bookmarks:window_bookmarks",
        "//chrome/browser/ui/munkin/layout:commands",
+       "//chrome/browser/ui/munkin/layout:hidden_bars",
 --- a/chrome/browser/ui/browser_command_controller.cc
 +++ b/chrome/browser/ui/browser_command_controller.cc
 @@ -82,6 +82,8 @@
@@ -55,13 +55,13 @@
  #include "chrome/browser/ui/profiles/profile_view_utils.h"
 +#include "chrome/browser/ui/munkin/archive/archive_commands.h"
 +#include "chrome/browser/ui/munkin/archive/tab_archive.h"
- #include "chrome/browser/ui/munkin/bookmarks/bookmark_commands.h"
- #include "chrome/browser/ui/munkin/bookmarks/bookmark_place.h"
+ #include "chrome/browser/ui/munkin/bookmarks/window_bookmarks.h"
  #include "chrome/browser/ui/munkin/layout/hidden_bars.h"
-@@ -1777,6 +1779,16 @@ void BrowserCommandController::HandleCom
-     case munkin::kToggleBookmarksColumnCommand:
-       munkin::ToggleBookmarksColumn(*profile()->GetPrefs());
+ #include "chrome/browser/ui/munkin/layout/layout_commands.h"
+@@ -1775,6 +1777,16 @@ void BrowserCommandController::HandleCom
+       }
        break;
+     }
 +    case munkin::kArchiveTabCommand: {
 +      std::vector<tabs::TabHandle> tabs;
 +      for (tabs::TabInterface* const tab : *browser_->GetTabStripModel()) {
@@ -75,9 +75,9 @@
      case munkin::kEditThemeCommand:
        munkin::ShowThemeEditor(browser_);
        break;
-@@ -2199,6 +2211,9 @@ void BrowserCommandController::InitComma
+@@ -2195,6 +2207,9 @@ void BrowserCommandController::InitComma
                                           normal_window);
-   command_updater_->UpdateCommandEnabled(munkin::kToggleBookmarksColumnCommand,
+   command_updater_->UpdateCommandEnabled(munkin::kToggleTabsBarCommand,
                                           normal_window);
 +  command_updater_->UpdateCommandEnabled(
 +      munkin::kArchiveTabCommand,
@@ -179,7 +179,7 @@
  #include "chrome/browser/ui/omnibox/omnibox_everywhere/omnibox_everywhere_prefs.h"
  #include "chrome/browser/ui/munkin/ai/ai_prefs.h"
 +#include "chrome/browser/ui/munkin/archive/archive_prefs.h"
- #include "chrome/browser/ui/munkin/bookmarks/bookmark_place.h"
+ #include "chrome/browser/ui/munkin/bookmarks/bookmark_prefs.h"
  #include "chrome/browser/ui/munkin/corners/corners_prefs.h"
  #include "chrome/browser/ui/munkin/layout/layout_prefs.h"
 @@ -245,6 +246,7 @@ const PrefsUtil::TypedPrefMap& PrefsUtil
@@ -188,7 +188,7 @@
    (*s_allowlist)[munkin::kAiPref] = settings_api::PrefType::kBoolean;
 +  (*s_allowlist)[munkin::kArchiveAfterPref] = settings_api::PrefType::kNumber;
    (*s_allowlist)[munkin::kAskForSpacePref] = settings_api::PrefType::kBoolean;
-   (*s_allowlist)[munkin::kBookmarksColumnPref] =
+   (*s_allowlist)[munkin::kVerticalBookmarksPref] =
        settings_api::PrefType::kBoolean;
 --- a/chrome/browser/ui/views/frame/BUILD.gn
 +++ b/chrome/browser/ui/views/frame/BUILD.gn
@@ -221,8 +221,8 @@
  
 --- a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
 +++ b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
-@@ -621,6 +621,12 @@ void AddAppearanceStrings(content::WebUI
-       {"bookmarksColumnDescription", IDS_MUNKIN_BOOKMARKS_COLUMN_DESCRIPTION},
+@@ -626,6 +626,12 @@ void AddAppearanceStrings(content::WebUI
+        IDS_MUNKIN_BOOKMARKS_AUTO_HIDE_DESCRIPTION},
        {"centeredSearch", IDS_MUNKIN_SEARCH_CENTERED},
        {"centeredSearchDescription", IDS_MUNKIN_SEARCH_CENTERED_DESCRIPTION},
 +      {"archiveAfter", IDS_MUNKIN_ARCHIVE_AFTER},

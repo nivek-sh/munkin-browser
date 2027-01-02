@@ -57,6 +57,7 @@ export class SettingsAppearanceLayoutPageElement extends
       browserLayoutPref_: {type: Object},
       browserLayoutOptions_: {type: Array},
       archiveAfterOptions_: {type: Array},
+      bookmarksPlaceOptions_: {type: Array},
       cornersOptions_: {type: Array},
       tabStripUnificationEnabled_: {type: Boolean},
       zenModePref_: {type: Object},
@@ -106,6 +107,12 @@ export class SettingsAppearanceLayoutPageElement extends
     {value: 1, name: loadTimeData.getString('cornersStraight')},
     {value: 0, name: loadTimeData.getString('cornersSoft')},
     {value: 2, name: loadTimeData.getString('cornersRound')},
+  ];
+
+  // The values say whether they're vertical.
+  protected accessor bookmarksPlaceOptions_: DropdownMenuOptionList = [
+    {value: 'false', name: loadTimeData.getString('bookmarksPlaceBar')},
+    {value: 'true', name: loadTimeData.getString('bookmarksPlaceColumn')},
   ];
 
   protected accessor tabStripUnificationEnabled_: boolean =

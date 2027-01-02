@@ -344,7 +344,7 @@
  #include "chrome/browser/ui/omnibox/omnibox_next_features.h"
  #include "chrome/browser/ui/side_panel/side_panel_prefs.h"
  #include "chrome/browser/ui/signin/account_preview_utils.h"
-@@ -1646,6 +1647,10 @@
+@@ -1651,6 +1652,10 @@
            : IDS_SETTINGS_LANGUAGES_OFFER_TO_ENABLE_TRANSLATE_SUBLABEL);
    html_source->AddBoolean("enableHeliumTranslate",
                            translate::HasTranslationProvider());
@@ -355,7 +355,7 @@
    base::ListValue translation_providers;
    for (const translate::TranslationProvider* provider :
         translate::GetTranslationProviders()) {
-@@ -1657,6 +1662,9 @@
+@@ -1662,6 +1667,9 @@
    html_source->AddString("translationProviders",
                           base::WriteJson(translation_providers).value_or("[]"));
    static constexpr webui::LocalizedString kTranslationModelStrings[] = {
@@ -365,7 +365,6 @@
        {"translationModels", IDS_TRANSLATE_MODELS_TITLE},
        {"translationModelsDescription", IDS_TRANSLATE_MODELS_DESCRIPTION},
        {"noTranslationModels", IDS_TRANSLATE_MODELS_EMPTY},
-
 --- a/components/translate/content/browser/BUILD.gn
 +++ b/components/translate/content/browser/BUILD.gn
 @@ -14,6 +14,8 @@

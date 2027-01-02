@@ -1106,8 +1106,8 @@
   },
   {
     "name": "IDS_MUNKIN_BOOKMARKS_EMPTY",
-    "source": "Bookmarks with a name show up here",
-    "message": "Aquí salen los favoritos con nombre"
+    "source": "Your bookmarks show up here",
+    "message": "Aquí salen tus favoritos"
   },
   {
     "name": "IDS_MUNKIN_BOOKMARKS_RESIZE",
@@ -1115,34 +1115,49 @@
     "message": "Ancho de la columna de favoritos"
   },
   {
-    "name": "IDS_MUNKIN_BOOKMARKS_COLUMN",
-    "source": "Bookmarks column",
-    "message": "Columna de favoritos"
+    "name": "IDS_MUNKIN_BOOKMARKS_SHOW",
+    "source": "Show bookmarks",
+    "message": "Mostrar los favoritos"
   },
   {
-    "name": "IDS_MUNKIN_BOOKMARKS_COLUMN_DESCRIPTION",
-    "source": "Next to the tabs, with the bookmarks that have a name. The bookmarks bar keeps the ones without one",
-    "message": "Al lado de las pestañas, con los favoritos que tienen nombre. Los que no tienen se quedan en la barra"
+    "name": "IDS_MUNKIN_BOOKMARKS_HIDE",
+    "source": "Hide bookmarks",
+    "message": "Ocultar los favoritos"
   },
   {
-    "name": "IDS_MUNKIN_BOOKMARKS_SHOW_COLUMN",
-    "source": "Show bookmarks column",
-    "message": "Mostrar columna de favoritos"
+    "name": "IDS_MUNKIN_BOOKMARKS_VERTICAL",
+    "source": "Vertical bookmarks",
+    "message": "Favoritos en vertical"
   },
   {
-    "name": "IDS_MUNKIN_BOOKMARKS_COMMAND",
-    "source": "Hide or show the bookmarks column",
-    "message": "Ocultar o mostrar la columna de favoritos"
+    "name": "IDS_MUNKIN_BOOKMARKS_PLACE",
+    "source": "Bookmarks",
+    "message": "Favoritos"
   },
   {
-    "name": "IDS_MUNKIN_BOOKMARKS_MOVE_TO_COLUMN",
-    "source": "Move to the column",
-    "message": "Pasar a la columna"
+    "name": "IDS_MUNKIN_BOOKMARKS_PLACE_DESCRIPTION",
+    "source": "A button next to the spaces shows and hides them",
+    "message": "Un botón al lado de los espacios los muestra y los oculta"
   },
   {
-    "name": "IDS_MUNKIN_BOOKMARKS_MOVE_TO_BAR",
-    "source": "Move to the bar",
-    "message": "Pasar a la barra"
+    "name": "IDS_MUNKIN_BOOKMARKS_PLACE_BAR",
+    "source": "In the top bar",
+    "message": "En la barra superior"
+  },
+  {
+    "name": "IDS_MUNKIN_BOOKMARKS_PLACE_COLUMN",
+    "source": "Vertical, next to the tabs",
+    "message": "En vertical, junto a las pestañas"
+  },
+  {
+    "name": "IDS_MUNKIN_BOOKMARKS_AUTO_HIDE",
+    "source": "Hide bookmarks automatically",
+    "message": "Ocultar los favoritos automáticamente"
+  },
+  {
+    "name": "IDS_MUNKIN_BOOKMARKS_AUTO_HIDE_DESCRIPTION",
+    "source": "The button opens them over the page, and they hide when the mouse leaves them",
+    "message": "El botón los abre sobre la página, y se ocultan al sacar el mouse de ellos"
   },
   {
     "name": "IDS_MUNKIN_SPACES_ALWAYS_OPEN_IN",
@@ -3343,7 +3358,7 @@
   {
     "name": "IDS_SETTINGS_LOCAL_SUGGESTIONS_SHOW_BOOKMARKS",
     "source": "Show bookmarks",
-    "message": "Mostrar los marcadores"
+    "message": "Mostrar los favoritos"
   },
   {
     "name": "IDS_SETTINGS_CLEAR_BROWSING_DATA_NOW_TAB",
@@ -3751,19 +3766,14 @@
     "message": "Helium pide las extensiones a la Chrome Web Store sin decirle cuál es tu cuenta de Google. Google ve tu dirección IP y qué extensiones tienes. Si se desactiva, no se podrán descargar ni actualizar extensiones."
   },
   {
-    "name": "IDS_SETTINGS_HELIUM_SERVICES_UPDATE_DESCRIPTION",
-    "source": "Helium will automatically update the list of revoked certificates, which protects you from fake websites, and other components. We recommend keeping this setting enabled. New versions of Helium aren't installed automatically yet.",
-    "message": "Helium actualizará automáticamente la lista de certificados revocados, que te protege de webs falsas, y otros componentes. Recomendamos mantener esta opción activada. Las versiones nuevas de Helium aún no se instalan automáticamente."
-  },
-  {
     "name": "IDS_SETTINGS_HELIUM_SERVICES_UBO_DESCRIPTION",
     "source": "Helium will fetch fresh filter lists for uBlock Origin from GitHub and from the authors of each list, who can see your IP address. When disabled, most lists are the ones that come with Helium, which are only updated along with it.",
     "message": "Helium descargará listas de filtros actualizadas para uBlock Origin desde GitHub y desde los autores de cada lista, que pueden ver tu dirección IP. Si se desactiva, la mayoría son las que vienen con Helium, que solo se actualizan junto con él."
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_SERVICES_CONNECTION_DESC",
-    "source": "Helium services provide additional functionality, such as: native !bangs, filter list updates, the list of revoked certificates, and push notifications. When disabled, none of these features will work.",
-    "message": "Los servicios de Helium ofrecen funciones adicionales, como los !bangs, las actualizaciones de las listas de filtros, la lista de certificados revocados y las notificaciones push. Si se desactivan, ninguna de estas funciones estará disponible."
+    "source": "Helium services provide additional functionality, such as: native !bangs, filter list updates, browser updates, the list of revoked certificates, and push notifications. When disabled, none of these features will work.",
+    "message": "Los servicios de Helium ofrecen funciones adicionales, como los !bangs, las actualizaciones de las listas de filtros y del navegador, la lista de certificados revocados y las notificaciones push. Si se desactivan, ninguna de estas funciones estará disponible."
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_SERVICES_EXTENSIONS_TITLE",
@@ -3779,16 +3789,6 @@
     "name": "IDS_HELIUM_ONBOARDING_SERVICES_UBLOCK_DESC",
     "source": "Helium will fetch fresh filter lists for uBlock Origin from GitHub and from the authors of each list, who can see your IP address. When disabled, most lists are the ones that come with Helium, which are only updated along with it.",
     "message": "Helium descargará listas de filtros actualizadas para uBlock Origin desde GitHub y desde los autores de cada lista, que pueden ver tu dirección IP. Si se desactiva, la mayoría son las que vienen con Helium, que solo se actualizan junto con él."
-  },
-  {
-    "name": "IDS_HELIUM_ONBOARDING_SERVICES_AUTOUPDATES_TITLE",
-    "source": "Allow automatic component updates",
-    "message": "Permitir actualizaciones automáticas de componentes"
-  },
-  {
-    "name": "IDS_HELIUM_ONBOARDING_SERVICES_AUTOUPDATES_DESC",
-    "source": "Helium will automatically update the list of revoked certificates, which protects you from fake websites, and other components. We recommend keeping this setting enabled. New versions of Helium aren't installed automatically yet.",
-    "message": "Helium actualizará automáticamente la lista de certificados revocados, que te protege de webs falsas, y otros componentes. Recomendamos mantener esta opción activada. Las versiones nuevas de Helium aún no se instalan automáticamente."
   },
   {
     "name": "IDS_CXMENU_NO_CONTAINER",

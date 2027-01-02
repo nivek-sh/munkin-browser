@@ -61,6 +61,24 @@ archivos con los que trabajan los parches.
   hace que Munkin no use las entradas del registro que llevan el nombre del archivo.
 - **No va firmado.** Windows avisa si el archivo se ha descargado, pero no si se ha creado en el equipo.
 
+## Publicar una versión
+
+```powershell
+.\munkin\munkin.ps1 publish "Qué hay de nuevo"   # sube la última versión compilada
+```
+
+Sube el instalador y `appcast-win-x86_64.xml` a una release de GitHub, `v<versión>`, sobre el commit del
+que sale. Los Munkin instalados miran ese archivo cada hora, en `releases/latest`, y se actualizan solos:
+descargan el instalador, comprueban la firma y lo ejecutan con `/S`. La versión nueva se pone al reiniciar.
+
+- **La versión** son los tres primeros números de Helium y el de `munkin/revision.txt`, que `publish` sube
+  al terminar y `sync` devuelve a 1 cuando cambian los otros.
+- **La firma** es la clave `updates.pem`, que solo está en WSL (`~/.local/share/munkin-keys`) y en
+  Vaultwarden. La pública va en `munkin/flags.gn`. Si se pierde, los instalados no se pueden actualizar.
+- **Solo se actualiza lo instalado** con el instalador. Una compilación de desarrollo no busca nada.
+- **Para probarlo sin publicar:** `publish appcast http://127.0.0.1:<puerto>` lo firma para esa dirección, y
+  Munkin lo busca ahí con `--custom-update-server-url=http://127.0.0.1:<puerto>/`.
+
 ## Crear un parche
 
 Los parches se editan sobre el código ya parcheado de `build/src`, con `q` (compatible con quilt):

@@ -35,7 +35,7 @@
 +++ b/chrome/browser/extensions/BUILD.gn
 @@ -977,6 +977,7 @@ source_set("extensions") {
        "//chrome/browser/ui/munkin/archive:prefs",
-       "//chrome/browser/ui/munkin/bookmarks:place",
+       "//chrome/browser/ui/munkin/bookmarks:prefs",
        "//chrome/browser/ui/munkin/layout:prefs",
 +      "//chrome/browser/ui/munkin/glance:prefs",
        "//chrome/browser/ui/munkin/links",
@@ -165,15 +165,15 @@
          sessions::CreateAddTabExtraDataCommand(session_id, key, value));
 --- a/chrome/browser/ui/BUILD.gn
 +++ b/chrome/browser/ui/BUILD.gn
-@@ -1075,6 +1075,7 @@ source_set("browser_ui_prefs") {
-     "//chrome/browser/ui/munkin/bookmarks:place",
+@@ -1074,6 +1074,7 @@ source_set("browser_ui_prefs") {
+     "//chrome/browser/ui/munkin/bookmarks:prefs",
      "//chrome/browser/ui/munkin/corners:prefs",
      "//chrome/browser/ui/munkin/layout:prefs",
 +    "//chrome/browser/ui/munkin/glance:prefs",
      "//chrome/browser/ui/munkin/links",
      "//chrome/browser/upgrade_detector",
      "//chrome/common",
-@@ -1674,6 +1675,7 @@ if (!is_android) {
+@@ -1673,6 +1674,7 @@ if (!is_android) {
        "//chrome/browser/tab_group_sync:factories",
        "//chrome/browser/ui/browser_web_contents_delegate",
        "//chrome/browser/ui/browser_window",
@@ -205,7 +205,7 @@
 +++ b/chrome/browser/ui/browser_ui_prefs.cc
 @@ -15,6 +15,7 @@
  #include "chrome/browser/ui/layout_constants.h"
- #include "chrome/browser/ui/munkin/bookmarks/bookmark_place.h"
+ #include "chrome/browser/ui/munkin/bookmarks/bookmark_prefs.h"
  #include "chrome/browser/ui/munkin/corners/corners_prefs.h"
 +#include "chrome/browser/ui/munkin/glance/glance_prefs.h"
  #include "chrome/browser/ui/munkin/layout/layout_prefs.h"
@@ -218,7 +218,7 @@
 +  registry->RegisterBooleanPref(munkin::kGlancePref, true);
 +  registry->RegisterBooleanPref(munkin::kGlanceForPinsPref, true);
    registry->RegisterDictionaryPref(munkin::kThemePref);
-   munkin::RegisterBookmarksColumnPrefs(registry);
+   munkin::RegisterBookmarkPrefs(registry);
  
 --- a/chrome/browser/ui/browser_web_contents_delegate/BUILD.gn
 +++ b/chrome/browser/ui/browser_web_contents_delegate/BUILD.gn
@@ -405,7 +405,7 @@
 +++ b/chrome/browser/extensions/api/settings_private/prefs_util.cc
 @@ -37,6 +37,7 @@
  #include "chrome/browser/ui/munkin/archive/archive_prefs.h"
- #include "chrome/browser/ui/munkin/bookmarks/bookmark_place.h"
+ #include "chrome/browser/ui/munkin/bookmarks/bookmark_prefs.h"
  #include "chrome/browser/ui/munkin/corners/corners_prefs.h"
 +#include "chrome/browser/ui/munkin/glance/glance_prefs.h"
  #include "chrome/browser/ui/munkin/layout/layout_prefs.h"
@@ -417,9 +417,9 @@
    (*s_allowlist)[munkin::kAskForSpacePref] = settings_api::PrefType::kBoolean;
 +  (*s_allowlist)[munkin::kGlancePref] = settings_api::PrefType::kBoolean;
 +  (*s_allowlist)[munkin::kGlanceForPinsPref] = settings_api::PrefType::kBoolean;
-   (*s_allowlist)[munkin::kBookmarksColumnPref] =
+   (*s_allowlist)[munkin::kVerticalBookmarksPref] =
        settings_api::PrefType::kBoolean;
-   (*s_allowlist)[munkin::kCornersPref] = settings_api::PrefType::kNumber;
+   (*s_allowlist)[munkin::kAutoHideBookmarksPref] =
 --- a/chrome/browser/ui/views/frame/BUILD.gn
 +++ b/chrome/browser/ui/views/frame/BUILD.gn
 @@ -3271,6 +3271,7 @@ source_set("multi_contents_view_impl") {
@@ -747,7 +747,7 @@
 +      {"glanceForPinsDescription", IDS_MUNKIN_GLANCE_PINS_SETTING_DESCRIPTION},
        {"ai", IDS_MUNKIN_AI_SETTING},
        {"aiDescription", IDS_MUNKIN_AI_SETTING_DESCRIPTION},
-       {"bookmarksColumn", IDS_MUNKIN_BOOKMARKS_COLUMN},
+       {"bookmarksPlace", IDS_MUNKIN_BOOKMARKS_PLACE},
 --- a/chrome/browser/ui/views/tabs/common/BUILD.gn
 +++ b/chrome/browser/ui/views/tabs/common/BUILD.gn
 @@ -125,6 +125,7 @@ source_set("impl") {

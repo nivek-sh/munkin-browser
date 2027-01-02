@@ -11,6 +11,8 @@ struct ZenModeState {
   bool side_pinned = false;
   // The top chrome shows up over the page, which stays where it is.
   bool top_over_page = false;
+  // The page ignores the bookmarks bar, and no more.
+  bool bookmarks_over_page = false;
   float top_chrome_ratio = 1.f;
   float side_chrome_ratio = 1.f;
 };

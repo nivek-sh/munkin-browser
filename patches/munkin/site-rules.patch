@@ -37,7 +37,7 @@
 +++ b/chrome/browser/extensions/BUILD.gn
 @@ -975,6 +975,7 @@ source_set("extensions") {
        "//chrome/browser/ui/tabs:tab_model",
-       "//chrome/browser/ui/munkin/bookmarks:place",
+       "//chrome/browser/ui/munkin/bookmarks:prefs",
        "//chrome/browser/ui/munkin/layout:prefs",
 +      "//chrome/browser/ui/munkin/links",
        "//chrome/browser/ui/munkin/search",
@@ -45,8 +45,8 @@
        "//chrome/browser/ui/translate",
 --- a/chrome/browser/ui/BUILD.gn
 +++ b/chrome/browser/ui/BUILD.gn
-@@ -1073,6 +1073,7 @@ source_set("browser_ui_prefs") {
-     "//chrome/browser/ui/munkin/bookmarks:place",
+@@ -1072,6 +1072,7 @@ source_set("browser_ui_prefs") {
+     "//chrome/browser/ui/munkin/bookmarks:prefs",
      "//chrome/browser/ui/munkin/corners:prefs",
      "//chrome/browser/ui/munkin/layout:prefs",
 +    "//chrome/browser/ui/munkin/links",
@@ -75,7 +75,7 @@
 --- a/chrome/browser/ui/browser_ui_prefs.cc
 +++ b/chrome/browser/ui/browser_ui_prefs.cc
 @@ -16,6 +16,7 @@
- #include "chrome/browser/ui/munkin/bookmarks/bookmark_place.h"
+ #include "chrome/browser/ui/munkin/bookmarks/bookmark_prefs.h"
  #include "chrome/browser/ui/munkin/corners/corners_prefs.h"
  #include "chrome/browser/ui/munkin/layout/layout_prefs.h"
 +#include "chrome/browser/ui/munkin/links/outside_links.h"
@@ -88,7 +88,7 @@
    registry->RegisterBooleanPref(munkin::kCenteredSearchPref, true);
 +  registry->RegisterBooleanPref(munkin::kAskForSpacePref, true);
    registry->RegisterDictionaryPref(munkin::kThemePref);
-   munkin::RegisterBookmarksColumnPrefs(registry);
+   munkin::RegisterBookmarkPrefs(registry);
  
 --- a/components/tabs/public/tab_context_menu_command.h
 +++ b/components/tabs/public/tab_context_menu_command.h
@@ -266,7 +266,7 @@
 --- a/chrome/browser/extensions/api/settings_private/prefs_util.cc
 +++ b/chrome/browser/extensions/api/settings_private/prefs_util.cc
 @@ -36,6 +36,7 @@
- #include "chrome/browser/ui/munkin/bookmarks/bookmark_place.h"
+ #include "chrome/browser/ui/munkin/bookmarks/bookmark_prefs.h"
  #include "chrome/browser/ui/munkin/corners/corners_prefs.h"
  #include "chrome/browser/ui/munkin/layout/layout_prefs.h"
 +#include "chrome/browser/ui/munkin/links/outside_links.h"
@@ -278,9 +278,9 @@
    (*s_allowlist)[::prefs::kHeliumZenModeTopChromePinned] =
        settings_api::PrefType::kBoolean;
 +  (*s_allowlist)[munkin::kAskForSpacePref] = settings_api::PrefType::kBoolean;
-   (*s_allowlist)[munkin::kBookmarksColumnPref] =
+   (*s_allowlist)[munkin::kVerticalBookmarksPref] =
        settings_api::PrefType::kBoolean;
-   (*s_allowlist)[munkin::kCornersPref] = settings_api::PrefType::kNumber;
+   (*s_allowlist)[munkin::kAutoHideBookmarksPref] =
 --- a/chrome/browser/ui/toasts/api/toast_id.cc
 +++ b/chrome/browser/ui/toasts/api/toast_id.cc
 @@ -75,6 +75,8 @@ std::string_view GetToastName(ToastId to
@@ -322,6 +322,6 @@
        {"themeEditorDescription", IDS_MUNKIN_THEMES_SETTING_DESCRIPTION},
 +      {"askForSpace", IDS_MUNKIN_LINKS_SETTING},
 +      {"askForSpaceDescription", IDS_MUNKIN_LINKS_SETTING_DESCRIPTION},
-       {"bookmarksColumn", IDS_MUNKIN_BOOKMARKS_COLUMN},
-       {"bookmarksColumnDescription", IDS_MUNKIN_BOOKMARKS_COLUMN_DESCRIPTION},
-       {"centeredSearch", IDS_MUNKIN_SEARCH_CENTERED},
+       {"bookmarksPlace", IDS_MUNKIN_BOOKMARKS_PLACE},
+       {"bookmarksPlaceDescription", IDS_MUNKIN_BOOKMARKS_PLACE_DESCRIPTION},
+       {"bookmarksPlaceBar", IDS_MUNKIN_BOOKMARKS_PLACE_BAR},

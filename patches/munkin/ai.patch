@@ -34,7 +34,7 @@
        "//chrome/browser/ui/tabs:tab_group",
        "//chrome/browser/ui/tabs:tab_model",
 +      "//chrome/browser/ui/munkin/ai:prefs",
-       "//chrome/browser/ui/munkin/bookmarks:place",
+       "//chrome/browser/ui/munkin/bookmarks:prefs",
        "//chrome/browser/ui/munkin/layout:prefs",
        "//chrome/browser/ui/munkin/links",
 --- a/chrome/browser/profiles/BUILD.gn
@@ -110,7 +110,7 @@
  #include "chrome/browser/ssl/generated_https_first_mode_pref.h"
  #include "chrome/browser/ui/omnibox/omnibox_everywhere/omnibox_everywhere_prefs.h"
 +#include "chrome/browser/ui/munkin/ai/ai_prefs.h"
- #include "chrome/browser/ui/munkin/bookmarks/bookmark_place.h"
+ #include "chrome/browser/ui/munkin/bookmarks/bookmark_prefs.h"
  #include "chrome/browser/ui/munkin/corners/corners_prefs.h"
  #include "chrome/browser/ui/munkin/layout/layout_prefs.h"
 @@ -243,6 +244,7 @@ const PrefsUtil::TypedPrefMap& PrefsUtil
@@ -119,7 +119,7 @@
        settings_api::PrefType::kBoolean;
 +  (*s_allowlist)[munkin::kAiPref] = settings_api::PrefType::kBoolean;
    (*s_allowlist)[munkin::kAskForSpacePref] = settings_api::PrefType::kBoolean;
-   (*s_allowlist)[munkin::kBookmarksColumnPref] =
+   (*s_allowlist)[munkin::kVerticalBookmarksPref] =
        settings_api::PrefType::kBoolean;
 --- a/chrome/browser/ui/views/frame/BUILD.gn
 +++ b/chrome/browser/ui/views/frame/BUILD.gn
@@ -202,9 +202,9 @@
        {"askForSpaceDescription", IDS_MUNKIN_LINKS_SETTING_DESCRIPTION},
 +      {"ai", IDS_MUNKIN_AI_SETTING},
 +      {"aiDescription", IDS_MUNKIN_AI_SETTING_DESCRIPTION},
-       {"bookmarksColumn", IDS_MUNKIN_BOOKMARKS_COLUMN},
-       {"bookmarksColumnDescription", IDS_MUNKIN_BOOKMARKS_COLUMN_DESCRIPTION},
-       {"centeredSearch", IDS_MUNKIN_SEARCH_CENTERED},
+       {"bookmarksPlace", IDS_MUNKIN_BOOKMARKS_PLACE},
+       {"bookmarksPlaceDescription", IDS_MUNKIN_BOOKMARKS_PLACE_DESCRIPTION},
+       {"bookmarksPlaceBar", IDS_MUNKIN_BOOKMARKS_PLACE_BAR},
 --- a/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
 +++ b/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
 @@ -23,6 +23,7 @@
@@ -217,15 +217,15 @@
  #include "chrome/browser/ui/tabs/organizer/organizer_panel_controller.h"
 @@ -206,6 +207,7 @@ struct BrowserViewTabbedLayoutImpl::Hori
    int vertical_tab_strip_width = 0;
-   // Zero if it isn't shown.
+   // Zero if it's closed, or if it's over the page.
    int bookmarks_column_width = 0;
 +  int ai_column_width = 0;
    int side_panel_width = 0;
    int min_content_width = 0;
  
-@@ -691,6 +693,12 @@ BrowserViewTabbedLayoutImpl::CalculateHo
-       remaining -= layout.bookmarks_column_width;
-     }
+@@ -684,6 +686,12 @@ BrowserViewTabbedLayoutImpl::CalculateHo
+     layout.bookmarks_column_width = column->GetWidthThatFits(remaining);
+     remaining -= layout.bookmarks_column_width;
    }
 +  if (const auto* const column =
 +          munkin::AiColumn::FindIn(views().browser_view);
@@ -236,7 +236,7 @@
  
    // Side panels won't both be fully present at the same time, so allocate the
    // rest of the remainder to both.
-@@ -1285,13 +1293,12 @@ BrowserViewTabbedLayoutImpl::CalculatePr
+@@ -1278,13 +1286,12 @@ BrowserViewTabbedLayoutImpl::CalculatePr
                      show_dynamic_tab_strip && tabstrip_bounds.height() > 0);
    }
  
@@ -253,7 +253,7 @@
      gfx::Rect bounds = params.visual_client_area;
      if (column->IsRightAligned()) {
        bounds.set_x(bounds.right() - width);
-@@ -1302,8 +1309,14 @@ BrowserViewTabbedLayoutImpl::CalculatePr
+@@ -1295,8 +1302,14 @@ BrowserViewTabbedLayoutImpl::CalculatePr
      InsetHorizontal(unclipped_contents_region, width,
                      /*leading=*/!column->IsRightAligned());
    };
@@ -269,30 +269,31 @@
    }
  
    // Lay out the main area background.
-@@ -1436,13 +1449,22 @@ BrowserViewTabbedLayoutImpl::CalculatePr
+@@ -1429,7 +1442,7 @@ BrowserViewTabbedLayoutImpl::CalculatePr
    }
  
    if (!horizontal_layout.force_top_container_to_top) {
 -    lay_out_bookmarks_column();
 +    lay_out_columns();
    }
-   if (horizontal_layout.bookmarks_column_width > 0 &&
-       layout_data_->tab_strip_type != TabStripType::kVertical) {
-     leading_side_chrome_attached = true;
-     leading_vertical_tab_strip_attached = true;
-   }
+   if (const auto* const column =
+           munkin::BookmarksColumn::FindIn(views().browser_view);
+@@ -1456,6 +1469,15 @@ BrowserViewTabbedLayoutImpl::CalculatePr
+       trailing_side_chrome_attached = true;
+       trailing_vertical_tab_strip_attached = true;
+     } else {
++      leading_side_chrome_attached = true;
++      leading_vertical_tab_strip_attached = true;
++    }
++  }
 +  if (horizontal_layout.ai_column_width > 0) {
 +    if (ai_column->IsRightAligned()) {
 +      trailing_side_chrome_attached = true;
 +      trailing_vertical_tab_strip_attached = true;
 +    } else {
-+      leading_side_chrome_attached = true;
-+      leading_vertical_tab_strip_attached = true;
-+    }
-+  }
- 
-   if (layout_data_->tab_strip_type == TabStripType::kVertical &&
-       !zen.floating_vertical_tab_strip) {
+       leading_side_chrome_attached = true;
+       leading_vertical_tab_strip_attached = true;
+     }
 --- a/third_party/lit/v3_0/BUILD.gn
 +++ b/third_party/lit/v3_0/BUILD.gn
 @@ -97,6 +97,7 @@ ts_library("build_ts") {

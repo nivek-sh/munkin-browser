@@ -12,10 +12,12 @@
 #include "chrome/browser/ui/animation/browser_animation_controller.h"
 #include "chrome/browser/ui/browser_command_controller.h"
 #include "chrome/browser/ui/helium/helium_layout_state_controller.h"
+#include "chrome/browser/ui/munkin/bookmarks/window_bookmarks.h"
 #include "chrome/browser/ui/munkin/layout/floating_top_bar.h"
 #include "chrome/browser/ui/tabs/vertical_tab_strip_state_controller.h"
 #include "chrome/browser/ui/toasts/toast_view.h"
 #include "chrome/browser/ui/views/animations/tab_strip_animations.h"
+#include "chrome/browser/ui/views/bookmarks/bookmark_bar_view.h"
 #include "chrome/browser/ui/views/frame/browser_frame_view.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/browser/ui/views/frame/multi_contents_view.h"
@@ -85,6 +87,7 @@ ZenModeState ZenModeController::GetState() const {
           .top_pinned = IsTopChromePinned(),
           .side_pinned = IsSideChromePinned(),
           .top_over_page = IsTopChromeOverPage(),
+          .bookmarks_over_page = IsBookmarksBarOverPage(),
           .top_chrome_ratio = GetTopChromeRevealRatio(),
           .side_chrome_ratio = GetSideChromeRevealRatio()};
 }
@@ -157,8 +160,24 @@ bool ZenModeController::IsTopChromePinned() const {
                          prefs::kHeliumZenModeTopChromePinned);
 }
 
-bool ZenModeController::IsTopChromeFloating() const {
+bool ZenModeController::IsTopChromeHiding() const {
   return enabled_ && !IsTopChromePinned();
+}
+
+bool ZenModeController::IsTopChromeFloating() const {
+  return IsTopChromeHiding() || IsBookmarksBarOverPage();
+}
+
+bool ZenModeController::IsBookmarksBarOverPage() const {
+  const auto* const bookmarks = munkin::WindowBookmarks::From(view_->browser());
+  BookmarkBarView* const bar = view_->bookmark_bar();
+  return bookmarks && bookmarks->IsAutoHide() && !bookmarks->IsInColumn() &&
+         bar && (bookmarks->IsOpen() || bar->size_animation().is_animating());
+}
+
+void ZenModeController::OnBookmarksChanged() {
+  UpdateTopChromeFloating();
+  UpdateRevealFromCursor();
 }
 
 void ZenModeController::ToggleSideChrome() {
@@ -548,6 +567,17 @@ void ZenModeController::UpdateReveal(bool reveal_top, bool reveal_side) {
     reveal_side = true;
   }
 
+  // The bookmarks are in the top chrome, or next to the tabs.
+  if (const auto* const bookmarks =
+          munkin::WindowBookmarks::From(view_->browser());
+      bookmarks && bookmarks->IsAutoHide() && bookmarks->IsOpen()) {
+    if (!bookmarks->IsInColumn()) {
+      reveal_top = true;
+    } else if (side_chrome_animation_.IsShowing()) {
+      reveal_side = true;
+    }
+  }
+
   // Menus are not BubbleDialogDelegate widgets, so handle the app menu
   // explicitly.
   const auto* app_menu_control = app_menu_control_observation_.GetSource();
@@ -719,7 +749,7 @@ bool IsSidePanelOpen(const SidePanel* side_panel) {
 
 bool ZenModeController::IsTopChromeOverPage() const {
   // It stays while there's a side panel, and it would hide part of the page.
-  return IsTopChromeFloating() && !IsSidePanelOpen(view_->side_panel());
+  return IsTopChromeHiding() && !IsSidePanelOpen(view_->side_panel());
 }
 
 bool ZenModeController::HasOpenBubbleFromTopContainer() const {

@@ -9,6 +9,7 @@ aggregate_vector_icons("munkin_vector_icons") {
   icon_directory = "."
   sources = [
     "bedtime.icon",
+    "bookmark.icon",
     "more_horiz.icon",
     "strip.icon",
   ]

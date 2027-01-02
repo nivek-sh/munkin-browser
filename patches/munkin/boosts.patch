@@ -180,32 +180,32 @@
 @@ -734,6 +734,8 @@ if (!is_android) {
        "//chrome/browser/ui/munkin/archive:commands",
        "//chrome/browser/ui/munkin/archive:tab_archive",
-       "//chrome/browser/ui/munkin/bookmarks:commands",
+       "//chrome/browser/ui/munkin/bookmarks:window_bookmarks",
 +      "//chrome/browser/ui/munkin/boosts:commands",
 +      "//chrome/browser/ui/munkin/boosts:views",
-       "//chrome/browser/ui/munkin/bookmarks:place",
        "//chrome/browser/ui/munkin/layout:commands",
        "//chrome/browser/ui/munkin/layout:hidden_bars",
-@@ -1075,6 +1077,7 @@ source_set("browser_ui_prefs") {
+       "//chrome/browser/ui/munkin/spaces:space_commands",
+@@ -1074,6 +1076,7 @@ source_set("browser_ui_prefs") {
      "//chrome/browser/ui:layout_constants",
      "//chrome/browser/ui:ui_features",
-     "//chrome/browser/ui/munkin/bookmarks:place",
+     "//chrome/browser/ui/munkin/bookmarks:prefs",
 +    "//chrome/browser/ui/munkin/boosts:boost",
      "//chrome/browser/ui/munkin/corners:prefs",
      "//chrome/browser/ui/munkin/layout:prefs",
      "//chrome/browser/ui/munkin/folders:prefs",
 --- a/chrome/browser/ui/browser_command_controller.cc
 +++ b/chrome/browser/ui/browser_command_controller.cc
-@@ -86,6 +86,8 @@
+@@ -85,6 +85,8 @@
+ #include "chrome/browser/ui/munkin/archive/archive_commands.h"
  #include "chrome/browser/ui/munkin/archive/tab_archive.h"
- #include "chrome/browser/ui/munkin/bookmarks/bookmark_commands.h"
- #include "chrome/browser/ui/munkin/bookmarks/bookmark_place.h"
+ #include "chrome/browser/ui/munkin/bookmarks/window_bookmarks.h"
 +#include "chrome/browser/ui/munkin/boosts/boost_commands.h"
 +#include "chrome/browser/ui/munkin/boosts/boosts_dialog.h"
  #include "chrome/browser/ui/munkin/layout/hidden_bars.h"
  #include "chrome/browser/ui/munkin/layout/layout_commands.h"
  #include "chrome/browser/ui/munkin/search/centered_search.h"
-@@ -1789,6 +1791,9 @@ void BrowserCommandController::HandleCom
+@@ -1787,6 +1789,9 @@ void BrowserCommandController::HandleCom
        munkin::TabArchive::Archive(tabs);
        break;
      }
@@ -215,7 +215,7 @@
      case munkin::kEditThemeCommand:
        munkin::ShowThemeEditor(browser_);
        break;
-@@ -2217,6 +2222,9 @@ void BrowserCommandController::InitComma
+@@ -2213,6 +2218,9 @@ void BrowserCommandController::InitComma
    command_updater_->UpdateCommandEnabled(IDC_TOGGLE_ZEN_MODE, normal_window);
    command_updater_->UpdateCommandEnabled(
        munkin::kEditThemeCommand, normal_window && !profile()->IsOffTheRecord());
@@ -230,7 +230,7 @@
 @@ -14,6 +14,7 @@
  #include "chrome/browser/profiles/profile.h"
  #include "chrome/browser/ui/layout_constants.h"
- #include "chrome/browser/ui/munkin/bookmarks/bookmark_place.h"
+ #include "chrome/browser/ui/munkin/bookmarks/bookmark_prefs.h"
 +#include "chrome/browser/ui/munkin/boosts/boost_store.h"
  #include "chrome/browser/ui/munkin/corners/corners_prefs.h"
  #include "chrome/browser/ui/munkin/folders/folder_prefs.h"
@@ -238,7 +238,7 @@
 @@ -161,6 +162,7 @@ void RegisterBrowserUserPrefs(user_prefs
    registry->RegisterBooleanPref(munkin::kGlanceForPinsPref, true);
    registry->RegisterDictionaryPref(munkin::kThemePref);
-   munkin::RegisterBookmarksColumnPrefs(registry);
+   munkin::RegisterBookmarkPrefs(registry);
 +  munkin::RegisterBoostPrefs(registry);
  
    registry->RegisterBooleanPref(prefs::kHeliumMinimalLocationBar, false);

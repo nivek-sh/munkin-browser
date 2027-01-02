@@ -11,6 +11,7 @@ munkin/upstream.json. It expects Helium in its own submodule, so the paths it us
 are pointed at this repository before its modules are imported.
 """
 
+import email.utils
 import json
 import os
 import re
@@ -30,6 +31,13 @@ RELEASE = BUILD / 'release'
 # How Helium is usually run, see fetch_pgo_profile().
 PGO_PROFILE = 'chrome/build/pgo_profiles/helium.profdata'
 SEVENZIP_KEY = r'SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\7zFM.exe'
+# Where the versions of Munkin are. The browser looks for them there, see
+# kUpdateBaseUrl in components/helium_services/helium_services_helpers.cc.
+REPOSITORY = 'nivek-sh/munkin-browser'
+APPCAST = 'appcast-win-x86_64.xml'
+REVISION = ROOT / 'munkin' / 'revision.txt'
+# Signs the updates. Only in WSL, and never in the repository.
+UPDATE_KEY = '~/.local/share/munkin-keys/updates.pem'
 RELEASES = 'https://api.github.com/repos/imputnet/helium-windows/releases?per_page=30'
 
 # These commands of helium-windows would rebase onto Helium's main branch, or
@@ -123,6 +131,7 @@ def load_dev():
 
     def autoninja(*args):
         check_servers(scripts.SOURCE_TREE)
+        write_version(scripts.SOURCE_TREE)
         drop_stale_welcome_page(scripts.SOURCE_TREE, scripts.OUT_DIR)
         return upstream_autoninja(*args)
 
@@ -266,11 +275,23 @@ def fetch_pgo_profile(tree):
 
 
 def version():
-    """Returns the version of Munkin, which is still that of Helium"""
+    """
+    Returns the version of Munkin: the three first numbers are those of Helium, and
+    the last one is how many versions of Munkin there are on top of it
+    """
     import helium_version # pylint: disable=import-outside-toplevel,import-error
 
-    parts = helium_version.get_version_parts(ROOT, WIN)
+    parts = helium_version.get_version_parts(ROOT, ROOT / 'munkin')
     return '.'.join(str(parts[f'HELIUM_{part}']) for part in ('MAJOR', 'MINOR', 'PATCH', 'PLATFORM'))
+
+
+def write_version(tree):
+    """Writes the version of Munkin where the build takes it from"""
+    path = tree / 'chrome/VERSION'
+    old = path.read_text(encoding='utf-8')
+    new = re.sub(r'(?<=HELIUM_PLATFORM=)\d+', version().rsplit('.', 1)[1], old)
+    if new != old:
+        path.write_text(new, encoding='utf-8', newline='\n')
 
 
 def make_installer(tree, out):
@@ -301,6 +322,7 @@ def package(dev, *args):
         raise MunkinError(f'usage: munkin package {package.__doc__.split(' - ', maxsplit=1)[0]}')
     if args != ('installer',):
         check_servers(scripts.SOURCE_TREE)
+        write_version(scripts.SOURCE_TREE)
         copy_for_release(scripts.SOURCE_TREE)
         drop_stale_welcome_page(tree, out)
         dev.gn.fetch_pgo_profile = lambda arm: fetch_pgo_profile(tree)
@@ -317,6 +339,72 @@ def package(dev, *args):
         dev.gn.run_build_process(sys.executable, 'third_party\\depot_tools\\autoninja.py',
                                  '-j', jobs, '-C', 'out\\Release', 'chrome', 'setup', 'mini_installer', cwd=tree)
     make_installer(tree, out)
+
+
+def sign(path):
+    """Returns the signature of a file with the key of the updates, in base64"""
+    script = (f'openssl pkeyutl -sign -rawin -inkey {UPDATE_KEY} '
+              '-in "$(wslpath -u "$1")" | base64 --wrap=0')
+    return subprocess.run(['wsl.exe', '-e', 'bash', '-o', 'pipefail', '-c', script, 'sign', str(path)],
+                          check=True, capture_output=True, text=True).stdout.strip()
+
+
+def make_appcast(installer, number, address):
+    """Writes the file that tells the browsers what the last version is"""
+    path = RELEASE / APPCAST
+    path.write_text(f'''<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+  <channel>
+    <title>Munkin</title>
+    <item>
+      <title>Munkin {number}</title>
+      <pubDate>{email.utils.formatdate(usegmt=True)}</pubDate>
+      <sparkle:version>{number}</sparkle:version>
+      <enclosure url="{address}/{installer.name}" length="{installer.stat().st_size}"
+                 type="application/octet-stream" sparkle:os="windows"
+                 sparkle:edSignature="{sign(installer)}"/>
+    </item>
+  </channel>
+</rss>
+''', encoding='utf-8', newline='\n')
+    return path
+
+
+def publish(*args):
+    """
+    [appcast <address> | <notes>] - uploads the version that "munkin package" has made, and
+    the browsers that are installed get it. With "appcast", only signs it for <address>
+    """
+    number = version()
+    installer = RELEASE / f'munkin-{number}-instalador.exe'
+    if not installer.exists():
+        raise MunkinError(f"{installer} doesn't exist; run 'munkin package' first")
+    if len(args) == 2 and args[0] == 'appcast':
+        print(make_appcast(installer, number, args[1]))
+        return
+    if len(args) != 1:
+        raise MunkinError('usage: munkin publish "what is new"')
+
+    # The license asks for the code of what is published.
+    if git('status', '--porcelain'):
+        raise MunkinError('commit or stash your changes first')
+    git('fetch', '--quiet', 'origin')
+    if git('merge-base', '--is-ancestor', 'HEAD', 'origin/munkin', check=False) != 0:
+        raise MunkinError('push the munkin branch first')
+    for name in git('ls-files', 'chromium', 'patches', 'i18n/translations', 'munkin/flags.gn',
+                    'munkin/installer').splitlines():
+        if (ROOT / name).stat().st_mtime > installer.stat().st_mtime:
+            raise MunkinError(f"{name} is newer than the installer; run 'munkin package' again")
+
+    tag = f'v{number}'
+    files = f'https://github.com/{REPOSITORY}/releases/download/{tag}'
+    appcast = make_appcast(installer, number, files)
+    # It's a draft until everything has been uploaded, so that no browser sees half of it.
+    subprocess.run(['gh', 'release', 'create', tag, str(installer), str(appcast), '--repo', REPOSITORY,
+                    '--target', git('rev-parse', 'HEAD'), '--title', f'Munkin {number}',
+                    '--notes', args[0], '--latest'], check=True)
+    REVISION.write_text(f'{int(REVISION.read_text('utf-8')) + 1}\n', encoding='utf-8', newline='\n')
+    print(f"published; {REVISION.name} has the number of the next one, which has to be committed")
 
 
 def restore_line_endings():
@@ -429,9 +517,15 @@ def sync(*args):
                            "or go back with 'git rebase --abort'")
 
     git('checkout', '--quiet', release, repo=WIN)
+    # The number of Munkin starts again when one of the others changes.
+    old, new = ([git('show', f'{core}:{name}').split('.')[0]
+                 for name in ('version.txt', 'chromium_version.txt', 'revision.txt')]
+                for core in (pins['helium_commit'], commit))
+    if old != new:
+        REVISION.write_text('1\n', encoding='utf-8', newline='\n')
     pins.update(helium_windows=release, helium_commit=commit)
     PINS.write_text(json.dumps(pins, indent=2) + '\n', encoding='utf-8', newline='\n')
-    git('commit', '--quiet', '-m', f'munkin: base on helium-windows {release}', '--', str(PINS))
+    git('commit', '--quiet', '-m', f'munkin: base on helium-windows {release}', '--', str(PINS), str(REVISION))
     print(f"now on {release}; run 'munkin reset' and 'munkin setup' to rebuild the source tree")
 
 
@@ -439,7 +533,7 @@ OWN = {function.__name__: function for function in (run, check, status, sync)}
 
 
 def usage(dev):
-    commands = {**dev.COMMANDS, **OWN, 'package': package}
+    commands = {**dev.COMMANDS, **OWN, 'package': package, 'publish': publish}
     lines = ['usage: munkin <command>', '\tq <args> runs the patch tool in build/src']
     lines += [f'\t{name} {function.__doc__}' for name, function in commands.items()
               if name not in BLOCKED]
@@ -465,6 +559,9 @@ def main(argv):
             return dev.q(*argv[1:], check=False).returncode
         if name == 'package':
             package(dev, *argv[1:])
+            return 0
+        if name == 'publish':
+            publish(*argv[1:])
             return 0
         if name not in dev.COMMANDS:
             print(usage(dev), file=sys.stderr)

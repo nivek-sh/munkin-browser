@@ -1,1 +1,8 @@
 # GN arguments that Munkin adds to Helium's flags.gn and flags.windows.gn.
+
+# Updates, see "munkin publish". The private key is updates.pem, outside of here.
+# There's no certificate for Windows, so nothing can be signed with this name:
+# only the installations for all users need it, and Munkin doesn't have them.
+enable_winsparkle=true
+winsparkle_ed_key="412Ux0UxfuVO0kPfe+ytqd+LcDAFkeRyoALNqNJNcA8="
+winsparkle_authenticode_org="Munkin"

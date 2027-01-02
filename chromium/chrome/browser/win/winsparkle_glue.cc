@@ -131,7 +131,10 @@ void ClearStaleSystemUpdateMarker() {
 
 bool RunPerUserInstallerWait(const std::wstring& installer_path) {
   base::CommandLine command_line{base::FilePath(installer_path)};
-  command_line.AppendSwitch("do-not-launch-chrome");
+  // It's the installer that everyone downloads, see munkin/installer. Like this
+  // it shows nothing and leaves the desktop as it is.
+  command_line.AppendArg("/S");
+  command_line.AppendArg("/NODESKTOP");
   base::Process process =
       base::LaunchProcess(command_line, base::LaunchOptions());
   if (!process.IsValid()) {
@@ -477,7 +480,7 @@ class WinSparkleController : public ProfileObserver,
 
       const std::wstring version =
           base::UTF8ToWide(std::string(version_info::GetHeliumVersionNumber()));
-      win_sparkle_set_app_details(L"Helium", L"Helium", version.c_str());
+      win_sparkle_set_app_details(L"Munkin", L"Munkin", version.c_str());
       win_sparkle_set_eddsa_public_key(BUILDFLAG(WINSPARKLE_ED_KEY));
       RegisterWinSparkleCallbacks();
       win_sparkle_set_update_check_interval(

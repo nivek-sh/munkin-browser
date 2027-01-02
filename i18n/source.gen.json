@@ -1975,18 +1975,6 @@
     "message": "Helium gets extensions from the Chrome Web Store without telling it your Google account. Google sees your IP address and which extensions you have. When disabled, downloading and updating extensions will not work."
   },
   {
-    "name": "IDS_SETTINGS_HELIUM_SERVICES_UPDATE",
-    "source": "chrome/app/settings_strings.grdp",
-    "context": "Toggle for automatic update downloads",
-    "message": "Allow automatic component updates"
-  },
-  {
-    "name": "IDS_SETTINGS_HELIUM_SERVICES_UPDATE_DESCRIPTION",
-    "source": "chrome/app/settings_strings.grdp",
-    "context": "Description of the toggle for automatic update downloads",
-    "message": "Helium will automatically update the list of revoked certificates, which protects you from fake websites, and other components. We recommend keeping this setting enabled. New versions of Helium aren't installed automatically yet."
-  },
-  {
     "name": "IDS_SETTINGS_HELIUM_SERVICES_UBO_DESCRIPTION",
     "source": "chrome/app/settings_strings.grdp",
     "context": "Description of the toggle for automatic update downloads",
@@ -1996,7 +1984,7 @@
     "name": "IDS_HELIUM_ONBOARDING_SERVICES_CONNECTION_DESC",
     "source": "components/helium_onboarding/helium_onboarding_strings.grdp",
     "context": "Description of the global Helium services toggle.",
-    "message": "Helium services provide additional functionality, such as: native !bangs, filter list updates, the list of revoked certificates, and push notifications. When disabled, none of these features will work."
+    "message": "Helium services provide additional functionality, such as: native !bangs, filter list updates, browser updates, the list of revoked certificates, and push notifications. When disabled, none of these features will work."
   },
   {
     "name": "IDS_HELIUM_ONBOARDING_SERVICES_EXTENSIONS_TITLE",
@@ -2015,18 +2003,6 @@
     "source": "components/helium_onboarding/helium_onboarding_strings.grdp",
     "context": "Description of the toggle for downloading uBlock Origin filter lists.",
     "message": "Helium will fetch fresh filter lists for uBlock Origin from GitHub and from the authors of each list, who can see your IP address. When disabled, most lists are the ones that come with Helium, which are only updated along with it."
-  },
-  {
-    "name": "IDS_HELIUM_ONBOARDING_SERVICES_AUTOUPDATES_TITLE",
-    "source": "components/helium_onboarding/helium_onboarding_strings.grdp",
-    "context": "Title of the toggle for automatic browser updates on platforms where Helium updates the browser.",
-    "message": "Allow automatic component updates"
-  },
-  {
-    "name": "IDS_HELIUM_ONBOARDING_SERVICES_AUTOUPDATES_DESC",
-    "source": "components/helium_onboarding/helium_onboarding_strings.grdp",
-    "context": "Description of the toggle for automatic browser updates on platforms where Helium updates the browser.",
-    "message": "Helium will automatically update the list of revoked certificates, which protects you from fake websites, and other components. We recommend keeping this setting enabled. New versions of Helium aren't installed automatically yet."
   },
   {
     "name": "IDS_CXMENU_NO_CONTAINER",
@@ -3118,7 +3094,7 @@
     "name": "IDS_MUNKIN_BOOKMARKS_EMPTY",
     "source": "chrome/app/munkin_strings.grdp",
     "context": "Shown in the column with bookmarks when it has none.",
-    "message": "Bookmarks with a name show up here"
+    "message": "Your bookmarks show up here"
   },
   {
     "name": "IDS_MUNKIN_BOOKMARKS_RESIZE",
@@ -3127,40 +3103,58 @@
     "message": "Width of the bookmarks column"
   },
   {
-    "name": "IDS_MUNKIN_BOOKMARKS_COLUMN",
+    "name": "IDS_MUNKIN_BOOKMARKS_SHOW",
     "source": "chrome/app/munkin_strings.grdp",
-    "context": "Label of the setting that shows bookmarks in a column.",
-    "message": "Bookmarks column"
+    "context": "Tooltip of the button next to the spaces that opens the column with bookmarks. Also in the menu of the browser.",
+    "message": "Show bookmarks"
   },
   {
-    "name": "IDS_MUNKIN_BOOKMARKS_COLUMN_DESCRIPTION",
+    "name": "IDS_MUNKIN_BOOKMARKS_HIDE",
     "source": "chrome/app/munkin_strings.grdp",
-    "context": "Description of the setting that shows bookmarks in a column.",
-    "message": "Next to the tabs, with the bookmarks that have a name. The bookmarks bar keeps the ones without one"
+    "context": "Tooltip of the button next to the spaces that closes the column with bookmarks. Also in the menu of the browser.",
+    "message": "Hide bookmarks"
   },
   {
-    "name": "IDS_MUNKIN_BOOKMARKS_SHOW_COLUMN",
+    "name": "IDS_MUNKIN_BOOKMARKS_VERTICAL",
     "source": "chrome/app/munkin_strings.grdp",
-    "context": "Menu item with a check mark that shows bookmarks in a column.",
-    "message": "Show bookmarks column"
+    "context": "Item of the menu of a bookmark, with a check mark, that shows the bookmarks in a column next to the tabs instead of in a bar above the page.",
+    "message": "Vertical bookmarks"
   },
   {
-    "name": "IDS_MUNKIN_BOOKMARKS_COMMAND",
+    "name": "IDS_MUNKIN_BOOKMARKS_PLACE",
     "source": "chrome/app/munkin_strings.grdp",
-    "context": "Name of the keyboard shortcut that hides the column with bookmarks, or shows it again.",
-    "message": "Hide or show the bookmarks column"
+    "context": "Label of the setting that chooses where the bookmarks are. The options are IDS_MUNKIN_BOOKMARKS_PLACE_BAR and IDS_MUNKIN_BOOKMARKS_PLACE_COLUMN.",
+    "message": "Bookmarks"
   },
   {
-    "name": "IDS_MUNKIN_BOOKMARKS_MOVE_TO_COLUMN",
+    "name": "IDS_MUNKIN_BOOKMARKS_PLACE_DESCRIPTION",
     "source": "chrome/app/munkin_strings.grdp",
-    "context": "Item of the menu of a bookmark or folder that takes it from the bookmarks bar to the column with bookmarks.",
-    "message": "Move to the column"
+    "context": "Description of the setting that chooses where the bookmarks are.",
+    "message": "A button next to the spaces shows and hides them"
   },
   {
-    "name": "IDS_MUNKIN_BOOKMARKS_MOVE_TO_BAR",
+    "name": "IDS_MUNKIN_BOOKMARKS_PLACE_BAR",
     "source": "chrome/app/munkin_strings.grdp",
-    "context": "Item of the menu of a bookmark or folder that takes it from the column with bookmarks to the bookmarks bar.",
-    "message": "Move to the bar"
+    "context": "Option of the setting that chooses where the bookmarks are: in a bar above the page.",
+    "message": "In the top bar"
+  },
+  {
+    "name": "IDS_MUNKIN_BOOKMARKS_PLACE_COLUMN",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Option of the setting that chooses where the bookmarks are: in a column next to the vertical tabs.",
+    "message": "Vertical, next to the tabs"
+  },
+  {
+    "name": "IDS_MUNKIN_BOOKMARKS_AUTO_HIDE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Label of the setting that hides the bookmarks on their own. Also in the menu of a bookmark, with a check mark.",
+    "message": "Hide bookmarks automatically"
+  },
+  {
+    "name": "IDS_MUNKIN_BOOKMARKS_AUTO_HIDE_DESCRIPTION",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Description of the setting that hides the bookmarks on their own.",
+    "message": "The button opens them over the page, and they hide when the mouse leaves them"
   },
   {
     "name": "IDS_MUNKIN_SPACES_ALWAYS_OPEN_IN",
