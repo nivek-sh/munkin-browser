@@ -205,6 +205,36 @@ void AiColumn::Ask(const std::string& question) {
   conversation.Ask(&browser_.get(), question, attachments);
 }
 
+std::optional<AgentProgram> AiColumn::GetPictureProgram() const {
+  const AgentProgram current = GetConversation().GetChoice().program;
+  if (CanSeePictures(current)) {
+    return current;
+  }
+  const std::vector<AgentProgram> programs = service_->GetPrograms();
+  const auto other = std::ranges::find_if(programs, &CanSeePictures);
+  return other == programs.end() ? std::nullopt : std::make_optional(*other);
+}
+
+void AiColumn::AskAboutPicture(const std::string& question,
+                               std::vector<uint8_t> picture,
+                               std::vector<uint8_t> thumbnail) {
+  const std::optional<AgentProgram> program = GetPictureProgram();
+  if (!program) {
+    return;
+  }
+  SetOpen(true);
+  Conversation& conversation = GetConversation();
+  // It can only answer one at a time.
+  conversation.Stop();
+  if (conversation.GetChoice().program != *program) {
+    conversation.SetChoice(AgentChoice{.program = *program});
+  }
+  Conversation::Attachments attachments;
+  attachments.picture = std::move(picture);
+  attachments.thumbnail = std::move(thumbnail);
+  conversation.Ask(&browser_.get(), question, attachments);
+}
+
 bool AiColumn::CanOpen() const {
   return service_->IsAvailable();
 }

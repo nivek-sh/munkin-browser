@@ -12,6 +12,7 @@
 #include "chrome/browser/ui/munkin/folders/folders.h"
 #include "chrome/browser/ui/munkin/glance/glances.h"
 #include "chrome/browser/ui/munkin/spaces/site_rules.h"
+#include "chrome/browser/ui/munkin/start/start_tab.h"
 #include "chrome/browser/ui/navigator/browser_navigator_params.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/grit/generated_resources.h"
@@ -58,7 +59,8 @@ DEFINE_USER_DATA(TabSpaces);
 // static
 bool TabSpaces::IsTabHidden(const tabs::TabInterface* tab) {
   const TabSpaces* const spaces = From(tab);
-  return Glances::GetBase(tab) || (spaces && spaces->IsHidden(tab));
+  return Glances::GetBase(tab) || IsStartTab(tab) ||
+         (spaces && spaces->IsHidden(tab));
 }
 
 // static

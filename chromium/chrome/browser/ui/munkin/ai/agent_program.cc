@@ -230,6 +230,11 @@ bool CanUseBrowser(AgentProgram program) {
   return program != AgentProgram::kOpenCode;
 }
 
+bool CanSeePictures(AgentProgram program) {
+  // In the format that it uses here, it only takes text.
+  return program != AgentProgram::kAntigravity;
+}
+
 std::optional<std::vector<std::string>> ReadServerNames(
     std::string_view settings) {
   std::vector<std::string> names;

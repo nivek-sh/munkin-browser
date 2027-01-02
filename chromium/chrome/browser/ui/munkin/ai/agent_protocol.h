@@ -10,6 +10,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "base/values.h"
@@ -102,8 +103,9 @@ class AgentProtocol {
   // Starts the conversation. If it's only to know the models, there won't be
   // anything else, and it's ready when it has told all of them.
   virtual void Start(bool only_models) = 0;
-  // Asks something, that may have to wait until the program is ready.
-  void Ask(const std::string& text);
+  // Asks something, that may have to wait until the program is ready. `picture`
+  // is a JPEG, or empty, and only for the programs of CanSeePictures().
+  void Ask(const std::string& text, const std::vector<uint8_t>& picture = {});
   // Reads what the program has written.
   void Read(std::string_view line);
 
@@ -126,7 +128,8 @@ class AgentProtocol {
  protected:
   AgentProtocol();
 
-  virtual void Send(const std::string& text) = 0;
+  virtual void Send(const std::string& text,
+                    const std::vector<uint8_t>& picture) = 0;
   virtual void OnMessage(const base::DictValue& message) = 0;
 
   // Sends the questions that were waiting, and the next ones right away.
@@ -148,7 +151,7 @@ class AgentProtocol {
   bool is_ready_ = false;
   bool has_text_ = false;
   bool needs_break_ = false;
-  std::vector<std::string> waiting_;
+  std::vector<std::pair<std::string, std::vector<uint8_t>>> waiting_;
   std::vector<std::string> lines_;
   std::vector<AgentEvent> events_;
   std::vector<AgentToolCall> tool_calls_;

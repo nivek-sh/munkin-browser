@@ -1,0 +1,212 @@
+--- a/chrome/browser/ui/views/frame/multi_contents_view.cc
++++ b/chrome/browser/ui/views/frame/multi_contents_view.cc
+@@ -73,8 +73,9 @@
+                          bool should_show_top_separator) {
+   return should_show_top_separator &&
+          (!browser_view.zen_mode().IsEnabled() ||
+-          browser_view.zen_mode().GetTopChromeRevealRatio() >=
+-              kZenTopChromeAttachedThreshold);
++          (!browser_view.zen_mode().IsTopChromeOverPage() &&
++           browser_view.zen_mode().GetTopChromeRevealRatio() >=
++               kZenTopChromeAttachedThreshold));
+ }
+ 
+ }  // namespace
+--- a/chrome/browser/ui/views/frame/browser_caption_button_container_win.h
++++ b/chrome/browser/ui/views/frame/browser_caption_button_container_win.h
+@@ -37,6 +37,9 @@
+   int NonClientHitTest(const gfx::Point& point) const;
+ 
+   void SetCaptionButtonsCanProcessEvents(bool can_process_events);
++
++  // Puts the buttons over the page, with `opacity`, or back in the frame.
++  void SetFloating(bool is_floating, float opacity);
+ 
+   void OnWindowControlsOverlayEnabledChanged();
+ 
+--- a/chrome/browser/ui/views/frame/browser_caption_button_container_win.cc
++++ b/chrome/browser/ui/views/frame/browser_caption_button_container_win.cc
+@@ -10,12 +10,15 @@
+ 
+ #include "base/win/windows_version.h"
+ #include "chrome/browser/ui/frame/window_frame_util.h"
++#include "chrome/browser/ui/helium/helium_layout_state_controller.h"
+ #include "chrome/browser/ui/views/frame/browser_frame_view_win.h"
+ #include "chrome/browser/ui/views/frame/browser_view.h"
++#include "chrome/browser/ui/views/frame/themed_background.h"
+ #include "chrome/browser/ui/views/frame/windows_caption_button.h"
+ #include "chrome/browser/win/titlebar_config.h"
+ #include "ui/base/l10n/l10n_util.h"
+ #include "ui/base/metadata/metadata_impl_macros.h"
++#include "ui/compositor/layer.h"
+ #include "ui/strings/grit/ui_strings.h"
+ #include "ui/views/accessibility/view_accessibility.h"
+ #include "ui/views/layout/flex_layout.h"
+@@ -147,6 +150,42 @@
+   apply(maximize_button_);
+   apply(restore_button_);
+   apply(close_button_);
++}
++
++void BrowserCaptionButtonContainer::SetFloating(bool is_floating,
++                                                float opacity) {
++  if (frame_view_->GetBrowserView()->IsWindowControlsOverlayEnabled()) {
++    return;
++  }
++  if (is_floating != !!layer()) {
++    if (is_floating) {
++      SetPaintToLayer();
++      layer()->SetFillsBoundsOpaquely(false);
++    } else {
++      DestroyLayer();
++    }
++    // The page is in the client view, and the frame's children are in order.
++    views::View* const client_view = GetWidget()->client_view();
++    if (client_view && client_view->parent() == parent()) {
++      parent()->ReorderChildView(this, *parent()->GetIndexOf(client_view));
++    }
++  }
++  // With the tabs above the toolbar there's nothing behind the buttons but the
++  // frame, which is under the page.
++  const auto* const layout = HeliumLayoutStateController::From(
++      frame_view_->GetBrowserView()->browser());
++  const bool needs_frame = is_floating && layout && layout->IsClassicLayout();
++  if (needs_frame != !!background()) {
++    SetBackground(needs_frame ? std::make_unique<ThemedBackground>(
++                                    frame_view_->GetBrowserView(),
++                                    ThemedBackground::kFrameTheme)
++                              : nullptr);
++  }
++  if (is_floating) {
++    layer()->SetOpacity(opacity);
++  }
++  // Otherwise it would take the clicks on the page.
++  SetCanProcessEventsWithinSubtree(!is_floating || opacity > 0.0f);
+ }
+ 
+ void BrowserCaptionButtonContainer::OnWindowControlsOverlayEnabledChanged() {
+--- a/chrome/browser/ui/views/frame/browser_frame_view_win.cc
++++ b/chrome/browser/ui/views/frame/browser_frame_view_win.cc
+@@ -409,7 +409,9 @@
+   }
+ }
+ 
+-void BrowserFrameViewWin::SetCaptionButtonsOpacity(float) {
++void BrowserFrameViewWin::SetCaptionButtonsOpacity(float opacity) {
++  caption_button_container_->SetFloating(
++      GetBrowserView()->zen_mode().IsTopChromeFloating(), opacity);
+   caption_button_container_->SetCaptionButtonsCanProcessEvents(
+       !GetBrowserView()->zen_mode().IsEnabled() ||
+       GetBrowserView()->zen_mode().GetTopChromeRevealRatio() > 0.0f);
+--- a/chrome/browser/ui/views/frame/browser_view.cc
++++ b/chrome/browser/ui/views/frame/browser_view.cc
+@@ -5172,6 +5172,14 @@
+     }
+   }
+ 
++  // The window buttons are beside the toolbar too when the tabs are hidden.
++  if (gfx::Point top_point(point);
++      zen_mode().IsEnabled() &&
++      ConvertedHitTest(parent(), top_container_, &top_point) &&
++      top_container_->IsPositionInWindowCaption(top_point)) {
++    return HTNOWHERE;
++  }
++
+   // If the point's y coordinate is below the top of the topmost view and
+   // otherwise within the bounds of this view, the point is considered to be
+   // within the client area.
+--- a/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
++++ b/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
+@@ -91,6 +91,11 @@
+ 
+   bool TopChromeVisible() const { return top_chrome_ratio > 0.0f; }
+ 
++  // How much of the top chrome the page makes room for.
++  float TopRatioForPage() const {
++    return top_over_page ? 0.0f : top_chrome_ratio;
++  }
++
+   bool ShouldLayoutVerticalTabStrip() const {
+     return !floating_vertical_tab_strip || side_chrome_ratio > 0.0f;
+   }
+@@ -1020,6 +1025,8 @@
+                     show_organizer_tray);
+   }
+ 
++  const int top_without_chrome = params.visual_client_area.y();
++
+   // Lay out horizontal tab strip region if present.
+   if (!dynamic_tab_strip &&
+       IsParentedTo(views().horizontal_tab_strip_region_view,
+@@ -1245,7 +1252,8 @@
+       }
+     }
+ 
+-    params.SetTop(top_container_layout.bounds.bottom());
++    params.SetTop(zen.top_over_page ? top_without_chrome
++                                    : top_container_layout.bounds.bottom());
+ 
+     if (zen.enabled) {
+       AdjustTopContainerForZenMode(top_container_layout, params,
+@@ -1445,7 +1453,8 @@
+         params.InLocalCoordinates(params.visual_client_area), needs_exclusion);
+     top_container_layout.bounds =
+         GetTopContainerBoundsInParent(top_container_local_bounds, params);
+-    params.SetTop(top_container_layout.bounds.bottom());
++    params.SetTop(zen.top_over_page ? top_without_chrome
++                                    : top_container_layout.bounds.bottom());
+   }
+ 
+   if (!horizontal_layout.force_top_container_to_top) {
+@@ -1513,7 +1522,7 @@
+   views().multi_contents_view->SetTopChromeAttachmentState(
+       infobar_visible && should_use_rounded_frame,
+       separator_info.multi_contents_separator &&
+-          (infobar_visible || !zen.enabled || zen.TopChromeVisible()));
++          (infobar_visible || !zen.enabled || zen.TopRatioForPage() > 0.0f));
+ 
+   // Updating the top, left and right insets for contents container view when
+   // in split view. This is dependent on a number of other browser states.
+@@ -1524,7 +1533,7 @@
+             ? MultiContentsView::kSplitViewContentInset
+             : zen.enabled
+                   ? ScaleExtent(MultiContentsView::kSplitViewContentInset,
+-                                std::clamp(1.0f - zen.top_chrome_ratio, 0.0f,
++                                std::clamp(1.0f - zen.TopRatioForPage(), 0.0f,
+                                            1.0f))
+                   : 0;
+     const bool include_leading_inset =
+@@ -1846,7 +1855,9 @@
+   CHECK(layout_data_);
+   const bool frame_has_top_border = views().browser_view->bounds().y() > 0;
+   const ZenModeState zen = delegate().GetZenModeState();
+-  const bool zen_hiding = zen.enabled && zen.top_chrome_ratio < 1.0f;
++  // Over the page it can't be see-through.
++  const bool zen_hiding =
++      zen.enabled && !zen.top_over_page && zen.top_chrome_ratio < 1.0f;
+ 
+   if (zen_hiding && frame_has_top_border) {
+     background->SetVisible(false);
+--- a/chrome/browser/ui/views/frame/BUILD.gn
++++ b/chrome/browser/ui/views/frame/BUILD.gn
+@@ -805,6 +805,7 @@
+     "//chrome/browser/ui/munkin/ai:views",
+     "//chrome/browser/ui/munkin/bookmarks:column",
+     "//chrome/browser/ui/munkin/folders:window_folders",
++    "//chrome/browser/ui/munkin/layout:floating_top_bar",
+     "//chrome/browser/ui/munkin/links:impl",
+     "//chrome/browser/ui/munkin/search:impl",
+     "//chrome/browser/ui/munkin/start",
+@@ -1799,10 +1800,12 @@
+     ]
+     deps = [
+       ":browser_frame_view_win",
++      ":themed_background",
+       ":windows_caption_button",
+       "//chrome/app:command_ids",
+       "//chrome/browser/ui:view_ids",
+       "//chrome/browser/ui/frame",
++      "//chrome/browser/ui/helium:helium_layout_state_controller",
+       "//chrome/browser/ui/views/frame:browser_view_header",
+       "//chrome/browser/win",
+       "//ui/strings:ui_strings",

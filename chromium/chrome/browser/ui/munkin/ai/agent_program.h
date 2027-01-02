@@ -95,6 +95,9 @@ bool IsSafeId(std::string_view value);
 // Whether `program` can be left with only the tools of the browser.
 bool CanUseBrowser(AgentProgram program);
 
+// Whether a question to `program` can have a picture.
+bool CanSeePictures(AgentProgram program);
+
 // Returns the servers with tools that the person has in the settings of
 // `program` and that it can only leave out by their names, or nothing if it
 // isn't sure about them. It reads files.

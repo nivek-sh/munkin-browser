@@ -35,12 +35,14 @@ export interface TabToGive extends Tab {
 }
 
 export interface Source {
-  type: 'page'|'selection'|'tabs'|'given';
+  type: 'page'|'selection'|'tabs'|'given'|'picture';
   // None in the conversations that come from the disk.
   tab?: number;
   title?: string;
   url?: string;
   count?: number;
+  // A small JPEG, in base64.
+  picture?: string;
 }
 
 export interface Action {

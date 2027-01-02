@@ -33,6 +33,7 @@ inline constexpr char kArcBrowser[] = "Arc";
 inline constexpr char kDiaBrowser[] = "Dia";
 inline constexpr char kPerplexityCometBrowser[] = "Perplexity Comet";
 inline constexpr char kBraveBrowser[] = "Brave";
+inline constexpr char kHeliumBrowser[] = "Helium";
 // End of browser names section
 
 #endif  // BRAVE_COMMON_IMPORTER_IMPORTER_CONSTANTS_H_

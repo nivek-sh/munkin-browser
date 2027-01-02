@@ -524,3 +524,8 @@ munkin/translation.patch
 munkin/ai-translation.patch
 munkin/long-file-lists.patch
 munkin/agents.patch
+munkin/import-helium.patch
+munkin/installer.patch
+munkin/start.patch
+munkin/welcome-donut.patch
+munkin/floating-top-bar.patch

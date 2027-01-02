@@ -101,6 +101,33 @@ TEST(AgentProtocolTest, Claude) {
                              R"("is_error":true,"result":"Limit reached"})"}));
 }
 
+TEST(AgentProtocolTest, Pictures) {
+  // "AQID" are these three.
+  const std::vector<uint8_t> picture = {1, 2, 3};
+  const auto claude = Create(AgentProgram::kClaude);
+  claude->Start(/*only_models=*/false);
+  claude->TakeLines();
+  claude->Ask("What is it?", picture);
+  EXPECT_THAT(
+      claude->TakeLines(),
+      ElementsAre(AllOf(HasSubstr("\"data\":\"AQID\""), HasSubstr("image/jpeg"),
+                        HasSubstr("What is it?"))));
+
+  const auto codex = Create(AgentProgram::kCodex);
+  codex->Start(/*only_models=*/false);
+  codex->TakeLines();
+  // It waits with the text.
+  codex->Ask("What is it?", picture);
+  EXPECT_THAT(codex->TakeLines(), IsEmpty());
+  codex->Read(
+      R"({"id":3,"result":{"isolatedDynamicTools":true,"thread":{"id":"t"}}})");
+  EXPECT_THAT(codex->TakeLines(),
+              ElementsAre(AllOf(HasSubstr("data:image/jpeg;base64,AQID"),
+                                HasSubstr("What is it?"))));
+
+  EXPECT_FALSE(CanSeePictures(AgentProgram::kAntigravity));
+}
+
 TEST(AgentProtocolTest, ClaudeWithTools) {
   const auto protocol = Create(AgentProgram::kClaude);
   protocol->Start(/*only_models=*/false);

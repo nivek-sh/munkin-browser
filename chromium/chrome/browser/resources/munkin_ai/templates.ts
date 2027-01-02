@@ -172,6 +172,9 @@ function source(this: MunkinAiAppElement, source: Source): TemplateResult {
       return html`<span class="source" title="${source.url!}">${ICONS.agent}
         <span class="name">${
           loadTimeData.getStringF('taskGave', source.title!)}</span></span>`;
+    case 'picture':
+      return html`<img class="picture" alt="${s('picture')}"
+          src="data:image/jpeg;base64,${source.picture!}">`;
     case 'selection':
       return html`<span class="source">${ICONS.text}
         <span class="name">${s('selection')}</span></span>`;

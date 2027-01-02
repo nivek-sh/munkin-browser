@@ -22,6 +22,7 @@
 #include "chrome/browser/ui/browser_tabstrip.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/munkin/folders/folders.h"
+#include "chrome/browser/ui/munkin/start/start_tab.h"
 #include "chrome/browser/ui/tabs/helium_pins_service.h"
 #include "chrome/browser/ui/tabs/helium_pins_tab_controller.h"
 #include "chrome/browser/ui/tabs/pinned_tab_service_factory.h"
@@ -247,7 +248,8 @@ bool ActivateReplacementTab(BrowserWindowInterface* browser,
   if (tabs::TabInterface* replacement = FindReplacementTab(model, closing)) {
     model->ActivateTab(replacement);
   } else if (keep_window || HasLoadedPin(model, closing) ||
-             KeepsWindowsWithoutTabs()) {
+             KeepsWindowsWithoutTabs() ||
+             munkin::LeavesStartTab(active, /*is_user_closing=*/true)) {
     chrome::AddTabAt(browser, GURL(), /*index=*/-1, /*foreground=*/true);
   } else {
     base::SequencedTaskRunner::GetCurrentDefault()->PostTask(

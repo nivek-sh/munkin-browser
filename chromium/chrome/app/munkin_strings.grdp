@@ -2662,4 +2662,43 @@
   <message name="IDS_MUNKIN_AGENTS_TASK_GAVE" desc="What went with what the person asked the AI to do: a tab for it to use.">
     You gave it “<ph name="TITLE">$1<ex>Application form</ex></ph>”
   </message>
+  <message name="IDS_MUNKIN_AI_PICTURE" desc="Something that is shared with the AI.">
+    Image
+  </message>
+  <message name="IDS_MUNKIN_AI_PICTURE_QUESTION" desc="What the AI is asked about an image if nothing has been typed.">
+    What is in this image?
+  </message>
+  <message name="IDS_MUNKIN_SEARCH_PICTURE_METHODS" desc="Name of the list of places where an image pasted in the search can go, for screen readers.">
+    Where to send the image
+  </message>
+  <message name="IDS_MUNKIN_SEARCH_PICTURE_UNSUPPORTED" desc="Shown over the list of places where an image pasted in the search can go, if the default search engine is not one of them.">
+    <ph name="ENGINE">$1<ex>DuckDuckGo</ex></ph> can't search with images. Where should it go?
+  </message>
+  <message name="IDS_MUNKIN_SEARCH_PICTURE_AND_TEXT" desc="Shown next to the name of a search engine that searches with an image and a text.">
+    Image and text
+  </message>
+  <message name="IDS_MUNKIN_SEARCH_PICTURE_ONLY" desc="Shown next to the name of a search engine that searches only with the image, without what has been typed.">
+    Only the image, without the text
+  </message>
+  <message name="IDS_MUNKIN_SEARCH_PICTURE_AI" desc="Shown next to the option of asking the AI about an image.">
+    Answers in the AI column
+  </message>
+  <message name="IDS_MUNKIN_SEARCH_PICTURE_TEXT_ONLY" desc="Option of the search that ignores the image that has been pasted.">
+    Search only the text with <ph name="ENGINE">$1<ex>DuckDuckGo</ex></ph>
+  </message>
+  <message name="IDS_MUNKIN_SEARCH_PICTURE_PRIVACY" desc="Shown under the list of places where an image pasted in the search can go.">
+    The image doesn't leave your computer until you choose
+  </message>
+  <message name="IDS_MUNKIN_SEARCH_PICTURE_HINT" desc="Placeholder of the text field of the search when an image has been pasted.">
+    Ask something about the image (optional)
+  </message>
+  <message name="IDS_MUNKIN_SEARCH_PICTURE_REMOVE" desc="Tooltip of the button that removes the image that has been pasted in the search.">
+    Remove the image
+  </message>
+  <message name="IDS_MUNKIN_START_HOME" desc="Option for what the home button does: to open the search.">
+    The search
+  </message>
+  <message name="IDS_MUNKIN_START_ON_STARTUP" desc="Option for what shows when the browser starts: only the search.">
+    Start with only the search
+  </message>
 </grit-part>

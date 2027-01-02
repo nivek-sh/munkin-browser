@@ -153,3 +153,13 @@ base::FilePath GetBraveUserDataFolder() {
       .AppendASCII("Brave-Browser")
       .AppendASCII("User Data");
 }
+
+base::FilePath GetHeliumUserDataFolder() {
+  base::FilePath result;
+  if (!base::PathService::Get(base::DIR_LOCAL_APP_DATA, &result))
+    return base::FilePath();
+
+  return result.AppendASCII("imput")
+      .AppendASCII("Helium")
+      .AppendASCII("User Data");
+}

@@ -131,3 +131,11 @@ base::FilePath GetBraveUserDataFolder() {
 
   return result;
 }
+
+base::FilePath GetHeliumUserDataFolder() {
+  base::FilePath result;
+  if (!base::PathService::Get(base::DIR_HOME, &result))
+    return base::FilePath();
+
+  return result.Append(".config").Append("net.imput.helium");
+}

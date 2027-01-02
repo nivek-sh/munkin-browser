@@ -150,6 +150,13 @@ input {
   max-width: 220px;
 }
 
+.picture {
+  border-radius: var(--radius);
+  display: block;
+  max-height: 160px;
+  max-width: 100%;
+}
+
 .answer > button.small {
   color: var(--dim);
   margin-inline-start: -6px;

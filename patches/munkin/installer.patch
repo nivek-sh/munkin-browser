@@ -1,0 +1,139 @@
+--- a/chrome/installer/util/util_constants.h
++++ b/chrome/installer/util/util_constants.h
+@@ -399,6 +399,10 @@
+ inline constexpr wchar_t kChromeProxyExe[] = L"chrome_proxy.exe";
+ inline constexpr wchar_t kChromeProxyNewExe[] = L"new_chrome_proxy.exe";
+ inline constexpr wchar_t kChromeProxyOldExe[] = L"old_chrome_proxy.exe";
++inline constexpr wchar_t kMunkinBridgeExe[] = L"munkin_mcp.exe";
++// What App Paths calls the browser. Its file is also the name of Helium's and
++// Chrome's, which would lose their entry.
++inline constexpr wchar_t kMunkinAppPathName[] = L"munkin.exe";
+ inline constexpr wchar_t kCmdRenameChromeExe[] = L"cmd";
+ inline constexpr wchar_t kCmdOnOsUpgrade[] = L"on-os-upgrade";
+ inline constexpr wchar_t kCmdRotateDeviceTrustKey[] = L"rotate-dtkey";
+--- a/chrome/installer/util/shell_util.cc
++++ b/chrome/installer/util/shell_util.cc
+@@ -446,7 +446,7 @@
+     std::vector<std::unique_ptr<RegistryEntry>>* entries) {
+   std::wstring app_path_key =
+       base::StrCat({ShellUtil::kAppPathsRegistryKey, kFilePathSeparator,
+-                    chrome_exe.BaseName().value()});
++                    installer::kMunkinAppPathName});
+   entries->push_back(
+       std::make_unique<RegistryEntry>(app_path_key, chrome_exe.value()));
+   entries->push_back(std::make_unique<RegistryEntry>(
+--- a/chrome/installer/mini_installer/chrome.release
++++ b/chrome/installer/mini_installer/chrome.release
+@@ -8,6 +8,7 @@
+ #
+ chrome.exe: %(ChromeDir)s\
+ chrome_proxy.exe: %(ChromeDir)s\
++munkin_mcp.exe: %(ChromeDir)s\
+ #
+ # Chrome version dir assembly manifest.
+ # The name of this file must match the name of the version dir, so we cannot
+--- a/chrome/installer/mini_installer/BUILD.gn
++++ b/chrome/installer/mini_installer/BUILD.gn
+@@ -153,6 +153,7 @@
+     "$root_out_dir/chrome_elf.dll",
+     "$root_out_dir/chrome.exe",
+     "$root_out_dir/locales/en-US.pak",
++    "$root_out_dir/munkin_mcp.exe",
+     "$root_out_dir/setup.exe",
+     "//chrome/tools/build/win/makecab.py",
+     release_file,
+@@ -197,6 +198,7 @@
+     "//chrome/chrome_elf",
+     "//chrome/elevation_service",
+     "//chrome/installer/setup",
++    "//chrome/munkin_mcp",
+     "//third_party/icu:icudata",
+   ]
+ 
+--- a/chrome/installer/setup/install_worker.cc
++++ b/chrome/installer/setup/install_worker.cc
+@@ -977,6 +977,13 @@
+       std::move(in_use_update_work_items),
+       std::move(regular_update_work_items)));
+ 
++  // The AI programs run the bridge on their own, even without the browser. It
++  // only passes messages on, so it is replaced at once: whoever is running the
++  // previous one keeps it until they end.
++  post_install_task_list->AddMoveTreeWorkItem(
++      src_path.Append(kMunkinBridgeExe), target_path.Append(kMunkinBridgeExe),
++      temp_path, WorkItem::MoveTreeOptions{.lenient_deletion = true});
++
+   // If we're told that we're an MSI install, make sure to set the marker
+   // in the client state key so that future updates do the right thing.
+   if (installer_state.is_msi()) {
+--- a/chrome/installer/setup/uninstall.cc
++++ b/chrome/installer/setup/uninstall.cc
+@@ -162,6 +162,9 @@
+   ProcessPathPrefixFilter target_path_filter(target_path.value());
+   base::CleanupProcesses(installer::kChromeExe, base::TimeDelta(),
+                          content::RESULT_CODE_HUNG, &target_path_filter);
++  // An AI program that is still open keeps its bridge running.
++  base::CleanupProcesses(installer::kMunkinBridgeExe, base::TimeDelta(),
++                         content::RESULT_CODE_HUNG, &target_path_filter);
+ }
+ 
+ // Updates shortcuts to |old_target_exe| that have non-empty args, making them
+@@ -701,34 +704,24 @@
+       root, ShellUtil::kRegRegisteredApplications, WorkItem::kWow64Default,
+       install_static::GetBaseAppName().append(browser_entry_suffix));
+ 
+-  // Delete the App Paths and Applications keys that let Explorer find Chrome:
++  // Delete the App Paths key that lets Explorer find the browser:
+   // http://msdn.microsoft.com/en-us/library/windows/desktop/ee872121
+-  std::wstring app_key(ShellUtil::kRegClasses);
+-  app_key.push_back(base::FilePath::kSeparators[0]);
+-  app_key.append(L"Applications");
+-  app_key.push_back(base::FilePath::kSeparators[0]);
+-  app_key.append(installer::kChromeExe);
+-  DeleteRegistryKey(root, app_key, WorkItem::kWow64Default);
+-
++  // The Applications key and the OpenWithList ones aren't deleted, since they
++  // are named after the file and may be of Helium or Chrome. Munkin doesn't
++  // write them.
+   std::wstring app_path_key(ShellUtil::kAppPathsRegistryKey);
+   app_path_key.push_back(base::FilePath::kSeparators[0]);
+-  app_path_key.append(installer::kChromeExe);
++  app_path_key.append(installer::kMunkinAppPathName);
+   DeleteRegistryKey(root, app_path_key, WorkItem::kWow64Default);
+ 
+   // Cleanup OpenWithList and OpenWithProgids:
+   // http://msdn.microsoft.com/en-us/library/bb166549
+   std::wstring file_assoc_key;
+-  std::wstring open_with_list_key;
+   std::wstring open_with_progids_key;
+   for (auto association : ShellUtil::kPotentialFileAssociations) {
+     file_assoc_key.clear();
+     base::StrAppend(&file_assoc_key,
+                     {ShellUtil::kRegClasses, L"\\", association, L"\\"});
+-
+-    open_with_list_key.clear();
+-    base::StrAppend(&open_with_list_key,
+-                    {file_assoc_key, L"OpenWithList\\", installer::kChromeExe});
+-    DeleteRegistryKey(root, open_with_list_key, WorkItem::kWow64Default);
+ 
+     open_with_progids_key.clear();
+     base::StrAppend(&open_with_progids_key,
+--- a/chrome/tools/build/win/create_installer_archive.py
++++ b/chrome/tools/build/win/create_installer_archive.py
+@@ -266,8 +266,14 @@
+     import winreg
+     sub_key_7zfm = 'SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\App Paths\\7zFM.exe'
+ 
+-    with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, sub_key_7zfm) as key_handle:
+-        sevenzipfm_dir = winreg.QueryValueEx(key_handle, 'Path')[0]
++    try:
++        with winreg.OpenKey(
++            winreg.HKEY_LOCAL_MACHINE, sub_key_7zfm
++        ) as key_handle:
++            sevenzipfm_dir = winreg.QueryValueEx(key_handle, 'Path')[0]
++    except OSError:
++        # NanaZip provides the same command without this key.
++        return '7z.exe'
+ 
+     return os.path.join(sevenzipfm_dir, "7z.exe")
+ 

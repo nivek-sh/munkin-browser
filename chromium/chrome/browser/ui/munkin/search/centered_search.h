@@ -13,6 +13,10 @@ namespace munkin {
 // the new tabs work as in Helium.
 inline constexpr char kCenteredSearchPref[] = "munkin.search.centered";
 
+// The last way of searching with a picture, that is the first one the next
+// time.
+inline constexpr char kPictureMethodPref[] = "munkin.search.picture_method";
+
 // Where what is chosen opens.
 enum class SearchTarget {
   // The search has the address of the page.

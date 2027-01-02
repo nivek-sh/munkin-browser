@@ -80,3 +80,8 @@ base::FilePath GetBraveUserDataFolder() {
   base::FilePath result = base::apple::GetUserLibraryPath();
   return result.Append("Application Support").Append("BraveSoftware").Append("Brave-Browser");
 }
+
+base::FilePath GetHeliumUserDataFolder() {
+  base::FilePath result = base::apple::GetUserLibraryPath();
+  return result.Append("Application Support").Append("net.imput.helium");
+}

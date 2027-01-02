@@ -12,6 +12,7 @@
 #include "chrome/browser/ui/animation/browser_animation_controller.h"
 #include "chrome/browser/ui/browser_command_controller.h"
 #include "chrome/browser/ui/helium/helium_layout_state_controller.h"
+#include "chrome/browser/ui/munkin/layout/floating_top_bar.h"
 #include "chrome/browser/ui/tabs/vertical_tab_strip_state_controller.h"
 #include "chrome/browser/ui/toasts/toast_view.h"
 #include "chrome/browser/ui/views/animations/tab_strip_animations.h"
@@ -42,7 +43,9 @@ constexpr int kRevealTriggerThickness = 6;
 constexpr int kDragRevealTriggerThickness = 16;
 constexpr int kChromeHoverLeeway = 8;
 constexpr base::TimeDelta kRevealAnimationDuration = base::Milliseconds(200);
-constexpr base::TimeDelta kCursorExitGracePeriod = base::Milliseconds(3000);
+// As in Zen, these two.
+constexpr base::TimeDelta kTopRevealDelay = base::Milliseconds(200);
+constexpr base::TimeDelta kCursorExitGracePeriod = base::Milliseconds(1000);
 constexpr base::TimeDelta kHoverExitGracePeriod = base::Milliseconds(150);
 
 }  // namespace
@@ -81,6 +84,7 @@ ZenModeState ZenModeController::GetState() const {
   return {.enabled = IsEnabled(),
           .top_pinned = IsTopChromePinned(),
           .side_pinned = IsSideChromePinned(),
+          .top_over_page = IsTopChromeOverPage(),
           .top_chrome_ratio = GetTopChromeRevealRatio(),
           .side_chrome_ratio = GetSideChromeRevealRatio()};
 }
@@ -119,6 +123,7 @@ void ZenModeController::OnFullscreenStateChanged() {
 }
 
 void ZenModeController::OnWindowDeactivated() {
+  top_reveal_timer_.Stop();
   UpdateReveal(/*reveal_top=*/false, /*reveal_side=*/false);
 }
 
@@ -150,6 +155,10 @@ bool ZenModeController::IsSideChromePinned() const {
 bool ZenModeController::IsTopChromePinned() const {
   return enabled_ && view_->GetProfile()->GetPrefs()->GetBoolean(
                          prefs::kHeliumZenModeTopChromePinned);
+}
+
+bool ZenModeController::IsTopChromeFloating() const {
+  return enabled_ && !IsTopChromePinned();
 }
 
 void ZenModeController::ToggleSideChrome() {
@@ -212,6 +221,7 @@ void ZenModeController::OnTopChromePinnedPrefChanged() {
 }
 
 void ZenModeController::UpdatePinnedChromeLayout() {
+  UpdateTopChromeFloating();
   if (view_->vertical_tab_strip_region_view_) {
     view_->vertical_tab_strip_region_view_->UpdateInteriorMargin();
   }
@@ -266,6 +276,8 @@ void ZenModeController::UpdateState() {
   UpdateEventMonitor(mode_enabled);
 
   if (enabled_ == mode_enabled) {
+    // The horizontal tabs may have moved.
+    UpdateTopChromeFloating();
     if (enabled_) {
       UpdateRevealFromCursor();
     }
@@ -275,6 +287,8 @@ void ZenModeController::UpdateState() {
   }
 
   enabled_ = mode_enabled;
+  top_reveal_timer_.Stop();
+  UpdateTopChromeFloating();
 
   if (enabled_) {
     // When entering zen mode with pinned chrome, snap that chrome fully shown.
@@ -369,12 +383,39 @@ void ZenModeController::UpdateRevealFromCursor() {
   hover_bounds.Outset(gfx::Outsets::VH(0, kRevealTriggerThickness));
   if (!GetCursorLocationInBrowserView(&cursor) ||
       !hover_bounds.Contains(cursor)) {
+    top_reveal_timer_.Stop();
     last_cursor_.reset();
     StartCollapseTimer(kCursorExitGracePeriod);
     return;
   }
 
+  // Just passing by the edge isn't enough for the top chrome, or it would show
+  // up on the way to anything that's near.
+  if (GetTopChromeRevealRatio() == 0.f &&
+      IsPointInTopTrigger(cursor, kRevealTriggerThickness)) {
+    last_cursor_ = cursor;
+    if (!top_reveal_timer_.IsRunning()) {
+      top_reveal_timer_.Start(
+          FROM_HERE, kTopRevealDelay,
+          base::BindOnce(&ZenModeController::RevealTopChromeIfHovered,
+                         base::Unretained(this)));
+    }
+    StartCollapseTimer(kHoverExitGracePeriod);
+    return;
+  }
+
+  top_reveal_timer_.Stop();
   UpdateRevealForPoint(cursor, kRevealTriggerThickness);
+}
+
+void ZenModeController::RevealTopChromeIfHovered() {
+  gfx::Point cursor;
+  if (enabled_ && GetCursorLocationInBrowserView(&cursor) &&
+      view_->GetLocalBounds().Contains(cursor) &&
+      IsPointInTopTrigger(cursor, kRevealTriggerThickness)) {
+    cursor_exit_timer_.Stop();
+    UpdateReveal(/*reveal_top=*/true, /*reveal_side=*/false);
+  }
 }
 
 void ZenModeController::UpdateRevealForPoint(const gfx::Point& point,
@@ -561,6 +602,29 @@ void ZenModeController::UpdateTopChromeLayout() {
   if (auto* frame_view = view_->GetFrameView()) {
     frame_view->SetCaptionButtonsOpacity(GetTopChromeRevealRatio());
   }
+  munkin::SetTopBarShadowOpacity(view_->top_container(),
+                                 GetTopChromeRevealRatio());
+}
+
+void ZenModeController::UpdateTopChromeFloating() {
+  views::View* const bar = view_->top_container();
+  if (!bar || bar->parent() != &view_.get() ||
+      !view_->top_container_insertion_index_ ||
+      !view_->horizontal_tab_strip_region_view_ ||
+      !view_->vertical_tab_strip_region_view_) {
+    return;
+  }
+  views::View* const tabs = view_->horizontal_tab_strip_region_view_;
+  views::View* const above =
+      tabs->parent() == bar->parent()
+          ? tabs
+          : static_cast<views::View*>(view_->vertical_tab_strip_region_view_);
+  if (munkin::SetTopBarFloating(bar, tabs, above,
+                                *view_->top_container_insertion_index_,
+                                IsTopChromeFloating())) {
+    view_->EnsureFocusOrder();
+    UpdateTopChromeLayout();
+  }
 }
 
 bool ZenModeController::IsEnabled() const {
@@ -653,6 +717,11 @@ bool IsSidePanelOpen(const SidePanel* side_panel) {
 
 }  // namespace
 
+bool ZenModeController::IsTopChromeOverPage() const {
+  // It stays while there's a side panel, and it would hide part of the page.
+  return IsTopChromeFloating() && !IsSidePanelOpen(view_->side_panel());
+}
+
 bool ZenModeController::HasOpenBubbleFromTopContainer() const {
   if (IsSidePanelOpen(view_->side_panel())) {
     return true;
@@ -710,7 +779,8 @@ void ZenModeController::AppMenuClosed() {
 
 bool ZenModeController::IsPointInTopChromeBounds(
     const gfx::Point& point) const {
-  if (!view_->top_container() || !view_->top_container()->parent()) {
+  if (!view_->top_container() || !view_->top_container()->parent() ||
+      GetTopChromeRevealRatio() == 0.f) {
     return false;
   }
 
@@ -763,8 +833,11 @@ void ZenModeController::OnEvent(const ui::Event& event) {
     if (GetCursorLocationInBrowserView(&cursor) &&
         view_->GetLocalBounds().Contains(cursor)) {
       UpdateRevealFromCursor();
+      // It may have gone out too fast to know. If not, it moves again.
+      top_reveal_timer_.Stop();
       return;
     }
+    top_reveal_timer_.Stop();
     last_cursor_.reset();
     StartCollapseTimer(kCursorExitGracePeriod);
     return;

@@ -5,6 +5,7 @@
 #ifndef CHROME_BROWSER_UI_MUNKIN_AI_CONVERSATION_H_
 #define CHROME_BROWSER_UI_MUNKIN_AI_CONVERSATION_H_
 
+#include <cstdint>
 #include <map>
 #include <memory>
 #include <optional>
@@ -49,6 +50,9 @@ class Conversation {
     bool selection = false;
     // The titles and the addresses of the tabs of the space.
     bool tab_list = false;
+    // A JPEG to look at, and a small copy of it to show, or both empty.
+    std::vector<uint8_t> picture;
+    std::vector<uint8_t> thumbnail;
     // Whether it's the last question again, with more things.
     bool is_retry = false;
     std::optional<Task> task;
@@ -134,6 +138,8 @@ class Conversation {
   std::string answer_;
   // What it had said before using a tool.
   std::string said_;
+  // The one of the last question, in case it has to be asked again.
+  std::vector<uint8_t> picture_;
   // What it's doing, or has just done.
   std::optional<Task> turn_task_;
   tabs::TabHandle given_tab_ = tabs::TabHandle::Null();

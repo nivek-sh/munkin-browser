@@ -37,6 +37,30 @@ La primera compilación tarda horas; las siguientes solo rehacen lo que cambia. 
 con repetir el comando con menos y sigue donde estaba. Excluir `build/` de Windows Defender
 acelera bastante.
 
+## La versión para instalar
+
+```powershell
+.\munkin\munkin.ps1 package            # la compila y crea su instalador; -j N para usar otros hilos
+.\munkin\munkin.ps1 package installer  # solo vuelve a crear el instalador
+```
+
+Queda en `build/release/munkin-<versión>-instalador.exe`. La primera vez tarda horas y ocupa unos 40 GB;
+después, solo rehace lo que cambia. No es la de cada día: va optimizada, en un solo archivo, y se
+compila en una copia del código, `build/release/src`, para inutilizar allí las direcciones de Google
+y de otros que quedan en Chromium (`domain_substitution.list`). En `build/src` ese paso cambiaría los
+archivos con los que trabajan los parches.
+
+- **El instalador** es `munkin/installer/munkin.nsi`: una ventana con un botón. El trabajo lo hace el
+  `setup.exe` de Chromium, que él lleva dentro. Con `/S` no enseña nada, y con `/NODESKTOP` no pone
+  el acceso directo del escritorio. Deja dicho que el navegador empiece en español, como él, y no en
+  el idioma de Windows.
+- **Instala** solo para el usuario, en `%LOCALAPPDATA%\Munkin\Application`, con `munkin_mcp.exe` al
+  lado. Los datos van en `%LOCALAPPDATA%\Munkin\User Data`. Se desinstala desde Windows, y los datos
+  solo se borran si se marca.
+- **Junto a Helium y Chrome.** Los tres se llaman `chrome.exe`, así que `patches/munkin/installer.patch`
+  hace que Munkin no use las entradas del registro que llevan el nombre del archivo.
+- **No va firmado.** Windows avisa si el archivo se ha descargado, pero no si se ha creado en el equipo.
+
 ## Crear un parche
 
 Los parches se editan sobre el código ya parcheado de `build/src`, con `q` (compatible con quilt):

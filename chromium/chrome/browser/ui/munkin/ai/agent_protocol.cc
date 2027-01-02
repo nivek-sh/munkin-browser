@@ -38,6 +38,11 @@ base::DictValue TextBlock(const std::string& text) {
   return base::DictValue().Set("type", "text").Set("text", text);
 }
 
+// Returns what goes in the address of `picture` if the address is all of it.
+std::string GetDataUrl(const std::vector<uint8_t>& picture) {
+  return base::StrCat({"data:image/jpeg;base64,", base::Base64Encode(picture)});
+}
+
 // Keeps `model` only if it can be asked for later.
 void AddModel(std::vector<AgentModel>& models, AgentModel model) {
   if (!model.id.empty() && !IsSafeId(model.id)) {
@@ -70,11 +75,26 @@ class ClaudeProtocol : public AgentProtocol {
 
  private:
   // AgentProtocol:
-  void Send(const std::string& text) override {
+  void Send(const std::string& text,
+            const std::vector<uint8_t>& picture) override {
+    base::Value content(text);
+    if (!picture.empty()) {
+      content = base::Value(
+          base::ListValue()
+              .Append(base::DictValue()
+                          .Set("type", "image")
+                          .Set("source",
+                               base::DictValue()
+                                   .Set("type", "base64")
+                                   .Set("media_type", "image/jpeg")
+                                   .Set("data", base::Base64Encode(picture))))
+              .Append(TextBlock(text)));
+    }
     Write(base::DictValue()
               .Set("type", "user")
-              .Set("message",
-                   base::DictValue().Set("role", "user").Set("content", text))
+              .Set("message", base::DictValue()
+                                  .Set("role", "user")
+                                  .Set("content", std::move(content)))
               .Set("parent_tool_use_id", base::Value())
               .Set("session_id", ""));
   }
@@ -278,12 +298,9 @@ class CodexProtocol : public RpcProtocol {
           base::DictValue().Set("type", "inputText").Set("text", text));
     }
     if (!result.picture.empty()) {
-      items.Append(
-          base::DictValue()
-              .Set("type", "inputImage")
-              .Set("imageUrl",
-                   base::StrCat({"data:image/jpeg;base64,",
-                                 base::Base64Encode(result.picture)})));
+      items.Append(base::DictValue()
+                       .Set("type", "inputImage")
+                       .Set("imageUrl", GetDataUrl(result.picture)));
     }
     Write(base::DictValue()
               .Set("jsonrpc", "2.0")
@@ -298,11 +315,18 @@ class CodexProtocol : public RpcProtocol {
   static constexpr int kMaxPages = 20;
 
   // AgentProtocol:
-  void Send(const std::string& text) override {
-    base::DictValue params =
-        base::DictValue()
-            .Set("threadId", conversation_)
-            .Set("input", base::ListValue().Append(TextBlock(text)));
+  void Send(const std::string& text,
+            const std::vector<uint8_t>& picture) override {
+    base::ListValue input;
+    if (!picture.empty()) {
+      input.Append(base::DictValue()
+                       .Set("type", "image")
+                       .Set("url", GetDataUrl(picture)));
+    }
+    input.Append(TextBlock(text));
+    base::DictValue params = base::DictValue()
+                                 .Set("threadId", conversation_)
+                                 .Set("input", std::move(input));
     if (IsSafeId(choice_.effort)) {
       params.Set("effort", choice_.effort);
     }
@@ -443,11 +467,20 @@ class AcpProtocol : public RpcProtocol {
   };
 
   // AgentProtocol:
-  void Send(const std::string& text) override {
+  void Send(const std::string& text,
+            const std::vector<uint8_t>& picture) override {
+    base::ListValue prompt;
+    if (!picture.empty()) {
+      prompt.Append(base::DictValue()
+                        .Set("type", "image")
+                        .Set("mimeType", "image/jpeg")
+                        .Set("data", base::Base64Encode(picture)));
+    }
+    prompt.Append(TextBlock(text));
     Request(kPrompt, "session/prompt",
             base::DictValue()
                 .Set("sessionId", conversation_)
-                .Set("prompt", base::ListValue().Append(TextBlock(text))));
+                .Set("prompt", std::move(prompt)));
   }
 
   // RpcProtocol:
@@ -608,7 +641,8 @@ class OpenCodeModelsProtocol : public AgentProtocol {
   }
 
   // AgentProtocol:
-  void Send(const std::string& text) override {}
+  void Send(const std::string& text,
+            const std::vector<uint8_t>& picture) override {}
   void OnMessage(const base::DictValue& message) override {
     if (const base::DictValue* const own = message.FindDict("data")) {
       own_model_ = GetId(*own);
@@ -671,7 +705,8 @@ class AntigravityProtocol : public AgentProtocol {
 
  private:
   // AgentProtocol:
-  void Send(const std::string& text) override {
+  void Send(const std::string& text,
+            const std::vector<uint8_t>& picture) override {
     Write(base::DictValue()
               .Set("event", "user")
               .Set("message", base::DictValue().Set("content", text)));
@@ -810,13 +845,14 @@ std::unique_ptr<AgentProtocol> AgentProtocol::CreateForModels(
 AgentProtocol::AgentProtocol() = default;
 AgentProtocol::~AgentProtocol() = default;
 
-void AgentProtocol::Ask(const std::string& text) {
+void AgentProtocol::Ask(const std::string& text,
+                        const std::vector<uint8_t>& picture) {
   has_text_ = false;
   needs_break_ = false;
   if (is_ready_) {
-    Send(text);
+    Send(text, picture);
   } else {
-    waiting_.push_back(text);
+    waiting_.emplace_back(text, picture);
   }
 }
 
@@ -850,8 +886,8 @@ void AgentProtocol::AnswerTool(const base::Value& id,
 
 void AgentProtocol::SetReady() {
   is_ready_ = true;
-  for (const std::string& text : std::exchange(waiting_, {})) {
-    Send(text);
+  for (const auto& [text, picture] : std::exchange(waiting_, {})) {
+    Send(text, picture);
   }
 }
 

@@ -31,6 +31,7 @@
 #include "chrome/browser/ui/munkin/spaces/space_editor.h"
 #include "chrome/browser/ui/munkin/spaces/space_icons.h"
 #include "chrome/browser/ui/munkin/spaces/spaces_service.h"
+#include "chrome/browser/ui/munkin/start/start_tab.h"
 #include "chrome/browser/ui/munkin/themes/window_theme.h"
 #include "chrome/browser/ui/navigator/browser_navigator.h"
 #include "chrome/browser/ui/navigator/browser_navigator_params.h"
@@ -73,13 +74,6 @@ constexpr base::TimeDelta kActivationLifespan = base::Seconds(6);
 constexpr char kYes[] = "1";
 
 using ui::mojom::WindowOpenDisposition;
-
-// Returns whether nobody has used `tab` since it opened.
-bool IsEmptyNewTab(const tabs::TabInterface* tab) {
-  return tab && !tab->IsPinned() &&
-         tab->GetContents()->GetVisibleURL() == chrome::kChromeUINewTabURL &&
-         !tab->GetContents()->GetController().CanGoBack();
-}
 
 content::StoragePartitionConfig GetPartitionOf(content::WebContents& contents) {
   return contents.GetPrimaryMainFrame()->GetStoragePartition()->GetConfig();
@@ -477,7 +471,7 @@ bool WindowSpaces::HasSpace(const GURL& url) const {
 bool WindowSpaces::LeavesNewTabFor(const GURL& url) const {
   const Space* const space = service_->FindSpaceForPage(url);
   return space && space->id != active_space_ &&
-         IsEmptyNewTab(model()->GetActiveTab());
+         IsUnusedNewTab(model()->GetActiveTab());
 }
 
 base::ScopedClosureRunner WindowSpaces::Route(NavigateParams* params) {
@@ -525,7 +519,7 @@ base::ScopedClosureRunner WindowSpaces::Route(NavigateParams* params) {
   tabs::TabInterface* const active = model()->GetActiveTab();
   const bool leaves_tab =
       params->disposition == WindowOpenDisposition::kNewForegroundTab &&
-      IsEmptyNewTab(active);
+      IsUnusedNewTab(active);
   new_tab_space_ = space->id;
   return base::ScopedClosureRunner(base::BindOnce(
       &WindowSpaces::OnRouted, GetWeakPtr(), base::Unretained(params), origin,

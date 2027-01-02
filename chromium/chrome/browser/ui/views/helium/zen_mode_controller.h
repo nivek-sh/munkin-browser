@@ -40,6 +40,10 @@ class ZenModeController : public ui::EventObserver,
   float GetSideChromeRevealRatio() const;
   bool IsSideChromePinned() const;
   bool IsTopChromePinned() const;
+  // Whether the top chrome is above everything else, hidden or not, and whether
+  // the page ignores it, which doesn't while it's there to stay.
+  bool IsTopChromeFloating() const;
+  bool IsTopChromeOverPage() const;
 
   // Toggles the side chrome (VTS) visibility in zen mode.
   void ToggleSideChrome();
@@ -87,6 +91,8 @@ class ZenModeController : public ui::EventObserver,
   void OnTopChromePinnedPrefChanged();
   void UpdatePinnedChromeLayout();
   void UpdateTopChromeLayout();
+  void UpdateTopChromeFloating();
+  void RevealTopChromeIfHovered();
   void UpdateEventMonitor(bool enabled);
   void StartCollapseTimer(base::TimeDelta delay);
   bool IsLeavingSideGap(const gfx::Point& previous_point,
@@ -114,6 +120,7 @@ class ZenModeController : public ui::EventObserver,
   gfx::SlideAnimation top_chrome_animation_;
   gfx::SlideAnimation side_chrome_animation_;
   base::OneShotTimer cursor_exit_timer_;
+  base::OneShotTimer top_reveal_timer_;
   std::optional<gfx::Point> last_cursor_;
   bool enabled_ = false;
   bool reveal_paused_ = false;

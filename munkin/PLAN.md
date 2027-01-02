@@ -184,6 +184,10 @@ La barra de pestañas vertical y la superior son independientes, como en Zen:
   cursor a su borde. Sin la columna, la superior usa todo el ancho y la navegación se oculta con ella. Se
   hace con Ctrl+Mayús+L (la superior) y Ctrl+Mayús+S (la de pestañas), o con el botón derecho sobre un
   hueco de la ventana, en «Disposición del navegador».
+- **La superior oculta flota, como en Zen:** baja por encima de la página, con su sombra, y la página no se
+  mueve. Solo baja si el cursor se queda 0,2 segundos en el borde, así que pasar por ahí de camino a otra
+  cosa no la trae. Se va al alejar el cursor, o un segundo después si sale de la ventana. Con un panel
+  lateral abierto se queda, y entonces la página sí le deja sitio.
 - **Con la columna reducida a iconos** los botones no caben y vuelven a la barra superior.
 - **Para apagarlo:** en Ajustes, Apariencia, «Barra de pestañas de altura completa».
 - **Una sola barra de direcciones,** la de arriba. Se descartó repetirla en la columna.
@@ -229,6 +233,31 @@ de arriba solo enseña la dirección completa.
   última ventana normal, con la búsqueda abierta en ella.
 - **Para apagarla:** en Ajustes, Apariencia, «Buscar en el centro de la ventana».
 - **Por dentro,** otro `OmniboxController`, el motor de sugerencias de Chromium, con una lista nuestra.
+
+- **Una pestaña nueva es solo la búsqueda.** No hay página de pestaña nueva ni ajustes para ella. Mientras
+  no se elige adónde ir, la pestaña no sale en la lista, y con Escape se vuelve a la anterior. Si no queda
+  ninguna otra, se ve la ventana vacía con su tema. El botón de inicio también abre la búsqueda. Una
+  extensión que cambie la página de pestaña nueva sigue pudiendo hacerlo (`ui/munkin/start`).
+- **Cerrar la última pestaña no cierra la ventana,** como en Zen: queda vacía y con la búsqueda abierta.
+  Cerrar otra vez, sin haber ido a ningún sitio, sí la cierra. Si solo quedan pestañas fijadas dormidas
+  pasa lo mismo. La pestaña que se saca a otra ventana no deja nada en la suya. Con la búsqueda en el
+  centro apagada, la ventana se cierra con su última pestaña, como en Helium.
+
+**Buscar con una imagen:** Ctrl+V en la búsqueda, con una imagen o un archivo de imagen copiados. Se le puede
+añadir un texto.
+
+- **Cada vez se elige adónde va:** el buscador predeterminado si admite imágenes, Google, Bing, Yandex, Kagi
+  si está en la lista de buscadores, o la IA. La última elección sale la primera. Si el predeterminado no
+  las admite, como DuckDuckGo, se dice y se ofrecen los demás.
+- **La imagen no sale del equipo hasta elegir.** Se abre en un proceso aparte, porque puede venir de
+  cualquier sitio, y se manda reducida a 1600 px y sin sus metadatos.
+- **El texto** solo lo usan Google y la IA. Con los demás se avisa antes de elegir.
+- **La IA** la recibe en su columna, con Claude Code, Codex u OpenCode. Antigravity no admite imágenes.
+
+### La bienvenida
+La rosquilla del logo ocupa un lado y pierde un mordisco en cada paso. Colores y letra (Bricolage Grotesque,
+licencia OFL) en `components/helium_onboarding/src/munkin.css`, y el dibujo en `Donut.svelte`; los cambios en
+las páginas de Helium, en `patches/munkin/welcome-donut.patch`. En una ventana estrecha no hay rosquilla.
 
 ### Enlaces y archivo
 
@@ -568,6 +597,7 @@ Cada fase termina con un navegador usable. No se pasa a la siguiente hasta cumpl
 ### Fase 4: personalización
 - [x] Barras independientes, cada una con su forma de ocultarse, y extensiones según el lado
 - [x] Búsqueda en el centro
+- [x] Bienvenida propia, pestaña nueva que es solo la búsqueda, y búsqueda con imágenes
 - [x] Motor de temas y tema por espacio
 - [x] Cambio de espacio deslizando, con fundido de color. De paso, el hueco que queda a veces encima
       de «Nueva pestaña» al cambiar
@@ -679,12 +709,13 @@ El detalle de cada parte, sus pruebas y las decisiones tomadas están en [`AGENT
 ver los que no tiene permitidos.
 
 ### Fase 8: publicar
-- [ ] Instalar Munkin de verdad junto a Helium. Hasta entonces se usa sin instalar
-- [ ] Firma de código, actualizaciones propias e instalador. El de helium-windows
-      (`installer/helium.nsi`) lleva el nombre y el identificador de Helium: no sirve tal cual
-- [ ] Poner `munkin_mcp.exe` en el instalador, junto al navegador, como `chrome_proxy.exe`: en
-      `chrome.release`, `install_worker.cc`, `setup_main.cc` y `uninstall.cc`. Sin él, los programas de IA
-      no pueden usar Munkin
+- [x] 8.1 Instalador propio, para instalar Munkin junto a Helium: una ventana con un botón, solo para el
+      usuario y sin permiso de administrador (`munkin package`, en el README). Lleva `munkin_mcp.exe`.
+      Munkin empieza vacío, y la bienvenida ofrece traer marcadores, historial y extensiones de los demás
+      navegadores, ahora también de Helium
+- [ ] Actualizaciones propias
+- [ ] Firma de código. Sin dinero para una de pago: solo SignPath Foundation, gratis para proyectos
+      libres ya publicados, o Microsoft Store, que firma Microsoft
 - [ ] Compilación en la nube
 - [ ] Revisión legal de la privacidad y los términos, y una forma privada de contacto. Ahora solo hay
       GitHub Issues, que son públicos

@@ -29,8 +29,8 @@ std::optional<content::StoragePartitionConfig> GetSpacePartition(
     Profile* profile,
     const Space& space);
 
-// Whether `space` has a container that no other one of `spaces` uses, so that it
-// doesn't share its sessions.
+// Whether `space` has a container that no other one of `spaces` uses, so that
+// it doesn't share its sessions.
 bool HasOwnContainer(Profile* profile,
                      const std::vector<Space>& spaces,
                      const Space& space);

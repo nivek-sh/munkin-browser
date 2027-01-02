@@ -1,0 +1,206 @@
+/*
+ * Copyright 2027 The Munkin Authors
+ * You can use, redistribute, and/or modify this source code under
+ * the terms of the GPL-3.0 license that can be found in the LICENSE file.
+ *
+ * The look of Munkin's welcome: the colors of the logo, its own lettering, and
+ * the text on one side of the donut. It replaces the values of Prism, Helium's
+ * design system, so the components are still the same ones.
+ */
+
+@font-face {
+    font-family: "Bricolage Grotesque";
+    font-weight: 200 800;
+    src: url("./fonts/bricolage-grotesque-latin.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Bricolage Grotesque";
+    font-weight: 200 800;
+    src: url("./fonts/bricolage-grotesque-latin-ext.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7,
+        U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F,
+        U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+        U+A720-A7FF;
+}
+
+:root {
+    --font: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    --title-font: "Bricolage Grotesque", var(--font);
+
+    --page: #fff6e0;
+    --line: #e9d9b4;
+    --pick: #fbe9bc;
+    --on-accent: #fff5dc;
+
+    --primary: #2b2044;
+    --secondary: #6d5f83;
+    --tertiary: #8a7d9d;
+
+    /* The buttons and the switches that are on. */
+    --helium-blue: #2b2044;
+    --helium-blue-hover: #3d2f5e;
+    --helium-blue-press: #1f1634;
+
+    --bg-surface: var(--page);
+    --bg-gradient-start: var(--page);
+    --bg-gradient-end: var(--page);
+    --tooltip-bg: #ffeec4;
+    --tooltip-shadow: color-mix(in srgb, #c7753a 30%, transparent);
+    --helium-elevated: #8a5a1e;
+
+    --donut-size: min(113vh, 64vw);
+    --page-edge: clamp(28px, 6vw, 110px);
+    --text-width: min(
+        600px,
+        calc(100vw - var(--page-edge) - var(--donut-size) * 0.64 - 24px)
+    );
+
+    /* The list ends over the buttons. */
+    --navigation-clearance: 116px;
+    --page-scroll-gradient-mask: linear-gradient(
+        to bottom,
+        #000 calc(100% - 124px),
+        transparent calc(100% - 76px)
+    );
+
+    letter-spacing: normal;
+    font-weight: 400;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --page: #1f1634;
+        --line: #3d3059;
+        --pick: #33264f;
+        --on-accent: #2b2044;
+
+        --primary: #fff5dc;
+        --secondary: #bdb0d4;
+        --tertiary: #9386ac;
+
+        --helium-blue: #f6d984;
+        --helium-blue-hover: #fbe5a4;
+        --helium-blue-press: #e6c76c;
+
+        --tooltip-bg: #33264f;
+        --tooltip-shadow: color-mix(in srgb, #000 40%, transparent);
+        --helium-elevated: #d9c9f2;
+    }
+}
+
+h1,
+h2 {
+    font-family: var(--title-font);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.04;
+    text-wrap: balance;
+}
+
+h1 {
+    font-size: clamp(36px, 4.6vw, 60px);
+}
+
+h2 {
+    font-size: clamp(30px, 3.4vw, 42px);
+}
+
+h4,
+button,
+.button {
+    font-weight: 600;
+}
+
+button.primary:not(:disabled) {
+    color: var(--on-accent);
+}
+
+button .toggle.enabled .runner {
+    background-color: var(--on-accent);
+}
+
+/* The text goes on the left of the donut. */
+.onboarding-page {
+    align-items: flex-start;
+    text-align: left;
+    padding-inline-start: var(--page-edge);
+}
+
+.onboarding-page > div {
+    width: 100%;
+    max-width: var(--text-width) !important;
+}
+
+.onboarding-page .page-content {
+    align-items: stretch;
+    gap: 0;
+}
+
+/* They have some room for the outlines. */
+.onboarding-page > .scrollable-page {
+    margin-inline-start: calc(var(--gap-1) * -1);
+}
+
+/* The options are the rows of a list. */
+.page-content button.card,
+.page-content .button.card {
+    border-radius: 0;
+    border-block-end: 1px solid var(--line);
+    padding: 13px 12px;
+    background-color: transparent;
+    font-weight: 400;
+
+    &:first-child {
+        border-block-start: 1px solid var(--line);
+    }
+
+    &:focus-visible {
+        outline-offset: -2px;
+    }
+
+    &.selected {
+        background-color: var(--pick);
+        box-shadow: inset 4px 0 var(--helium-blue);
+    }
+}
+
+@media (hover: hover) {
+    .page-content button.card:not(.selected):hover,
+    .page-content .button.card:not(.selected):hover {
+        background-color: var(--helium-elevated-7);
+    }
+}
+
+.page-content .browser-header:not(:first-child) {
+    margin-block-start: 22px;
+}
+
+.page-content .browser-header {
+    margin-block-end: 8px;
+}
+
+.page-content .browser-profiles {
+    gap: 0;
+    border-block-start: 1px solid var(--line);
+}
+
+.page-content label.checkbox.profile-option.profile-option.profile-option {
+    border-radius: 0;
+    border-block-end: 1px solid var(--line);
+    padding-inline: 12px;
+    background-color: transparent;
+
+    &.selected {
+        background-color: var(--pick);
+        box-shadow: inset 4px 0 var(--helium-blue);
+    }
+}
+
+@media (max-width: 760px) {
+    :root {
+        --donut-size: 0px;
+        --page-edge: 24px;
+        --text-width: calc(100vw - 48px);
+    }
+}

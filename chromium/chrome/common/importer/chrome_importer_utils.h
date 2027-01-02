@@ -49,6 +49,7 @@ base::FilePath GetOperaUserDataFolder();
 base::FilePath GetYandexUserDataFolder();
 base::FilePath GetWhaleUserDataFolder();
 base::FilePath GetBraveUserDataFolder();
+base::FilePath GetHeliumUserDataFolder();
 
 #if BUILDFLAG(IS_LINUX)
 base::FilePath GetOperaSnapUserDataFolder();

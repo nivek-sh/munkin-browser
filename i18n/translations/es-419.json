@@ -6534,5 +6534,70 @@
     "name": "IDS_MUNKIN_AGENTS_TASK_GAVE",
     "source": "You gave it “<ph name=\"TITLE\">$1<ex>Application form</ex></ph>”",
     "message": "Le diste «<ph name=\"TITLE\">$1<ex>Application form</ex></ph>»"
+  },
+  {
+    "name": "IDS_MUNKIN_AI_PICTURE",
+    "source": "Image",
+    "message": "Imagen"
+  },
+  {
+    "name": "IDS_MUNKIN_AI_PICTURE_QUESTION",
+    "source": "What is in this image?",
+    "message": "¿Qué hay en esta imagen?"
+  },
+  {
+    "name": "IDS_MUNKIN_SEARCH_PICTURE_METHODS",
+    "source": "Where to send the image",
+    "message": "Dónde enviar la imagen"
+  },
+  {
+    "name": "IDS_MUNKIN_SEARCH_PICTURE_UNSUPPORTED",
+    "source": "<ph name=\"ENGINE\">$1<ex>DuckDuckGo</ex></ph> can't search with images. Where should it go?",
+    "message": "<ph name=\"ENGINE\">$1<ex>DuckDuckGo</ex></ph> no busca con imágenes. ¿Dónde la envío?"
+  },
+  {
+    "name": "IDS_MUNKIN_SEARCH_PICTURE_AND_TEXT",
+    "source": "Image and text",
+    "message": "Imagen y texto"
+  },
+  {
+    "name": "IDS_MUNKIN_SEARCH_PICTURE_ONLY",
+    "source": "Only the image, without the text",
+    "message": "Solo la imagen, sin el texto"
+  },
+  {
+    "name": "IDS_MUNKIN_SEARCH_PICTURE_AI",
+    "source": "Answers in the AI column",
+    "message": "Responde en la columna de la IA"
+  },
+  {
+    "name": "IDS_MUNKIN_SEARCH_PICTURE_TEXT_ONLY",
+    "source": "Search only the text with <ph name=\"ENGINE\">$1<ex>DuckDuckGo</ex></ph>",
+    "message": "Buscar solo el texto con <ph name=\"ENGINE\">$1<ex>DuckDuckGo</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_SEARCH_PICTURE_PRIVACY",
+    "source": "The image doesn't leave your computer until you choose",
+    "message": "La imagen no sale de tu computadora hasta que eliges"
+  },
+  {
+    "name": "IDS_MUNKIN_SEARCH_PICTURE_HINT",
+    "source": "Ask something about the image (optional)",
+    "message": "Pregunta algo sobre la imagen (opcional)"
+  },
+  {
+    "name": "IDS_MUNKIN_SEARCH_PICTURE_REMOVE",
+    "source": "Remove the image",
+    "message": "Quitar la imagen"
+  },
+  {
+    "name": "IDS_MUNKIN_START_HOME",
+    "source": "The search",
+    "message": "El buscador"
+  },
+  {
+    "name": "IDS_MUNKIN_START_ON_STARTUP",
+    "source": "Start with only the search",
+    "message": "Empezar solo con el buscador"
   }
 ]

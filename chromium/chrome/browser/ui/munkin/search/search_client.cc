@@ -7,9 +7,11 @@
 #include <string>
 #include <utility>
 
+#include "base/containers/span.h"
 #include "base/feature_list.h"
 #include "base/functional/bind.h"
 #include "base/strings/strcat.h"
+#include "base/strings/string_view_util.h"
 #include "base/strings/utf_string_conversions.h"
 #include "chrome/browser/autocomplete/chrome_autocomplete_provider_client.h"
 #include "chrome/browser/extensions/api/omnibox/omnibox_api.h"
@@ -21,6 +23,9 @@
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/layout_constants.h"
 #include "chrome/browser/ui/location_bar/location_bar.h"
+#include "chrome/browser/ui/munkin/search/picture.h"
+#include "chrome/browser/ui/munkin/search/picture_engines.h"
+#include "chrome/browser/ui/munkin/search/picture_question.h"
 #include "chrome/browser/ui/navigator/browser_navigator.h"
 #include "chrome/browser/ui/navigator/browser_navigator_params.h"
 #include "chrome/browser/ui/omnibox/chrome_omnibox_navigation_observer.h"
@@ -31,12 +36,16 @@
 #include "components/omnibox/browser/location_bar_model.h"
 #include "components/omnibox/common/omnibox_features.h"
 #include "components/search_engines/template_url.h"
+#include "components/search_engines/template_url_service.h"
 #include "components/sessions/content/session_tab_helper.h"
 #include "content/public/browser/navigation_handle.h"
 #include "content/public/browser/web_contents.h"
+#include "net/http/http_request_headers.h"
+#include "services/network/public/cpp/resource_request_body.h"
 #include "skia/ext/image_operations.h"
 #include "third_party/skia/include/core/SkBitmap.h"
 #include "ui/base/mojom/window_open_disposition.mojom.h"
+#include "ui/base/page_transition_types.h"
 #include "ui/gfx/geometry/size.h"
 #include "ui/gfx/image/image.h"
 #include "ui/gfx/image/image_skia.h"
@@ -231,15 +240,12 @@ void SearchClient::OnAutocompleteAccept(
     base::StrAppend(&extra_headers, {name, ": ", value, "\r\n"});
   }
 
-  // From here on it is the same as choosing it in the address bar, which knows
-  // about pins, incognito and the rest.
   disposition = Adapt(disposition);
-  GetAddressBar(*browser_)->set_navigation_params(LocationBar::NavigationParams(
-      destination_url, disposition, transition, match_selection_timestamp,
-      destination_url_entered_without_scheme,
-      destination_url_entered_with_http_scheme, extra_headers));
   const base::WeakPtr<content::NavigationHandle> navigation =
-      chrome::OpenCurrentURL(&browser_.get());
+      Open(LocationBar::NavigationParams(
+          destination_url, disposition, transition, match_selection_timestamp,
+          destination_url_entered_without_scheme,
+          destination_url_entered_with_http_scheme, extra_headers));
   // It waits for the page, and the search will be gone by then.
   ChromeOmniboxNavigationObserver::Create(
       navigation.get(), profile_, text, WithoutProviders(match),
@@ -255,6 +261,56 @@ void SearchClient::OpenUrl(GURL url, WindowOpenDisposition disposition) {
   params.disposition = Adapt(disposition);
   Navigate(&params);
   on_opened_.Run();
+}
+
+void SearchClient::SearchText(const TemplateURL& engine,
+                              const std::u16string& text) {
+  const GURL url(engine.url_ref().ReplaceSearchTerms(
+      TemplateURLRef::SearchTermsArgs(text),
+      GetTemplateURLService()->search_terms_data(), /*post_content=*/nullptr));
+  Open({.destination_url = url,
+        .disposition = Adapt(WindowOpenDisposition::kCurrentTab),
+        .transition = ui::PAGE_TRANSITION_GENERATED,
+        .match_selection_timestamp = base::TimeTicks::Now()});
+  on_opened_.Run();
+}
+
+void SearchClient::SearchPicture(const PictureEngine& engine,
+                                 const Picture& picture,
+                                 const std::u16string& text) {
+  TemplateURLRef::SearchTermsArgs args{std::u16string()};
+  args.image_thumbnail_content.assign(base::as_string_view(picture.jpeg));
+  args.image_thumbnail_content_type = "image/jpeg";
+  args.image_original_size = picture.size;
+  TemplateURLRef::PostContent content;
+  const GURL url(engine.engine->image_url_ref().ReplaceSearchTerms(
+      args, GetTemplateURLService()->search_terms_data(), &content));
+  const std::string extra_headers = base::StrCat(
+      {net::HttpRequestHeaders::kContentType, ": ", content.first, "\r\n"});
+  const base::WeakPtr<content::NavigationHandle> navigation =
+      Open({.destination_url = url,
+            .disposition = Adapt(WindowOpenDisposition::kCurrentTab),
+            .transition = ui::PAGE_TRANSITION_GENERATED,
+            .match_selection_timestamp = base::TimeTicks::Now(),
+            .extra_headers = extra_headers},
+           network::ResourceRequestBody::CreateFromCopyOfBytes(
+               base::as_byte_span(content.second)));
+  if (navigation && engine.is_google && !text.empty()) {
+    PictureQuestion::Ask(navigation->GetWebContents(), text);
+  }
+  on_opened_.Run();
+}
+
+base::WeakPtr<content::NavigationHandle> SearchClient::Open(
+    const LocationBar::NavigationParams& params,
+    scoped_refptr<network::ResourceRequestBody> body) {
+  LocationBar* const address_bar = GetAddressBar(*browser_);
+  address_bar->set_navigation_params(params);
+  base::WeakPtr<content::NavigationHandle> navigation =
+      chrome::OpenCurrentURLWithBody(&browser_.get(), std::move(body));
+  // What they refer to is about to go away.
+  address_bar->set_navigation_params({});
+  return navigation;
 }
 
 content::WebContents* SearchClient::GetPage() const {

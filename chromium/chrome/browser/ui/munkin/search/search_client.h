@@ -7,13 +7,27 @@
 
 #include "base/functional/callback.h"
 #include "base/memory/raw_ref.h"
+#include "base/memory/scoped_refptr.h"
+#include "base/memory/weak_ptr.h"
+#include "chrome/browser/ui/location_bar/location_bar.h"
 #include "chrome/browser/ui/munkin/search/centered_search.h"
 #include "chrome/browser/ui/webui/cr_components/searchbox/searchbox_omnibox_client.h"
 #include "components/omnibox/browser/favicon_cache.h"
 
 class BrowserWindowInterface;
 
+namespace content {
+class NavigationHandle;
+}
+
+namespace network {
+class ResourceRequestBody;
+}
+
 namespace munkin {
+
+struct Picture;
+struct PictureEngine;
 
 // What the suggestions engine needs to know about the window, and how it opens
 // what is chosen.
@@ -78,8 +92,20 @@ class SearchClient : public SearchboxOmniboxClient {
       const AutocompleteMatch& alternative_nav_match) override;
   void OpenUrl(GURL url, ui::mojom::WindowOpenDisposition disposition) override;
 
+  // Searches `text` with `engine`.
+  void SearchText(const TemplateURL& engine, const std::u16string& text);
+  // Sends `picture` to `engine`, and `text` too if it takes one.
+  void SearchPicture(const PictureEngine& engine,
+                     const Picture& picture,
+                     const std::u16string& text);
+
  private:
   content::WebContents* GetPage() const;
+  // Opens it as what is chosen in the address bar, which knows about pins,
+  // incognito and the rest.
+  base::WeakPtr<content::NavigationHandle> Open(
+      const LocationBar::NavigationParams& params,
+      scoped_refptr<network::ResourceRequestBody> body = nullptr);
   ui::mojom::WindowOpenDisposition Adapt(
       ui::mojom::WindowOpenDisposition disposition) const;
 

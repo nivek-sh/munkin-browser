@@ -26,6 +26,7 @@ source_set("impl") {
     "//chrome/browser/ui/navigator",
     "//chrome/browser/ui/munkin/center",
     "//chrome/browser/ui/munkin/spaces",
+    "//chrome/browser/ui/munkin/start:start_tab",
     "//chrome/browser/ui/tabs:tab_enums",
     "//chrome/browser/ui/tabs:tab_strip",
     "//chrome/common",

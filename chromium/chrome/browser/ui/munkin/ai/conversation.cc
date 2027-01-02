@@ -7,6 +7,7 @@
 #include <utility>
 
 #include "base/barrier_callback.h"
+#include "base/base64.h"
 #include "base/containers/adapters.h"
 #include "base/functional/bind.h"
 #include "base/hash/hash.h"
@@ -47,6 +48,8 @@ constexpr char kSources[] = "sources";
 // The name of the profile of the agent that it was asked to, if it was.
 constexpr char kAgentProfile[] = "agentProfile";
 constexpr char kTab[] = "tab";
+// The small copy of the picture that went with it.
+constexpr char kPicture[] = "picture";
 constexpr char kError[] = "error";
 constexpr char kErrorDetail[] = "errorDetail";
 constexpr char kNeedsTabs[] = "needsTabs";
@@ -93,13 +96,31 @@ void Conversation::Ask(BrowserWindowInterface* browser,
     GetAnswer().Remove(kNeedsTabs);
     GetAnswer().Remove(kIsPending);
   }
+  base::ListValue sources;
   if (attachments.is_retry && messages_.size() >= 2) {
+    // The page doesn't have the picture, so it can't send it again.
+    if (base::ListValue* const old =
+            (messages_.end() - 2)->GetDict().FindList(kSources)) {
+      for (base::Value& source : *old) {
+        if (!picture_.empty() && source.is_dict() &&
+            source.GetDict().contains(kPicture)) {
+          sources.Append(std::move(source));
+        }
+      }
+    }
     messages_.erase(messages_.end() - 2, messages_.end());
+  } else {
+    picture_ = attachments.picture;
+    if (!picture_.empty()) {
+      sources.Append(
+          base::DictValue()
+              .Set("type", "picture")
+              .Set(kPicture, base::Base64Encode(attachments.thumbnail)));
+    }
   }
 
   Prompt prompt;
   prompt.question = question;
-  base::ListValue sources;
   if (attachments.selection) {
     prompt.selection = GetSelection(browser->GetActiveTabInterface());
     if (!prompt.selection.empty()) {
@@ -228,6 +249,7 @@ void Conversation::Clear() {
   known_tabs_.clear();
   messages_.clear();
   choice_.reset();
+  picture_.clear();
   NotifyChanged();
 }
 
@@ -366,7 +388,8 @@ void Conversation::SendWith(
   }
 
   protocol_->Ask(
-      BuildPrompt(prompt, base::HexEncode(base::RandBytesAsVector(8))));
+      BuildPrompt(prompt, base::HexEncode(base::RandBytesAsVector(8))),
+      picture_);
   Flush();
 }
 

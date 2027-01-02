@@ -7441,6 +7441,84 @@
     "message": "You gave it “<ph name=\"TITLE\">$1<ex>Application form</ex></ph>”"
   },
   {
+    "name": "IDS_MUNKIN_AI_PICTURE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Something that is shared with the AI.",
+    "message": "Image"
+  },
+  {
+    "name": "IDS_MUNKIN_AI_PICTURE_QUESTION",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "What the AI is asked about an image if nothing has been typed.",
+    "message": "What is in this image?"
+  },
+  {
+    "name": "IDS_MUNKIN_SEARCH_PICTURE_METHODS",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Name of the list of places where an image pasted in the search can go, for screen readers.",
+    "message": "Where to send the image"
+  },
+  {
+    "name": "IDS_MUNKIN_SEARCH_PICTURE_UNSUPPORTED",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Shown over the list of places where an image pasted in the search can go, if the default search engine is not one of them.",
+    "message": "<ph name=\"ENGINE\">$1<ex>DuckDuckGo</ex></ph> can't search with images. Where should it go?"
+  },
+  {
+    "name": "IDS_MUNKIN_SEARCH_PICTURE_AND_TEXT",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Shown next to the name of a search engine that searches with an image and a text.",
+    "message": "Image and text"
+  },
+  {
+    "name": "IDS_MUNKIN_SEARCH_PICTURE_ONLY",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Shown next to the name of a search engine that searches only with the image, without what has been typed.",
+    "message": "Only the image, without the text"
+  },
+  {
+    "name": "IDS_MUNKIN_SEARCH_PICTURE_AI",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Shown next to the option of asking the AI about an image.",
+    "message": "Answers in the AI column"
+  },
+  {
+    "name": "IDS_MUNKIN_SEARCH_PICTURE_TEXT_ONLY",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Option of the search that ignores the image that has been pasted.",
+    "message": "Search only the text with <ph name=\"ENGINE\">$1<ex>DuckDuckGo</ex></ph>"
+  },
+  {
+    "name": "IDS_MUNKIN_SEARCH_PICTURE_PRIVACY",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Shown under the list of places where an image pasted in the search can go.",
+    "message": "The image doesn't leave your computer until you choose"
+  },
+  {
+    "name": "IDS_MUNKIN_SEARCH_PICTURE_HINT",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Placeholder of the text field of the search when an image has been pasted.",
+    "message": "Ask something about the image (optional)"
+  },
+  {
+    "name": "IDS_MUNKIN_SEARCH_PICTURE_REMOVE",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Tooltip of the button that removes the image that has been pasted in the search.",
+    "message": "Remove the image"
+  },
+  {
+    "name": "IDS_MUNKIN_START_HOME",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Option for what the home button does: to open the search.",
+    "message": "The search"
+  },
+  {
+    "name": "IDS_MUNKIN_START_ON_STARTUP",
+    "source": "chrome/app/munkin_strings.grdp",
+    "context": "Option for what shows when the browser starts: only the search.",
+    "message": "Start with only the search"
+  },
+  {
     "name": "IDS_HELIUM_ONBOARDING_PAGE_TITLE",
     "source": "components/helium_onboarding/helium_onboarding_strings.grdp",
     "context": "The title of the Helium setup onboarding page.",

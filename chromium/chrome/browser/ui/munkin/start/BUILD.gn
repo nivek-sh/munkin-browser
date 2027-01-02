@@ -1,0 +1,48 @@
+# Copyright 2027 The Munkin Authors
+# You can use, redistribute, and/or modify this source code under
+# the terms of the GPL-3.0 license that can be found in the LICENSE file.
+
+assert(!is_android)
+
+# Apart because the tab strip model depends on it.
+source_set("start_tab") {
+  sources = [
+    "start_tab.cc",
+    "start_tab.h",
+  ]
+  deps = [
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/ui/munkin/search",
+    "//chrome/common",
+    "//components/prefs",
+    "//components/tabs:public",
+    "//content/public/browser",
+    "//content/public/common",
+  ]
+}
+
+source_set("start") {
+  sources = [
+    "window_start.cc",
+    "window_start.h",
+  ]
+  public_deps = [
+    "//base",
+    "//chrome/browser/ui/tabs:tab_strip",
+    "//components/prefs",
+    "//components/tabs:public",
+    "//content/public/browser",
+    "//ui/base/unowned_user_data",
+  ]
+  deps = [
+    ":start_tab",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/munkin/center",
+    "//chrome/browser/ui/munkin/search",
+    "//chrome/browser/ui/munkin/spaces",
+    "//chrome/browser/ui/munkin/spaces:tab_spaces",
+    "//chrome/browser/ui/views/frame:browser_view_header",
+    "//ui/base",
+  ]
+}

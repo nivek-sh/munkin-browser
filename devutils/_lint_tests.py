@@ -45,6 +45,9 @@ def _read_source(path):
 def _new_files():
     """Yields (origin, path, contents) for files in chromium/ and files that patches add"""
     for path in _source_files():
+        # Fonts aren't text, and their license goes beside them
+        if str(path).endswith('.woff2'):
+            continue
         yield f'{mount.SOURCES_DIR}/', path, _read_source(path)
 
     for patch in series:

@@ -1,0 +1,738 @@
+--- a/components/helium_onboarding/src/main.ts
++++ b/components/helium_onboarding/src/main.ts
+@@ -1,9 +1,9 @@
+ import { mount } from 'svelte'
+ import './lib/chrome-send-polyfill';
+ 
+-import "@fontsource-variable/instrument-sans/index.css";
+ import "@imput/helium-prism/styles.css";
+ import './app.css'
++import './munkin.css';
+ import { initStrings, s } from './lib/strings';
+ 
+ await initStrings();
+--- a/components/helium_onboarding/src/lib/browser/index.ts
++++ b/components/helium_onboarding/src/lib/browser/index.ts
+@@ -12,5 +12,6 @@
+ export const openNewTab = () => {
+     const url = platform.is.android ? "chrome-native://newtab/"
+                                     : "chrome://newtab";
+-    window.open(url, "_self");
++    // The new tab is only a new one if it cannot go back to the welcome.
++    window.location.replace(url);
+ }
+--- a/components/helium_onboarding/src/lib/onboarding-flow.ts
++++ b/components/helium_onboarding/src/lib/onboarding-flow.ts
+@@ -65,12 +65,18 @@
+     index.update((current) => getPageNumber(current, -1));
+ }
+ 
+-export const ONBOARDING_INTRO_DELAY_MS = 800;
+-
+-export const hasSeenIntro = writable(false);
+-export const markIntroSeen = () => {
+-    hasSeenIntro.set(true);
+-}
++// The steps between the first page and the last one, and how many of them the
++// person has got to.
++export const progress = derived(
++    [index, preferences, isDefaultBrowser],
++    ([$index]) => {
++        const steps = flow.slice(1, -1).filter(page => !shouldSkip(page));
++        return {
++            step: steps.filter(page => flow.indexOf(page) <= $index).length,
++            total: steps.length,
++        };
++    }
++);
+ 
+ export const userChoseHeliumAsDefault = writable(true);
+ export const selectedProfiles = writable(new SvelteSet<number>());
+--- a/components/helium_onboarding/src/App.svelte
++++ b/components/helium_onboarding/src/App.svelte
+@@ -1,16 +1,10 @@
+ <script lang="ts">
+-    import { onMount } from "svelte";
+     import { SvelteSet } from "svelte/reactivity";
+-    import { GradientShimmer } from "@imput/helium-prism";
+     import * as pages from "./pages";
+     import * as Browser from "./lib/browser";
+-    import {
+-        currentPage,
+-        flow,
+-        hasSeenIntro,
+-        ONBOARDING_INTRO_DELAY_MS,
+-    } from "./lib/onboarding-flow";
++    import { currentPage, flow, progress } from "./lib/onboarding-flow";
+ 
++    import Donut from "./components/Donut.svelte";
+     import PageNavigation from "./components/PageNavigation.svelte";
+ 
+     const OUT_ANIMATION_DURATION = 200;
+@@ -19,14 +13,8 @@
+ 
+     Browser.setup();
+ 
+-    let gradientShimmer = $state<{ emphasize: () => void }>();
+-    let introStarted = $state($hasSeenIntro);
+     const mountedPages = new SvelteSet<Page>([$currentPage]);
+     let previousPage = $currentPage;
+-
+-    const shimmerDimmed = $derived(
+-        $currentPage !== "Welcome" && $currentPage !== "Finish"
+-    );
+ 
+     $effect(() => {
+         const page = $currentPage;
+@@ -39,41 +27,20 @@
+         mountedPages.add(page);
+         previousPage = page;
+ 
+-        if (flow.indexOf(page) > flow.indexOf(leavingPage)) {
+-            gradientShimmer?.emphasize();
+-        }
+-
+         window.setTimeout(() => {
+             if ($currentPage !== leavingPage) {
+                 mountedPages.delete(leavingPage);
+             }
+         }, OUT_ANIMATION_DURATION);
+     });
+-
+-    onMount(() => {
+-        if (introStarted) {
+-            return;
+-        }
+-
+-        const timer = window.setTimeout(() => {
+-            introStarted = true;
+-        }, ONBOARDING_INTRO_DELAY_MS);
+-
+-        return () => {
+-            window.clearTimeout(timer);
+-        };
+-    });
+ </script>
+ 
+-<main
+-    class:dimmed={shimmerDimmed}
+-    style:--onboarding-intro-delay={`${ONBOARDING_INTRO_DELAY_MS}ms`}
+->
+-    {#if introStarted}
+-        <div class="shimmer-layer" class:dimmed={shimmerDimmed}>
+-            <GradientShimmer bind:this={gradientShimmer} />
+-        </div>
+-    {/if}
++<main>
++    <Donut
++        bites={$progress.step + ($currentPage === "Finish" ? 1 : 0)}
++        whole={$currentPage === "Finish"}
++    />
++    <div class="brand">Munkin</div>
+ 
+     <!-- Keep navigation mounted on Finish so it can animate out. -->
+     {#if $currentPage !== "Welcome"}
+@@ -97,42 +64,18 @@
+         min-height: 100dvh;
+         background: var(--bg-gradient-start);
+ 
+-        &::before {
+-            content: "";
+-            position: fixed;
+-            inset: 0;
+-            z-index: 0;
+-            background: var(--intro-gradient);
+-            opacity: 0;
+-            pointer-events: none;
+-            transition: opacity 1s;
+-        }
+-
+         & :global(.onboarding-page) {
+             z-index: 1;
+         }
+     }
+ 
+-    .shimmer-layer {
++    .brand {
+         position: fixed;
+-        inset: 0;
+-        z-index: 0;
+-        opacity: 1;
+-        pointer-events: none;
+-        transition: opacity 1s;
+-
+-        &.dimmed {
+-            opacity: 0.5;
+-        }
+-    }
+-
+-    @media (prefers-color-scheme: dark) {
+-        main.dimmed::before {
+-            opacity: 1;
+-        }
+-
+-        .shimmer-layer.dimmed {
+-            opacity: 0.3;
+-        }
++        top: 26px;
++        left: var(--page-edge);
++        z-index: 2;
++        font-family: var(--title-font);
++        font-size: 19px;
++        font-weight: 700;
+     }
+ </style>
+--- a/components/helium_onboarding/src/components/PageHeader.svelte
++++ b/components/helium_onboarding/src/components/PageHeader.svelte
+@@ -1,6 +1,7 @@
+ <script lang="ts">
+     import type { Component } from "svelte";
+ 
++    // The icon of each page isn't shown, because the donut is there.
+     type Props = {
+         title: string;
+         subtitle: string;
+@@ -14,33 +15,21 @@
+         title,
+         subtitle,
+         noTopMargin,
+-        verticalTitle,
+-        iconHeight,
+-        Icon,
+     }: Props = $props();
+ </script>
+ 
+ <div class="page-header" class:no-top-margin={noTopMargin}>
+-    <div class="title" class:vertical={verticalTitle}>
+-        <div class="header-icon">
+-            {#if iconHeight}
+-                <Icon height={iconHeight} />
+-            {:else}
+-                <Icon />
+-            {/if}
+-        </div>
+-        <h2>{title}</h2>
+-    </div>
++    <h2>{title}</h2>
+     <p>{subtitle}</p>
+ </div>
+ 
+ <style>
+     .page-header {
+         display: flex;
+-        align-items: center;
+         flex-direction: column;
+-        gap: var(--gap-2);
+-        margin-top: 48px;
++        gap: 12px;
++        /* It has the name of the browser over it. */
++        margin-top: 104px;
+ 
+         &.no-top-margin {
+             margin-top: 0;
+@@ -51,38 +40,5 @@
+             max-width: 450px;
+             text-wrap: pretty;
+         }
+-
+-        & .title {
+-            display: flex;
+-            align-items: center;
+-            flex-wrap: wrap;
+-            justify-content: center;
+-            gap: 10px;
+-
+-            & .header-icon {
+-                display: flex;
+-                height: 32px;
+-                width: 32px;
+-            }
+-
+-            & .header-icon :global(svg) {
+-                width: 100%;
+-                height: 100%;
+-                stroke-width: 2px;
+-            }
+-
+-            &.vertical {
+-                flex-direction: column;
+-
+-                & .header-icon {
+-                    height: 48px;
+-                    width: 48px;
+-                }
+-
+-                & .header-icon :global(svg) {
+-                    stroke-width: 1.6px;
+-                }
+-            }
+-        }
+     }
+ </style>
+--- a/components/helium_onboarding/src/components/PageNavigation.svelte
++++ b/components/helium_onboarding/src/components/PageNavigation.svelte
+@@ -19,6 +19,7 @@
+         nextPage,
+         previousPage,
+         currentPage,
++        progress,
+         userChoseHeliumAsDefault,
+         selectedProfiles,
+         previouslyImportedProfiles,
+@@ -87,10 +88,6 @@
+ 
+ <div class="glass-children">
+     <div id="setup-buttons" class="action-buttons" class:visible>
+-        <Button disabled={working} onclick={previousPage}>
+-            <IconArrowLeft />
+-            {s.button.back}
+-        </Button>
+         <Button disabled={nextDisabled} primary onclick={next}>
+             {#if working}
+                 <Spinner size={18} />
+@@ -99,6 +96,13 @@
+             {/if}
+             {s.button.next}
+         </Button>
++        <Button disabled={working} onclick={previousPage}>
++            <IconArrowLeft />
++            {s.button.back}
++        </Button>
++        <span class="step" aria-hidden="true">
++            {$progress.step} / {$progress.total}
++        </span>
+     </div>
+ </div>
+ 
+@@ -108,10 +112,9 @@
+         --misclick-protect: 8px;
+ 
+         bottom: var(--bottom-space);
+-        left: 50%;
+-        transform: translateX(-50%);
++        left: var(--page-edge);
+ 
+-        justify-content: center;
++        align-items: center;
+ 
+         position: fixed;
+         z-index: 9;
+@@ -126,10 +129,17 @@
+         }
+     }
+ 
++    .step {
++        margin-inline-start: 10px;
++        color: var(--secondary);
++        font-size: 14px;
++        font-variant-numeric: tabular-nums;
++    }
++
+     /* invisible bottom layer to prevent misclicks */
+     #setup-buttons::before {
+         content: '';
+-        width: 600px;
++        width: var(--text-width);
+         height: calc(100% + var(--bottom-space) + var(--misclick-protect));
+         top: calc(-1 * var(--misclick-protect));
+         position: absolute;
+--- a/components/helium_onboarding/src/pages/PasswordManager.svelte
++++ b/components/helium_onboarding/src/pages/PasswordManager.svelte
+@@ -37,14 +37,7 @@
+ 
+     .page-content {
+         display: grid;
+-        grid-template-columns: repeat(2, minmax(0, 1fr));
+-        justify-items: center;
++        justify-items: stretch;
+         width: 100%;
+     }
+-
+-    @media screen and (max-width: 1000px) {
+-        .page-content {
+-            grid-template-columns: 1fr;
+-        }
+-    }
+ </style>
+--- a/components/helium_onboarding/src/components/PasswordManagerOption.svelte
++++ b/components/helium_onboarding/src/components/PasswordManagerOption.svelte
+@@ -133,12 +133,9 @@
+         text-align: left;
+         width: 100%;
+         min-width: 0;
+-        max-width: 480px;
+-        padding: 16px;
+-        gap: 16px;
+-        border-radius: 16px;
+-        align-self: stretch;
+-        background-color: var(--helium-elevated-5);
++        padding: 16px 12px;
++        gap: 12px;
++        border-block-end: 1px solid var(--line);
+     }
+ 
+     .pm-top {
+--- a/components/helium_onboarding/src/pages/HeliumServices.svelte
++++ b/components/helium_onboarding/src/pages/HeliumServices.svelte
+@@ -74,7 +74,6 @@
+                 desc={s.services.connectionDesc}
+                 prefName="services.enabled"
+             />
+-            <div class="toggle-separator"></div>
+             {#each services as service (service.prefName)}
+                 <PreferenceToggle
+                     title={service.title}
+@@ -107,10 +106,4 @@
+     #services-page {
+         --page-in-delay: 0.1s;
+     }
+-
+-    .toggle-separator {
+-        height: 2px;
+-        width: calc(100% - 48px);
+-        background: var(--helium-elevated-10);
+-    }
+ </style>
+--- a/components/helium_onboarding/src/pages/Welcome.svelte
++++ b/components/helium_onboarding/src/pages/Welcome.svelte
+@@ -1,22 +1,14 @@
+ <script lang="ts">
+-    import { flushSync, onMount } from "svelte";
+     import {
+         Button,
+         IconArrowRight,
+         IconCheck,
+         Link,
+     } from "@imput/helium-prism";
+-    import MunkinLogo from "../components/MunkinLogo.svelte";
+     import { s } from "../lib/strings";
+     import { parseLocalizedString } from "../lib/i18n";
+     import { setPref, acceptLatestSchema, openNewTab } from "../lib/browser";
+-    import {
+-        currentPage,
+-        hasSeenIntro,
+-        markIntroSeen,
+-        nextPage,
+-        ONBOARDING_INTRO_DELAY_MS,
+-    } from "../lib/onboarding-flow";
++    import { currentPage, nextPage } from "../lib/onboarding-flow";
+ 
+     const useDefaults = async () => {
+         acceptLatestSchema();
+@@ -29,64 +21,13 @@
+ 
+     const privacyUrl = "https://munkin.nivek.sh/privacy";
+     const termsUrl = "https://munkin.nivek.sh/terms";
+-    const LOGO_TRANSITION_DELAY_MS = ONBOARDING_INTRO_DELAY_MS + 1600;
+     const termsParts = parseLocalizedString(s.welcome.terms);
+-
+-    let introLogoVisible = $state(!$hasSeenIntro);
+-    let introAnimating = $state(!$hasSeenIntro);
+-    const finalLogoVisible = $derived(!introLogoVisible);
+-
+-    const next = () => {
+-        markIntroSeen();
+-        nextPage();
+-    }
+-
+-    const transitionIntroLogo = async () => {
+-        const transition = document.startViewTransition(() => {
+-            flushSync(() => {
+-                introLogoVisible = false;
+-            });
+-        });
+-
+-        await transition.finished;
+-        introAnimating = false;
+-    }
+-
+-    onMount(() => {
+-        if ($hasSeenIntro) {
+-            return;
+-        }
+-
+-        const timer = window.setTimeout(
+-            transitionIntroLogo,
+-            LOGO_TRANSITION_DELAY_MS
+-        );
+-
+-        return () => {
+-            window.clearTimeout(timer);
+-        }
+-    });
+ </script>
+ 
+-{#if introLogoVisible}
+-    <div id="welcome-logo-intro">
+-        <MunkinLogo height="84px" />
+-    </div>
+-{/if}
+-
+-<div
+-    id="welcome-page"
+-    class="onboarding-page"
+-    class:visible
+-    class:intro={!$hasSeenIntro}
+-    inert={introAnimating}
+->
++<div id="welcome-page" class="onboarding-page" class:visible>
+     <div id="welcome-page-container">
+         <div id="welcome-top">
+             <div id="welcome-logo-text">
+-                <div id="welcome-logo" class:visible={finalLogoVisible}>
+-                    <MunkinLogo height="48px" />
+-                </div>
+                 <div id="welcome-text">
+                     <h1>
+                         {s.welcome.greeting}
+@@ -97,13 +38,13 @@
+                 </div>
+             </div>
+             <div id="welcome-buttons" class="action-buttons">
++                <Button primary onclick={nextPage}>
++                    <IconArrowRight />
++                    {s.button.configure}
++                </Button>
+                 <Button onclick={useDefaults}>
+                     <IconCheck />
+                     {s.button.useDefaults}
+-                </Button>
+-                <Button primary onclick={next}>
+-                    <IconArrowRight />
+-                    {s.button.configure}
+                 </Button>
+             </div>
+ 
+@@ -142,8 +83,6 @@
+ 
+     #welcome-page-container {
+         width: 100%;
+-        max-width: 548px;
+-        padding-inline: 24px;
+     }
+ 
+     #welcome-top,
+@@ -156,16 +95,6 @@
+     #welcome-logo-text,
+     #welcome-text {
+         gap: 14px;
+-    }
+-
+-    #welcome-logo {
+-        display: flex;
+-        opacity: 0;
+-
+-        &.visible {
+-            opacity: 1;
+-            view-transition-name: welcome-logo;
+-        }
+     }
+ 
+     #welcome-text p {
+@@ -187,149 +116,4 @@
+             line-height: inherit;
+         }
+     }
+-
+-    #welcome-logo-intro {
+-        display: flex;
+-        position: absolute;
+-        z-index: 1;
+-        top: 50%;
+-        translate: 0 -50%;
+-
+-        animation:
+-            intro-logo-center
+-            1.7s
+-            cubic-bezier(0.16, 1, 0.3, 1)
+-            calc(var(--onboarding-intro-delay) + 0.85s)
+-            both;
+-        view-transition-name: welcome-logo;
+-        will-change: transform, opacity;
+-    }
+-
+-    #welcome-page.visible.intro {
+-        animation: none;
+-
+-        #welcome-text,
+-        #welcome-buttons,
+-        #welcome-footer {
+-            opacity: 0;
+-            animation:
+-                page-in
+-                0.35s
+-                forwards
+-                calc(var(--onboarding-intro-delay) + 1.8s);
+-        }
+-    }
+-
+-    :global(::view-transition-group(welcome-logo)) {
+-        animation-duration: 0.72s;
+-        animation-timing-function: cubic-bezier(0.32, 1, 0.4, 1);
+-    }
+-
+-    :global(::view-transition-image-pair(welcome-logo)) {
+-        animation: intro-logo-arc 0.72s;
+-    }
+-
+-    :global(::view-transition-old(welcome-logo)),
+-    :global(::view-transition-new(welcome-logo)) {
+-        animation: none;
+-        height: 100%;
+-        object-fit: contain;
+-        width: 100%;
+-    }
+-
+-    @keyframes intro-logo-center {
+-        from {
+-            opacity: 0;
+-            transform: translateY(360px);
+-        }
+-
+-        to {
+-            opacity: 1;
+-            transform: none;
+-        }
+-    }
+-
+-    @keyframes intro-logo-arc {
+-        from,
+-        to {
+-            translate: 0 0;
+-        }
+-
+-        20% {
+-            translate: 0 -40px;
+-        }
+-    }
+-
+-    @media (prefers-reduced-motion: reduce) {
+-        #welcome-page.visible.intro {
+-            opacity: 0;
+-            animation:
+-                intro-state-fade-in
+-                0.5s
+-                calc(var(--onboarding-intro-delay) + 1.6s)
+-                both;
+-
+-            #welcome-text,
+-            #welcome-buttons,
+-            #welcome-footer {
+-                opacity: 1;
+-                animation: none;
+-            }
+-        }
+-
+-        #welcome-logo-intro {
+-            animation:
+-                intro-logo-center
+-                0.5s
+-                calc(var(--onboarding-intro-delay) + 0.2s)
+-                both;
+-        }
+-
+-        #welcome-logo.visible {
+-            view-transition-name: none;
+-        }
+-
+-        :global(::view-transition-group(welcome-logo)),
+-        :global(::view-transition-image-pair(welcome-logo)) {
+-            animation: none;
+-        }
+-
+-        :global(::view-transition-old(welcome-logo)) {
+-            animation: intro-logo-fade-out 0.5s both;
+-        }
+-
+-        :global(::view-transition-new(welcome-logo)) {
+-            display: none;
+-        }
+-
+-        @keyframes intro-logo-center {
+-            from {
+-                opacity: 0;
+-            }
+-
+-            to {
+-                opacity: 1;
+-            }
+-        }
+-
+-        @keyframes intro-logo-fade-out {
+-            from {
+-                opacity: 1;
+-            }
+-
+-            to {
+-                opacity: 0;
+-            }
+-        }
+-
+-        @keyframes intro-state-fade-in {
+-            from {
+-                opacity: 0;
+-            }
+-
+-            to {
+-                opacity: 1;
+-            }
+-        }
+-    }
+ </style>
+--- a/components/helium_onboarding/src/pages/Finish.svelte
++++ b/components/helium_onboarding/src/pages/Finish.svelte
+@@ -4,7 +4,6 @@
+         IconArrowLeft,
+         IconCheck,
+     } from "@imput/helium-prism";
+-    import MunkinLogo from "../components/MunkinLogo.svelte";
+     import { s } from "../lib/strings";
+     import { setPref, openNewTab } from "../lib/browser";
+     import { currentPage, previousPage } from "../lib/onboarding-flow";
+@@ -25,22 +24,19 @@
+     <div id="finish-page-container">
+         <div id="finish-top">
+             <div id="finish-logo-text">
+-                <div id="finish-logo">
+-                    <MunkinLogo height="64px" />
+-                </div>
+                 <div id="finish-text">
+                     <h1>{s.finish.title}</h1>
+                     <p>{s.finish.body}</p>
+                 </div>
+             </div>
+             <div class="action-buttons">
++                <Button primary onclick={done}>
++                    <IconCheck />
++                    {s.button.letsGo}
++                </Button>
+                 <Button onclick={previousPage}>
+                     <IconArrowLeft />
+                     {s.button.back}
+-                </Button>
+-                <Button primary onclick={done}>
+-                    <IconCheck />
+-                    {s.button.letsGo}
+                 </Button>
+             </div>
+         </div>
+@@ -68,7 +64,6 @@
+         height: 100%;
+         gap: 32px;
+         justify-content: center;
+-        align-items: center;
+     }
+ 
+     #finish-logo-text,
+@@ -76,11 +71,6 @@
+         gap: 16px
+     }
+ 
+-    #finish-logo {
+-        display: flex;
+-        align-items: center;
+-    }
+-
+     #finish-text p {
+         font-size: 20px;
+     }

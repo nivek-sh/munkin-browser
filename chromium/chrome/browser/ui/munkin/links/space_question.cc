@@ -27,11 +27,11 @@
 #include "chrome/browser/ui/munkin/spaces/space_icons.h"
 #include "chrome/browser/ui/munkin/spaces/spaces_service.h"
 #include "chrome/browser/ui/munkin/spaces/window_spaces.h"
+#include "chrome/browser/ui/munkin/start/start_tab.h"
 #include "chrome/browser/ui/navigator/browser_navigator.h"
 #include "chrome/browser/ui/navigator/browser_navigator_params.h"
 #include "chrome/browser/ui/tabs/tab_enums.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
-#include "chrome/common/webui_url_constants.h"
 #include "chrome/grit/generated_resources.h"
 #include "components/tabs/public/tab_interface.h"
 #include "components/url_formatter/url_formatter.h"
@@ -401,9 +401,7 @@ class SpaceQuestion : public CenterBubbleView {
     TabStripModel* const model = browser->GetTabStripModel();
     tabs::TabInterface* const active = model->GetActiveTab();
     const bool is_only_tab_empty =
-        model->count() == 1 && !active->IsPinned() &&
-        active->GetContents()->GetVisibleURL() == chrome::kChromeUINewTabURL &&
-        !active->GetContents()->GetController().CanGoBack();
+        model->count() == 1 && IsUnusedNewTab(active);
 
     {
       const auto new_tabs = spaces->PutNewTabsIn(space);

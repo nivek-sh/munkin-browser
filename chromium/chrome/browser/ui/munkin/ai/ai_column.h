@@ -5,8 +5,10 @@
 #ifndef CHROME_BROWSER_UI_MUNKIN_AI_AI_COLUMN_H_
 #define CHROME_BROWSER_UI_MUNKIN_AI_AI_COLUMN_H_
 
+#include <cstdint>
 #include <optional>
 #include <string>
+#include <vector>
 
 #include "base/callback_list.h"
 #include "base/functional/callback_forward.h"
@@ -69,6 +71,15 @@ class AiColumn : public views::View,
   // Opens it and asks `question` in the space that the window shows, about the
   // page that's showing if it can be shared.
   void Ask(const std::string& question);
+
+  // The program that AskAboutPicture() asks: the one in use, or another one if
+  // it can't see them. There may be none.
+  std::optional<AgentProgram> GetPictureProgram() const;
+  // The same as Ask(), but about `picture`, a JPEG, and not about the page.
+  // `thumbnail` is a small copy of it.
+  void AskAboutPicture(const std::string& question,
+                       std::vector<uint8_t> picture,
+                       std::vector<uint8_t> thumbnail);
 
   // Whether SetOpen() would open it.
   bool CanOpen() const;

@@ -90,6 +90,7 @@ AiPage::AiPage(content::WebUI* web_ui) : content::WebUIController(web_ui) {
       {"remove", IDS_MUNKIN_AI_REMOVE},
       {"removeName", IDS_MUNKIN_AI_REMOVE_NAME},
       {"retry", IDS_DOWNLOAD_LINK_RETRY},
+      {"picture", IDS_MUNKIN_AI_PICTURE},
       {"selection", IDS_MUNKIN_AI_SELECTION},
       {"send", IDS_MUNKIN_AI_SEND},
       {"shareTabs", IDS_MUNKIN_AI_SHARE_TABS},

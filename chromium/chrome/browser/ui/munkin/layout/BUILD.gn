@@ -23,6 +23,20 @@ source_set("hidden_bars") {
   ]
 }
 
+source_set("floating_top_bar") {
+  sources = [
+    "floating_top_bar.cc",
+    "floating_top_bar.h",
+  ]
+  deps = [
+    "//ui/base",
+    "//ui/compositor",
+    "//ui/decoration",
+    "//ui/gfx/geometry",
+    "//ui/views",
+  ]
+}
+
 source_set("layout") {
   sources = [
     "full_height_tabs.cc",

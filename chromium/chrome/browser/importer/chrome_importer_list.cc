@@ -147,6 +147,13 @@ void DetectChromeProfiles(
         base::FilePath::StringType(FILE_PATH_LITERAL("Local State")))),
     GetBraveUserDataFolder(), kBraveBrowser, user_data_importer::TYPE_BRAVE);
 
+  AddChromeToProfiles(
+      profiles,
+      GetChromeSourceProfiles(GetHeliumUserDataFolder().Append(
+          base::FilePath::StringType(FILE_PATH_LITERAL("Local State")))),
+      GetHeliumUserDataFolder(), kHeliumBrowser,
+      user_data_importer::TYPE_CHROME);
+
 #if BUILDFLAG(IS_LINUX)
   // Installed via snap Opera has different profile path.
   AddChromeToProfiles(
